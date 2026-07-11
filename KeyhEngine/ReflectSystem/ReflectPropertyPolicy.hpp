@@ -115,11 +115,11 @@ namespace keyh
 				const Vector<Ptr<IReflectProperty>>& properties = value.getMetaObject().getReflectProperties();
 				for (JsonKey jsonKey = jsonObject.getFirstKey(); jsonKey.isValid(); jsonKey = jsonObject.getNextKey(jsonKey))
 				{
-					const FlyweightStringA keyName(jsonKey.getKeyName());
+					const StringViewA keyName = jsonKey.getKeyName();
 					for (size_t i = 0; i < properties.size(); ++i)
 					{
 						IReflectProperty* property = properties[i].get();
-						if (property == nullptr || property->getPropertyName() != keyName)
+						if (property == nullptr || property->getPropertyName().getStringView() != keyName)
 							continue;
 
 						property->deserializeFromJson(jsonKey.getValue(), &value);
@@ -144,7 +144,8 @@ namespace keyh
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
 				static_assert(sizeof(T) == 0,
-					"ReflectPropertyPolicy<T>::deserializeFromBinary is not implemented for IReflectObject-derived types.");
+					"ReflectPropertyPolicy<T>::deserializeFromBinary is not implemented for IReflectObject-derived types. "
+					"Binary object deserialization requires a structured format with explicit property boundaries.");
 			}
 		};
 
@@ -207,7 +208,8 @@ namespace keyh
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
 				static_assert(sizeof(T) == 0,
-					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented.");
+					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented. "
+					"Binary vector deserialization requires an encoded element count and element boundaries.");
 			}
 		};
 	}
