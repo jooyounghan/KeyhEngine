@@ -5,10 +5,19 @@
 namespace keyh
 {
 #pragma region serializeToBuffer
-#define DEFINE_SERIALIZE_TO_BUFFER_INT(Type)	\
+#define DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT(Type)	\
 	template<> void ReflectSerializer::serializeToBuffer<Type>(const Type& property, IBuffer* buffer) {	\
-		bool isNegative = property >= 0.f;	\
-		StrUtil::intToStr(isNegative, static_cast<uint64>(property), buffer);	\
+		const int64 signedValue = static_cast<int64>(property);	\
+		const bool isNegative = signedValue < 0;	\
+		const uint64 absValue = isNegative	\
+			? static_cast<uint64>(-(signedValue + 1)) + static_cast<uint64>(1)	\
+			: static_cast<uint64>(signedValue);	\
+		StrUtil::intToStr(isNegative, absValue, buffer);	\
+	}
+
+#define DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT(Type)	\
+	template<> void ReflectSerializer::serializeToBuffer<Type>(const Type& property, IBuffer* buffer) {	\
+		StrUtil::intToStr(false, static_cast<uint64>(property), buffer);	\
 	}
 
 #define DEFINE_SERIALIZE_TO_BUFFER_FLOAT(Type)	\
@@ -16,19 +25,20 @@ namespace keyh
 		StrUtil::floatToStr(static_cast<double>(property), buffer);	\
 	}
 
-	DEFINE_SERIALIZE_TO_BUFFER_INT(int8);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(int16);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(int32);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(int64);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(uint8);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(uint16);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(uint32);
-	DEFINE_SERIALIZE_TO_BUFFER_INT(uint64);
+	DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT(int8);
+	DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT(int16);
+	DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT(int32);
+	DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT(int64);
+	DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT(uint8);
+	DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT(uint16);
+	DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT(uint32);
+	DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT(uint64);
 
 	DEFINE_SERIALIZE_TO_BUFFER_FLOAT(float);
 	DEFINE_SERIALIZE_TO_BUFFER_FLOAT(double);
 
-#undef DEFINE_SERIALIZE_TO_BUFFER_INT
+#undef DEFINE_SERIALIZE_TO_BUFFER_SIGNED_INT
+#undef DEFINE_SERIALIZE_TO_BUFFER_UNSIGNED_INT
 #undef DEFINE_SERIALIZE_TO_BUFFER_FLOAT
 
 	template<>

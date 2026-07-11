@@ -1,4 +1,5 @@
 #pragma once
+#include "CommonBase.h"
 namespace keyh
 {
 	class IBuffer;
