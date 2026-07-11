@@ -5,6 +5,10 @@ namespace keyh
 {
 	IReflectProperty* ReflectMetaObject::findProperty(const FlyweightStringA& propertyName)
 	{
-		return nullptr;
+		HashMap<FlyweightStringA, IReflectProperty*>::FindResult findResult = _propertyMap.find(propertyName);
+		if (findResult.isFound() == false)
+			return nullptr;
+
+		return *findResult.value();
 	}
 }

@@ -22,6 +22,7 @@ namespace keyh
 
 	public:
 		inline bool							isValid() const { return _context != nullptr; }
+		inline size_t						getIndex() const { return _index; }
 		inline const JsonContext*			getContext(size_t index, const size_t* endIndex = nullptr) const { return index >= (endIndex ? *endIndex : _context->_tapeElementsView.size()) ? nullptr : _context; }
 		inline const JsonUtil::TapeElement&	getTapeElement() const { return _context->_tapeElementsView[_index]; }
 	};
