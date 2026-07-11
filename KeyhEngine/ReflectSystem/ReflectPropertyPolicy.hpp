@@ -112,14 +112,19 @@ namespace keyh
 			{
 				JsonValue jsonValue(json.getContext(json.getIndex()), json.getIndex());
 				JsonObject jsonObject = jsonValue.getObjectValue();
-				ReflectMetaObject& metaObject = const_cast<ReflectMetaObject&>(value.getMetaObject());
+				const Vector<Ptr<IReflectProperty>>& properties = value.getMetaObject().getReflectProperties();
 				for (JsonKey jsonKey = jsonObject.getFirstKey(); jsonKey.isValid(); jsonKey = jsonObject.getNextKey(jsonKey))
 				{
-					IReflectProperty* property = metaObject.findProperty(FlyweightStringA(jsonKey.getKeyName()));
-					if (property == nullptr)
-						continue;
+					const FlyweightStringA keyName(jsonKey.getKeyName());
+					for (size_t i = 0; i < properties.size(); ++i)
+					{
+						IReflectProperty* property = properties[i].get();
+						if (property == nullptr || property->getPropertyName() != keyName)
+							continue;
 
-					property->deserializeFromJson(jsonKey.getValue(), &value);
+						property->deserializeFromJson(jsonKey.getValue(), &value);
+						break;
+					}
 				}
 			}
 
@@ -138,9 +143,8 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
-				(void)data;
-				(void)size;
-				(void)value;
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<T>::deserializeFromBinary is not implemented for IReflectObject-derived types.");
 			}
 		};
 
@@ -202,9 +206,8 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
-				(void)data;
-				(void)size;
-				(void)value;
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented.");
 			}
 		};
 	}
