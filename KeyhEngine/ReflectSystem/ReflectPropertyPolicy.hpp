@@ -12,6 +12,9 @@ namespace keyh
 		using RemoveCvRef_t = RemoveConstant_t<RemoveReference_t<T>>;
 
 		template<typename T>
+		inline constexpr bool AlwaysFalse_v = false;
+
+		template<typename T>
 		struct IsPointerType
 		{
 			static constexpr bool value = false;
@@ -103,7 +106,7 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
 			{
-				static_assert(sizeof(ContainerType) == 0,
+				static_assert(AlwaysFalse_v<ContainerType>,
 					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented. "
 					"Binary vector deserialization requires an encoded element count and element boundaries.");
 			}
@@ -177,7 +180,7 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
 			{
-				static_assert(sizeof(ContainerType) == 0,
+				static_assert(AlwaysFalse_v<ContainerType>,
 					"ReflectPropertyPolicy<HashSet<T>>::deserializeFromBinary is not implemented. "
 					"Binary hash-set deserialization requires an encoded element count and element boundaries.");
 			}
@@ -286,7 +289,7 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
 			{
-				static_assert(sizeof(ContainerType) == 0,
+				static_assert(AlwaysFalse_v<ContainerType>,
 					"ReflectPropertyPolicy<HashMap<K, V>>::deserializeFromBinary is not implemented. "
 					"Binary hash-map deserialization requires an encoded element count and entry boundaries.");
 			}
@@ -308,28 +311,28 @@ namespace keyh
 
 			static void serializeToJson(IBuffer* buffer, const T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T>::serializeToJson is not implemented for this type. "
 					"Specialize ReflectPropertyPolicy<T> to add JSON serialization support.");
 			}
 
 			static void deserializeFromJson(const JsonElement& json, T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T>::deserializeFromJson is not implemented for this type. "
 					"Specialize ReflectPropertyPolicy<T> to add JSON deserialization support.");
 			}
 
 			static void serializeToBinary(IBuffer* buffer, const T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T>::serializeToBinary is not implemented for this type. "
 					"Specialize ReflectPropertyPolicy<T> to add binary serialization support.");
 			}
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T>::deserializeFromBinary is not implemented for this type. "
 					"Specialize ReflectPropertyPolicy<T> to add binary deserialization support.");
 			}
@@ -421,7 +424,7 @@ namespace keyh
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T>::deserializeFromBinary is not implemented for IReflectObject-derived types. "
 					"Binary object deserialization requires a structured format with explicit property boundaries.");
 			}
@@ -492,7 +495,7 @@ namespace keyh
 		{
 			static bool isEqual(const T& a, const T& b)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T*> is not implemented. "
 					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 				return false;
@@ -500,28 +503,28 @@ namespace keyh
 
 			static void serializeToJson(IBuffer* buffer, const T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T*>::serializeToJson is not implemented. "
 					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
 
 			static void deserializeFromJson(const JsonElement& json, T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T*>::deserializeFromJson is not implemented. "
 					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
 
 			static void serializeToBinary(IBuffer* buffer, const T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T*>::serializeToBinary is not implemented. "
 					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
-				static_assert(sizeof(T) == 0,
+				static_assert(AlwaysFalse_v<T>,
 					"ReflectPropertyPolicy<T*>::deserializeFromBinary is not implemented. "
 					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
