@@ -53,6 +53,12 @@ namespace keyh
 	}
 
 	HASHMAP_TEMPLATE_TYPE
+	HASHMAP_CLASS::FindResult HASHMAP_CLASS::find(const Key& key, size_t* hashCache) const
+	{
+		return const_cast<HASHMAP_CLASS*>(this)->find(key, hashCache);
+	}
+
+	HASHMAP_TEMPLATE_TYPE
 	bool HASHMAP_CLASS::remove(const Key& key, size_t* hashCache)
 	{
 		return removeImpl(key, hashCache);

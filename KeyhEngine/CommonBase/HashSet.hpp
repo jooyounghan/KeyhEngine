@@ -53,9 +53,21 @@ namespace keyh
 	}
 
 	HASHSET_TEMPLATE_TYPE
+	HASHSET_CLASS::FindResult HASHSET_CLASS::find(const Key& key, size_t* hashCache) const
+	{
+		return const_cast<HASHSET_CLASS*>(this)->find(key, hashCache);
+	}
+
+	HASHSET_TEMPLATE_TYPE
 	bool HASHSET_CLASS::contains(const Key& key, size_t* hashCache)
 	{
 		return findImpl(key, hashCache).isFound();
+	}
+
+	HASHSET_TEMPLATE_TYPE
+	bool HASHSET_CLASS::contains(const Key& key, size_t* hashCache) const
+	{
+		return const_cast<HASHSET_CLASS*>(this)->contains(key, hashCache);
 	}
 
 	HASHSET_TEMPLATE_TYPE
@@ -67,7 +79,7 @@ namespace keyh
 	HASHSET_TEMPLATE_TYPE
 	HASHSET_CLASS::InsertResult HASHSET_CLASS::makeInsertResult(Bucket* bucket, HashUtil::InsertStatus status)
 	{
-		return InsertResult(bucket->key(), status);
+		return InsertResult(status);
 	}
 
 	HASHSET_TEMPLATE_TYPE

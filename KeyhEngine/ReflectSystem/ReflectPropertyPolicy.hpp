@@ -1,27 +1,305 @@
 #include "IReflectObject.h"
 #include "JsonElement.h"
+#include "Vector.h"
+#include "HashSet.h"
+#include "HashMap.h"
 
 namespace keyh
 {
 	namespace reflect_policy_detail
 	{
 		template<typename T>
-		struct IsVectorType
+		using RemoveCvRef_t = RemoveConstant_t<RemoveReference_t<T>>;
+
+		template<typename T>
+		struct IsPointerType
 		{
 			static constexpr bool value = false;
 		};
 
-		template<typename ElementType>
-		struct IsVectorType<Vector<ElementType>>
+		template<typename T>
+		struct IsPointerType<T*>
 		{
 			static constexpr bool value = true;
 		};
 
-		template<typename T, bool IsReflectObject = IsDerivedFrom_v<T, IReflectObject>, bool IsVector = IsVectorType<T>::value>
-		struct ReflectPropertyCategoryPolicy;
+		template<typename ContainerType, typename Func>
+		void forEachOccupiedHashBucket(const ContainerType& container, Func&& func)
+		{
+			const typename ContainerType::Bucket* buckets = container.buckets();
+			for (size_t i = 0; i < container.bucketCount(); ++i)
+			{
+				const typename ContainerType::Bucket& bucket = buckets[i];
+				if (bucket.isEmpty())
+					continue;
+
+				func(bucket);
+			}
+		}
 
 		template<typename T>
-		struct ReflectPropertyCategoryPolicy<T, false, false>
+		struct ReflectContainerAdapter
+		{
+			static constexpr bool is_registered = false;
+		};
+
+		template<typename ElementType>
+		struct ReflectContainerAdapter<Vector<ElementType>>
+		{
+			using ContainerType = Vector<ElementType>;
+			using ElementValueType = ElementType;
+			static constexpr bool is_registered = true;
+
+			static bool isEqual(const ContainerType& a, const ContainerType& b)
+			{
+				if (a.size() != b.size())
+					return false;
+
+				for (size_t i = 0; i < a.size(); ++i)
+				{
+					if (ReflectPropertyPolicy<ElementValueType>::isEqual(a[i], b[i]) == false)
+						return false;
+				}
+				return true;
+			}
+
+			static void serializeToJson(IBuffer* buffer, const ContainerType& value)
+			{
+				constexpr char kArrayBegin = '[';
+				constexpr char kArrayEnd = ']';
+				constexpr char kDelimiter = ',';
+
+				buffer->writeBytes(&kArrayBegin, 1);
+				for (size_t i = 0; i < value.size(); ++i)
+				{
+					if (i > 0)
+						buffer->writeBytes(&kDelimiter, 1);
+
+					ReflectPropertyPolicy<ElementValueType>::serializeToJson(buffer, value[i]);
+				}
+				buffer->writeBytes(&kArrayEnd, 1);
+			}
+
+			static void deserializeFromJson(const JsonElement& json, ContainerType& value)
+			{
+				value.clear();
+
+				JsonValue jsonValue(json.getContext(json.getIndex()), json.getIndex());
+				JsonArray jsonArray = jsonValue.getArrayValue();
+				for (JsonValue jsonArrayValue = jsonArray.getFirstValue(); jsonArrayValue.isValid(); jsonArrayValue = jsonArray.getNextValue(jsonArrayValue))
+				{
+					ElementValueType& newValue = value.emplace_back();
+					ReflectPropertyPolicy<ElementValueType>::deserializeFromJson(jsonArrayValue, newValue);
+				}
+			}
+
+			static void serializeToBinary(IBuffer* buffer, const ContainerType& value)
+			{
+				for (size_t i = 0; i < value.size(); ++i)
+				{
+					ReflectPropertyPolicy<ElementValueType>::serializeToBinary(buffer, value[i]);
+				}
+			}
+
+			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
+			{
+				static_assert(sizeof(ContainerType) == 0,
+					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented. "
+					"Binary vector deserialization requires an encoded element count and element boundaries.");
+			}
+		};
+
+		template<typename KeyType, typename Hasher>
+		struct ReflectContainerAdapter<HashSet<KeyType, Hasher>>
+		{
+			using ContainerType = HashSet<KeyType, Hasher>;
+			using ElementValueType = KeyType;
+			static constexpr bool is_registered = true;
+
+			static bool isEqual(const ContainerType& a, const ContainerType& b)
+			{
+				if (a.size() != b.size())
+					return false;
+
+				bool isEqual = true;
+				forEachOccupiedHashBucket(a, [&](const typename ContainerType::Bucket& bucket)
+				{
+					if (b.contains(bucket.key()) == false)
+					{
+						isEqual = false;
+					}
+				});
+				return isEqual;
+			}
+
+			static void serializeToJson(IBuffer* buffer, const ContainerType& value)
+			{
+				constexpr char kArrayBegin = '[';
+				constexpr char kArrayEnd = ']';
+				constexpr char kDelimiter = ',';
+
+				buffer->writeBytes(&kArrayBegin, 1);
+
+				bool isFirst = true;
+				forEachOccupiedHashBucket(value, [&](const typename ContainerType::Bucket& bucket)
+				{
+					if (isFirst == false)
+						buffer->writeBytes(&kDelimiter, 1);
+					isFirst = false;
+
+					ReflectPropertyPolicy<ElementValueType>::serializeToJson(buffer, bucket.key());
+				});
+
+				buffer->writeBytes(&kArrayEnd, 1);
+			}
+
+			static void deserializeFromJson(const JsonElement& json, ContainerType& value)
+			{
+				value.clear();
+
+				JsonValue jsonValue(json.getContext(json.getIndex()), json.getIndex());
+				JsonArray jsonArray = jsonValue.getArrayValue();
+				for (JsonValue jsonArrayValue = jsonArray.getFirstValue(); jsonArrayValue.isValid(); jsonArrayValue = jsonArray.getNextValue(jsonArrayValue))
+				{
+					ElementValueType newValue{};
+					ReflectPropertyPolicy<ElementValueType>::deserializeFromJson(jsonArrayValue, newValue);
+					value.insert(keyh::move(newValue));
+				}
+			}
+
+			static void serializeToBinary(IBuffer* buffer, const ContainerType& value)
+			{
+				forEachOccupiedHashBucket(value, [&](const typename ContainerType::Bucket& bucket)
+				{
+					ReflectPropertyPolicy<ElementValueType>::serializeToBinary(buffer, bucket.key());
+				});
+			}
+
+			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
+			{
+				static_assert(sizeof(ContainerType) == 0,
+					"ReflectPropertyPolicy<HashSet<T>>::deserializeFromBinary is not implemented. "
+					"Binary hash-set deserialization requires an encoded element count and element boundaries.");
+			}
+		};
+
+		template<typename KeyType, typename ValueType, typename Hasher>
+		struct ReflectContainerAdapter<HashMap<KeyType, ValueType, Hasher>>
+		{
+			using ContainerType = HashMap<KeyType, ValueType, Hasher>;
+			using KeyValueType = KeyType;
+			using MappedValueType = ValueType;
+			static constexpr bool is_registered = true;
+
+			static bool isEqual(const ContainerType& a, const ContainerType& b)
+			{
+				if (a.size() != b.size())
+					return false;
+
+				bool isEqual = true;
+				forEachOccupiedHashBucket(a, [&](const typename ContainerType::Bucket& bucket)
+				{
+					typename ContainerType::FindResult findResult = b.find(bucket.key());
+					if (findResult.isFound() == false || ReflectPropertyPolicy<MappedValueType>::isEqual(bucket.value(), *findResult.value()) == false)
+					{
+						isEqual = false;
+					}
+				});
+				return isEqual;
+			}
+
+			static void serializeToJson(IBuffer* buffer, const ContainerType& value)
+			{
+				constexpr char kArrayBegin = '[';
+				constexpr char kArrayEnd = ']';
+				constexpr char kObjectBegin = '{';
+				constexpr char kObjectEnd = '}';
+				constexpr char kDelimiter = ',';
+				constexpr char kValueBegin = ':';
+				constexpr char kQuote = '"';
+				constexpr char kKeyToken[] = "key";
+				constexpr char kValueToken[] = "value";
+
+				buffer->writeBytes(&kArrayBegin, 1);
+
+				bool isFirst = true;
+				forEachOccupiedHashBucket(value, [&](const typename ContainerType::Bucket& bucket)
+				{
+					if (isFirst == false)
+						buffer->writeBytes(&kDelimiter, 1);
+					isFirst = false;
+
+					buffer->writeBytes(&kObjectBegin, 1);
+					buffer->writeBytes(&kQuote, 1);
+					buffer->writeBytes(kKeyToken, sizeof(kKeyToken) - 1);
+					buffer->writeBytes(&kQuote, 1);
+					buffer->writeBytes(&kValueBegin, 1);
+					ReflectPropertyPolicy<KeyValueType>::serializeToJson(buffer, bucket.key());
+					buffer->writeBytes(&kDelimiter, 1);
+					buffer->writeBytes(&kQuote, 1);
+					buffer->writeBytes(kValueToken, sizeof(kValueToken) - 1);
+					buffer->writeBytes(&kQuote, 1);
+					buffer->writeBytes(&kValueBegin, 1);
+					ReflectPropertyPolicy<MappedValueType>::serializeToJson(buffer, bucket.value());
+					buffer->writeBytes(&kObjectEnd, 1);
+				});
+
+				buffer->writeBytes(&kArrayEnd, 1);
+			}
+
+			static void deserializeFromJson(const JsonElement& json, ContainerType& value)
+			{
+				value.clear();
+
+				JsonValue jsonValue(json.getContext(json.getIndex()), json.getIndex());
+				JsonArray jsonArray = jsonValue.getArrayValue();
+				for (JsonValue jsonArrayValue = jsonArray.getFirstValue(); jsonArrayValue.isValid(); jsonArrayValue = jsonArray.getNextValue(jsonArrayValue))
+				{
+					KeyValueType newKey{};
+					MappedValueType newValue{};
+					JsonObject entryObject = jsonArrayValue.getObjectValue();
+					for (JsonKey jsonKey = entryObject.getFirstKey(); jsonKey.isValid(); jsonKey = entryObject.getNextKey(jsonKey))
+					{
+						const StringViewA keyName = jsonKey.getKeyName();
+						if (keyName == StringViewA("key"))
+						{
+							ReflectPropertyPolicy<KeyValueType>::deserializeFromJson(jsonKey.getValue(), newKey);
+						}
+						else if (keyName == StringViewA("value"))
+						{
+							ReflectPropertyPolicy<MappedValueType>::deserializeFromJson(jsonKey.getValue(), newValue);
+						}
+					}
+
+					value.insert(keyh::move(newKey), keyh::move(newValue), true);
+				}
+			}
+
+			static void serializeToBinary(IBuffer* buffer, const ContainerType& value)
+			{
+				forEachOccupiedHashBucket(value, [&](const typename ContainerType::Bucket& bucket)
+				{
+					ReflectPropertyPolicy<KeyValueType>::serializeToBinary(buffer, bucket.key());
+					ReflectPropertyPolicy<MappedValueType>::serializeToBinary(buffer, bucket.value());
+				});
+			}
+
+			static void deserializeFromBinary(const void* data, size_t size, ContainerType& value)
+			{
+				static_assert(sizeof(ContainerType) == 0,
+					"ReflectPropertyPolicy<HashMap<K, V>>::deserializeFromBinary is not implemented. "
+					"Binary hash-map deserialization requires an encoded element count and entry boundaries.");
+			}
+		};
+
+		template<typename T, bool IsReflectObject = IsDerivedFrom_v<T, IReflectObject>, bool IsContainer = ReflectContainerAdapter<T>::is_registered>
+		struct ReflectPropertyCorePolicy;
+
+		template<typename T, bool IsPointer = IsPointerType<RemoveCvRef_t<T>>::value>
+		struct ReflectPropertyModifierPolicy;
+
+		template<typename T>
+		struct ReflectPropertyCorePolicy<T, false, false>
 		{
 			static bool isEqual(const T& a, const T& b)
 			{
@@ -58,7 +336,7 @@ namespace keyh
 		};
 
 		template<typename T>
-		struct ReflectPropertyCategoryPolicy<T, true, false>
+		struct ReflectPropertyCorePolicy<T, true, false>
 		{
 			static bool isEqual(const T& a, const T& b)
 			{
@@ -149,67 +427,103 @@ namespace keyh
 			}
 		};
 
-		template<typename ElementType>
-		struct ReflectPropertyCategoryPolicy<Vector<ElementType>, false, true>
+		template<typename T>
+		struct ReflectPropertyCorePolicy<T, false, true>
 		{
-			using T = Vector<ElementType>;
-
 			static bool isEqual(const T& a, const T& b)
 			{
-				if (a.size() != b.size())
-					return false;
-
-				for (size_t i = 0; i < a.size(); ++i)
-				{
-					if (ReflectPropertyPolicy<ElementType>::isEqual(a[i], b[i]) == false)
-						return false;
-				}
-				return true;
+				return ReflectContainerAdapter<T>::isEqual(a, b);
 			}
 
 			static void serializeToJson(IBuffer* buffer, const T& value)
 			{
-				constexpr char kArrayBegin = '[';
-				constexpr char kArrayEnd = ']';
-				constexpr char kDelimiter = ',';
-
-				buffer->writeBytes(&kArrayBegin, 1);
-				for (size_t i = 0; i < value.size(); ++i)
-				{
-					if (i > 0)
-						buffer->writeBytes(&kDelimiter, 1);
-
-					ReflectPropertyPolicy<ElementType>::serializeToJson(buffer, value[i]);
-				}
-				buffer->writeBytes(&kArrayEnd, 1);
+				ReflectContainerAdapter<T>::serializeToJson(buffer, value);
 			}
 
 			static void deserializeFromJson(const JsonElement& json, T& value)
 			{
-				value.clear();
-
-				JsonValue jsonValue(json.getContext(json.getIndex()), json.getIndex());
-				JsonArray jsonArray = jsonValue.getArrayValue();
-				for (JsonValue jsonArrayValue = jsonArray.getFirstValue(); jsonArrayValue.isValid(); jsonArrayValue = jsonArray.getNextValue(jsonArrayValue))
-				{
-					ElementType& newValue = value.emplace_back();
-					ReflectPropertyPolicy<ElementType>::deserializeFromJson(jsonArrayValue, newValue);
-				}
+				ReflectContainerAdapter<T>::deserializeFromJson(json, value);
 			}
 
 			static void serializeToBinary(IBuffer* buffer, const T& value)
 			{
-				for (size_t i = 0; i < value.size(); ++i)
-				{
-					ReflectPropertyPolicy<ElementType>::serializeToBinary(buffer, value[i]);
-				}
+				ReflectContainerAdapter<T>::serializeToBinary(buffer, value);
+			}
+
+			static void deserializeFromBinary(const void* data, size_t size, T& value)
+			{
+				ReflectContainerAdapter<T>::deserializeFromBinary(data, size, value);
+			}
+		};
+
+		template<typename T>
+		struct ReflectPropertyModifierPolicy<T, false>
+		{
+			using CoreType = RemoveCvRef_t<T>;
+
+			static bool isEqual(const T& a, const T& b)
+			{
+				return ReflectPropertyCorePolicy<CoreType>::isEqual(a, b);
+			}
+
+			static void serializeToJson(IBuffer* buffer, const T& value)
+			{
+				ReflectPropertyCorePolicy<CoreType>::serializeToJson(buffer, value);
+			}
+
+			static void deserializeFromJson(const JsonElement& json, T& value)
+			{
+				ReflectPropertyCorePolicy<CoreType>::deserializeFromJson(json, value);
+			}
+
+			static void serializeToBinary(IBuffer* buffer, const T& value)
+			{
+				ReflectPropertyCorePolicy<CoreType>::serializeToBinary(buffer, value);
+			}
+
+			static void deserializeFromBinary(const void* data, size_t size, T& value)
+			{
+				ReflectPropertyCorePolicy<CoreType>::deserializeFromBinary(data, size, value);
+			}
+		};
+
+		template<typename T>
+		struct ReflectPropertyModifierPolicy<T, true>
+		{
+			static bool isEqual(const T& a, const T& b)
+			{
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<T*> is not implemented. "
+					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
+				return false;
+			}
+
+			static void serializeToJson(IBuffer* buffer, const T& value)
+			{
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<T*>::serializeToJson is not implemented. "
+					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
+			}
+
+			static void deserializeFromJson(const JsonElement& json, T& value)
+			{
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<T*>::deserializeFromJson is not implemented. "
+					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
+			}
+
+			static void serializeToBinary(IBuffer* buffer, const T& value)
+			{
+				static_assert(sizeof(T) == 0,
+					"ReflectPropertyPolicy<T*>::serializeToBinary is not implemented. "
+					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
 
 			static void deserializeFromBinary(const void* data, size_t size, T& value)
 			{
 				static_assert(sizeof(T) == 0,
-					"ReflectPropertyPolicy<Vector<T>>::deserializeFromBinary is not implemented. "
-					"Binary vector deserialization requires an encoded element count and element boundaries.");
+					"ReflectPropertyPolicy<T*>::deserializeFromBinary is not implemented. "
+					"Add pointer-specific behavior in ReflectPropertyModifierPolicy to support reflected pointer properties.");
 			}
 		};
 	}
@@ -217,31 +531,31 @@ namespace keyh
 	template<typename T>
 	bool ReflectPropertyPolicy<T>::isEqual(const T& a, const T& b)
 	{
-		return reflect_policy_detail::ReflectPropertyCategoryPolicy<T>::isEqual(a, b);
+		return reflect_policy_detail::ReflectPropertyModifierPolicy<T>::isEqual(a, b);
 	}
 
 	template<typename T>
 	void ReflectPropertyPolicy<T>::serializeToJson(IBuffer* buffer, const T& value)
 	{
-		reflect_policy_detail::ReflectPropertyCategoryPolicy<T>::serializeToJson(buffer, value);
+		reflect_policy_detail::ReflectPropertyModifierPolicy<T>::serializeToJson(buffer, value);
 	}
 
 	template<typename T>
 	void ReflectPropertyPolicy<T>::deserializeFromJson(const JsonElement& json, T& value)
 	{
-		reflect_policy_detail::ReflectPropertyCategoryPolicy<T>::deserializeFromJson(json, value);
+		reflect_policy_detail::ReflectPropertyModifierPolicy<T>::deserializeFromJson(json, value);
 	}
 
 	template<typename T>
 	void ReflectPropertyPolicy<T>::serializeToBinary(IBuffer* buffer, const T& value)
 	{
-		reflect_policy_detail::ReflectPropertyCategoryPolicy<T>::serializeToBinary(buffer, value);
+		reflect_policy_detail::ReflectPropertyModifierPolicy<T>::serializeToBinary(buffer, value);
 	}
 
 	template<typename T>
 	void ReflectPropertyPolicy<T>::deserializeFromBinary(const void* data, size_t size, T& value)
 	{
-		reflect_policy_detail::ReflectPropertyCategoryPolicy<T>::deserializeFromBinary(data, size, value);
+		reflect_policy_detail::ReflectPropertyModifierPolicy<T>::deserializeFromBinary(data, size, value);
 	}
 
 // Declares explicit specializations for a built-in type.

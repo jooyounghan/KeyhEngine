@@ -7,6 +7,7 @@
 #include "FlyweightStringTest.h"
 #include "BufferTest.h"
 #include "JsonTest.h"
+#include "ReflectPropertyPolicyTest.h"
 int g_pass = 0;
 int g_fail = 0;
 
@@ -41,6 +42,11 @@ int main()
 
     //test_StaticBuffer_basic();
     //test_DynamicBuffer_allocate_and_grow();
+    test_ReflectPropertyPolicy_normalizes_const_reference();
+    test_ReflectPropertyPolicy_vector_equality();
+    test_ReflectPropertyPolicy_hash_set_equality();
+    test_ReflectPropertyPolicy_hash_map_equality();
+    test_ReflectPropertyPolicy_vector_json_serialization();
 
     test_Json_parse_test_file();
     test_Json_traverse_root_object();

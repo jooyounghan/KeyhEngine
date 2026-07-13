@@ -163,6 +163,7 @@
     <ClCompile Include="ConcurrencyTest.cpp" />
     <ClCompile Include="JsonTest.cpp" />
     <ClCompile Include="RefPtrTest.cpp" />
+    <ClCompile Include="ReflectPropertyPolicyTest.cpp" />
     <ClCompile Include="StaticStringTest.cpp" />
     <ClCompile Include="test.cpp" />
     <ClCompile Include="WeakPtrTest.cpp" />
@@ -173,6 +174,7 @@
     <ClInclude Include="FlyweightStringTest.h" />
     <ClInclude Include="JsonTest.h" />
     <ClInclude Include="RefPtrTest.h" />
+    <ClInclude Include="ReflectPropertyPolicyTest.h" />
     <ClInclude Include="StaticStringTest.h" />
     <ClInclude Include="test.h" />
     <ClInclude Include="TestCommon.h" />

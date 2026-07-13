@@ -40,10 +40,16 @@ namespace keyh
 		Hasher	_hasher;
 
 	public:
+		inline const Bucket* buckets() const { return _buckets; }
+		inline size_t bucketCount() const { return _capacity; }
+		inline size_t size() const { return _size; }
+
+	public:
 		// hashCache is optional and, when non-null, must point to a valid precomputed hash value for key.
 		InsertResult	insert(const Key& key, const Value& value, bool replace = false, size_t* hashCache = nullptr);
 		InsertResult	insert(Key&& key, Value&& value, bool replace = false, size_t* hashCache = nullptr);
 		FindResult		find(const Key& key, size_t* hashCache = nullptr);
+		FindResult		find(const Key& key, size_t* hashCache = nullptr) const;
 		bool			remove(const Key& key, size_t* hashCache = nullptr);
 
 	private:

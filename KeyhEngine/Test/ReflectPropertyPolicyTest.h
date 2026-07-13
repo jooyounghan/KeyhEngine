@@ -1,0 +1,7 @@
+#pragma once
+
+void test_ReflectPropertyPolicy_normalizes_const_reference();
+void test_ReflectPropertyPolicy_vector_equality();
+void test_ReflectPropertyPolicy_hash_set_equality();
+void test_ReflectPropertyPolicy_hash_map_equality();
+void test_ReflectPropertyPolicy_vector_json_serialization();
