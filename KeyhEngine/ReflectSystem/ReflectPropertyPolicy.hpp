@@ -124,15 +124,17 @@ namespace keyh
 				if (a.size() != b.size())
 					return false;
 
-				bool isEqual = true;
-				forEachOccupiedHashBucket(a, [&](const typename ContainerType::Bucket& bucket)
+				const typename ContainerType::Bucket* buckets = a.buckets();
+				for (size_t i = 0; i < a.bucketCount(); ++i)
 				{
+					const typename ContainerType::Bucket& bucket = buckets[i];
+					if (bucket.isEmpty())
+						continue;
+
 					if (b.contains(bucket.key()) == false)
-					{
-						isEqual = false;
-					}
-				});
-				return isEqual;
+						return false;
+				}
+				return true;
 			}
 
 			static void serializeToJson(IBuffer* buffer, const ContainerType& value)
@@ -199,16 +201,18 @@ namespace keyh
 				if (a.size() != b.size())
 					return false;
 
-				bool isEqual = true;
-				forEachOccupiedHashBucket(a, [&](const typename ContainerType::Bucket& bucket)
+				const typename ContainerType::Bucket* buckets = a.buckets();
+				for (size_t i = 0; i < a.bucketCount(); ++i)
 				{
+					const typename ContainerType::Bucket& bucket = buckets[i];
+					if (bucket.isEmpty())
+						continue;
+
 					typename ContainerType::FindResult findResult = b.find(bucket.key());
 					if (findResult.isFound() == false || ReflectPropertyPolicy<MappedValueType>::isEqual(bucket.value(), *findResult.value()) == false)
-					{
-						isEqual = false;
-					}
-				});
-				return isEqual;
+						return false;
+				}
+				return true;
 			}
 
 			static void serializeToJson(IBuffer* buffer, const ContainerType& value)

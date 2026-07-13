@@ -79,7 +79,7 @@ namespace keyh
 	HASHSET_TEMPLATE_TYPE
 	HASHSET_CLASS::InsertResult HASHSET_CLASS::makeInsertResult(Bucket* bucket, HashUtil::InsertStatus status)
 	{
-		return InsertResult(status);
+		return HashInsertResult<void>(status);
 	}
 
 	HASHSET_TEMPLATE_TYPE
