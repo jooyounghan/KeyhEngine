@@ -10,4 +10,9 @@ namespace keyh
 
 		return findResult.isFound() ? *findResult.value() : nullptr;
 	}
+
+	const IReflectProperty* ReflectMetaObject::findProperty(const StringViewA& propertyName) const
+	{
+		return findProperty(FlyweightStringA(propertyName));
+	}
 }

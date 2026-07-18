@@ -17,6 +17,7 @@ namespace keyh
 
 	public:
 		const IReflectProperty* findProperty(const FlyweightStringA& propertyName) const;
+		const IReflectProperty* findProperty(const StringViewA& propertyName) const;
 		inline const OwnerVector<IReflectProperty>& getReflectProperties() const { return _properties; }
 
 	public:
