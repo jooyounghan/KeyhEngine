@@ -41,4 +41,3 @@ namespace keyh
 	};
 #pragma endregion
 }
-#include "ReflectPropertyPolicy.hpp"

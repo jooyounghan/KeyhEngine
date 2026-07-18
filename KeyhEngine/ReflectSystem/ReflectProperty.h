@@ -35,5 +35,3 @@ namespace keyh
 		virtual void deserializeFromBinary(const void* data, size_t size, IReflectObject* object) const override;
 	};
 }
-#include "ReflectProperty.hpp"
-
