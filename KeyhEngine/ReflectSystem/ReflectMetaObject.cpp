@@ -5,14 +5,14 @@ namespace keyh
 {
 	const IReflectProperty* ReflectMetaObject::findProperty(const FlyweightStringA& propertyName) const
 	{
-		using FindResult = HashMap<FlyweightStringA, IReflectProperty*>::ConstFindResult;
-		FindResult findResult = _propertyMap.find(propertyName);
-
-		return findResult.isFound() ? *findResult.value() : nullptr;
+		return findProperty(propertyName.getStringView());
 	}
 
 	const IReflectProperty* ReflectMetaObject::findProperty(const StringViewA& propertyName) const
 	{
-		return findProperty(FlyweightStringA(propertyName));
+		using FindResult = HashMap<StringViewA, IReflectProperty*>::ConstFindResult;
+		FindResult findResult = _propertyViewMap.find(propertyName);
+
+		return findResult.isFound() ? *findResult.value() : nullptr;
 	}
 }

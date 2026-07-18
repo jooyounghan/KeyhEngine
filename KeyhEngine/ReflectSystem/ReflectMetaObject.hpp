@@ -10,6 +10,6 @@
 	)
 	{
 		IReflectProperty* property = _properties.emplace_back<ReflectProperty<ObjectType, PropertyType>>(propertyName, groupName, defaultValue, refGetter, constGetter);
-		_propertyMap.insert(propertyName, property);
+		_propertyViewMap.insert(propertyName.getStringView(), property);
 	}
 }
