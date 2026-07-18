@@ -1,3 +1,6 @@
+#include "IReflectObject.h"
+#include "ReflectMetaObject.h"
+#include "IReflectProperty.h"
 ﻿namespace keyh
 {
     template<typename T, bool IsReflectObject>

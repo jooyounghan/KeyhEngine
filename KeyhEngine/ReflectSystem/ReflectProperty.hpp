@@ -1,3 +1,4 @@
+#include "ReflectPropertyPolicy.h"
 ﻿namespace keyh
 {
 	template<typename ObjectType, typename ValueType>
