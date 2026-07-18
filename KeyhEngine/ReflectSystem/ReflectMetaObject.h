@@ -12,8 +12,8 @@ namespace keyh
 		ReflectMetaObject() = default;
 		
 	protected:
-		OwnerVector<IReflectProperty>				_properties;
-		HashMap<StringViewA, IReflectProperty*>		_propertyViewMap;
+		OwnerVector<IReflectProperty>					_properties;
+		HashMap<FlyweightStringA, IReflectProperty*>	_propertyMap;
 
 	public:
 		const IReflectProperty* findProperty(const FlyweightStringA& propertyName) const;
