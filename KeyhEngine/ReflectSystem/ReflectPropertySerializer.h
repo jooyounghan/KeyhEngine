@@ -1,6 +1,8 @@
 #pragma once
 #include "JsonElement.h"
 #include "ReflectionUtil.h"
+#include "IReflectObject.h"
+#include "IReflectProperty.h"
 
 namespace keyh
 {
@@ -8,6 +10,16 @@ namespace keyh
 
 	template<typename T>
 	struct ReflectPropertyPolicy;
+
+	// Bridges to ReflectMetaObject without requiring its full definition here.
+	// Including "ReflectMetaObject.h" directly would create a circular include:
+	// ReflectMetaObject.h -> ReflectProperty.h -> ReflectPropertyPolicy.h -> ReflectPropertySerializer.h -> ReflectMetaObject.h
+	// The implementation (in ReflectPropertySerializer.cpp) includes "ReflectMetaObject.h" instead.
+	struct ReflectMetaObjectBridge
+	{
+		static const OwnerVector<IReflectProperty>& getReflectProperties(const IReflectObject* object);
+		static const IReflectProperty* findProperty(const IReflectObject* object, const FlyweightStringA& propertyName);
+	};
 
 	template<typename T, bool IsReflectObject = IsReflectObject_v<T>>
 	struct ReflectPropertySerializer

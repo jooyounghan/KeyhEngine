@@ -68,8 +68,7 @@ namespace keyh
 
         buffer->writeBytes(&ReflectionUtil::kObjectBegin, 1);
 
-		const ReflectMetaObject& metaObject = reflectObject->getMetaObject();
-        const OwnerVector<IReflectProperty>& properties = metaObject.getReflectProperties();
+        const OwnerVector<IReflectProperty>& properties = ReflectMetaObjectBridge::getReflectProperties(reflectObject);
 
         bool isFirst = true;
 		for (const IReflectProperty* property : properties)
@@ -96,7 +95,7 @@ namespace keyh
     template<typename T>
     void ReflectPropertySerializer<T, true>::deserializeFromJson(const JsonValue& json, T& value)
     {
-		const ReflectMetaObject& metaObject = value.getMetaObject();
+		IReflectObject* reflectObject = static_cast<IReflectObject*>(&value);
         JsonObject jsonObject = json.getObjectValue();
 
         if (jsonObject.isValid() == false)
@@ -109,11 +108,11 @@ namespace keyh
         {
             const StringViewA keyName = jsonKey.getKeyName();
 
-			const IReflectProperty* property = metaObject.findProperty(keyName);
+			const IReflectProperty* property = ReflectMetaObjectBridge::findProperty(reflectObject, keyName);
 			if (property == nullptr)
 				continue;
 
-			property->deserializeFromJson(jsonKey.getValue(), &value);
+			property->deserializeFromJson(jsonKey.getValue(), reflectObject);
         }
     }
 

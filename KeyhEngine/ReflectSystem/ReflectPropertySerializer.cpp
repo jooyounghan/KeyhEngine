@@ -1,8 +1,19 @@
 #include "ReflectSystemPch.h"
 #include "ReflectPropertySerializer.h"
+#include "ReflectMetaObject.h"
 
 namespace keyh
 {
+    const OwnerVector<IReflectProperty>& ReflectMetaObjectBridge::getReflectProperties(const IReflectObject* object)
+    {
+        return object->getMetaObject().getReflectProperties();
+    }
+
+    const IReflectProperty* ReflectMetaObjectBridge::findProperty(const IReflectObject* object, const FlyweightStringA& propertyName)
+    {
+        return object->getMetaObject().findProperty(propertyName);
+    }
+
 #define DEFINE_IS_EQUAL(Type)                                                                                       \
     template<> bool ReflectPropertySerializer<Type>::isEqual(const Type& a, const Type& b) { return a == b; }
     DEFINE_IS_EQUAL(int8)
