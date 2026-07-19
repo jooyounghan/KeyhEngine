@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "ReflectionUtil.h"
 #include "IReflectProperty.h"
+#include "ReflectProperty.h"
 
 namespace keyh
 {
@@ -31,3 +32,4 @@ namespace keyh
 		);
 	};
 }
+#include "ReflectMetaObject.hpp"

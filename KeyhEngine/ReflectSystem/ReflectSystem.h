@@ -18,13 +18,4 @@
 #include "IReflectObject.h"
 #include "ReflectMetaObject.h"
 #include "ReflectObject.h"
-#include "ReflectProperty.h"
-#include "ReflectPropertyPolicy.h"
 #include "ReflectSerializer.h"
-
-// Template implementations — included after all declarations to break the circular
-// include chain. Order matters: each .hpp only requires the declarations above it.
-#include "ReflectSerializer.hpp"       // needs: IReflectObject, ReflectMetaObject, IReflectProperty
-#include "ReflectPropertyPolicy.hpp"   // needs: ReflectSerializer<T> defined
-#include "ReflectProperty.hpp"         // needs: ReflectPropertyPolicy<T> defined
-#include "ReflectMetaObject.hpp"       // needs: ReflectProperty<T> defined

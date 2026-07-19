@@ -1,6 +1,9 @@
 ﻿#pragma once
 #include "ReflectionUtil.h"
 #include "JsonElement.h"
+#include "IReflectObject.h"
+#include "ReflectMetaObject.h"
+#include "IReflectProperty.h"
 
 namespace keyh
 {
@@ -27,3 +30,4 @@ namespace keyh
 		static void deserializeFromBinary(const void* data, size_t size, T& value);
 	};
 }
+#include "ReflectSerializer.hpp"

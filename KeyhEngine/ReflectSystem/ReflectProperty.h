@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "IReflectProperty.h"
+#include "ReflectPropertyPolicy.h"
 
 namespace keyh
 {
@@ -35,3 +36,4 @@ namespace keyh
 		virtual void deserializeFromBinary(const void* data, size_t size, IReflectObject* object) const override;
 	};
 }
+#include "ReflectProperty.hpp"

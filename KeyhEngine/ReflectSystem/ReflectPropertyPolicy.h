@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "JsonElement.h"
+#include "ReflectSerializer.h"
 
 namespace keyh
 {
@@ -41,3 +42,4 @@ namespace keyh
 	};
 #pragma endregion
 }
+#include "ReflectPropertyPolicy.hpp"
