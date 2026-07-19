@@ -1,11 +1,11 @@
 #pragma once
-#include "JsonElement.h"
 #include "IReflectObject.h"
 #include "ReflectionUtil.h"
 
 namespace keyh
 {
 	class IBuffer;
+	class JsonValue;
 
 	template<typename T>
 	struct ReflectPropertyPolicy;

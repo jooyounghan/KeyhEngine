@@ -1,5 +1,6 @@
 #include "ReflectSystemPch.h"
 #include "ReflectPropertySerializer.h"
+#include "JsonElement.h"
 #include "ReflectMetaObject.h"
 #include "IReflectProperty.h"
 
