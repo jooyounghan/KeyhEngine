@@ -1,10 +1,4 @@
 ﻿#pragma once
-
-#include "OwnerVector.h"
-
-#include <wrl/client.h>
-#include <dxgi1_6.h>
-
 namespace keyh
 {
 	class IRhiDevice;
