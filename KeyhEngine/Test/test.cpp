@@ -89,6 +89,8 @@ int main(int argc, char* argv[])
     //test_Reflect_large_object_file_roundtrip_compare();
     //benchmark_Reflect_deserialize_512kb_x100();
     test_Reflect_enum_string_roundtrip();
+    test_Reflect_binary_roundtrip_object();
+    test_Reflect_buffer_binary_roundtrip();
     //test_RhiSystem_d3d12_triangle_example();
 
     test_StringView_removePrefix();

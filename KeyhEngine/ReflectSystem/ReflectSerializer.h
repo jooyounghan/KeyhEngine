@@ -133,10 +133,14 @@ namespace keyh
 		// File-level API
 		static bool serializeToJson(const StringViewA& filePath, const IReflectObject* reflectObject, bool pretty = true);
 		static void deserializeFromJson(const StringViewA& filePath, IReflectObject* reflectObject);
+		static bool serializeToBinary(const StringViewA& filePath, const IReflectObject* reflectObject);
+		static void deserializeFromBinary(const StringViewA& filePath, IReflectObject* reflectObject);
 
 		// Shared helpers (used internally and by ReflectPropertySerializer<T,true>)
 		static void serializeObjectToBuffer(IBuffer* buffer, const IReflectObject* reflectObject, size_t depth = 0, bool pretty = false);
 		static void deserializeObjectFromJson(const JsonObject& jsonObject, IReflectObject* reflectObject);
+		static void serializeObjectToBinaryBuffer(IBuffer* buffer, const IReflectObject* reflectObject);
+		static void deserializeObjectFromBinary(const void* data, size_t size, IReflectObject* reflectObject);
 	};
 }
 

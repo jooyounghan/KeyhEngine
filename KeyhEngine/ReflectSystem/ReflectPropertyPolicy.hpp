@@ -1,5 +1,78 @@
 ﻿namespace keyh
 {
+	namespace ReflectBinaryDetail
+	{
+		inline bool readBytes(const void* data, size_t size, size_t& offset, const void*& outData, size_t readSize)
+		{
+			if (offset + readSize > size)
+			{
+				KEYH_ASSERT_ARGS(false, "Insufficient binary payload. required=%zu, remaining=%zu", readSize, size - offset);
+				return false;
+			}
+
+			outData = static_cast<const uint8*>(data) + offset;
+			offset += readSize;
+			return true;
+		}
+
+		inline bool readSize(const void* data, size_t size, size_t& offset, size_t& value)
+		{
+			const void* valueData = nullptr;
+			if (!readBytes(data, size, offset, valueData, sizeof(value)))
+				return false;
+
+			memcpy(&value, valueData, sizeof(value));
+			return true;
+		}
+
+		inline void writeBufferToJson(IBuffer* buffer, const void* data, size_t size)
+		{
+			buffer->writeBytes(&ReflectionUtil::kQuote, 1);
+			buffer->writeBytes(data, size);
+			buffer->writeBytes(&ReflectionUtil::kQuote, 1);
+		}
+
+		template<typename BufferType>
+		inline bool isBufferEqual(const BufferType& a, const BufferType& b)
+		{
+			if (a.getSizeBytes() != b.getSizeBytes())
+				return false;
+			if (a.getSizeBytes() == 0)
+				return true;
+			return memcmp(a.getRawBuffer(), b.getRawBuffer(), a.getSizeBytes()) == 0;
+		}
+
+		template<typename BufferType>
+		inline void serializeBufferToBinary(IBuffer* buffer, const BufferType& value)
+		{
+			const size_t payloadSize = value.getSizeBytes();
+			buffer->writeBytes(&payloadSize, sizeof(payloadSize));
+			buffer->writeBytes(value.getRawBuffer(), payloadSize);
+		}
+
+		template<typename T, typename BufferType>
+		inline void deserializeBufferFromBinary(const void* data, size_t size, BufferType& value)
+		{
+			size_t offset = 0;
+			size_t payloadSize = 0;
+			if (!readSize(data, size, offset, payloadSize))
+				return;
+
+			if (payloadSize % sizeof(T) != 0)
+			{
+				KEYH_ASSERT_ARGS(false, "Invalid buffer binary payload size: %zu", payloadSize);
+				return;
+			}
+
+			const void* payloadData = nullptr;
+			if (!readBytes(data, size, offset, payloadData, payloadSize))
+				return;
+
+			value.resetRaw();
+			value.writeBytes(payloadData, payloadSize);
+		}
+	}
+
 #pragma region Base
 	template<typename T>
 	bool ReflectPropertyPolicy<T>::isEqual(const T& a, const T& b)
@@ -103,11 +176,46 @@
 	
 	template<typename ElementType>
 	void ReflectPropertyPolicy<Vector<ElementType>>::serializeToBinary(IBuffer * buffer, const Vector<ElementType>&value)
-	{}
-	template<typename ElementType>
+	{
+		const size_t elementCount = value.size();
+		buffer->writeBytes(&elementCount, sizeof(elementCount));
+
+		for (size_t i = 0; i < value.size(); ++i)
+		{
+			DynamicBufferA elementBuffer;
+			ReflectPropertyPolicy<ElementType>::serializeToBinary(&elementBuffer, value[i]);
+
+			const size_t elementPayloadSize = elementBuffer.getSizeBytes();
+			buffer->writeBytes(&elementPayloadSize, sizeof(elementPayloadSize));
+			buffer->writeBytes(elementBuffer.getRawBuffer(), elementPayloadSize);
+		}
+	}
 	
+	template<typename ElementType>
 	void ReflectPropertyPolicy<Vector<ElementType>>::deserializeFromBinary(const void* data, size_t size, Vector<ElementType>&value)
-	{}
+	{
+		value.clear();
+
+		size_t offset = 0;
+		size_t elementCount = 0;
+		if (!ReflectBinaryDetail::readSize(data, size, offset, elementCount))
+			return;
+
+		value.reserve(elementCount);
+		for (size_t i = 0; i < elementCount; ++i)
+		{
+			size_t elementPayloadSize = 0;
+			if (!ReflectBinaryDetail::readSize(data, size, offset, elementPayloadSize))
+				return;
+
+			const void* elementPayload = nullptr;
+			if (!ReflectBinaryDetail::readBytes(data, size, offset, elementPayload, elementPayloadSize))
+				return;
+
+			ElementType& element = value.push_back(ElementType());
+			ReflectPropertyPolicy<ElementType>::deserializeFromBinary(elementPayload, elementPayloadSize, element);
+		}
+	}
 #pragma endregion
 
 #pragma region OwnerVector Policy
@@ -376,5 +484,129 @@
 	template<typename KeyType, typename ValueType, typename Hasher>
 	void ReflectPropertyPolicy<HashMap<KeyType, ValueType, Hasher>>::deserializeFromBinary(const void* data, size_t size, HashMap<KeyType, ValueType, Hasher>& value)
 	{}
+#pragma endregion
+
+#pragma region StaticBuffer Policy
+	template<typename T, size_t Size>
+	bool ReflectPropertyPolicy<StaticBuffer<T, Size>>::isEqual(const StaticBuffer<T, Size>& a, const StaticBuffer<T, Size>& b)
+	{
+		return ReflectBinaryDetail::isBufferEqual(a, b);
+	}
+
+	template<typename T, size_t Size>
+	void ReflectPropertyPolicy<StaticBuffer<T, Size>>::serializeToJson(IBuffer* buffer, const StaticBuffer<T, Size>& value, size_t depth, bool pretty)
+	{
+		(void)depth;
+		(void)pretty;
+		ReflectBinaryDetail::writeBufferToJson(buffer, value.getRawBuffer(), value.getSizeBytes());
+	}
+
+	template<typename T, size_t Size>
+	void ReflectPropertyPolicy<StaticBuffer<T, Size>>::deserializeFromJson(const JsonValue& json, StaticBuffer<T, Size>& value)
+	{
+		StringViewA stringView = json.getStringValue();
+		if (stringView.size() >= value.getCapacityBytes())
+		{
+			KEYH_ASSERT_ARGS(false, "StaticBuffer JSON payload is too large. required=%zu, capacity=%zu", stringView.size(), value.getCapacityBytes());
+			return;
+		}
+
+		value.resetRaw();
+		value.writeBytes(stringView.c_str(), stringView.size());
+	}
+
+	template<typename T, size_t Size>
+	void ReflectPropertyPolicy<StaticBuffer<T, Size>>::serializeToBinary(IBuffer* buffer, const StaticBuffer<T, Size>& value)
+	{
+		ReflectBinaryDetail::serializeBufferToBinary(buffer, value);
+	}
+
+	template<typename T, size_t Size>
+	void ReflectPropertyPolicy<StaticBuffer<T, Size>>::deserializeFromBinary(const void* data, size_t size, StaticBuffer<T, Size>& value)
+	{
+		size_t offset = 0;
+		size_t payloadSize = 0;
+		if (!ReflectBinaryDetail::readSize(data, size, offset, payloadSize))
+			return;
+
+		if (payloadSize % sizeof(T) != 0)
+		{
+			KEYH_ASSERT_ARGS(false, "Invalid StaticBuffer binary payload size: %zu", payloadSize);
+			return;
+		}
+
+		if (payloadSize >= value.getCapacityBytes())
+		{
+			KEYH_ASSERT_ARGS(false, "StaticBuffer binary payload is too large. required=%zu, capacity=%zu", payloadSize, value.getCapacityBytes());
+			return;
+		}
+
+		const void* payloadData = nullptr;
+		if (!ReflectBinaryDetail::readBytes(data, size, offset, payloadData, payloadSize))
+			return;
+
+		value.resetRaw();
+		value.writeBytes(payloadData, payloadSize);
+	}
+#pragma endregion
+
+#pragma region DynamicBuffer Policy
+	template<typename T>
+	bool ReflectPropertyPolicy<DynamicBuffer<T>>::isEqual(const DynamicBuffer<T>& a, const DynamicBuffer<T>& b)
+	{
+		return ReflectBinaryDetail::isBufferEqual(a, b);
+	}
+
+	template<typename T>
+	void ReflectPropertyPolicy<DynamicBuffer<T>>::serializeToJson(IBuffer* buffer, const DynamicBuffer<T>& value, size_t depth, bool pretty)
+	{
+		(void)depth;
+		(void)pretty;
+		ReflectBinaryDetail::writeBufferToJson(buffer, value.getRawBuffer(), value.getSizeBytes());
+	}
+
+	template<typename T>
+	void ReflectPropertyPolicy<DynamicBuffer<T>>::deserializeFromJson(const JsonValue& json, DynamicBuffer<T>& value)
+	{
+		StringViewA stringView = json.getStringValue();
+		if (stringView.size() % sizeof(T) != 0)
+		{
+			KEYH_ASSERT_ARGS(false, "Invalid DynamicBuffer JSON payload size: %zu", stringView.size());
+			return;
+		}
+
+		value.resetRaw();
+		value.allocate((stringView.size() / sizeof(T)) + 1);
+		value.writeBytes(stringView.c_str(), stringView.size());
+	}
+
+	template<typename T>
+	void ReflectPropertyPolicy<DynamicBuffer<T>>::serializeToBinary(IBuffer* buffer, const DynamicBuffer<T>& value)
+	{
+		ReflectBinaryDetail::serializeBufferToBinary(buffer, value);
+	}
+
+	template<typename T>
+	void ReflectPropertyPolicy<DynamicBuffer<T>>::deserializeFromBinary(const void* data, size_t size, DynamicBuffer<T>& value)
+	{
+		size_t offset = 0;
+		size_t payloadSize = 0;
+		if (!ReflectBinaryDetail::readSize(data, size, offset, payloadSize))
+			return;
+
+		if (payloadSize % sizeof(T) != 0)
+		{
+			KEYH_ASSERT_ARGS(false, "Invalid DynamicBuffer binary payload size: %zu", payloadSize);
+			return;
+		}
+
+		const void* payloadData = nullptr;
+		if (!ReflectBinaryDetail::readBytes(data, size, offset, payloadData, payloadSize))
+			return;
+
+		value.resetRaw();
+		value.allocate((payloadSize / sizeof(T)) + 1);
+		value.writeBytes(payloadData, payloadSize);
+	}
 #pragma endregion
 }

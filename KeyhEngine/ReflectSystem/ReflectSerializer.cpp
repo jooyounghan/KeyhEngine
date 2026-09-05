@@ -2,9 +2,48 @@
 #include "ReflectSerializer.h"
 #include "JsonDocument.h"
 #include "FileWriter.h"
+#include "File.h"
+#include "DynamicBuffer.h"
 
 namespace keyh
 {
+namespace
+{
+    class BinaryReader
+    {
+    public:
+        BinaryReader(const void* data, size_t size)
+            : _data(static_cast<const uint8*>(data)), _size(size) {}
+
+        bool readBytes(const void*& outData, size_t size)
+        {
+            if (_offset + size > _size)
+            {
+                KEYH_ASSERT_ARGS(false, "Insufficient binary payload. required=%zu, remaining=%zu", size, _size - _offset);
+                return false;
+            }
+
+            outData = _data + _offset;
+            _offset += size;
+            return true;
+        }
+
+        template<typename T>
+        bool readValue(T& value)
+        {
+            const void* valueData = nullptr;
+            if (!readBytes(valueData, sizeof(T)))
+                return false;
+            memcpy(&value, valueData, sizeof(T));
+            return true;
+        }
+
+    private:
+        const uint8* _data = nullptr;
+        size_t _size = 0;
+        size_t _offset = 0;
+    };
+}
 
 // =========================================================================
 // ReflectSerializer shared helpers
@@ -85,6 +124,69 @@ void ReflectSerializer::deserializeObjectFromJson(const JsonObject& jsonObject, 
     }
 }
 
+void ReflectSerializer::serializeObjectToBinaryBuffer(IBuffer* buffer, const IReflectObject* reflectObject)
+{
+    const OwnerVector<IReflectProperty>& properties = reflectObject->getReflectProperties();
+    size_t propertyCount = 0;
+    for (const IReflectProperty* property : properties)
+    {
+        if (property != nullptr)
+            ++propertyCount;
+    }
+
+    buffer->writeBytes(&propertyCount, sizeof(propertyCount));
+    for (const IReflectProperty* property : properties)
+    {
+        if (property == nullptr)
+            continue;
+
+        DynamicBufferA propertyBuffer;
+        property->serializeToBinary(&propertyBuffer, reflectObject);
+
+        const FlyweightStringA& propertyName = property->getPropertyName();
+        const size_t propertyNameSize = propertyName.size();
+        const size_t propertyPayloadSize = propertyBuffer.getSizeBytes();
+
+        buffer->writeBytes(&propertyNameSize, sizeof(propertyNameSize));
+        buffer->writeBytes(propertyName.c_str(), propertyNameSize);
+        buffer->writeBytes(&propertyPayloadSize, sizeof(propertyPayloadSize));
+        buffer->writeBytes(propertyBuffer.getRawBuffer(), propertyPayloadSize);
+    }
+}
+
+void ReflectSerializer::deserializeObjectFromBinary(const void* data, size_t size, IReflectObject* reflectObject)
+{
+    BinaryReader reader(data, size);
+    size_t propertyCount = 0;
+    if (!reader.readValue(propertyCount))
+        return;
+
+    for (size_t i = 0; i < propertyCount; ++i)
+    {
+        size_t propertyNameSize = 0;
+        if (!reader.readValue(propertyNameSize))
+            return;
+
+        const void* propertyNameData = nullptr;
+        if (!reader.readBytes(propertyNameData, propertyNameSize))
+            return;
+
+        size_t propertyPayloadSize = 0;
+        if (!reader.readValue(propertyPayloadSize))
+            return;
+
+        const void* propertyPayload = nullptr;
+        if (!reader.readBytes(propertyPayload, propertyPayloadSize))
+            return;
+
+        const IReflectProperty* property = reflectObject->findProperty(StringViewA(static_cast<const char*>(propertyNameData), propertyNameSize));
+        if (property == nullptr)
+            continue;
+
+        property->deserializeFromBinary(propertyPayload, propertyPayloadSize, reflectObject);
+    }
+}
+
 // =========================================================================
 // ReflectSerializer file-level API
 // =========================================================================
@@ -120,6 +222,36 @@ void ReflectSerializer::deserializeFromJson(const StringViewA& filePath, IReflec
     }
 
     deserializeObjectFromJson(rootObject, reflectObject);
+}
+
+bool ReflectSerializer::serializeToBinary(const StringViewA& filePath, const IReflectObject* reflectObject)
+{
+    if (reflectObject == nullptr)
+    {
+        KEYH_ASSERT_ARGS(false, "Reflect object is null.");
+        return false;
+    }
+
+    FileWriter writer;
+    if (!writer.open(filePath.c_str()))
+    {
+        KEYH_ASSERT_ARGS(false, "Failed to open file for writing: %s", filePath.c_str());
+        return false;
+    }
+    serializeObjectToBinaryBuffer(&writer, reflectObject);
+    return writer.flush();
+}
+
+void ReflectSerializer::deserializeFromBinary(const StringViewA& filePath, IReflectObject* reflectObject)
+{
+    File file;
+    if (!file.load(filePath.c_str()))
+    {
+        KEYH_ASSERT_ARGS(false, "Failed to load binary file: %s", filePath.c_str());
+        return;
+    }
+
+    deserializeObjectFromBinary(file.getStringBuffer(), file.getFileSize(), reflectObject);
 }
 
 // =========================================================================
@@ -389,10 +521,11 @@ void ReflectSerializer::deserializeFromJson(const StringViewA& filePath, IReflec
 // ReflectPropertySerializer explicit specialisations — serializeToBinary
 // =========================================================================
 #pragma region serializeToBinary
-    // TODO: Implement binary serialization for each type in a future step.
 
 #define DEFINE_SERIALIZE_TO_BINARY(Type)                                                                        \
-    template<> void ReflectPropertySerializer<Type>::serializeToBinary(IBuffer* buffer, const Type& value) {}
+    template<> void ReflectPropertySerializer<Type>::serializeToBinary(IBuffer* buffer, const Type& value) {    \
+        buffer->writeBytes(&value, sizeof(value));                                                              \
+    }
 
     DEFINE_SERIALIZE_TO_BINARY(int8)
     DEFINE_SERIALIZE_TO_BINARY(int16)
@@ -414,10 +547,23 @@ void ReflectSerializer::deserializeFromJson(const StringViewA& filePath, IReflec
     DEFINE_SERIALIZE_TO_BINARY(uint3)
     DEFINE_SERIALIZE_TO_BINARY(uint4)
     DEFINE_SERIALIZE_TO_BINARY(bool)
-    DEFINE_SERIALIZE_TO_BINARY(StaticStringA)
-    DEFINE_SERIALIZE_TO_BINARY(FlyweightStringA)
-
 #undef DEFINE_SERIALIZE_TO_BINARY
+
+    template<>
+    void ReflectPropertySerializer<StaticStringA>::serializeToBinary(IBuffer* buffer, const StaticStringA& value)
+    {
+        const size_t stringSize = value.size();
+        buffer->writeBytes(&stringSize, sizeof(stringSize));
+        buffer->writeBytes(value.c_str(), stringSize);
+    }
+
+    template<>
+    void ReflectPropertySerializer<FlyweightStringA>::serializeToBinary(IBuffer* buffer, const FlyweightStringA& value)
+    {
+        const size_t stringSize = value.size();
+        buffer->writeBytes(&stringSize, sizeof(stringSize));
+        buffer->writeBytes(value.c_str(), stringSize);
+    }
 
 #pragma endregion
 
@@ -425,10 +571,15 @@ void ReflectSerializer::deserializeFromJson(const StringViewA& filePath, IReflec
 // ReflectPropertySerializer explicit specialisations — deserializeFromBinary
 // =========================================================================
 #pragma region deserializeFromBinary
-    // TODO: Implement binary deserialization for each type in a future step.
 
 #define DEFINE_DESERIALIZE_FROM_BINARY(Type)                                                                                        \
-    template<> void ReflectPropertySerializer<Type>::deserializeFromBinary(const void* data, size_t size, Type& value) {}
+    template<> void ReflectPropertySerializer<Type>::deserializeFromBinary(const void* data, size_t size, Type& value) {             \
+        if (size < sizeof(value)) {                                                                                                  \
+            KEYH_ASSERT_ARGS(false, "Insufficient binary payload. required=%zu, actual=%zu", sizeof(value), size);                  \
+            return;                                                                                                                  \
+        }                                                                                                                            \
+        memcpy(&value, data, sizeof(value));                                                                                         \
+    }
 
     DEFINE_DESERIALIZE_FROM_BINARY(int8)
     DEFINE_DESERIALIZE_FROM_BINARY(int16)
@@ -450,10 +601,37 @@ void ReflectSerializer::deserializeFromJson(const StringViewA& filePath, IReflec
     DEFINE_DESERIALIZE_FROM_BINARY(uint3)
     DEFINE_DESERIALIZE_FROM_BINARY(uint4)
     DEFINE_DESERIALIZE_FROM_BINARY(bool)
-    DEFINE_DESERIALIZE_FROM_BINARY(StaticStringA)
-    DEFINE_DESERIALIZE_FROM_BINARY(FlyweightStringA)
-
 #undef DEFINE_DESERIALIZE_FROM_BINARY
+
+    template<>
+    void ReflectPropertySerializer<StaticStringA>::deserializeFromBinary(const void* data, size_t size, StaticStringA& value)
+    {
+        BinaryReader reader(data, size);
+        size_t stringSize = 0;
+        if (!reader.readValue(stringSize))
+            return;
+
+        const void* stringData = nullptr;
+        if (!reader.readBytes(stringData, stringSize))
+            return;
+
+        value = StaticStringA(static_cast<const char*>(stringData), stringSize);
+    }
+
+    template<>
+    void ReflectPropertySerializer<FlyweightStringA>::deserializeFromBinary(const void* data, size_t size, FlyweightStringA& value)
+    {
+        BinaryReader reader(data, size);
+        size_t stringSize = 0;
+        if (!reader.readValue(stringSize))
+            return;
+
+        const void* stringData = nullptr;
+        if (!reader.readBytes(stringData, stringSize))
+            return;
+
+        value = FlyweightStringA(StringViewA(static_cast<const char*>(stringData), stringSize));
+    }
 
 #pragma endregion
 

@@ -4,6 +4,7 @@
 #include "ReflectSerializer.h"
 #include "ReflectPropertyPolicy.h"
 #include "DynamicBuffer.h"
+#include "StaticBuffer.h"
 #include "JsonDocument.h"
 #include "File.h"
 
@@ -370,6 +371,75 @@ void test_Reflect_enum_string_roundtrip()
     EReflectEnumJsonTest fromInt = EReflectEnumJsonTest::Int;
     ReflectPropertyPolicy<EReflectEnumJsonTest>::deserializeFromJson(intValue, fromInt);
     CHECK(fromInt == EReflectEnumJsonTest::Float3);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// test_Reflect_binary_roundtrip_object
+//   Verifies binary serialization for primitive, string, vector, and nested
+//   reflected object properties.
+// ─────────────────────────────────────────────────────────────────────────────
+void test_Reflect_binary_roundtrip_object()
+{
+    printSection("Reflect - binary round-trip object");
+
+    TestObject src;
+    src._intValue = -77;
+    src._floatValue = 4.25f;
+    src._stringValue = StaticStringA("binary");
+    src._names.push_back(StaticStringA("alpha"));
+    src._names.push_back(StaticStringA("beta"));
+    src._subObject._names.push_back(StaticStringA("nested"));
+    src._nested._labels.push_back(StaticStringA("label"));
+    src._nested._score = 8.5f;
+    src._nested._deep._tags.push_back(StaticStringA("deep"));
+    src._nested._deep._counter = 12;
+
+    ReflectBufferProxy buffer;
+    ReflectSerializer::serializeObjectToBinaryBuffer(&buffer, &src);
+    CHECK(buffer.size() > 0);
+
+    TestObject dst;
+    ReflectSerializer::deserializeObjectFromBinary(buffer.getBuffer(), buffer.size(), &dst);
+
+    CHECK(dst._intValue == src._intValue);
+    CHECK(dst._floatValue == src._floatValue);
+    CHECK(std::strcmp(dst._stringValue.c_str(), src._stringValue.c_str()) == 0);
+    CHECK(dst._names.size() == 2);
+    CHECK(dst._subObject._names.size() == 1);
+    CHECK(dst._nested._labels.size() == 1);
+    CHECK(dst._nested._deep._tags.size() == 1);
+    CHECK(dst._nested._deep._counter == 12);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// test_Reflect_buffer_binary_roundtrip
+//   Verifies binary serialization for StaticBuffer and DynamicBuffer values.
+// ─────────────────────────────────────────────────────────────────────────────
+void test_Reflect_buffer_binary_roundtrip()
+{
+    printSection("Reflect - binary round-trip buffers");
+
+    StaticBufferA<32> staticSrc;
+    staticSrc.writeBytes("static-buffer", 13);
+
+    ReflectBufferProxy staticBinary;
+    ReflectPropertyPolicy<StaticBufferA<32>>::serializeToBinary(&staticBinary, staticSrc);
+
+    StaticBufferA<32> staticDst;
+    ReflectPropertyPolicy<StaticBufferA<32>>::deserializeFromBinary(staticBinary.getBuffer(), staticBinary.size(), staticDst);
+    CHECK(staticDst.getSizeBytes() == staticSrc.getSizeBytes());
+    CHECK(std::memcmp(staticDst.getRawBuffer(), staticSrc.getRawBuffer(), staticSrc.getSizeBytes()) == 0);
+
+    DynamicBufferA dynamicSrc;
+    dynamicSrc.writeBytes("dynamic-buffer", 14);
+
+    ReflectBufferProxy dynamicBinary;
+    ReflectPropertyPolicy<DynamicBufferA>::serializeToBinary(&dynamicBinary, dynamicSrc);
+
+    DynamicBufferA dynamicDst;
+    ReflectPropertyPolicy<DynamicBufferA>::deserializeFromBinary(dynamicBinary.getBuffer(), dynamicBinary.size(), dynamicDst);
+    CHECK(dynamicDst.getSizeBytes() == dynamicSrc.getSizeBytes());
+    CHECK(std::memcmp(dynamicDst.getRawBuffer(), dynamicSrc.getRawBuffer(), dynamicSrc.getSizeBytes()) == 0);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

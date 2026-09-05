@@ -191,11 +191,14 @@
     template<typename T>
     void ReflectPropertySerializer<T, true>::serializeToBinary(IBuffer* buffer, const T& value)
     {
+        const IReflectObject* reflectObject = static_cast<const IReflectObject*>(&value);
+        ReflectSerializer::serializeObjectToBinaryBuffer(buffer, reflectObject);
     }
 
     template<typename T>
     void ReflectPropertySerializer<T, true>::deserializeFromBinary(const void* data, size_t size, T& value)
     {
+        ReflectSerializer::deserializeObjectFromBinary(data, size, &value);
     }
 
 }
