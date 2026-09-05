@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include "ReflectSerializer.h"
+#include "StaticBuffer.h"
+#include "DynamicBuffer.h"
 
 namespace keyh
 {
