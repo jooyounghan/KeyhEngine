@@ -3,12 +3,31 @@
 #include "JsonDocument.h"
 #include "FileWriter.h"
 #include "File.h"
-#include "DynamicBuffer.h"
 
 namespace keyh
 {
 namespace
 {
+    class SizeCounterBuffer : public IBuffer
+    {
+    public:
+        virtual void writeBytes(const void* input, size_t size) override
+        {
+            (void)input;
+            _size += size;
+        }
+
+        virtual void resetRaw() override { _size = 0; }
+        virtual size_t getSizeBytes() const override { return _size; }
+        virtual size_t getCapacityBytes() const override { return kInvalidSizeT; }
+        virtual void* getRawBuffer() override { return nullptr; }
+        virtual const void* getRawBuffer() const override { return nullptr; }
+        virtual size_t getAvailableSizeBytes() const override { return kInvalidSizeT; }
+
+    private:
+        size_t _size = 0;
+    };
+
     class BinaryReader
     {
     public:
@@ -140,17 +159,17 @@ void ReflectSerializer::serializeObjectToBinaryBuffer(IBuffer* buffer, const IRe
         if (property == nullptr)
             continue;
 
-        DynamicBufferA propertyBuffer;
-        property->serializeToBinary(&propertyBuffer, reflectObject);
+        SizeCounterBuffer counter;
+        property->serializeToBinary(&counter, reflectObject);
 
         const FlyweightStringA& propertyName = property->getPropertyName();
         const size_t propertyNameSize = propertyName.size();
-        const size_t propertyPayloadSize = propertyBuffer.getSizeBytes();
+        const size_t propertyPayloadSize = counter.getSizeBytes();
 
         buffer->writeBytes(&propertyNameSize, sizeof(propertyNameSize));
         buffer->writeBytes(propertyName.c_str(), propertyNameSize);
         buffer->writeBytes(&propertyPayloadSize, sizeof(propertyPayloadSize));
-        buffer->writeBytes(propertyBuffer.getRawBuffer(), propertyPayloadSize);
+        property->serializeToBinary(buffer, reflectObject);
     }
 }
 

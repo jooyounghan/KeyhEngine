@@ -11,7 +11,7 @@ namespace keyh
 
 	public:
 		DynamicBuffer() = default;
-		~DynamicBuffer() override { resetImpl(); }
+		~DynamicBuffer() override = default;
 
 	protected:
 		T* _buffer = nullptr;
@@ -23,7 +23,6 @@ namespace keyh
 	public:
 		void allocate(size_t size);
 		void shrinkToFit();
-		virtual void writeBytes(const void* input, size_t size) override;
 
 	protected:
 		void resetImpl();

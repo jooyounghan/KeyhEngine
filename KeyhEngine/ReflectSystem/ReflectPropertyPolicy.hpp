@@ -2,6 +2,26 @@
 {
 	namespace ReflectBinaryDetail
 	{
+		class SizeCounterBuffer : public IBuffer
+		{
+		public:
+			virtual void writeBytes(const void* input, size_t size) override
+			{
+				(void)input;
+				_size += size;
+			}
+
+			virtual void resetRaw() override { _size = 0; }
+			virtual size_t getSizeBytes() const override { return _size; }
+			virtual size_t getCapacityBytes() const override { return kInvalidSizeT; }
+			virtual void* getRawBuffer() override { return nullptr; }
+			virtual const void* getRawBuffer() const override { return nullptr; }
+			virtual size_t getAvailableSizeBytes() const override { return kInvalidSizeT; }
+
+		private:
+			size_t _size = 0;
+		};
+
 		inline bool readBytes(const void* data, size_t size, size_t& offset, const void*& outData, size_t readSize)
 		{
 			if (offset + readSize > size)
@@ -48,6 +68,14 @@
 			const size_t payloadSize = value.getSizeBytes();
 			buffer->writeBytes(&payloadSize, sizeof(payloadSize));
 			buffer->writeBytes(value.getRawBuffer(), payloadSize);
+		}
+
+		template<typename ValueType>
+		inline size_t getBinaryPayloadSize(const ValueType& value)
+		{
+			SizeCounterBuffer counter;
+			ReflectPropertyPolicy<ValueType>::serializeToBinary(&counter, value);
+			return counter.getSizeBytes();
 		}
 
 		template<typename T, typename BufferType>
@@ -182,12 +210,9 @@
 
 		for (size_t i = 0; i < value.size(); ++i)
 		{
-			DynamicBufferA elementBuffer;
-			ReflectPropertyPolicy<ElementType>::serializeToBinary(&elementBuffer, value[i]);
-
-			const size_t elementPayloadSize = elementBuffer.getSizeBytes();
+			const size_t elementPayloadSize = ReflectBinaryDetail::getBinaryPayloadSize(value[i]);
 			buffer->writeBytes(&elementPayloadSize, sizeof(elementPayloadSize));
-			buffer->writeBytes(elementBuffer.getRawBuffer(), elementPayloadSize);
+			ReflectPropertyPolicy<ElementType>::serializeToBinary(buffer, value[i]);
 		}
 	}
 	

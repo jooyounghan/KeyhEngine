@@ -395,6 +395,7 @@ void test_Reflect_binary_roundtrip_object()
     src._nested._deep._counter = 12;
 
     ReflectBufferProxy buffer;
+    buffer.allocate(4096);
     ReflectSerializer::serializeObjectToBinaryBuffer(&buffer, &src);
     CHECK(buffer.size() > 0);
 
@@ -423,6 +424,7 @@ void test_Reflect_buffer_binary_roundtrip()
     staticSrc.writeBytes("static-buffer", 13);
 
     ReflectBufferProxy staticBinary;
+    staticBinary.allocate(64);
     ReflectPropertyPolicy<StaticBufferA<32>>::serializeToBinary(&staticBinary, staticSrc);
 
     StaticBufferA<32> staticDst;
@@ -431,9 +433,11 @@ void test_Reflect_buffer_binary_roundtrip()
     CHECK(std::memcmp(staticDst.getRawBuffer(), staticSrc.getRawBuffer(), staticSrc.getSizeBytes()) == 0);
 
     DynamicBufferA dynamicSrc;
+    dynamicSrc.allocate(32);
     dynamicSrc.writeBytes("dynamic-buffer", 14);
 
     ReflectBufferProxy dynamicBinary;
+    dynamicBinary.allocate(64);
     ReflectPropertyPolicy<DynamicBufferA>::serializeToBinary(&dynamicBinary, dynamicSrc);
 
     DynamicBufferA dynamicDst;
