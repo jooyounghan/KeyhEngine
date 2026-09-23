@@ -2,12 +2,12 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_ExternalKeyhCommonPropsImported>true</_ExternalKeyhCommonPropsImported>
-    <KeyhCommonRootDir Condition="'$(KeyhCommonRootDir)' == ''">$(SolutionDir)..\KeyhCommon\KeyhCommon\</KeyhCommonRootDir>
+    <KeyhCommonRootDir Condition="'$(KeyhCommonRootDir)' == ''">$(SolutionDir)..\..\KeyhCommon\KeyhCommon\</KeyhCommonRootDir>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == ''">$(KeyhCommonRootDir)$(Platform)\$(Configuration)\</KeyhCommonOutputDir>
   </PropertyGroup>
-  <Import Project="$(KeyhCommonRootDir)CommonBase\CommonBase.props" Condition="'$(_CommonBasePropsImported)' != 'true'" />
-  <Import Project="$(KeyhCommonRootDir)ReflectSystem\ReflectSystem.props" Condition="'$(_ReflectSystemPropsImported)' != 'true'" />
-  <Import Project="$(KeyhCommonRootDir)AppSystem\AppSystem.props" Condition="'$(_AppSystemPropsImported)' != 'true'" />
+  <Import Project="$(KeyhCommonRootDir)CommonBase\CommonBase.props" Condition="'$(_CommonBasePropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)CommonBase\CommonBase.props')" />
+  <Import Project="$(KeyhCommonRootDir)ReflectSystem\ReflectSystem.props" Condition="'$(_ReflectSystemPropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)ReflectSystem\ReflectSystem.props')" />
+  <Import Project="$(KeyhCommonRootDir)AppSystem\AppSystem.props" Condition="'$(_AppSystemPropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)AppSystem\AppSystem.props')" />
   <Target Name="ValidateKeyhCommonDependencies" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(_CommonBasePropsImported)' != 'true'" Text="KeyhCommon CommonBase.props was not found. Set KeyhCommonRootDir to the KeyhCommon\\KeyhCommon directory." />
     <Error Condition="'$(_ReflectSystemPropsImported)' != 'true'" Text="KeyhCommon ReflectSystem.props was not found. Set KeyhCommonRootDir to the KeyhCommon\\KeyhCommon directory." />
