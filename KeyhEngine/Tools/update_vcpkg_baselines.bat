@@ -78,6 +78,7 @@ if defined VCPKG_CMD_IS_PATH (
                 if /i "%%~xJ"==".exe" set "VCPKG_EXE=%%~fJ"
                 if /i "%%~xJ"==".cmd" set "VCPKG_EXE=%%~fJ"
                 if /i "%%~xJ"==".bat" set "VCPKG_EXE=%%~fJ"
+                if "%%~xJ"=="" set "VCPKG_EXE=%%~fJ"
             )
         )
     )
@@ -96,6 +97,8 @@ if /i "%VCPKG_EXE_EXT%"==".cmd" (
     call "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
 ) else if /i "%VCPKG_EXE_EXT%"==".bat" (
     call "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+) else if "%VCPKG_EXE_EXT%"=="" (
+    cmd /c ""%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%""
 ) else (
     "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
 )
