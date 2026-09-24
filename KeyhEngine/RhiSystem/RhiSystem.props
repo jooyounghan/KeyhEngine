@@ -4,15 +4,12 @@
   <PropertyGroup>
     <_RhiSystemPropsImported>true</_RhiSystemPropsImported>
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
-    <!-- Enable vcpkg manifest mode so that vcpkg.json in the Tools directory is used -->
-    <VcpkgEnabled>true</VcpkgEnabled>
-    <VcpkgEnableManifest>true</VcpkgEnableManifest>
-    <VcpkgManifestRoot>$(MSBuildThisFileDirectory)..\Tools\</VcpkgManifestRoot>
-    <!-- Derive a default triplet when vcpkg integration has not set VcpkgTriplet -->
-    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' And '$(Platform)' == 'x64'">x64-windows</VcpkgTriplet>
-    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' And '$(Platform)' == 'Win32'">x86-windows</VcpkgTriplet>
+    <RhiSystemVcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' != ''">$(VcpkgManifestRoot)</RhiSystemVcpkgManifestRoot>
+    <RhiSystemVcpkgManifestRoot Condition="'$(RhiSystemVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)..\Tools\</RhiSystemVcpkgManifestRoot>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</VcpkgTriplet>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</VcpkgTriplet>
     <!-- vcpkg installs packages under vcpkg_installed next to the Tools manifest files -->
-    <RhiSystemVcpkgInstalledDir>$(VcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
+    <RhiSystemVcpkgInstalledDir>$(RhiSystemVcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
     <RhiSystemVcpkgLibraryDir Condition="'$(Configuration)' == 'Debug'">$(RhiSystemVcpkgInstalledDir)debug\lib\</RhiSystemVcpkgLibraryDir>
     <RhiSystemVcpkgLibraryDir Condition="'$(RhiSystemVcpkgLibraryDir)' == ''">$(RhiSystemVcpkgInstalledDir)lib\</RhiSystemVcpkgLibraryDir>
   </PropertyGroup>

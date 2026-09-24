@@ -6,9 +6,14 @@
     <_ReflectSystemPropsImported>true</_ReflectSystemPropsImported>
     <_AppSystemPropsImported>true</_AppSystemPropsImported>
     <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)</KeyhCommonVcpkgManifestRoot>
+    <VcpkgEnabled Condition="'$(VcpkgEnabled)' == ''">true</VcpkgEnabled>
+    <VcpkgEnableManifest Condition="'$(VcpkgEnableManifest)' == ''">true</VcpkgEnableManifest>
+    <VcpkgManifestInstall Condition="'$(VcpkgManifestInstall)' == ''">true</VcpkgManifestInstall>
+    <VcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' == ''">$(KeyhCommonVcpkgManifestRoot)</VcpkgManifestRoot>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and '$(VcpkgTriplet)' != ''">$(VcpkgTriplet)</KeyhCommonVcpkgTriplet>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</KeyhCommonVcpkgTriplet>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgTriplet)</VcpkgTriplet>
     <KeyhCommonPort Condition="'$(KeyhCommonPort)' == ''">keyhcommon</KeyhCommonPort>
     <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgManifestRoot)vcpkg_installed\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
     <KeyhCommonShareDir Condition="'$(KeyhCommonShareDir)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonPort)\</KeyhCommonShareDir>
