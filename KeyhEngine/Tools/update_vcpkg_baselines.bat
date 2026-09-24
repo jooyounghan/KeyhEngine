@@ -49,11 +49,6 @@ if defined VCPKG_CMD_IS_PATH (
     for /f "usebackq delims=" %%I in (`where %VCPKG_CMD_SANITIZED%.exe 2^>nul`) do (
         if not defined VCPKG_EXE set "VCPKG_EXE=%%I"
     )
-    if not defined VCPKG_EXE (
-        for /f "usebackq delims=" %%I in (`where %VCPKG_CMD_SANITIZED% 2^>nul`) do (
-            if not defined VCPKG_EXE set "VCPKG_EXE=%%I"
-        )
-    )
 )
 
 if "%VCPKG_EXE%"=="" (
