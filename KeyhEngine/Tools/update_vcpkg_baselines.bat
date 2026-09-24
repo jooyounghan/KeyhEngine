@@ -34,7 +34,7 @@ if defined VCPKG_CMD_IS_PATH (
         for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
     )
 ) else (
-    for /f "usebackq delims=" %%I in (`where "%VCPKG_CMD%" 2^>nul`) do (
+    for /f "usebackq delims=" %%I in (`where %VCPKG_CMD% 2^>nul`) do (
         if not defined VCPKG_EXE set "VCPKG_EXE=%%~fI"
     )
 )
