@@ -28,9 +28,15 @@ if not defined VCPKG_CMD_IS_PATH if "%VCPKG_CMD:~1,1%"==":" set "VCPKG_CMD_IS_PA
 
 if defined VCPKG_CMD_IS_PATH (
     set "VCPKG_PATH_INPUT=%VCPKG_CMD%"
-    if not "%VCPKG_PATH_INPUT:~1,1%"==":" (
-        if not "%VCPKG_PATH_INPUT:~0,1%"=="\" (
+    if "%VCPKG_PATH_INPUT:~1,1%"==":" (
+        if not "%VCPKG_PATH_INPUT:~2,1%"=="\" (
             set "VCPKG_PATH_INPUT=%SCRIPT_DIR%%VCPKG_PATH_INPUT%"
+        )
+    ) else (
+        if not "%VCPKG_PATH_INPUT:~0,2%"=="\\" (
+            if not "%VCPKG_PATH_INPUT:~0,1%"=="\" (
+                set "VCPKG_PATH_INPUT=%SCRIPT_DIR%%VCPKG_PATH_INPUT%"
+            )
         )
     )
 
