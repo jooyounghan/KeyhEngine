@@ -23,12 +23,10 @@ if "%VCPKG_CMD%"=="" (
 set "VCPKG_EXE="
 if exist "%VCPKG_CMD%" (
     set "VCPKG_EXE=%VCPKG_CMD%"
-    goto :vcpkg_ready
 )
 
 for /f "usebackq delims=" %%I in (`where "%VCPKG_CMD%" 2^>nul`) do (
-    set "VCPKG_EXE=%%~fI"
-    goto :vcpkg_ready
+    if not defined VCPKG_EXE set "VCPKG_EXE=%%~fI"
 )
 
 if "%VCPKG_EXE%"=="" (
@@ -36,8 +34,6 @@ if "%VCPKG_EXE%"=="" (
     echo [vcpkg] Usage: update_vcpkg_baselines.bat [vcpkg_executable]
     exit /b 1
 )
-
-:vcpkg_ready
 
 echo [vcpkg] Updating baselines from "%MANIFEST_ROOT%"
 "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
