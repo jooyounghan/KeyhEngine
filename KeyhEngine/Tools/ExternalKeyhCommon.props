@@ -39,8 +39,10 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <Target Name="ValidateKeyhCommonDependencies" AfterTargets="VcpkgInstallManifestDependencies" BeforeTargets="ClCompile">
+    <Message Importance="High" Text="ValidateKeyhCommonDependencies: ManifestRoot=$(KeyhCommonVcpkgManifestRoot), Triplet=$(KeyhCommonVcpkgTriplet), InstalledDir=$(KeyhCommonVcpkgInstalledDir), ShareDir=$(KeyhCommonShareDir), ConfigPath=$(KeyhCommonConfigPath)" />
     <Error Condition="'$(KeyhCommonVcpkgTriplet)' == ''" Text="Unable to resolve KeyhCommon vcpkg triplet. Set KeyhCommonVcpkgTriplet or VcpkgTriplet before building." />
-    <Error Condition="!Exists('$(KeyhCommonConfigPath)')" Text="KeyhCommon package metadata was not found. Ensure the custom registry exposes the '$(KeyhCommonPort)' port and that vcpkg restore generated $(KeyhCommonConfigPath)." />
+    <Error Condition="!Exists('$(KeyhCommonShareDir)')" Text="KeyhCommon share directory was not found at $(KeyhCommonShareDir). Verify vcpkg restore/install used manifest root $(KeyhCommonVcpkgManifestRoot) and triplet $(KeyhCommonVcpkgTriplet)." />
+    <Error Condition="!Exists('$(KeyhCommonConfigPath)')" Text="KeyhCommon package metadata was not found at $(KeyhCommonConfigPath). Verify restore/install generated KeyhCommonConfig.cmake under $(KeyhCommonShareDir)." />
     <Error Condition="!Exists('$(KeyhCommonCommonBaseIncludeDir)CommonBasePch.h')" Text="KeyhCommon CommonBase headers were not found at $(KeyhCommonCommonBaseIncludeDir)." />
     <Error Condition="!Exists('$(KeyhCommonReflectSystemIncludeDir)ReflectSerializer.h')" Text="KeyhCommon ReflectSystem headers were not found at $(KeyhCommonReflectSystemIncludeDir)." />
     <Error Condition="!Exists('$(KeyhCommonAppSystemIncludeDir)CommandLineManager.h')" Text="KeyhCommon AppSystem headers were not found at $(KeyhCommonAppSystemIncludeDir)." />
