@@ -17,7 +17,8 @@
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgTriplet)</VcpkgTriplet>
     <KeyhCommonPort Condition="'$(KeyhCommonPort)' == ''">keyhcommon</KeyhCommonPort>
     <KeyhCommonVcpkgInstallRoot Condition="'$(KeyhCommonVcpkgInstallRoot)' == ''">$(KeyhCommonVcpkgManifestRootNormalized)vcpkg_installed</KeyhCommonVcpkgInstallRoot>
-    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgInstallRoot)\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
+    <KeyhCommonVcpkgInstallRootNormalized Condition="'$(KeyhCommonVcpkgInstallRootNormalized)' == ''">$([MSBuild]::EnsureTrailingSlash('$(KeyhCommonVcpkgInstallRoot)'))</KeyhCommonVcpkgInstallRootNormalized>
+    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgInstallRootNormalized)$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
     <KeyhCommonShareDir Condition="'$(KeyhCommonShareDir)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonPort)\</KeyhCommonShareDir>
     <KeyhCommonIncludeRoot Condition="'$(KeyhCommonIncludeRoot)' == ''">$(KeyhCommonVcpkgInstalledDir)include\keyhcommon\</KeyhCommonIncludeRoot>
     <KeyhCommonCommonBaseIncludeDir Condition="'$(KeyhCommonCommonBaseIncludeDir)' == ''">$(KeyhCommonIncludeRoot)commonbase\</KeyhCommonCommonBaseIncludeDir>
