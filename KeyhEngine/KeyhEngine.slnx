@@ -22,4 +22,10 @@
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>
   </Folder>
+  <Folder Name="/Tools/">
+    <File Path="Tools/ExternalKeyhCommon.props" />
+    <File Path="Tools/reflect_codegen.py" />
+    <File Path="Tools/vcpkg-configuration.json" />
+    <File Path="Tools/vcpkg.json" />
+  </Folder>
 </Solution>
