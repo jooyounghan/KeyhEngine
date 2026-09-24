@@ -6,6 +6,7 @@
     <_ReflectSystemPropsImported>true</_ReflectSystemPropsImported>
     <_AppSystemPropsImported>true</_AppSystemPropsImported>
     <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)</KeyhCommonVcpkgManifestRoot>
+    <KeyhCommonVcpkgManifestRootNormalized Condition="'$(KeyhCommonVcpkgManifestRootNormalized)' == ''">$([MSBuild]::EnsureTrailingSlash('$(KeyhCommonVcpkgManifestRoot)'))</KeyhCommonVcpkgManifestRootNormalized>
     <VcpkgEnabled Condition="'$(VcpkgEnabled)' == ''">true</VcpkgEnabled>
     <VcpkgEnableManifest Condition="'$(VcpkgEnableManifest)' == ''">true</VcpkgEnableManifest>
     <VcpkgManifestInstall Condition="'$(VcpkgManifestInstall)' == ''">true</VcpkgManifestInstall>
@@ -15,7 +16,8 @@
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgTriplet)</VcpkgTriplet>
     <KeyhCommonPort Condition="'$(KeyhCommonPort)' == ''">keyhcommon</KeyhCommonPort>
-    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgManifestRoot)vcpkg_installed\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
+    <KeyhCommonVcpkgInstallRoot Condition="'$(KeyhCommonVcpkgInstallRoot)' == ''">$(KeyhCommonVcpkgManifestRootNormalized)vcpkg_installed</KeyhCommonVcpkgInstallRoot>
+    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgInstallRoot)\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
     <KeyhCommonShareDir Condition="'$(KeyhCommonShareDir)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonPort)\</KeyhCommonShareDir>
     <KeyhCommonIncludeRoot Condition="'$(KeyhCommonIncludeRoot)' == ''">$(KeyhCommonVcpkgInstalledDir)include\keyhcommon\</KeyhCommonIncludeRoot>
     <KeyhCommonCommonBaseIncludeDir Condition="'$(KeyhCommonCommonBaseIncludeDir)' == ''">$(KeyhCommonIncludeRoot)commonbase\</KeyhCommonCommonBaseIncludeDir>
@@ -46,7 +48,7 @@
     <Message Importance="High" Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)')" Text="ValidateKeyhCommonDependencies: integrated vcpkg restore did not produce KeyhCommonConfig.cmake, running fallback vcpkg install." />
     <Error Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)') and '$(KeyhCommonVcpkgExecutable)' == ''" Text="vcpkg manifest dependencies are missing and vcpkg executable could not be resolved. Set VcpkgExecutable or VCPKG_ROOT, or use Visual Studio/MSBuild with integrated vcpkg targets." />
     <Error Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)') and !Exists('$(KeyhCommonVcpkgExecutable)')" Text="Resolved vcpkg executable was not found at $(KeyhCommonVcpkgExecutable)." />
-    <Exec Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)')" Command="&quot;$(KeyhCommonVcpkgExecutable)&quot; install --x-manifest-root=&quot;$(KeyhCommonVcpkgManifestRoot)&quot; --x-install-root=&quot;$(KeyhCommonVcpkgManifestRoot)vcpkg_installed&quot; --triplet &quot;$(KeyhCommonVcpkgTriplet)&quot;" />
+    <Exec Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)')" Command="&quot;$(KeyhCommonVcpkgExecutable)&quot; install --x-manifest-root=&quot;$(KeyhCommonVcpkgManifestRoot)&quot; --x-install-root=&quot;$(KeyhCommonVcpkgInstallRoot)&quot; --triplet &quot;$(KeyhCommonVcpkgTriplet)&quot;" />
     <Error Condition="!Exists('$(KeyhCommonShareDir)')" Text="KeyhCommon share directory was not found at $(KeyhCommonShareDir). Verify vcpkg restore/install used manifest root $(KeyhCommonVcpkgManifestRoot) and triplet $(KeyhCommonVcpkgTriplet)." />
     <Error Condition="!Exists('$(KeyhCommonConfigPath)')" Text="KeyhCommon package metadata was not found at $(KeyhCommonConfigPath). Verify restore/install generated KeyhCommonConfig.cmake under $(KeyhCommonShareDir)." />
     <Error Condition="!Exists('$(KeyhCommonCommonBaseIncludeDir)CommonBasePch.h')" Text="KeyhCommon CommonBase headers were not found at $(KeyhCommonCommonBaseIncludeDir)." />
