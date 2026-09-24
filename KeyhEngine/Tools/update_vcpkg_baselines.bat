@@ -25,7 +25,7 @@ if exist "%VCPKG_CMD%" (
     goto :vcpkg_ready
 )
 
-where %VCPKG_CMD% >nul 2>&1
+where "%VCPKG_CMD%" >nul 2>&1
 if errorlevel 1 (
     echo [vcpkg] Error: '%VCPKG_CMD%' was not found in PATH or as a file path.
     echo [vcpkg] Usage: update_vcpkg_baselines.bat [vcpkg_executable]
