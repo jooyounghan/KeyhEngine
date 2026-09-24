@@ -20,13 +20,18 @@ if "%VCPKG_CMD%"=="" (
     set "VCPKG_CMD=vcpkg"
 )
 
-set "VCPKG_EXE=%VCPKG_CMD%"
+set "VCPKG_EXE="
 if exist "%VCPKG_CMD%" (
+    set "VCPKG_EXE=%VCPKG_CMD%"
     goto :vcpkg_ready
 )
 
-where "%VCPKG_CMD%" >nul 2>&1
-if errorlevel 1 (
+for /f "usebackq delims=" %%I in (`where "%VCPKG_CMD%" 2^>nul`) do (
+    set "VCPKG_EXE=%%~fI"
+    goto :vcpkg_ready
+)
+
+if "%VCPKG_EXE%"=="" (
     echo [vcpkg] Error: '%VCPKG_CMD%' was not found in PATH or as a file path.
     echo [vcpkg] Usage: update_vcpkg_baselines.bat [vcpkg_executable]
     exit /b 1
