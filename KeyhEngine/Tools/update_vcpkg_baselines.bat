@@ -4,18 +4,21 @@ setlocal
 set "SCRIPT_DIR=%~dp0"
 set "VCPKG_CMD=%~1"
 set "EXTERNAL_MANIFEST_PATH=%SCRIPT_DIR%..\External\vcpkg.json"
+set "LEGACY_TOOLS_MANIFEST_PATH=%SCRIPT_DIR%..\Tools\vcpkg.json"
 
 set "MANIFEST_ROOT="
 if exist "%EXTERNAL_MANIFEST_PATH%" (
     for %%I in ("%SCRIPT_DIR%..\External") do set "MANIFEST_ROOT=%%~fI"
 ) else if exist "%SCRIPT_DIR%vcpkg.json" (
     for %%I in ("%SCRIPT_DIR%") do set "MANIFEST_ROOT=%%~fI"
+) else if exist "%LEGACY_TOOLS_MANIFEST_PATH%" (
+    for %%I in ("%SCRIPT_DIR%..\Tools") do set "MANIFEST_ROOT=%%~fI"
 ) else if exist "%SCRIPT_DIR%..\vcpkg.json" (
     for %%I in ("%SCRIPT_DIR%..") do set "MANIFEST_ROOT=%%~fI"
 )
 
 if "%MANIFEST_ROOT%"=="" (
-    echo [vcpkg] Error: vcpkg.json was not found at "%EXTERNAL_MANIFEST_PATH%", the script directory, or its parent directory.
+    echo [vcpkg] Error: vcpkg.json was not found at "%EXTERNAL_MANIFEST_PATH%", "%LEGACY_TOOLS_MANIFEST_PATH%", the script directory, or its parent directory.
     exit /b 1
 )
 
