@@ -21,11 +21,15 @@ if "%VCPKG_CMD%"=="" (
 )
 
 set "VCPKG_EXE="
-if exist "%VCPKG_CMD%" (
-    for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
-)
+set "VCPKG_CMD_IS_PATH="
+echo(%VCPKG_CMD%| findstr /R "[\\/:]" >nul
+if not errorlevel 1 set "VCPKG_CMD_IS_PATH=1"
 
-if not defined VCPKG_EXE (
+if defined VCPKG_CMD_IS_PATH (
+    if exist "%VCPKG_CMD%" (
+        for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
+    )
+) else (
     for /f "usebackq delims=" %%I in (`where "%VCPKG_CMD%" 2^>nul`) do (
         if not defined VCPKG_EXE set "VCPKG_EXE=%%~fI"
     )
