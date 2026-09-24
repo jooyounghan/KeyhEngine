@@ -22,7 +22,7 @@ if "%VCPKG_CMD%"=="" (
 
 set "VCPKG_EXE="
 if exist "%VCPKG_CMD%" (
-    set "VCPKG_EXE=%VCPKG_CMD%"
+    for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
 )
 
 if not defined VCPKG_EXE (
