@@ -23,9 +23,11 @@
     </Project>
   </Folder>
   <Folder Name="/Tools/">
-    <File Path="Tools/ExternalKeyhCommon.props" />
     <File Path="Tools/reflect_codegen.py" />
-    <File Path="Tools/vcpkg-configuration.json" />
-    <File Path="Tools/vcpkg.json" />
+  </Folder>
+  <Folder Name="/External/">
+    <File Path="External/ExternalKeyhCommon.props" />
+    <File Path="External/vcpkg-configuration.json" />
+    <File Path="External/vcpkg.json" />
   </Folder>
 </Solution>
