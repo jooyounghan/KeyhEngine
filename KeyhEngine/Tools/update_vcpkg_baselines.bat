@@ -22,8 +22,12 @@ if "%VCPKG_CMD%"=="" (
 
 set "VCPKG_EXE="
 set "VCPKG_CMD_IS_PATH="
-echo(%VCPKG_CMD%| findstr /R "[\\/:]" >nul
+echo(%VCPKG_CMD%| findstr /R "[\\/]" >nul
 if not errorlevel 1 set "VCPKG_CMD_IS_PATH=1"
+if not defined VCPKG_CMD_IS_PATH (
+    echo(%VCPKG_CMD%| findstr /R "^[A-Za-z]:" >nul
+    if not errorlevel 1 set "VCPKG_CMD_IS_PATH=1"
+)
 
 if defined VCPKG_CMD_IS_PATH (
     if exist "%VCPKG_CMD%" (
