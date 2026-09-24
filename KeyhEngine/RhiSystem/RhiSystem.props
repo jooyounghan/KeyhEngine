@@ -6,6 +6,8 @@
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
     <RhiSystemVcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' != ''">$(VcpkgManifestRoot)</RhiSystemVcpkgManifestRoot>
     <RhiSystemVcpkgManifestRoot Condition="'$(RhiSystemVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)..\Tools\</RhiSystemVcpkgManifestRoot>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</VcpkgTriplet>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</VcpkgTriplet>
     <!-- vcpkg installs packages under vcpkg_installed next to the Tools manifest files -->
     <RhiSystemVcpkgInstalledDir>$(RhiSystemVcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
     <RhiSystemVcpkgLibraryDir Condition="'$(Configuration)' == 'Debug'">$(RhiSystemVcpkgInstalledDir)debug\lib\</RhiSystemVcpkgLibraryDir>
