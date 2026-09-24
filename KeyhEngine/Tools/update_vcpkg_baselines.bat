@@ -7,6 +7,10 @@ set "VCPKG_CMD=%~1"
 set "MANIFEST_ROOT="
 if exist "%SCRIPT_DIR%..\External\vcpkg.json" (
     for %%I in ("%SCRIPT_DIR%..\External") do set "MANIFEST_ROOT=%%~fI"
+) else if exist "%SCRIPT_DIR%vcpkg.json" (
+    for %%I in ("%SCRIPT_DIR%") do set "MANIFEST_ROOT=%%~fI"
+) else if exist "%SCRIPT_DIR%..\vcpkg.json" (
+    for %%I in ("%SCRIPT_DIR%..") do set "MANIFEST_ROOT=%%~fI"
 )
 
 if "%MANIFEST_ROOT%"=="" (
