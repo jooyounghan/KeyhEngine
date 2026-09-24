@@ -22,6 +22,8 @@
     <KeyhCommonReflectSystemIncludeDir Condition="'$(KeyhCommonReflectSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)reflectsystem\</KeyhCommonReflectSystemIncludeDir>
     <KeyhCommonAppSystemIncludeDir Condition="'$(KeyhCommonAppSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)appsystem\</KeyhCommonAppSystemIncludeDir>
     <KeyhCommonConfigPath Condition="'$(KeyhCommonConfigPath)' == ''">$(KeyhCommonShareDir)KeyhCommonConfig.cmake</KeyhCommonConfigPath>
+    <KeyhCommonVcpkgExecutable Condition="'$(KeyhCommonVcpkgExecutable)' == '' and '$(VcpkgExecutable)' != ''">$(VcpkgExecutable)</KeyhCommonVcpkgExecutable>
+    <KeyhCommonVcpkgExecutable Condition="'$(KeyhCommonVcpkgExecutable)' == '' and '$(VCPKG_ROOT)' != ''">$(VCPKG_ROOT)\vcpkg.exe</KeyhCommonVcpkgExecutable>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
     <PublicIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);$(PublicIncludeDirectories)</PublicIncludeDirectories>
@@ -38,6 +40,13 @@
       <ForcedIncludeFiles>%(ForcedIncludeFiles);CommonBasePch.h;CommonCore.h;AssertUtil.h;FileUtil.h;HashUtil.h;MathUtil.h;MemoryUtil.h;SimdUtil.h;StrUtil.h;StringView.h;StaticString.h;FlyweightString.h;SplitterString.h;Ptr.h;RefPtr.h;WeakPtr.h;HashMap.h;HashSet.h;Vector.h;OwnerVector.h;InlinedVector.h;IBuffer.h;StaticBuffer.h;DynamicBuffer.h;File.h;FileWriter.h;Delegate.h;ReflectSystemPch.h;ReflectionUtil.h;IReflectProperty.h;IReflectObject.h;ReflectMetaObject.h;ReflectObject.h;ReflectProperty.h;ReflectPropertyPolicy.h;ReflectSerializer.h;AppSystemPch.h;CommandLineManager.h;ResourcePathManager.h;</ForcedIncludeFiles>
     </ClCompile>
   </ItemDefinitionGroup>
+  <Target Name="EnsureKeyhCommonVcpkgDependencies" BeforeTargets="ValidateKeyhCommonDependencies;ClCompile"
+          Condition="'$(VcpkgEnabled)' == 'true' and '$(VcpkgEnableManifest)' == 'true' and '$(VcpkgManifestInstall)' == 'true' and '$(DesignTimeBuild)' != 'true' and !Exists('$(KeyhCommonConfigPath)')">
+    <Message Importance="High" Text="EnsureKeyhCommonVcpkgDependencies: running fallback vcpkg install for manifest root $(KeyhCommonVcpkgManifestRoot), triplet $(KeyhCommonVcpkgTriplet)." />
+    <Error Condition="'$(KeyhCommonVcpkgExecutable)' == ''" Text="vcpkg manifest dependencies are missing and vcpkg executable could not be resolved. Set VcpkgExecutable or VCPKG_ROOT, or use Visual Studio/MSBuild with integrated vcpkg targets." />
+    <Error Condition="!Exists('$(KeyhCommonVcpkgExecutable)')" Text="Resolved vcpkg executable was not found at $(KeyhCommonVcpkgExecutable)." />
+    <Exec Command="&quot;$(KeyhCommonVcpkgExecutable)&quot; install --x-manifest-root=&quot;$(KeyhCommonVcpkgManifestRoot)&quot; --triplet &quot;$(KeyhCommonVcpkgTriplet)&quot;" />
+  </Target>
   <Target Name="ValidateKeyhCommonDependencies" AfterTargets="VcpkgInstallManifestDependencies" BeforeTargets="ClCompile">
     <Message Importance="High" Text="ValidateKeyhCommonDependencies: ManifestRoot=$(KeyhCommonVcpkgManifestRoot), Triplet=$(KeyhCommonVcpkgTriplet), InstalledDir=$(KeyhCommonVcpkgInstalledDir), ShareDir=$(KeyhCommonShareDir), ConfigPath=$(KeyhCommonConfigPath)" />
     <Error Condition="'$(KeyhCommonVcpkgTriplet)' == ''" Text="Unable to resolve KeyhCommon vcpkg triplet. Set KeyhCommonVcpkgTriplet or VcpkgTriplet before building." />
