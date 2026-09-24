@@ -4,11 +4,9 @@
     {
       "kind": "git",
       "repository": "https://github.com/jooyounghan/KeyhCommon.git",
-      "baseline": "8a094e27b92e4f12037936a31231c7f92b6d30f2",
+      "baseline": "d989e3ba768a1effa628ba56355bab28c7549165",
       "packages": [
-        "keyhcommon-commonbase",
-        "keyhcommon-reflectsystem",
-        "keyhcommon-appsystem"
+        "keyhcommon"
       ]
     }
   ]
