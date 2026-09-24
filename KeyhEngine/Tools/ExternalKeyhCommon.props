@@ -1,11 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_ExternalKeyhCommonPropsImported>true</_ExternalKeyhCommonPropsImported>
     <_CommonBasePropsImported>true</_CommonBasePropsImported>
     <_ReflectSystemPropsImported>true</_ReflectSystemPropsImported>
     <_AppSystemPropsImported>true</_AppSystemPropsImported>
-    <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)RhiSystem\</KeyhCommonVcpkgManifestRoot>
+    <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)</KeyhCommonVcpkgManifestRoot>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and '$(VcpkgTriplet)' != ''">$(VcpkgTriplet)</KeyhCommonVcpkgTriplet>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</KeyhCommonVcpkgTriplet>
     <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
