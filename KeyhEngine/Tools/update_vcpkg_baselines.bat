@@ -46,7 +46,10 @@ if defined VCPKG_CMD_IS_PATH (
         exit /b 1
     )
 
-    for /f "usebackq delims=" %%I in (`where %VCPKG_CMD_SANITIZED%.exe 2^>nul`) do (
+    set "VCPKG_LOOKUP_NAME=%VCPKG_CMD_SANITIZED%"
+    if /i "%VCPKG_LOOKUP_NAME:~-4%"==".exe" set "VCPKG_LOOKUP_NAME=%VCPKG_LOOKUP_NAME:~0,-4%"
+
+    for /f "usebackq delims=" %%I in (`where %VCPKG_LOOKUP_NAME%.exe 2^>nul`) do (
         if not defined VCPKG_EXE set "VCPKG_EXE=%%I"
     )
 )
