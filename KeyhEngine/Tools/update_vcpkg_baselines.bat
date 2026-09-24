@@ -34,6 +34,13 @@ if defined VCPKG_CMD_IS_PATH (
         for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
     )
 ) else (
+    echo(%VCPKG_CMD%| findstr /R "^[A-Za-z0-9._-][A-Za-z0-9._-]*$" >nul
+    if errorlevel 1 (
+        echo [vcpkg] Error: invalid command name '%VCPKG_CMD%'.
+        echo [vcpkg] Use a bare executable name (e.g. vcpkg) or an explicit file path.
+        exit /b 1
+    )
+
     for /f "usebackq delims=" %%I in (`where %VCPKG_CMD% 2^>nul`) do (
         if not defined VCPKG_EXE set "VCPKG_EXE=%%~fI"
     )
