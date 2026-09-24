@@ -2,8 +2,19 @@
 setlocal
 
 set "SCRIPT_DIR=%~dp0"
-set "MANIFEST_ROOT=%SCRIPT_DIR%"
 set "VCPKG_CMD=%~1"
+
+set "MANIFEST_ROOT="
+if exist "%SCRIPT_DIR%vcpkg.json" (
+    set "MANIFEST_ROOT=%SCRIPT_DIR%"
+) else if exist "%SCRIPT_DIR%..\vcpkg.json" (
+    set "MANIFEST_ROOT=%SCRIPT_DIR%.."
+)
+
+if "%MANIFEST_ROOT%"=="" (
+    echo [vcpkg] Error: vcpkg.json was not found next to this script or in its parent directory.
+    exit /b 1
+)
 
 if "%VCPKG_CMD%"=="" (
     set "VCPKG_CMD=vcpkg"
