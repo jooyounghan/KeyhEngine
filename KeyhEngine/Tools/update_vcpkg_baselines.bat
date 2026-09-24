@@ -20,15 +20,22 @@ if "%VCPKG_CMD%"=="" (
     set "VCPKG_CMD=vcpkg"
 )
 
-where "%VCPKG_CMD%" >nul 2>&1
+set "VCPKG_EXE=%VCPKG_CMD%"
+if exist "%VCPKG_CMD%" (
+    goto :vcpkg_ready
+)
+
+where %VCPKG_CMD% >nul 2>&1
 if errorlevel 1 (
-    echo [vcpkg] Error: '%VCPKG_CMD%' was not found in PATH.
+    echo [vcpkg] Error: '%VCPKG_CMD%' was not found in PATH or as a file path.
     echo [vcpkg] Usage: update_vcpkg_baselines.bat [vcpkg_executable]
     exit /b 1
 )
 
+:vcpkg_ready
+
 echo [vcpkg] Updating baselines from "%MANIFEST_ROOT%"
-"%VCPKG_CMD%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+"%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
 if errorlevel 1 (
     echo [vcpkg] Failed to update baselines.
     exit /b %ERRORLEVEL%
