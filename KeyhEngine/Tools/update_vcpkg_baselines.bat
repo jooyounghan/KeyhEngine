@@ -86,7 +86,15 @@ if "%VCPKG_EXE%"=="" (
 )
 
 echo [vcpkg] Updating baselines from "%MANIFEST_ROOT%"
-"%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+set "VCPKG_EXE_EXT="
+for %%I in ("%VCPKG_EXE%") do set "VCPKG_EXE_EXT=%%~xI"
+if /i "%VCPKG_EXE_EXT%"==".cmd" (
+    call "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+) else if /i "%VCPKG_EXE_EXT%"==".bat" (
+    call "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+) else (
+    "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
+)
 set "UPDATE_EXIT=%ERRORLEVEL%"
 if not "%UPDATE_EXIT%"=="0" (
     echo [vcpkg] Failed to update baselines.
