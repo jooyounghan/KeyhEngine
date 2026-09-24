@@ -39,6 +39,13 @@ if defined VCPKG_CMD_IS_PATH (
 
     if exist "%VCPKG_PATH_INPUT%" (
         for %%I in ("%VCPKG_PATH_INPUT%") do set "VCPKG_EXE=%%~fI"
+        set "VCPKG_PATH_EXT="
+        for %%I in ("%VCPKG_EXE%") do set "VCPKG_PATH_EXT=%%~xI"
+        if /i not "%VCPKG_PATH_EXT%"==".exe" if /i not "%VCPKG_PATH_EXT%"==".cmd" if /i not "%VCPKG_PATH_EXT%"==".bat" (
+            echo [vcpkg] Error: unsupported executable extension '%VCPKG_PATH_EXT%' for '%VCPKG_EXE%'.
+            echo [vcpkg] Supported extensions: .exe, .cmd, .bat
+            exit /b 1
+        )
     )
 ) else (
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD%"
@@ -62,6 +69,8 @@ if defined VCPKG_CMD_IS_PATH (
 
     set "VCPKG_LOOKUP_NAME=%VCPKG_CMD_SANITIZED%"
     if /i "%VCPKG_LOOKUP_NAME:~-4%"==".exe" set "VCPKG_LOOKUP_NAME=%VCPKG_LOOKUP_NAME:~0,-4%"
+    if /i "%VCPKG_LOOKUP_NAME:~-4%"==".cmd" set "VCPKG_LOOKUP_NAME=%VCPKG_LOOKUP_NAME:~0,-4%"
+    if /i "%VCPKG_LOOKUP_NAME:~-4%"==".bat" set "VCPKG_LOOKUP_NAME=%VCPKG_LOOKUP_NAME:~0,-4%"
 
     for /f "usebackq delims=" %%I in (`where "%VCPKG_LOOKUP_NAME%" 2^>nul`) do (
         if not defined VCPKG_EXE (
