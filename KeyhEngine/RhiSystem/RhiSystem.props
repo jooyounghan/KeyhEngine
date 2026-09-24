@@ -4,10 +4,6 @@
   <PropertyGroup>
     <_RhiSystemPropsImported>true</_RhiSystemPropsImported>
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
-    <!-- Enable vcpkg manifest mode so that vcpkg.json in the Tools directory is used -->
-    <VcpkgEnabled>true</VcpkgEnabled>
-    <VcpkgEnableManifest>true</VcpkgEnableManifest>
-    <VcpkgManifestRoot>$(MSBuildThisFileDirectory)..\Tools\</VcpkgManifestRoot>
     <!-- Derive a default triplet when vcpkg integration has not set VcpkgTriplet -->
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' And '$(Platform)' == 'x64'">x64-windows</VcpkgTriplet>
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' And '$(Platform)' == 'Win32'">x86-windows</VcpkgTriplet>
