@@ -6,17 +6,6 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/Common/">
-    <Project Path="CommonBase/CommonBase.vcxproj" Id="295ebb3a-8079-45ba-a2f1-2115d709d868" />
-  </Folder>
-  <Folder Name="/EngineCore/">
-    <Project Path="ReflectSystem/ReflectSystem.vcxproj" Id="761c4598-1bad-4437-9e24-e8673f0c9802">
-      <BuildType Solution="DevRelease|*" Project="Release" />
-    </Project>
-    <Project Path="AppSystem/AppSystem.vcxproj" Id="fc14504d-207b-4c6f-ad55-8ef14c7bbc47">
-      <BuildType Solution="DevRelease|*" Project="Release" />
-    </Project>
-  </Folder>
   <Folder Name="/RenderCore/">
     <Project Path="MaterialSystem/MaterialSystem.vcxproj" Id="2c6ed981-4f90-4c4a-ad05-f1d776a2a9c6">
       <BuildType Solution="DevRelease|*" Project="Release" />
@@ -28,7 +17,9 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
-  <Project Path="Test/Test.vcxproj" Id="2d3d8405-cd5e-49ff-b93d-d1db42496407">
-    <BuildType Solution="DevRelease|*" Project="Release" />
-  </Project>
+  <Folder Name="/Test/">
+    <Project Path="Test/Test.vcxproj" Id="2d3d8405-cd5e-49ff-b93d-d1db42496407">
+      <BuildType Solution="DevRelease|*" Project="Release" />
+    </Project>
+  </Folder>
 </Solution>

@@ -200,12 +200,6 @@
     <ClCompile Include="ShaderCompiler.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\AppSystem\AppSystem.vcxproj">
-      <Project>{fc14504d-207b-4c6f-ad55-8ef14c7bbc47}</Project>
-    </ProjectReference>
-    <ProjectReference Include="..\ReflectSystem\ReflectSystem.vcxproj">
-      <Project>{761c4598-1bad-4437-9e24-e8673f0c9802}</Project>
-    </ProjectReference>
     <ProjectReference Include="..\RhiSystem\RhiSystem.vcxproj">
       <Project>{66accf7b-05be-4d44-a3db-8d984d900305}</Project>
     </ProjectReference>
