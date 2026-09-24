@@ -8,8 +8,6 @@
 #include "MaterialLayout.h"
 #include "MaterialLayoutRegistry.h"
 
-#include <string>
-
 namespace keyh
 {
 	static const StaticStringA& addMaterialDirectoryPathsFromFolder(const StaticStringA& folderPath, Vector<StaticStringA>& materialDirectoryPaths)

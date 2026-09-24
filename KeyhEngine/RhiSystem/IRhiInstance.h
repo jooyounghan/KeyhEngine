@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include "Ptr.h"
 namespace keyh
 {
 	class IRhiDevice;

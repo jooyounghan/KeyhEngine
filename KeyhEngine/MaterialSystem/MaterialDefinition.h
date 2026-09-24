@@ -29,6 +29,9 @@ namespace keyh
 			friend class MaterialManager;
 #endif
 
+	public:
+		~MaterialDefinition();
+
 	private:
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialName")
 		FlyweightStringA _materialName;

@@ -9,6 +9,10 @@ namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(MaterialDefinition)
 
+	MaterialDefinition::~MaterialDefinition()
+	{
+	}
+
 	static void deserializeMaterialParameterComponent(const StringViewA& token, bool isFloat, byte* dest)
 	{
 		if (isFloat)

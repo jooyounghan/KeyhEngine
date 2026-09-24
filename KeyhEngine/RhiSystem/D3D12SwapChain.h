@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include "Ptr.h"
 #include "IRhiSwapChain.h"
 
 namespace keyh
