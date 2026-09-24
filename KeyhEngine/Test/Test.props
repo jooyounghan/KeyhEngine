@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\ExternalKeyhCommon.props" Condition="'$(_ExternalKeyhCommonPropsImported)' != 'true'" />
   <Import Project="..\MaterialSystem\MaterialSystem.props" Condition="'$(_MaterialSystemPropsImported)' != 'true'" />
   <Import Project="..\RhiSystem\RhiSystem.props" Condition="'$(_RhiSystemPropsImported)' != 'true'" />
   <PropertyGroup>
@@ -12,5 +13,9 @@
       <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
 	  <ForcedIncludeFiles>%(ForcedIncludeFiles);</ForcedIncludeFiles>
 	</ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(SolutionDir)$(Platform)\$(Configuration)\;$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>CommonBase.lib;ReflectSystem.lib;AppSystem.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
   </ItemDefinitionGroup>
 </Project>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <_ExternalKeyhCommonPropsImported>true</_ExternalKeyhCommonPropsImported>
+    <_CommonBasePropsImported>true</_CommonBasePropsImported>
+    <_ReflectSystemPropsImported>true</_ReflectSystemPropsImported>
+    <_AppSystemPropsImported>true</_AppSystemPropsImported>
+    <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)RhiSystem\</KeyhCommonVcpkgManifestRoot>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and '$(VcpkgTriplet)' != ''">$(VcpkgTriplet)</KeyhCommonVcpkgTriplet>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</KeyhCommonVcpkgTriplet>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
+    <KeyhCommonPort Condition="'$(KeyhCommonPort)' == ''">keyhcommon</KeyhCommonPort>
+    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgManifestRoot)vcpkg_installed\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
+    <KeyhCommonShareDir Condition="'$(KeyhCommonShareDir)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonPort)\</KeyhCommonShareDir>
+    <KeyhCommonIncludeRoot Condition="'$(KeyhCommonIncludeRoot)' == ''">$(KeyhCommonVcpkgInstalledDir)include\keyhcommon\</KeyhCommonIncludeRoot>
+    <KeyhCommonCommonBaseIncludeDir Condition="'$(KeyhCommonCommonBaseIncludeDir)' == ''">$(KeyhCommonIncludeRoot)commonbase\</KeyhCommonCommonBaseIncludeDir>
+    <KeyhCommonReflectSystemIncludeDir Condition="'$(KeyhCommonReflectSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)reflectsystem\</KeyhCommonReflectSystemIncludeDir>
+    <KeyhCommonAppSystemIncludeDir Condition="'$(KeyhCommonAppSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)appsystem\</KeyhCommonAppSystemIncludeDir>
+    <KeyhCommonConfigPath Condition="'$(KeyhCommonConfigPath)' == ''">$(KeyhCommonShareDir)KeyhCommonConfig.cmake</KeyhCommonConfigPath>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
+    <PublicIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);$(PublicIncludeDirectories)</PublicIncludeDirectories>
+    <CommonBaseInheritedPreprocessorDefinitions></CommonBaseInheritedPreprocessorDefinitions>
+    <CommonBaseInheritedPreprocessorDefinitions Condition="'$(Configuration)' == 'Debug'">KEYH_DEBUG;KEYH_DEV;</CommonBaseInheritedPreprocessorDefinitions>
+    <CommonBaseInheritedPreprocessorDefinitions Condition="'$(Configuration)' == 'DevRelease'">KEYH_DEV;</CommonBaseInheritedPreprocessorDefinitions>
+    <CommonBaseInheritedPreprocessorDefinitions Condition="'$(CommonBaseInheritedPreprocessorDefinitions)' == '' and '$(Configuration)' == 'Release' and $([System.String]::Copy('$(CurrentSolutionConfigurationContents)').Contains('&lt;SolutionConfiguration&gt;DevRelease|'))">KEYH_DEV;</CommonBaseInheritedPreprocessorDefinitions>
+    <PublicPreprocessorDefinitions>$(CommonBaseInheritedPreprocessorDefinitions)$(PublicPreprocessorDefinitions)</PublicPreprocessorDefinitions>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles);CommonBasePch.h;CommonCore.h;AssertUtil.h;FileUtil.h;HashUtil.h;MathUtil.h;MemoryUtil.h;SimdUtil.h;StrUtil.h;StringView.h;StaticString.h;FlyweightString.h;SplitterString.h;Ptr.h;RefPtr.h;WeakPtr.h;HashMap.h;HashSet.h;Vector.h;OwnerVector.h;InlinedVector.h;IBuffer.h;StaticBuffer.h;DynamicBuffer.h;File.h;FileWriter.h;Delegate.h;ReflectSystemPch.h;ReflectionUtil.h;IReflectProperty.h;IReflectObject.h;ReflectMetaObject.h;ReflectObject.h;ReflectProperty.h;ReflectPropertyPolicy.h;ReflectSerializer.h;AppSystemPch.h;CommandLineManager.h;ResourcePathManager.h;</ForcedIncludeFiles>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <Target Name="ValidateKeyhCommonDependencies" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(KeyhCommonVcpkgTriplet)' == ''" Text="Unable to resolve KeyhCommon vcpkg triplet. Set KeyhCommonVcpkgTriplet or VcpkgTriplet before building." />
+    <Error Condition="!Exists('$(KeyhCommonConfigPath)')" Text="KeyhCommon package metadata was not found. Ensure the custom registry exposes the '$(KeyhCommonPort)' port and that vcpkg restore generated $(KeyhCommonConfigPath)." />
+    <Error Condition="!Exists('$(KeyhCommonCommonBaseIncludeDir)CommonBasePch.h')" Text="KeyhCommon CommonBase headers were not found at $(KeyhCommonCommonBaseIncludeDir)." />
+    <Error Condition="!Exists('$(KeyhCommonReflectSystemIncludeDir)ReflectSerializer.h')" Text="KeyhCommon ReflectSystem headers were not found at $(KeyhCommonReflectSystemIncludeDir)." />
+    <Error Condition="!Exists('$(KeyhCommonAppSystemIncludeDir)CommandLineManager.h')" Text="KeyhCommon AppSystem headers were not found at $(KeyhCommonAppSystemIncludeDir)." />
+  </Target>
+</Project>

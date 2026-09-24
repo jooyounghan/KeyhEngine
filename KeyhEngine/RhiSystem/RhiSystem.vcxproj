@@ -216,11 +216,6 @@
     <ClCompile Include="RhiEnum.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\CommonBase\CommonBase.vcxproj">
-      <Project>{295ebb3a-8079-45ba-a2f1-2115d709d868}</Project>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
