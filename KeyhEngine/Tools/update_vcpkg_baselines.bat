@@ -34,12 +34,6 @@ if defined VCPKG_CMD_IS_PATH (
             echo [vcpkg] Use an absolute path like C:\path\to\vcpkg.exe or a relative path without drive prefix.
             exit /b 1
         )
-    ) else (
-        if not "%VCPKG_PATH_INPUT:~0,2%"=="\\" (
-            if not "%VCPKG_PATH_INPUT:~0,1%"=="\" (
-                set "VCPKG_PATH_INPUT=%SCRIPT_DIR%%VCPKG_PATH_INPUT%"
-            )
-        )
     )
 
     if exist "%VCPKG_PATH_INPUT%" (
