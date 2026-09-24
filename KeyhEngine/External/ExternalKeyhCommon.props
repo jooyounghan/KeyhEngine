@@ -29,9 +29,9 @@
     <KeyhCommonConfigPath Condition="'$(KeyhCommonConfigPath)' == ''">$(KeyhCommonShareDir)KeyhCommonConfig.cmake</KeyhCommonConfigPath>
     <KeyhCommonVcpkgExecutable Condition="'$(KeyhCommonVcpkgExecutable)' == '' and '$(VcpkgExecutable)' != ''">$(VcpkgExecutable)</KeyhCommonVcpkgExecutable>
     <KeyhCommonVcpkgExecutable Condition="'$(KeyhCommonVcpkgExecutable)' == '' and '$(VCPKG_ROOT)' != ''">$(VCPKG_ROOT)\vcpkg.exe</KeyhCommonVcpkgExecutable>
-    <KeyhCommonPowerShellExecutable Condition="'$(KeyhCommonPowerShellExecutable)' == '' and Exists('$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe')">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</KeyhCommonPowerShellExecutable>
     <KeyhCommonPowerShellExecutable Condition="'$(KeyhCommonPowerShellExecutable)' == '' and '$(ProgramW6432)' != '' and Exists('$(ProgramW6432)\PowerShell\7\pwsh.exe')">$(ProgramW6432)\PowerShell\7\pwsh.exe</KeyhCommonPowerShellExecutable>
     <KeyhCommonPowerShellExecutable Condition="'$(KeyhCommonPowerShellExecutable)' == '' and Exists('$(ProgramFiles)\PowerShell\7\pwsh.exe')">$(ProgramFiles)\PowerShell\7\pwsh.exe</KeyhCommonPowerShellExecutable>
+    <KeyhCommonPowerShellExecutable Condition="'$(KeyhCommonPowerShellExecutable)' == '' and Exists('$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe')">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</KeyhCommonPowerShellExecutable>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
     <PublicIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);$(PublicIncludeDirectories)</PublicIncludeDirectories>
