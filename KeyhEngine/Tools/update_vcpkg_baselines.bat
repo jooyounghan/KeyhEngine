@@ -30,7 +30,9 @@ if defined VCPKG_CMD_IS_PATH (
     set "VCPKG_PATH_INPUT=%VCPKG_CMD%"
     if "%VCPKG_PATH_INPUT:~1,1%"==":" (
         if not "%VCPKG_PATH_INPUT:~2,1%"=="\" (
-            set "VCPKG_PATH_INPUT=%SCRIPT_DIR%%VCPKG_PATH_INPUT%"
+            echo [vcpkg] Error: drive-relative paths are not supported: '%VCPKG_PATH_INPUT%'.
+            echo [vcpkg] Use an absolute path like C:\path\to\vcpkg.exe or a relative path without drive prefix.
+            exit /b 1
         )
     ) else (
         if not "%VCPKG_PATH_INPUT:~0,2%"=="\\" (
@@ -54,6 +56,7 @@ if defined VCPKG_CMD_IS_PATH (
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:^=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:!=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:%%=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:"=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:<=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:>=%"
     if not "%VCPKG_CMD_SANITIZED%"=="%VCPKG_CMD%" (
