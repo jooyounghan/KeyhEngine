@@ -1,14 +1,14 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\Tools\ExternalKeyhCommon.props" Condition="'$(_ExternalKeyhCommonPropsImported)' != 'true'" />
+  <Import Project="..\External\ExternalKeyhCommon.props" Condition="'$(_ExternalKeyhCommonPropsImported)' != 'true'" />
   <PropertyGroup>
     <_RhiSystemPropsImported>true</_RhiSystemPropsImported>
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
     <RhiSystemVcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' != ''">$(VcpkgManifestRoot)</RhiSystemVcpkgManifestRoot>
-    <RhiSystemVcpkgManifestRoot Condition="'$(RhiSystemVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)..\Tools\</RhiSystemVcpkgManifestRoot>
+    <RhiSystemVcpkgManifestRoot Condition="'$(RhiSystemVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)..\External\</RhiSystemVcpkgManifestRoot>
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</VcpkgTriplet>
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</VcpkgTriplet>
-    <!-- vcpkg installs packages under vcpkg_installed next to the Tools manifest files -->
+    <!-- vcpkg installs packages under vcpkg_installed next to the External manifest files -->
     <RhiSystemVcpkgInstalledDir>$(RhiSystemVcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
     <RhiSystemVcpkgLibraryDir Condition="'$(Configuration)' == 'Debug'">$(RhiSystemVcpkgInstalledDir)debug\lib\</RhiSystemVcpkgLibraryDir>
     <RhiSystemVcpkgLibraryDir Condition="'$(RhiSystemVcpkgLibraryDir)' == ''">$(RhiSystemVcpkgInstalledDir)lib\</RhiSystemVcpkgLibraryDir>
