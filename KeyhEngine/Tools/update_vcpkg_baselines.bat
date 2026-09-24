@@ -14,7 +14,7 @@ if exist "%SCRIPT_DIR%..\External\vcpkg.json" (
 )
 
 if "%MANIFEST_ROOT%"=="" (
-    echo [vcpkg] Error: vcpkg.json was not found in ..\\External next to Tools.
+    echo [vcpkg] Error: vcpkg.json was not found in ..\\External, the script directory, or its parent directory.
     exit /b 1
 )
 
