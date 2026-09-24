@@ -28,6 +28,7 @@ if not defined VCPKG_CMD_IS_PATH if "%VCPKG_CMD:~1,1%"==":" set "VCPKG_CMD_IS_PA
 
 if defined VCPKG_CMD_IS_PATH (
     set "VCPKG_PATH_INPUT=%VCPKG_CMD%"
+    set "VCPKG_PATH_INPUT=%VCPKG_PATH_INPUT:"=%"
     if "%VCPKG_PATH_INPUT:~1,1%"==":" (
         if not "%VCPKG_PATH_INPUT:~2,1%"=="\" (
             echo [vcpkg] Error: drive-relative paths are not supported: '%VCPKG_PATH_INPUT%'.
