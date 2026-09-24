@@ -22,20 +22,24 @@ if "%VCPKG_CMD%"=="" (
 
 set "VCPKG_EXE="
 set "VCPKG_CMD_IS_PATH="
-echo(%VCPKG_CMD%| findstr /R "[\\/]" >nul
-if not errorlevel 1 set "VCPKG_CMD_IS_PATH=1"
-if not defined VCPKG_CMD_IS_PATH (
-    echo(%VCPKG_CMD%| findstr /R "^[A-Za-z]:" >nul
-    if not errorlevel 1 set "VCPKG_CMD_IS_PATH=1"
-)
+if not "%VCPKG_CMD:\=%"=="%VCPKG_CMD%" set "VCPKG_CMD_IS_PATH=1"
+if not defined VCPKG_CMD_IS_PATH if not "%VCPKG_CMD:/=%"=="%VCPKG_CMD%" set "VCPKG_CMD_IS_PATH=1"
+if not defined VCPKG_CMD_IS_PATH if "%VCPKG_CMD:~1,1%"==":" set "VCPKG_CMD_IS_PATH=1"
 
 if defined VCPKG_CMD_IS_PATH (
     if exist "%VCPKG_CMD%" (
         for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
     )
 ) else (
-    echo(%VCPKG_CMD%| findstr /R "^[A-Za-z0-9._-][A-Za-z0-9._-]*$" >nul
-    if errorlevel 1 (
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED: =%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:&=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:|=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:(=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:)=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:<=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:>=%"
+    if not "%VCPKG_CMD_SANITIZED%"=="%VCPKG_CMD%" (
         echo [vcpkg] Error: invalid command name '%VCPKG_CMD%'.
         echo [vcpkg] Use a bare executable name (e.g. vcpkg) or an explicit file path.
         exit /b 1
