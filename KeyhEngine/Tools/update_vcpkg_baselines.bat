@@ -27,8 +27,15 @@ if not defined VCPKG_CMD_IS_PATH if not "%VCPKG_CMD:/=%"=="%VCPKG_CMD%" set "VCP
 if not defined VCPKG_CMD_IS_PATH if "%VCPKG_CMD:~1,1%"==":" set "VCPKG_CMD_IS_PATH=1"
 
 if defined VCPKG_CMD_IS_PATH (
-    if exist "%VCPKG_CMD%" (
-        for %%I in ("%VCPKG_CMD%") do set "VCPKG_EXE=%%~fI"
+    set "VCPKG_PATH_INPUT=%VCPKG_CMD%"
+    if not "%VCPKG_PATH_INPUT:~1,1%"==":" (
+        if not "%VCPKG_PATH_INPUT:~0,1%"=="\" (
+            set "VCPKG_PATH_INPUT=%SCRIPT_DIR%%VCPKG_PATH_INPUT%"
+        )
+    )
+
+    if exist "%VCPKG_PATH_INPUT%" (
+        for %%I in ("%VCPKG_PATH_INPUT%") do set "VCPKG_EXE=%%~fI"
     )
 ) else (
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD%"
@@ -37,7 +44,10 @@ if defined VCPKG_CMD_IS_PATH (
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:|=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:(=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:)=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:,=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:^=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:!=%"
+    set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:%%=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:<=%"
     set "VCPKG_CMD_SANITIZED=%VCPKG_CMD_SANITIZED:>=%"
     if not "%VCPKG_CMD_SANITIZED%"=="%VCPKG_CMD%" (
