@@ -36,9 +36,10 @@ if errorlevel 1 (
 
 echo [vcpkg] Updating baselines from "%MANIFEST_ROOT%"
 "%VCPKG_EXE%" x-update-baseline --x-manifest-root="%MANIFEST_ROOT%"
-if errorlevel 1 (
+set "UPDATE_EXIT=%ERRORLEVEL%"
+if not "%UPDATE_EXIT%"=="0" (
     echo [vcpkg] Failed to update baselines.
-    exit /b %ERRORLEVEL%
+    exit /b %UPDATE_EXIT%
 )
 
 echo [vcpkg] Baseline update completed.
