@@ -24,7 +24,7 @@
     <KeyhCommonConfigPath Condition="'$(KeyhCommonConfigPath)' == ''">$(KeyhCommonShareDir)KeyhCommonConfig.cmake</KeyhCommonConfigPath>
     <KeyhCommonConfigPathAlt1 Condition="'$(KeyhCommonConfigPathAlt1)' == ''">$(KeyhCommonShareDir)keyhcommon-config.cmake</KeyhCommonConfigPathAlt1>
     <KeyhCommonConfigPathAlt2 Condition="'$(KeyhCommonConfigPathAlt2)' == ''">$(KeyhCommonShareDir)keyhcommonConfig.cmake</KeyhCommonConfigPathAlt2>
-    <KeyhCommonConfigPathAlt3 Condition="'$(KeyhCommonConfigPathAlt3)' == ''">$(KeyhCommonVcpkgInstalledDir)share\KeyhCommon\KeyhCommonConfig.cmake</KeyhCommonConfigPathAlt3>
+    <KeyhCommonConfigPathAlt3 Condition="'$(KeyhCommonConfigPathAlt3)' == ''">$(KeyhCommonShareDir)KeyhCommon\KeyhCommonConfig.cmake</KeyhCommonConfigPathAlt3>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
     <PublicIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);$(PublicIncludeDirectories)</PublicIncludeDirectories>
