@@ -2,15 +2,27 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_ExternalKeyhCommonPropsImported>true</_ExternalKeyhCommonPropsImported>
-    <KeyhCommonRootDir Condition="'$(KeyhCommonRootDir)' == ''">$(SolutionDir)..\..\KeyhCommon\KeyhCommon\</KeyhCommonRootDir>
-    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == ''">$(KeyhCommonRootDir)$(Platform)\$(Configuration)\</KeyhCommonOutputDir>
+    <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)RhiSystem\</KeyhCommonVcpkgManifestRoot>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and '$(VcpkgTriplet)' != ''">$(VcpkgTriplet)</KeyhCommonVcpkgTriplet>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</KeyhCommonVcpkgTriplet>
+    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
+    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgManifestRoot)vcpkg_installed\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
+    <KeyhCommonCommonBasePort Condition="'$(KeyhCommonCommonBasePort)' == ''">keyhcommon-commonbase</KeyhCommonCommonBasePort>
+    <KeyhCommonReflectSystemPort Condition="'$(KeyhCommonReflectSystemPort)' == ''">keyhcommon-reflectsystem</KeyhCommonReflectSystemPort>
+    <KeyhCommonAppSystemPort Condition="'$(KeyhCommonAppSystemPort)' == ''">keyhcommon-appsystem</KeyhCommonAppSystemPort>
+    <KeyhCommonCommonBaseProps Condition="'$(KeyhCommonCommonBaseProps)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonCommonBasePort)\CommonBase.props</KeyhCommonCommonBaseProps>
+    <KeyhCommonReflectSystemProps Condition="'$(KeyhCommonReflectSystemProps)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonReflectSystemPort)\ReflectSystem.props</KeyhCommonReflectSystemProps>
+    <KeyhCommonAppSystemProps Condition="'$(KeyhCommonAppSystemProps)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonAppSystemPort)\AppSystem.props</KeyhCommonAppSystemProps>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
   </PropertyGroup>
-  <Import Project="$(KeyhCommonRootDir)CommonBase\CommonBase.props" Condition="'$(_CommonBasePropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)CommonBase\CommonBase.props')" />
-  <Import Project="$(KeyhCommonRootDir)ReflectSystem\ReflectSystem.props" Condition="'$(_ReflectSystemPropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)ReflectSystem\ReflectSystem.props')" />
-  <Import Project="$(KeyhCommonRootDir)AppSystem\AppSystem.props" Condition="'$(_AppSystemPropsImported)' != 'true' and Exists('$(KeyhCommonRootDir)AppSystem\AppSystem.props')" />
+  <Import Project="$(KeyhCommonCommonBaseProps)" Condition="'$(_CommonBasePropsImported)' != 'true' and Exists('$(KeyhCommonCommonBaseProps)')" />
+  <Import Project="$(KeyhCommonReflectSystemProps)" Condition="'$(_ReflectSystemPropsImported)' != 'true' and Exists('$(KeyhCommonReflectSystemProps)')" />
+  <Import Project="$(KeyhCommonAppSystemProps)" Condition="'$(_AppSystemPropsImported)' != 'true' and Exists('$(KeyhCommonAppSystemProps)')" />
   <Target Name="ValidateKeyhCommonDependencies" BeforeTargets="PrepareForBuild">
-    <Error Condition="'$(_CommonBasePropsImported)' != 'true'" Text="KeyhCommon CommonBase.props was not found. Set KeyhCommonRootDir to the KeyhCommon\\KeyhCommon directory." />
-    <Error Condition="'$(_ReflectSystemPropsImported)' != 'true'" Text="KeyhCommon ReflectSystem.props was not found. Set KeyhCommonRootDir to the KeyhCommon\\KeyhCommon directory." />
-    <Error Condition="'$(_AppSystemPropsImported)' != 'true'" Text="KeyhCommon AppSystem.props was not found. Set KeyhCommonRootDir to the KeyhCommon\\KeyhCommon directory." />
+    <Error Condition="'$(KeyhCommonVcpkgTriplet)' == ''" Text="Unable to resolve KeyhCommon vcpkg triplet. Set KeyhCommonVcpkgTriplet or VcpkgTriplet before building." />
+    <Error Condition="'$(_CommonBasePropsImported)' != 'true'" Text="KeyhCommon CommonBase.props was not found in the vcpkg installed tree. Ensure the custom registry exposes $(KeyhCommonCommonBasePort) and that its package installs CommonBase.props under share\\$(KeyhCommonCommonBasePort)\." />
+    <Error Condition="'$(_ReflectSystemPropsImported)' != 'true'" Text="KeyhCommon ReflectSystem.props was not found in the vcpkg installed tree. Ensure the custom registry exposes $(KeyhCommonReflectSystemPort) and that its package installs ReflectSystem.props under share\\$(KeyhCommonReflectSystemPort)\." />
+    <Error Condition="'$(_AppSystemPropsImported)' != 'true'" Text="KeyhCommon AppSystem.props was not found in the vcpkg installed tree. Ensure the custom registry exposes $(KeyhCommonAppSystemPort) and that its package installs AppSystem.props under share\\$(KeyhCommonAppSystemPort)\." />
   </Target>
 </Project>

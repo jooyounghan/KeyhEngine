@@ -13,6 +13,8 @@
     <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' And '$(Platform)' == 'Win32'">x86-windows</VcpkgTriplet>
     <!-- vcpkg installs packages under vcpkg_installed next to vcpkg.json -->
     <RhiSystemVcpkgInstalledDir>$(MSBuildThisFileDirectory)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
+    <RhiSystemVcpkgLibraryDir Condition="'$(Configuration)' == 'Debug'">$(RhiSystemVcpkgInstalledDir)debug\lib\</RhiSystemVcpkgLibraryDir>
+    <RhiSystemVcpkgLibraryDir Condition="'$(RhiSystemVcpkgLibraryDir)' == ''">$(RhiSystemVcpkgInstalledDir)lib\</RhiSystemVcpkgLibraryDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
@@ -21,7 +23,7 @@
       <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceBarrier.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiComputePipeline.h;IRhiDevice.h;IRhiFence.h;IRhiGraphicsPipeline.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiPipelineLayout.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;</ForcedIncludeFiles>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);$(RhiSystemVcpkgInstalledDir)lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);$(RhiSystemVcpkgLibraryDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>CommonBase.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg-configuration.schema.json",
+  "registries": [
+    {
+      "kind": "git",
+      "repository": "https://github.com/jooyounghan/KeyhCommon.git",
+      "baseline": "8a094e27b92e4f12037936a31231c7f92b6d30f2",
+      "packages": [
+        "keyhcommon-commonbase",
+        "keyhcommon-reflectsystem",
+        "keyhcommon-appsystem"
+      ]
+    }
+  ]
+}
