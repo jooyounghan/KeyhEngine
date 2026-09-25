@@ -124,10 +124,6 @@
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
-    <PreBuildEvent>
-      <Message>Running Reflect Code Generator...</Message>
-      <Command>call "$(SolutionDir)Tools\run_reflect_codegen.bat" "$(ProjectDir)."</Command>
-    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
