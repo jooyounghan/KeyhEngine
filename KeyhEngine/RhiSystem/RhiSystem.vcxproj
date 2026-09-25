@@ -217,9 +217,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
-    <None Include="..\External\ExternalKeyhCommon.props" />
-    <None Include="..\External\vcpkg-configuration.json" />
-    <None Include="..\External\vcpkg.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

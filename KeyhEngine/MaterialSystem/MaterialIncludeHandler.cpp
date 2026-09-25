@@ -14,8 +14,8 @@ namespace keyh
 		, _COM_Outptr_result_maybenull_ IDxcBlob** ppIncludeSource
 	)
 	{
-		inline constexpr const wchar_t kVirtualMaterialPath[] = L".\\VirtualMaterial.hlsl";
-		inline constexpr size_t kVirtualMaterialPathCount = sizeof(kVirtualMaterialPath) / sizeof(wchar_t) - 1;
+		constexpr const wchar_t kVirtualMaterialPath[] = L".\\VirtualMaterial.hlsl";
+		constexpr size_t kVirtualMaterialPathCount = sizeof(kVirtualMaterialPath) / sizeof(wchar_t) - 1;
 
 		StaticStringW fileNameW = StaticStringW(pFilename);
 		StringViewW fileNameView(fileNameW.c_str(), fileNameW.length());

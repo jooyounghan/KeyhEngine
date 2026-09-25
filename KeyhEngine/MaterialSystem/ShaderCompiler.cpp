@@ -51,7 +51,7 @@ namespace keyh
   //      if (!file.load(shaderSource.c_str()))
   //          return false;
 
-		//ShaderBinaryData shaderBinaryData;
+		ShaderBinaryData shaderBinaryData;
 
   //      DxcBuffer sourceBuffer = {};
   //      sourceBuffer.Ptr = shaderCodeBuffer->getConstBuffer();
@@ -99,7 +99,7 @@ namespace keyh
 
   //      pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
   //      pResult->GetOutput(DXC_OUT_REFLECTION, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
-
+        return shaderBinaryData;
     }
 
 }

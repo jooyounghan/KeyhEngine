@@ -67,9 +67,6 @@
     <Filter Include="헤더 파일\Common\D3D12">
       <UniqueIdentifier>{89568330-43c1-4b86-93ff-41a9560aabc3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="도구 파일">
-      <UniqueIdentifier>{9a8f3a2a-b8ee-4d90-9e8b-f47fa0ab07bb}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -233,14 +230,5 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
-    <None Include="..\External\ExternalKeyhCommon.props">
-      <Filter>도구 파일</Filter>
-    </None>
-    <None Include="..\External\vcpkg-configuration.json">
-      <Filter>도구 파일</Filter>
-    </None>
-    <None Include="..\External\vcpkg.json">
-      <Filter>도구 파일</Filter>
-    </None>
   </ItemGroup>
 </Project>
