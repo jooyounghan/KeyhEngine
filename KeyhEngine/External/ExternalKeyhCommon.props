@@ -2,27 +2,12 @@
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <_ExternalKeyhCommonPropsImported>true</_ExternalKeyhCommonPropsImported>
-    <_CommonBasePropsImported>true</_CommonBasePropsImported>
-    <_ReflectSystemPropsImported>true</_ReflectSystemPropsImported>
-    <_AppSystemPropsImported>true</_AppSystemPropsImported>
-    <KeyhCommonVcpkgManifestRoot Condition="'$(KeyhCommonVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)</KeyhCommonVcpkgManifestRoot>
-    <VcpkgEnabled Condition="'$(VcpkgEnabled)' == ''">true</VcpkgEnabled>
-    <VcpkgEnableManifest Condition="'$(VcpkgEnableManifest)' == ''">true</VcpkgEnableManifest>
-    <VcpkgManifestInstall Condition="'$(VcpkgManifestInstall)' == ''">true</VcpkgManifestInstall>
-    <VcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' == ''">$(KeyhCommonVcpkgManifestRoot)</VcpkgManifestRoot>
-    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and '$(VcpkgTriplet)' != ''">$(VcpkgTriplet)</KeyhCommonVcpkgTriplet>
-    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</KeyhCommonVcpkgTriplet>
-    <KeyhCommonVcpkgTriplet Condition="'$(KeyhCommonVcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</KeyhCommonVcpkgTriplet>
-    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgTriplet)</VcpkgTriplet>
-    <KeyhCommonPort Condition="'$(KeyhCommonPort)' == ''">keyhcommon</KeyhCommonPort>
-    <KeyhCommonVcpkgInstalledDir Condition="'$(KeyhCommonVcpkgInstalledDir)' == '' and '$(KeyhCommonVcpkgTriplet)' != ''">$(KeyhCommonVcpkgManifestRoot)vcpkg_installed\$(KeyhCommonVcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
-    <KeyhCommonShareDir Condition="'$(KeyhCommonShareDir)' == ''">$(KeyhCommonVcpkgInstalledDir)share\$(KeyhCommonPort)\</KeyhCommonShareDir>
+    <KeyhCommonVcpkgInstalledDir>$(VcpkgInstalledDir)$(VcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
     <KeyhCommonIncludeRoot Condition="'$(KeyhCommonIncludeRoot)' == ''">$(KeyhCommonVcpkgInstalledDir)include\keyhcommon\</KeyhCommonIncludeRoot>
     <KeyhCommonCommonBaseIncludeDir Condition="'$(KeyhCommonCommonBaseIncludeDir)' == ''">$(KeyhCommonIncludeRoot)commonbase\</KeyhCommonCommonBaseIncludeDir>
     <KeyhCommonReflectSystemIncludeDir Condition="'$(KeyhCommonReflectSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)reflectsystem\</KeyhCommonReflectSystemIncludeDir>
     <KeyhCommonAppSystemIncludeDir Condition="'$(KeyhCommonAppSystemIncludeDir)' == ''">$(KeyhCommonIncludeRoot)appsystem\</KeyhCommonAppSystemIncludeDir>
-    <KeyhCommonConfigPath Condition="'$(KeyhCommonConfigPath)' == ''">$(KeyhCommonShareDir)KeyhCommonConfig.cmake</KeyhCommonConfigPath>
-    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != '' and '$(Configuration)' == 'Debug'">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and ('$(UseDebugLibraries)' == 'true' or ('$(UseDebugLibraries)' == '' and '$(Configuration)' == 'Debug'))">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
     <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
     <PublicIncludeDirectories>$(KeyhCommonAppSystemIncludeDir);$(KeyhCommonReflectSystemIncludeDir);$(KeyhCommonCommonBaseIncludeDir);$(PublicIncludeDirectories)</PublicIncludeDirectories>
     <CommonBaseInheritedPreprocessorDefinitions></CommonBaseInheritedPreprocessorDefinitions>
@@ -38,27 +23,4 @@
       <ForcedIncludeFiles>%(ForcedIncludeFiles);CommonBasePch.h;CommonCore.h;AssertUtil.h;FileUtil.h;HashUtil.h;MathUtil.h;MemoryUtil.h;SimdUtil.h;StrUtil.h;StringView.h;StaticString.h;FlyweightString.h;SplitterString.h;Ptr.h;RefPtr.h;WeakPtr.h;HashMap.h;HashSet.h;Vector.h;OwnerVector.h;InlinedVector.h;IBuffer.h;StaticBuffer.h;DynamicBuffer.h;File.h;FileWriter.h;Delegate.h;ReflectSystemPch.h;ReflectionUtil.h;IReflectProperty.h;IReflectObject.h;ReflectMetaObject.h;ReflectObject.h;ReflectProperty.h;ReflectPropertyPolicy.h;ReflectSerializer.h;AppSystemPch.h;CommandLineManager.h;ResourcePathManager.h;</ForcedIncludeFiles>
     </ClCompile>
   </ItemDefinitionGroup>
-<Target Name="EnsureKeyhCommonVcpkgInstalled"
-			AfterTargets="VcpkgInstallManifestDependencies"
-			BeforeTargets="ValidateKeyhCommonDependencies"
-			Condition="!Exists('$(KeyhCommonConfigPath)')">
-	<PropertyGroup>
-		<_VcpkgCommand Condition="'$(_VcpkgCommand)' == '' and '$(VCPKG_ROOT)' != '' and Exists('$(VCPKG_ROOT)\vcpkg.exe')">"$(VCPKG_ROOT)\vcpkg.exe"</_VcpkgCommand>
-		<_VcpkgCommand Condition="'$(_VcpkgCommand)' == ''">vcpkg</_VcpkgCommand>
-	</PropertyGroup>
-
-	<Message Importance="High" Text="KeyhCommon metadata is still missing after manifest restore. Running fallback vcpkg install... (Manifest: $(KeyhCommonVcpkgManifestRoot), Triplet: $(KeyhCommonVcpkgTriplet))" />
-
-	<Exec Command="set VSLANG=1033&amp;&amp; $(_VcpkgCommand) install --x-manifest-root=&quot;$(KeyhCommonVcpkgManifestRoot.TrimEnd('\'))&quot; --triplet=&quot;$(KeyhCommonVcpkgTriplet)&quot;"
-			WorkingDirectory="$(KeyhCommonVcpkgManifestRoot)" />
-</Target>
-  <Target Name="ValidateKeyhCommonDependencies" AfterTargets="VcpkgInstallManifestDependencies" BeforeTargets="ClCompile">
-    <Message Importance="High" Text="ValidateKeyhCommonDependencies: ManifestRoot=$(KeyhCommonVcpkgManifestRoot), Triplet=$(KeyhCommonVcpkgTriplet), InstalledDir=$(KeyhCommonVcpkgInstalledDir), ShareDir=$(KeyhCommonShareDir), ConfigPath=$(KeyhCommonConfigPath)" />
-    <Error Condition="'$(KeyhCommonVcpkgTriplet)' == ''" Text="Unable to resolve KeyhCommon vcpkg triplet. Set KeyhCommonVcpkgTriplet or VcpkgTriplet before building." />
-    <Error Condition="!Exists('$(KeyhCommonShareDir)')" Text="KeyhCommon share directory was not found at $(KeyhCommonShareDir). Verify vcpkg restore/install used manifest root $(KeyhCommonVcpkgManifestRoot) and triplet $(KeyhCommonVcpkgTriplet)." />
-    <Error Condition="!Exists('$(KeyhCommonConfigPath)')" Text="KeyhCommon package metadata was not found at $(KeyhCommonConfigPath). Verify restore/install generated KeyhCommonConfig.cmake under $(KeyhCommonShareDir)." />
-    <Error Condition="!Exists('$(KeyhCommonCommonBaseIncludeDir)CommonBasePch.h')" Text="KeyhCommon CommonBase headers were not found at $(KeyhCommonCommonBaseIncludeDir)." />
-    <Error Condition="!Exists('$(KeyhCommonReflectSystemIncludeDir)ReflectSerializer.h')" Text="KeyhCommon ReflectSystem headers were not found at $(KeyhCommonReflectSystemIncludeDir)." />
-    <Error Condition="!Exists('$(KeyhCommonAppSystemIncludeDir)CommandLineManager.h')" Text="KeyhCommon AppSystem headers were not found at $(KeyhCommonAppSystemIncludeDir)." />
-  </Target>
 </Project>

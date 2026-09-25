@@ -16,6 +16,8 @@
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
   </Folder>
   <Folder Name="/Test/">
     <Project Path="Test/Test.vcxproj" Id="2d3d8405-cd5e-49ff-b93d-d1db42496407">
@@ -23,7 +25,7 @@
     </Project>
   </Folder>
   <Folder Name="/Tools/">
-    <File Path="Tools/reflect_codegen.py" />
+    <File Path="Tools/update_vcpkg_baselines.bat" />
   </Folder>
   <Folder Name="/External/">
     <File Path="External/ExternalKeyhCommon.props" />

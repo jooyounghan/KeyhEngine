@@ -4,23 +4,15 @@
   <PropertyGroup>
     <_RhiSystemPropsImported>true</_RhiSystemPropsImported>
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
-    <RhiSystemVcpkgManifestRoot Condition="'$(VcpkgManifestRoot)' != ''">$(VcpkgManifestRoot)</RhiSystemVcpkgManifestRoot>
-    <RhiSystemVcpkgManifestRoot Condition="'$(RhiSystemVcpkgManifestRoot)' == ''">$(MSBuildThisFileDirectory)..\External\</RhiSystemVcpkgManifestRoot>
-    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'x64' or '$(Platform)' == 'X64')">x64-windows</VcpkgTriplet>
-    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86' or '$(Platform)' == 'X86')">x86-windows</VcpkgTriplet>
-    <!-- vcpkg installs packages under vcpkg_installed next to the External manifest files -->
-    <RhiSystemVcpkgInstalledDir>$(RhiSystemVcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</RhiSystemVcpkgInstalledDir>
-    <RhiSystemVcpkgLibraryDir Condition="'$(Configuration)' == 'Debug'">$(RhiSystemVcpkgInstalledDir)debug\lib\</RhiSystemVcpkgLibraryDir>
-    <RhiSystemVcpkgLibraryDir Condition="'$(RhiSystemVcpkgLibraryDir)' == ''">$(RhiSystemVcpkgInstalledDir)lib\</RhiSystemVcpkgLibraryDir>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);$(RhiSystemVcpkgInstalledDir)include;%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceBarrier.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiComputePipeline.h;IRhiDevice.h;IRhiFence.h;IRhiGraphicsPipeline.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiPipelineLayout.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;</ForcedIncludeFiles>
     </ClCompile>
     <Link>
-      <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);$(RhiSystemVcpkgLibraryDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>CommonBase.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
