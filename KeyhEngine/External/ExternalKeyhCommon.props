@@ -39,6 +39,7 @@
     </ClCompile>
   </ItemDefinitionGroup>
 <Target Name="EnsureKeyhCommonVcpkgInstalled"
+			AfterTargets="VcpkgInstallManifestDependencies"
 			BeforeTargets="ValidateKeyhCommonDependencies"
 			Condition="!Exists('$(KeyhCommonConfigPath)')">
 	<PropertyGroup>
@@ -46,7 +47,7 @@
 		<_VcpkgCommand Condition="'$(_VcpkgCommand)' == ''">vcpkg</_VcpkgCommand>
 	</PropertyGroup>
 
-	<Message Importance="High" Text="KeyhCommon metadata missing. Running fallback vcpkg install... (Manifest: $(KeyhCommonVcpkgManifestRoot), Triplet: $(KeyhCommonVcpkgTriplet))" />
+	<Message Importance="High" Text="KeyhCommon metadata is still missing after manifest restore. Running fallback vcpkg install... (Manifest: $(KeyhCommonVcpkgManifestRoot), Triplet: $(KeyhCommonVcpkgTriplet))" />
 
 	<Exec Command="set VSLANG=1033&amp;&amp; $(_VcpkgCommand) install --x-manifest-root=&quot;$(KeyhCommonVcpkgManifestRoot.TrimEnd('\'))&quot; --triplet=&quot;$(KeyhCommonVcpkgTriplet)&quot;"
 			WorkingDirectory="$(KeyhCommonVcpkgManifestRoot)" />
