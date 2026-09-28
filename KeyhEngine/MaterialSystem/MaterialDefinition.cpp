@@ -126,3 +126,4 @@ namespace keyh
 		materialLayout->_gpuMaterialMemoryBlock = _gpuDefaultMemoryBlock;
 	}
 }
+#include "generated/MaterialDefinition.reflect_generated.cpp.inl"

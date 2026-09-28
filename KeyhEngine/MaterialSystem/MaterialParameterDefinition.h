@@ -49,4 +49,4 @@ namespace keyh
 		inline uint32						getGpuMemorySize() const { return getParamTypeGpuMemorySize(_parameterType); }
 	};
 }
-#include "MaterialParameterDefinition.reflect_generated.inl"
+#include "generated/MaterialParameterDefinition.reflect_generated.inl"

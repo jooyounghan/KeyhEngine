@@ -103,3 +103,4 @@ int main(int argc, char* argv[])
 
     return g_fail == 0 ? 0 : 1;
 }
+#include "generated/test.reflect_generated.cpp.inl"

@@ -56,3 +56,4 @@ namespace keyh
 	}
 
 }
+#include "generated/MaterialLayout.reflect_generated.cpp.inl"

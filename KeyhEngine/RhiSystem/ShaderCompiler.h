@@ -28,11 +28,14 @@
 
 	public:
 		void				initialize();
+
+	private:
 		ShaderBinaryData	compileShader(
-			const FlyweightStringW& shaderSource
+			const StaticStringW& shaderSource
 			, EShaderStage shaderStage
-			, const FlyweightStringW& entryPoint
-			, const FlyweightStringW& shaderCompileVersion
+			, const StaticStringW& entryPoint
+			, const StaticStringW& shaderCompileVersion
+			, IDxcIncludeHandler* includeHandler = nullptr
 #ifdef KEYH_DEV	
 			, bool isDevShader = false
 #endif

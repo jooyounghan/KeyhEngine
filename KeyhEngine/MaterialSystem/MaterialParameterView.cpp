@@ -22,3 +22,4 @@ namespace keyh
 	CREATE_UPDATE_DESC(createFloat3UpdateDesc, Float3, float3)
 	CREATE_UPDATE_DESC(createFloat4UpdateDesc, Float4, float4)
 }
+#include "generated/MaterialParameterView.reflect_generated.cpp.inl"

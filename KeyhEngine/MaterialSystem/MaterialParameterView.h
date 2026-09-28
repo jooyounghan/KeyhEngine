@@ -51,4 +51,4 @@ namespace keyh
 	};
 }
 
-#include "MaterialParameterView.reflect_generated.inl"
+#include "generated/MaterialParameterView.reflect_generated.inl"

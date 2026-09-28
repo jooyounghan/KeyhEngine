@@ -57,4 +57,4 @@ namespace keyh
 	};
 }
 
-#include "MaterialDefinition.reflect_generated.inl"
+#include "generated/MaterialDefinition.reflect_generated.inl"

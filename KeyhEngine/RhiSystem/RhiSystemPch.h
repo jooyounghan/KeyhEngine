@@ -5,9 +5,13 @@
 #include <wrl/implements.h>
 
 #include <d3d12.h>
+#include <dxcapi.h>
 #include <dxgi1_6.h>
+#include <d3d12shader.h>
 
 #include "D3D12RhiEnum.h"
+
+#pragma comment(lib, "dxcompiler.lib")
 #else
 #endif
 #pragma endregion

@@ -39,3 +39,4 @@ namespace keyh
 		}
 	}
 }
+#include "generated/MaterialLayoutRegistry.reflect_generated.cpp.inl"
