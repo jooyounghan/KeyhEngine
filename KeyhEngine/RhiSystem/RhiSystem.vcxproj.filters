@@ -67,6 +67,12 @@
     <Filter Include="헤더 파일\Common\D3D12">
       <UniqueIdentifier>{89568330-43c1-4b86-93ff-41a9560aabc3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\Shader">
+      <UniqueIdentifier>{08b8feba-25ff-4bb0-8ac1-2f2086a115a3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Shader">
+      <UniqueIdentifier>{1640701c-1ea3-41cf-a886-91bd177a8000}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -171,6 +177,9 @@
     <ClInclude Include="D3D12ComputePipeline.h">
       <Filter>헤더 파일\Pipeline\D3D12</Filter>
     </ClInclude>
+    <ClInclude Include="ShaderCompiler.h">
+      <Filter>헤더 파일\Shader</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
@@ -226,6 +235,9 @@
     </ClCompile>
     <ClCompile Include="D3D12ComputePipeline.cpp">
       <Filter>소스 파일\Pipeline\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="ShaderCompiler.cpp">
+      <Filter>소스 파일\Shader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

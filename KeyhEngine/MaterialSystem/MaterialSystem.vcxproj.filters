@@ -25,10 +25,10 @@
     <Filter Include="헤더 파일\Material">
       <UniqueIdentifier>{b4b5c644-8d05-4786-b328-e6a1ea3d0fa4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\Shader">
+    <Filter Include="소스 파일\IncludeHandler">
       <UniqueIdentifier>{0fb927a8-3610-4921-b2d9-33ef1b2929a9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Shader">
+    <Filter Include="헤더 파일\IncludeHandler">
       <UniqueIdentifier>{370922bd-fe3d-4c47-b63a-add6a08d00ec}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -57,11 +57,8 @@
     <ClInclude Include="MaterialLayoutRegistry.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="ShaderCompiler.h">
-      <Filter>헤더 파일\Shader</Filter>
-    </ClInclude>
     <ClInclude Include="MaterialIncludeHandler.h">
-      <Filter>헤더 파일\Shader</Filter>
+      <Filter>헤더 파일\IncludeHandler</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -89,11 +86,8 @@
     <ClCompile Include="MaterialLayoutRegistry.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="ShaderCompiler.cpp">
-      <Filter>소스 파일\Shader</Filter>
-    </ClCompile>
     <ClCompile Include="MaterialIncludeHandler.cpp">
-      <Filter>소스 파일\Shader</Filter>
+      <Filter>소스 파일\IncludeHandler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

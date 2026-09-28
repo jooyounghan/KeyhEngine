@@ -1,0 +1,10 @@
+{
+  "MaterialGroupTables": [
+    {
+      "Key": "Default",
+      "Value": [
+        "TestMaterial"
+      ]
+    }
+  ]
+}

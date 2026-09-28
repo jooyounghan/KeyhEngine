@@ -58,7 +58,7 @@ namespace keyh
 
         if (isShaderCompileFailed)
         {
-            KEYH_ASSERT_DEV(isShaderCompileFailed == false, "Shader compilation failed!")
+            KEYH_ASSERT_DEV(isShaderCompileFailed == false, "Shader compilation failed!");
         }
     }
 
@@ -76,8 +76,8 @@ namespace keyh
         ShaderBinaryData shaderBinaryData;
 
         File file;
-        if (!file.load(shaderSource.c_str()))
-            return shaderBinaryData;
+        //if (!file.load(shaderSource.c_str()))
+        //    return shaderBinaryData;
 
         DxcBuffer sourceBuffer = {};
         sourceBuffer.Ptr = file.getStringBuffer();;

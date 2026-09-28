@@ -15,7 +15,7 @@
 	</ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(SolutionDir)$(Platform)\$(Configuration)\;$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>CommonBase.lib;ReflectSystem.lib;AppSystem.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(KeyhCommonCommonBaseLibrary);$(KeyhCommonReflectSystemLibrary);$(KeyhCommonAppSystemLibrary);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
 </Project>
