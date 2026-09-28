@@ -183,9 +183,11 @@
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiPipelineLayout.h" />
+    <ClInclude Include="IRhiPipelineTemplate.h" />
     <ClInclude Include="IRhiSampler.h" />
     <ClInclude Include="IRhiSwapChain.h" />
     <ClInclude Include="IRhiTexture.h" />
+    <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
     <ClInclude Include="RhiEnum.h" />
     <ClInclude Include="RhiResourceBarrier.h" />
@@ -205,9 +207,11 @@
     <ClCompile Include="IRhiInstance.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiPipelineLayout.cpp" />
+    <ClCompile Include="IRhiPipelineTemplate.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
     <ClCompile Include="IRhiSwapChain.cpp" />
     <ClCompile Include="IRhiTexture.cpp" />
+    <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

@@ -4,9 +4,9 @@
 
 namespace keyh
 {
-	MaterialIncludeHandler::MaterialIncludeHandler(const FlyweightStringA& materialGroupName, const FlyweightStringA& materialName)
+	MaterialIncludeHandler::MaterialIncludeHandler(Microsoft::WRL::ComPtr<IDxcBlob> materialBlob)
+		: _materialShaderBlob(materialBlob)
 	{
-	
 	}
 
 	HRESULT __stdcall MaterialIncludeHandler::LoadSource(
@@ -22,8 +22,8 @@ namespace keyh
 
 		if (fileNameView == StringViewW(kVirtualMaterialPath, kVirtualMaterialPathCount))
 		{
-			*ppIncludeSource = _currentMaterialBlob.Get();
-			_currentMaterialBlob->AddRef();
+			*ppIncludeSource = _materialShaderBlob.Get();
+			_materialShaderBlob->AddRef();
 			return S_OK;
 		}
 		else

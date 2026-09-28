@@ -24,7 +24,8 @@
 		static Microsoft::WRL::ComPtr<IDxcIncludeHandler> _defaultIncludeHandler;
 
 	public:
-		static IDxcIncludeHandler* getDefaultIncludeHandler() { return _defaultIncludeHandler.Get(); }
+		inline IDxcUtils*					getUtils() { return _utils.Get(); }
+		inline static IDxcIncludeHandler*	getDefaultIncludeHandler() { return _defaultIncludeHandler.Get(); }
 
 	public:
 		void				initialize();

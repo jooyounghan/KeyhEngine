@@ -13,7 +13,7 @@ namespace keyh
 	{
 	public:
 		MaterialIncludeHandler() = delete;
-		explicit MaterialIncludeHandler(const FlyweightStringA& materialGroupName, const FlyweightStringA& materialName);
+		explicit MaterialIncludeHandler(Microsoft::WRL::ComPtr<IDxcBlob> materialBlob);
 
 	public:
 		HRESULT STDMETHODCALLTYPE LoadSource(
@@ -22,7 +22,7 @@ namespace keyh
 		) override;
 
 	private:
-		Microsoft::WRL::ComPtr<IDxcBlob> _currentMaterialBlob = nullptr;
+		Microsoft::WRL::ComPtr<IDxcBlob>	_materialShaderBlob = nullptr;
 	};
 #endif
 }
