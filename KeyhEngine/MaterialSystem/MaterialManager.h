@@ -5,9 +5,24 @@ namespace keyh
 	class ShaderCompiler;
 #endif
 
-	class MaterialLayoutRegistry;
 	class MaterialLayout;
 	class MaterialIncludeHandler;
+
+	using MaterialGroupTable = HashMap<FlyweightStringA, Vector<FlyweightStringA>>;
+	class REFLECTIVE(MaterialLayoutRegistry)
+	{
+		KEYH_REFLECT_DECLARE_BODY(MaterialLayoutRegistry)
+
+	private:
+		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialGroupTables")
+		MaterialGroupTable _materialGroupTables;
+
+	public:
+		inline MaterialGroupTable& getMaterialGroupTables() { return _materialGroupTables; }
+
+	public:
+		void mergeMaterialGroupTables(const MaterialGroupTable & otherMaterialGroupTables);
+	};
 
 	class MaterialManager
 	{
@@ -28,7 +43,7 @@ namespace keyh
 		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Ptr<MaterialIncludeHandler>>;
 
 	private:
-		Ptr<MaterialLayoutRegistry>		_materialLayoutRegistry;
+		MaterialLayoutRegistry			_materialLayoutRegistry;
 		MaterialLayoutMap				_materialLayouts;
 		MaterialIncludeHandlerMap		_materialIncludeHandlers;
 

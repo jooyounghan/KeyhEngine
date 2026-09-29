@@ -1,16 +1,14 @@
 #pragma once
+#include "RhiPipelineObjectDesc.h"
 
 namespace keyh
 {
-	class IRhiPipelineLayout;
-
 	class REFLECTIVE(IRhiPipelineObject)
 	{
 		KEYH_REFLECT_DECLARE_BODY(IRhiPipelineObject)
-
 	public:
 		virtual ~IRhiPipelineObject() = default;
-		virtual IRhiPipelineLayout* getPipelineLayout() const = 0;
+		virtual ERhiPipelineType getType() const = 0;
 	};
 }
 

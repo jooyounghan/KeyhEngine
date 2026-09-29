@@ -11,10 +11,45 @@
 #endif
 
 #include "MaterialLayout.h"
-#include "MaterialLayoutRegistry.h"
 
 namespace keyh
 {
+	KEYH_REFLECT_DEFINE_BODY(MaterialLayoutRegistry);
+
+	void MaterialLayoutRegistry::mergeMaterialGroupTables(const MaterialGroupTable& otherMaterialGroupTables)
+	{
+		for (const HashBucket<FlyweightStringA, Vector<FlyweightStringA>>& bucket : otherMaterialGroupTables)
+		{
+			const FlyweightStringA& groupName = bucket.key();
+			const Vector<FlyweightStringA>& materialNames = bucket.value();
+
+			MaterialGroupTable::FindResult findResult = _materialGroupTables.find(groupName);
+			if (findResult.isFound() == true)
+			{
+				Vector<FlyweightStringA>& existingMaterialNames = *findResult.value();
+				for (const FlyweightStringA& materialName : materialNames)
+				{
+					bool isDuplicate = false;
+					for (const FlyweightStringA& existingMaterialName : existingMaterialNames)
+					{
+						if (existingMaterialName == materialName)
+						{
+							isDuplicate = true;
+							break;
+						}
+					}
+
+					if (isDuplicate == false)
+						existingMaterialNames.push_back(materialName);
+				}
+			}
+			else
+			{
+				_materialGroupTables.insert(groupName, materialNames);
+			}
+		}
+	}
+
 	constexpr const utf8	kMaterialBinaryFileExtension[] = "kem";
 	constexpr size_t		kMaterialBinaryFileExtensionLength = sizeof(kMaterialBinaryFileExtension) - 1;
 
@@ -102,7 +137,6 @@ namespace keyh
 
 	void MaterialManager::importMaterialLayoutRegistry(const Vector<StaticStringA>& directoryPaths)
 	{
-		_materialLayoutRegistry = makePtr<MaterialLayoutRegistry>();
 		for (const StaticStringA& directoryPath : directoryPaths)
 		{
 			constexpr const utf8	kMaterialLayoutRegistryFileStem[] = "\\MaterialLayoutRegistry";
@@ -117,30 +151,37 @@ namespace keyh
 			materialLayoutRegistryBinaryFilePath.write(kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryFileStemLength);
 			materialLayoutRegistryBinaryFilePath.write(kMaterialLayoutRegistryBinaryExtension, kMaterialLayoutRegistryBinaryExtensionLength);
 
-			if (FileUtil::isFileExist(materialLayoutRegistryBinaryFilePath.getBuffer()))
+			bool isMaterialLayoutBinaryLatest = FileUtil::isFileExist(materialLayoutRegistryBinaryFilePath.getBuffer());
+
+#if defined KEYH_DEV
+			constexpr const utf8	kMaterialLayoutRegistryRawExtension[] = ".json";
+			constexpr size_t 		kMaterialLayoutRegistryRawExtensionLength = sizeof(kMaterialLayoutRegistryRawExtension) - 1;
+
+			StaticBufferA<kMaxPathLength> materialLayoutRegistryJsonFilePath;
+			materialLayoutRegistryJsonFilePath.write(directoryPath.c_str(), directoryPath.size());
+			materialLayoutRegistryJsonFilePath.write(kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryFileStemLength);
+			materialLayoutRegistryJsonFilePath.write(kMaterialLayoutRegistryRawExtension, kMaterialLayoutRegistryRawExtensionLength);
+
+			isMaterialLayoutBinaryLatest = isMaterialLayoutBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutRegistryBinaryFilePath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRegistryJsonFilePath.getBuffer());
+#endif
+
+			if (isMaterialLayoutBinaryLatest)
 			{
 				StringViewA materialLayoutRegistryBinaryFilePathView(materialLayoutRegistryBinaryFilePath.getBuffer(), materialLayoutRegistryBinaryFilePath.size());
 				MaterialLayoutRegistry materialLayoutRegistry;
 				ReflectSerializer::deserializeFromBinary(materialLayoutRegistryBinaryFilePathView, &materialLayoutRegistry);
-				_materialLayoutRegistry->mergeMaterialGroupTables(materialLayoutRegistry.getMaterialGroupTables());
+				_materialLayoutRegistry.mergeMaterialGroupTables(materialLayoutRegistry.getMaterialGroupTables());
 			}
 #if defined KEYH_DEV
 			else
 			{
-				// If the binary file does not exist, try to load from JSON and export to binary
-				constexpr const utf8	kMaterialLayoutRegistryRawExtension[] = "\\.json";
-				constexpr size_t 		kMaterialLayoutRegistryRawExtensionLength = sizeof(kMaterialLayoutRegistryRawExtension) - 1;
-
-				StaticBufferA<kMaxPathLength> materialLayoutRegistryJsonFilePath;
-				materialLayoutRegistryJsonFilePath.write(directoryPath.c_str(), directoryPath.size());
-				materialLayoutRegistryJsonFilePath.write(kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryFileStemLength);
-				materialLayoutRegistryJsonFilePath.write(kMaterialLayoutRegistryRawExtension, kMaterialLayoutRegistryRawExtensionLength);
-
 				StringViewA materialLayoutRegistryFilePathView(materialLayoutRegistryJsonFilePath.getBuffer(), materialLayoutRegistryJsonFilePath.size());
 				MaterialLayoutRegistry materialLayoutRegistry;
 				ReflectSerializer::deserializeFromJson(materialLayoutRegistryFilePathView, &materialLayoutRegistry);
 
-				_materialLayoutRegistry->mergeMaterialGroupTables(materialLayoutRegistry.getMaterialGroupTables());
+				// If Binary is not latest, export to binary file
+				ReflectSerializer::serializeToBinary(materialLayoutRegistryBinaryFilePath.getBuffer(), &materialLayoutRegistry);
+				_materialLayoutRegistry.mergeMaterialGroupTables(materialLayoutRegistry.getMaterialGroupTables());
 			}
 #endif
 		}

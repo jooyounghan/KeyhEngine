@@ -1,5 +1,6 @@
 #include "TestCommon.h"
 #include "RhiTriangleTest.h"
+#include "RhiPipelineObjectDesc.h"
 
 using namespace keyh;
 
@@ -208,7 +209,7 @@ void test_RhiSystem_d3d12_triangle_example()
 		vertexBufferView._strideInBytes = sizeof(TriangleVertex);
 
 		EResourceFormat renderTargetFormat = EResourceFormat::R8G8B8A8_UNorm;
-		RhiGraphicsPipelineDesc pipelineDesc = {};
+		RhiPipelineObjectDesc pipelineDesc = {};
 		pipelineDesc._vertexShader._data = vertexShader->GetBufferPointer();
 		pipelineDesc._vertexShader._sizeInBytes = vertexShader->GetBufferSize();
 		pipelineDesc._pixelShader._data = pixelShader->GetBufferPointer();
@@ -220,7 +221,8 @@ void test_RhiSystem_d3d12_triangle_example()
 		pipelineDesc._renderTargetFormats.push_back(renderTargetFormat);
 		pipelineDesc._sampleCount = 1;
 
-		Ptr<IRhiGraphicsPipelineObject> graphicsPipeline = device->createGraphicsPipeline(pipelineDesc);
+		pipelineDesc._type = ERhiPipelineType::Graphics;
+		Ptr<IRhiPipelineObject> graphicsPipeline = device->createPipeline(pipelineDesc);
 		CHECK(graphicsPipeline != nullptr);
 
 		if (graphicsPipeline != nullptr)

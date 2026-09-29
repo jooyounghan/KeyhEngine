@@ -68,5 +68,55 @@ namespace keyh
 	}
 
 	void RhiPipelineManager::importPipelineTemplateRegistry(const Vector<StaticStringA>&directoryPaths)
-	{}
+	{
+		for (const StaticStringA& directoryPath : directoryPaths)
+		{
+			constexpr const utf8	kPipelineTemplateRegistryFileStem[] = "\\PipelineTemplateRegistry";
+			constexpr size_t		kPipelineTemplateRegistryFileStemLength = sizeof(kPipelineTemplateRegistryFileStem) - 1;
+
+			constexpr const utf8	kPipelineTemplateRegistryBinaryExtension[] = ".bin";
+			constexpr size_t 		kPipelineTemplateRegistryBinaryExtensionLength = sizeof(kPipelineTemplateRegistryBinaryExtension) - 1;
+
+			const StaticStringA pipelineBinaryPath = getPipelineBinaryPath(directoryPath);
+			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryBinaryFilePath;
+			pipelineTemplateRegistryBinaryFilePath.write(directoryPath.c_str(), directoryPath.size());
+			pipelineTemplateRegistryBinaryFilePath.write(kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryFileStemLength);
+			pipelineTemplateRegistryBinaryFilePath.write(kPipelineTemplateRegistryBinaryExtension, kPipelineTemplateRegistryBinaryExtensionLength);
+
+			bool isPipelineTemplateBinaryLatest = FileUtil::isFileExist(pipelineTemplateRegistryBinaryFilePath.getBuffer());
+
+#if defined KEYH_DEV
+			constexpr const utf8	kPipelineTemplateRegistryRawExtension[] = ".json";
+			constexpr size_t 		kPipelineTemplateRegistryRawExtensionLength = sizeof(kPipelineTemplateRegistryRawExtension) - 1;
+
+			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryJsonFilePath;
+			pipelineTemplateRegistryJsonFilePath.write(directoryPath.c_str(), directoryPath.size());
+			pipelineTemplateRegistryJsonFilePath.write(kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryFileStemLength);
+			pipelineTemplateRegistryJsonFilePath.write(kPipelineTemplateRegistryRawExtension, kPipelineTemplateRegistryRawExtensionLength);
+
+			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryFilePath.getBuffer()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonFilePath.getBuffer());
+#endif
+
+			if (isPipelineTemplateBinaryLatest)
+			{
+				StringViewA pipelineTemplateRegistryBinaryFilePathView(pipelineTemplateRegistryBinaryFilePath.getBuffer(), pipelineTemplateRegistryBinaryFilePath.size());
+
+				MaterialLayoutRegistry pipelineTemplateRegistry;
+				ReflectSerializer::deserializeFromBinary(pipelineTemplateRegistryBinaryFilePathView, &pipelineTemplateRegistry);
+				_materialLayoutRegistry->mergeMaterialGroupTables(pipelineTemplateRegistry.getMaterialGroupTables());
+			}
+#if defined KEYH_DEV
+			else
+			{
+				StringViewA pipelineTemplateRegistryFilePathView(pipelineTemplateRegistryJsonFilePath.getBuffer(), pipelineTemplateRegistryJsonFilePath.size());
+				MaterialLayoutRegistry pipelineTemplateRegistry;
+				ReflectSerializer::deserializeFromJson(pipelineTemplateRegistryFilePathView, &pipelineTemplateRegistry);
+
+				// If Binary is not latest, export to binary file
+				ReflectSerializer::serializeToBinary(pipelineTemplateRegistryBinaryFilePath.getBuffer(), &pipelineTemplateRegistry);
+				_materialLayoutRegistry->mergeMaterialGroupTables(materialLayoutRegistry.getMaterialGroupTables());
+			}
+#endif
+		}
+	}
 }

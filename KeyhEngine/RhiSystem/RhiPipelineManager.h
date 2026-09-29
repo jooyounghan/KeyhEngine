@@ -12,8 +12,7 @@ namespace keyh
 	// ResourcePath/Pipeline에는 PipelineTemplateRegistry 파일이 존재한다.
 	// PipelineTemplateRegistry 파일에는 N개의 PipelineTemplate가 있다.
 	// PipelineTemplate는 IRhiPipelineTemplate를 상속받은 GraphicsPipelineTemplate, ComputePipelineTemplate가 존재한다.
-	// GraphicsPipelineTemplate는 IRhiGraphicsPipelineObject을 Reflection으로 구현한 상태이다.
-	// ComputePipelineTemplate는 IRhiComputePipelineObject을 Reflection으로 구현한 상태이다.
+	// Graphics 및 Compute PipelineTemplate은 RhiPipelineObjectDesc로 변환된다.
 	// 둘다 TemplateName을 가지고 있으며, TemplateName이 있을 경우 Material과 연동된다고 보면 된다.
 
 	// 1. PieplineTemplateRegistry를 읽는다.

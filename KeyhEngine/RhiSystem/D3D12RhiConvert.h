@@ -4,12 +4,11 @@
 #include "IRhiBuffer.h"
 #include "IRhiTexture.h"
 #include "IRhiSampler.h"
-#include "IRhiGraphicsPipelineObject.h"
+#include "IRhiPipelineObject.h"
 #include "IRhiSwapChain.h"
 #include "RhiResourceBarrier.h"
 #include "D3D12Buffer.h"
 #include "D3D12Texture.h"
-#include "D3D12PipelineLayout.h"
 
 namespace keyh
 {
@@ -333,16 +332,13 @@ namespace keyh
 	}
 
 	inline D3D12_GRAPHICS_PIPELINE_STATE_DESC toD3D12GraphicsPipelineStateDesc(
-		const RhiGraphicsPipelineDesc& desc,
+		const RhiPipelineObjectDesc& desc,
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
 		const uint32 renderTargetCount = static_cast<uint32>(desc._renderTargetFormats.size());
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
-		psoDesc.pRootSignature = desc._pipelineLayout != nullptr
-			? static_cast<D3D12PipelineLayout*>(desc._pipelineLayout)->getNativeRootSignature()
-			: nullptr;
 		psoDesc.VS                    = toD3D12ShaderBytecode(desc._vertexShader);
 		psoDesc.PS                    = toD3D12ShaderBytecode(desc._pixelShader);
 		psoDesc.HS                    = toD3D12ShaderBytecode(desc._hullShader);

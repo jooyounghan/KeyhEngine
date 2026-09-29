@@ -1,16 +1,16 @@
 #pragma once
-#include "IRhiPipelineObject.h"
 #include "RhiEnum.h"
 
 namespace keyh
 {
-	class IRhiPipelineLayout;
-
 	struct RhiShaderBytecode
 	{
 		const void* _data = nullptr;
 		size_t _sizeInBytes = 0;
 	};
+
+	KEYH_REFLECT_ENUM
+	enum class ERhiPipelineType : uint8 { Graphics, Compute, Count };
 
 	struct REFLECTIVE(RhiRasterizerDesc)
 	{
@@ -142,48 +142,27 @@ namespace keyh
 		Vector<RhiInputAttributeDesc> _attributes;
 	};
 
-	struct REFLECTIVE(RhiGraphicsPipelineDesc)
+	struct REFLECTIVE(RhiPipelineObjectDesc)
 	{
-		KEYH_REFLECT_DECLARE_BODY(RhiGraphicsPipelineDesc)
-		IRhiPipelineLayout*       _pipelineLayout      = nullptr;
-		RhiShaderBytecode         _vertexShader;
-		RhiShaderBytecode         _pixelShader;
-		RhiShaderBytecode         _hullShader;
-		RhiShaderBytecode         _domainShader;
-		RhiShaderBytecode         _geometryShader;
-		KEYH_REFLECT_PROPERTY()
-		RhiRasterizerDesc         _rasterizerDesc;
-		KEYH_REFLECT_PROPERTY()
-		RhiBlendDesc              _blendDesc;
-		KEYH_REFLECT_PROPERTY()
-		RhiDepthStencilDesc       _depthStencilDesc;
-		KEYH_REFLECT_PROPERTY()
-		RhiInputLayoutDesc        _inputLayout;
-		KEYH_REFLECT_PROPERTY()
-		EPrimitiveTopologyType    _primitiveTopologyType = EPrimitiveTopologyType::Triangle;
-		KEYH_REFLECT_PROPERTY()
-		Vector<EResourceFormat> _renderTargetFormats;
-		KEYH_REFLECT_PROPERTY()
-		EResourceFormat           _depthStencilFormat    = EResourceFormat::Unknown;
-		KEYH_REFLECT_PROPERTY()
-		uint32                    _sampleCount           = 1;
-	};
-
-	class REFLECTIVE_DERIVED(IRhiGraphicsPipelineObject, IRhiPipelineObject)
-	{
-		KEYH_REFLECT_DECLARE_DERIVED_BODY(IRhiGraphicsPipelineObject)
-	public:
-		IRhiGraphicsPipelineObject(const RhiGraphicsPipelineDesc& desc);
-		virtual ~IRhiGraphicsPipelineObject() = default;
-
-	public:
-		inline const RhiGraphicsPipelineDesc& getDesc() const { return _desc; }
-		inline IRhiPipelineLayout* getPipelineLayout() const override { return _desc._pipelineLayout; }
-
-	protected:
-		KEYH_REFLECT_PROPERTY()
-		RhiGraphicsPipelineDesc _desc;
+		KEYH_REFLECT_DECLARE_BODY(RhiPipelineObjectDesc)
+		KEYH_REFLECT_PROPERTY() ERhiPipelineType _type = ERhiPipelineType::Graphics;
+		RhiShaderBytecode _vertexShader;
+		RhiShaderBytecode _pixelShader;
+		RhiShaderBytecode _hullShader;
+		RhiShaderBytecode _domainShader;
+		RhiShaderBytecode _geometryShader;
+		RhiShaderBytecode _computeShader;
+		KEYH_REFLECT_PROPERTY() RhiRasterizerDesc _rasterizerDesc;
+		KEYH_REFLECT_PROPERTY() RhiBlendDesc _blendDesc;
+		KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc _depthStencilDesc;
+		KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc _inputLayout;
+		KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType _primitiveTopologyType = EPrimitiveTopologyType::Triangle;
+		KEYH_REFLECT_PROPERTY() Vector<EResourceFormat> _renderTargetFormats;
+		KEYH_REFLECT_PROPERTY() EResourceFormat _depthStencilFormat = EResourceFormat::Unknown;
+		KEYH_REFLECT_PROPERTY() uint32 _sampleCount = 1;
+		const void* _rootSignatureData = nullptr;
+		size_t _rootSignatureSizeInBytes = 0;
 	};
 }
 
-#include "generated/IRhiGraphicsPipelineObject.reflect_generated.inl"
+#include "generated/RhiPipelineObjectDesc.reflect_generated.inl"

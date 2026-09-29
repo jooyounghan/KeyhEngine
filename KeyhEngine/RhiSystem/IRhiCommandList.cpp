@@ -3,9 +3,7 @@
 #include "D3D12CommandList.h"
 #include "D3D12CommandPool.h"
 #include "D3D12Sampler.h"
-#include "D3D12GraphicsPipeline.h"
-#include "D3D12ComputePipeline.h"
-#include "D3D12PipelineLayout.h"
+#include "D3D12PipelineObject.h"
 #include "D3D12RhiEnum.h"
 #include "D3D12RhiConvert.h"
 
@@ -154,26 +152,16 @@ namespace keyh
 			return;
 		}
 
-		if (D3D12GraphicsPipeline* graphicsPipeline = dynamic_cast<D3D12GraphicsPipeline*>(pipeline))
+		D3D12PipelineObject* d3d12Pipeline = dynamic_cast<D3D12PipelineObject*>(pipeline);
+		if (d3d12Pipeline == nullptr)
 		{
-			_commandList->SetPipelineState(graphicsPipeline->getNativePipelineState());
-			D3D12PipelineLayout* layout = static_cast<D3D12PipelineLayout*>(graphicsPipeline->getPipelineLayout());
-			if (layout != nullptr)
-			{
-				_commandList->SetGraphicsRootSignature(layout->getNativeRootSignature());
-			}
 			return;
 		}
-
-		if (D3D12ComputePipeline* computePipeline = dynamic_cast<D3D12ComputePipeline*>(pipeline))
-		{
-			_commandList->SetPipelineState(computePipeline->getNativePipelineState());
-			D3D12PipelineLayout* layout = static_cast<D3D12PipelineLayout*>(computePipeline->getPipelineLayout());
-			if (layout != nullptr)
-			{
-				_commandList->SetComputeRootSignature(layout->getNativeRootSignature());
-			}
-		}
+		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
+		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics)
+			_commandList->SetGraphicsRootSignature(d3d12Pipeline->getNativeRootSignature());
+		else
+			_commandList->SetComputeRootSignature(d3d12Pipeline->getNativeRootSignature());
 	}
 
 	void D3D12CommandList::setVertexBuffers(uint32 startSlot, uint32 count, const RhiVertexBufferView* views)

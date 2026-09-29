@@ -117,7 +117,10 @@ namespace keyh
         handleShaderCompileResult(hr, pResult.Get());
         
         pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
-        pResult->GetOutput(DXC_OUT_REFLECTION, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
+        if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
+        {
+            pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
+        }
         return shaderBinaryData;
     }
 

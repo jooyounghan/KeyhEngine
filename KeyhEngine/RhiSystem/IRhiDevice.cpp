@@ -7,8 +7,7 @@
 #include "D3D12Texture.h"
 #include "D3D12Sampler.h"
 #include "D3D12Fence.h"
-#include "D3D12GraphicsPipeline.h"
-#include "D3D12ComputePipeline.h"
+#include "D3D12PipelineObject.h"
 #include "D3D12GlobalResourceHeap.h"
 
 namespace keyh
@@ -110,14 +109,9 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiGraphicsPipelineObject> D3D12Device::createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc)
+	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const RhiPipelineObjectDesc& desc)
 	{
-		return makePtr<D3D12GraphicsPipeline>(this, desc);
-	}
-	
-	Ptr<IRhiComputePipelineObject> D3D12Device::createComputePipeline(const RhiComputePipelineDesc& desc)
-	{
-		return makePtr<D3D12ComputePipeline>(this, desc);
+		return makePtr<D3D12PipelineObject>(this, desc);
 	}
 
 	void D3D12Device::allocateMemoryHeap()
