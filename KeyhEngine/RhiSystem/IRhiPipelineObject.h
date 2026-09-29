@@ -1,5 +1,5 @@
 #pragma once
-#include "RhiPipelineObjectDesc.h"
+#include "PipelineTemplate.h"
 
 namespace keyh
 {

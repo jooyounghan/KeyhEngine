@@ -1,6 +1,6 @@
 #include "TestCommon.h"
 #include "RhiTriangleTest.h"
-#include "RhiPipelineObjectDesc.h"
+#include "PipelineTemplate.h"
 
 using namespace keyh;
 
@@ -209,20 +209,20 @@ void test_RhiSystem_d3d12_triangle_example()
 		vertexBufferView._strideInBytes = sizeof(TriangleVertex);
 
 		EResourceFormat renderTargetFormat = EResourceFormat::R8G8B8A8_UNorm;
-		RhiPipelineObjectDesc pipelineDesc = {};
-		pipelineDesc._vertexShader._data = vertexShader->GetBufferPointer();
-		pipelineDesc._vertexShader._sizeInBytes = vertexShader->GetBufferSize();
-		pipelineDesc._pixelShader._data = pixelShader->GetBufferPointer();
-		pipelineDesc._pixelShader._sizeInBytes = pixelShader->GetBufferSize();
-		pipelineDesc._inputLayout._bindings.push_back(inputBinding);
-		pipelineDesc._inputLayout._attributes.push_back(positionAttribute);
-		pipelineDesc._inputLayout._attributes.push_back(colorAttribute);
-		pipelineDesc._primitiveTopologyType = EPrimitiveTopologyType::Triangle;
-		pipelineDesc._renderTargetFormats.push_back(renderTargetFormat);
-		pipelineDesc._sampleCount = 1;
+		PipelineTemplate pipelineTemplate = {};
+		pipelineTemplate._vertexShader._data = vertexShader->GetBufferPointer();
+		pipelineTemplate._vertexShader._sizeInBytes = vertexShader->GetBufferSize();
+		pipelineTemplate._pixelShader._data = pixelShader->GetBufferPointer();
+		pipelineTemplate._pixelShader._sizeInBytes = pixelShader->GetBufferSize();
+		pipelineTemplate._inputLayout._bindings.push_back(inputBinding);
+		pipelineTemplate._inputLayout._attributes.push_back(positionAttribute);
+		pipelineTemplate._inputLayout._attributes.push_back(colorAttribute);
+		pipelineTemplate._primitiveTopologyType = EPrimitiveTopologyType::Triangle;
+		pipelineTemplate._renderTargetFormats.push_back(renderTargetFormat);
+		pipelineTemplate._sampleCount = 1;
 
-		pipelineDesc._type = ERhiPipelineType::Graphics;
-		Ptr<IRhiPipelineObject> graphicsPipeline = device->createPipeline(pipelineDesc);
+		pipelineTemplate._type = ERhiPipelineType::Graphics;
+		Ptr<IRhiPipelineObject> graphicsPipeline = device->createPipeline(pipelineTemplate);
 		CHECK(graphicsPipeline != nullptr);
 
 		if (graphicsPipeline != nullptr)

@@ -70,3 +70,4 @@ namespace keyh
 	};
 }
 
+#include "generated/MaterialManager.reflect_generated.inl"

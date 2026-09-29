@@ -109,9 +109,9 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const RhiPipelineObjectDesc& desc)
+	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate& pipelineTemplate)
 	{
-		return makePtr<D3D12PipelineObject>(this, desc);
+		return makePtr<D3D12PipelineObject>(this, pipelineTemplate);
 	}
 
 	void D3D12Device::allocateMemoryHeap()

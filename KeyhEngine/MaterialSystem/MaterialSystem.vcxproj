@@ -158,7 +158,6 @@
     <ClInclude Include="MaterialEnum.h" />
     <ClInclude Include="MaterialDefinition.h" />
     <ClInclude Include="MaterialIncludeHandler.h" />
-    <ClInclude Include="MaterialLayoutRegistry.h" />
     <ClInclude Include="MaterialLayout.h" />
     <ClInclude Include="MaterialManager.h" />
     <ClInclude Include="MaterialParameterDefinition.h" />
@@ -169,7 +168,6 @@
     <ClCompile Include="MaterialEnum.cpp" />
     <ClCompile Include="MaterialDefinition.cpp" />
     <ClCompile Include="MaterialIncludeHandler.cpp" />
-    <ClCompile Include="MaterialLayoutRegistry.cpp" />
     <ClCompile Include="MaterialLayout.cpp" />
     <ClCompile Include="MaterialManager.cpp" />
     <ClCompile Include="MaterialParameterDefinition.cpp" />

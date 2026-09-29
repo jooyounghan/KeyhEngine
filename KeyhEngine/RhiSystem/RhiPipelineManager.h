@@ -2,6 +2,7 @@
 
 namespace keyh
 {
+#pragma region Rules for PipelineManager
 	// ResourcePath마다 존재하는 RenderPass에 대한 Pipeline을 불러온다.
 	// Binary로 저장된 Pipeline을 불러오거나, Binary가 없으면 Shader를 Compile하고 Pipeline을 생성한다.
 	// RenderPass에는 PipelineTemplate이 존재하며,
@@ -12,7 +13,7 @@ namespace keyh
 	// ResourcePath/Pipeline에는 PipelineTemplateRegistry 파일이 존재한다.
 	// PipelineTemplateRegistry 파일에는 N개의 PipelineTemplate가 있다.
 	// PipelineTemplate는 IRhiPipelineTemplate를 상속받은 GraphicsPipelineTemplate, ComputePipelineTemplate가 존재한다.
-	// Graphics 및 Compute PipelineTemplate은 RhiPipelineObjectDesc로 변환된다.
+	// Graphics 및 Compute PipelineTemplate은 PipelineTemplate으로 변환된다.
 	// 둘다 TemplateName을 가지고 있으며, TemplateName이 있을 경우 Material과 연동된다고 보면 된다.
 
 	// 1. PieplineTemplateRegistry를 읽는다.
@@ -28,6 +29,25 @@ namespace keyh
 	// Material에서는 설정해서 Template에 대한 이름을 그룹이름으로 설정해서 N개의 템플릿을 처리한다.
 
 	// PipelineCache를 통해 PipelineObject를 생성한다.
+#pragma endregion
+
+	struct PipelineTemplate;
+
+	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
+	class REFLECTIVE(PipelineObjectRegistry)
+	{
+		KEYH_REFLECT_DECLARE_BODY(PipelineObjectRegistry)
+
+	private:
+		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplateMap")
+		PipelineTemplateMap _pipelineTemplates;
+
+	public:
+		inline PipelineTemplateMap& getPipelineTemplates() { return _pipelineTemplates; }
+
+	public:
+		void mergePipelineTemplates(PipelineTemplateMap& otherPipelineTemplates);
+	};
 
 	class RhiPipelineManager
 	{
@@ -39,8 +59,9 @@ namespace keyh
 		bool					_forceRebuildPipelineCache = false;
 		Vector<StaticStringA>	_pipelineDirectoryPaths;
 
-	public:
-		
+	private:
+		PipelineObjectRegistry _pipelineObjectRegistry;
+
 	private:
 		void  updateForceRebuildFlag();
 
@@ -53,3 +74,4 @@ namespace keyh
 	};
 }
 
+#include "generated/RhiPipelineManager.reflect_generated.inl"

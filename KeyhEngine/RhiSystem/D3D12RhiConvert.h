@@ -332,37 +332,37 @@ namespace keyh
 	}
 
 	inline D3D12_GRAPHICS_PIPELINE_STATE_DESC toD3D12GraphicsPipelineStateDesc(
-		const RhiPipelineObjectDesc& desc,
+		const PipelineTemplate& pipelineTemplate,
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
-		const uint32 renderTargetCount = static_cast<uint32>(desc._renderTargetFormats.size());
+		const uint32 renderTargetCount = static_cast<uint32>(pipelineTemplate._renderTargetFormats.size());
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
-		psoDesc.VS                    = toD3D12ShaderBytecode(desc._vertexShader);
-		psoDesc.PS                    = toD3D12ShaderBytecode(desc._pixelShader);
-		psoDesc.HS                    = toD3D12ShaderBytecode(desc._hullShader);
-		psoDesc.DS                    = toD3D12ShaderBytecode(desc._domainShader);
-		psoDesc.GS                    = toD3D12ShaderBytecode(desc._geometryShader);
-		psoDesc.BlendState            = toD3D12BlendDesc(desc._blendDesc);
+		psoDesc.VS                    = toD3D12ShaderBytecode(pipelineTemplate._vertexShader);
+		psoDesc.PS                    = toD3D12ShaderBytecode(pipelineTemplate._pixelShader);
+		psoDesc.HS                    = toD3D12ShaderBytecode(pipelineTemplate._hullShader);
+		psoDesc.DS                    = toD3D12ShaderBytecode(pipelineTemplate._domainShader);
+		psoDesc.GS                    = toD3D12ShaderBytecode(pipelineTemplate._geometryShader);
+		psoDesc.BlendState            = toD3D12BlendDesc(pipelineTemplate._blendDesc);
 		psoDesc.SampleMask            = UINT32_MAX;
-		psoDesc.RasterizerState       = toD3D12RasterizerDesc(desc._rasterizerDesc);
-		psoDesc.DepthStencilState     = toD3D12DepthStencilDesc(desc._depthStencilDesc);
-		psoDesc.InputLayout           = toD3D12InputLayoutDesc(desc._inputLayout, outInputElements, maxInputElementCount);
+		psoDesc.RasterizerState       = toD3D12RasterizerDesc(pipelineTemplate._rasterizerDesc);
+		psoDesc.DepthStencilState     = toD3D12DepthStencilDesc(pipelineTemplate._depthStencilDesc);
+		psoDesc.InputLayout           = toD3D12InputLayoutDesc(pipelineTemplate._inputLayout, outInputElements, maxInputElementCount);
 		psoDesc.IBStripCutValue       = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED;
-		psoDesc.PrimitiveTopologyType = D3D12PrimitiveTopologyTypeInfo::getInfo(desc._primitiveTopologyType)._topologyType;
+		psoDesc.PrimitiveTopologyType = D3D12PrimitiveTopologyTypeInfo::getInfo(pipelineTemplate._primitiveTopologyType)._topologyType;
 		psoDesc.NumRenderTargets      = renderTargetCount;
 
 		if (renderTargetCount > 0)
 		{
 			for (uint32 idx = 0; idx < renderTargetCount; ++idx)
 			{
-				psoDesc.RTVFormats[idx] = D3D12ResourceFormatInfo::getInfo(desc._renderTargetFormats[idx])._format;
+				psoDesc.RTVFormats[idx] = D3D12ResourceFormatInfo::getInfo(pipelineTemplate._renderTargetFormats[idx])._format;
 			}
 		}
 
-		psoDesc.DSVFormat          = D3D12ResourceFormatInfo::getInfo(desc._depthStencilFormat)._format;
-		psoDesc.SampleDesc.Count   = desc._sampleCount == 0 ? 1 : desc._sampleCount;
+		psoDesc.DSVFormat          = D3D12ResourceFormatInfo::getInfo(pipelineTemplate._depthStencilFormat)._format;
+		psoDesc.SampleDesc.Count   = pipelineTemplate._sampleCount == 0 ? 1 : pipelineTemplate._sampleCount;
 		psoDesc.SampleDesc.Quality = 0;
 		psoDesc.NodeMask           = 0;
 		psoDesc.CachedPSO          = {};

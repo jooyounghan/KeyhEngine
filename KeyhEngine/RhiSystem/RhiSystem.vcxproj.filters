@@ -171,7 +171,7 @@
     <ClInclude Include="IRhiPipelineTemplate.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="RhiPipelineObjectDesc.h">
+    <ClInclude Include="PipelineTemplate.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="D3D12PipelineObject.h">
@@ -236,7 +236,7 @@
     <ClCompile Include="IRhiPipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="RhiPipelineObjectDesc.cpp">
+    <ClCompile Include="PipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
   </ItemGroup>

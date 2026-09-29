@@ -142,9 +142,9 @@ namespace keyh
 		Vector<RhiInputAttributeDesc> _attributes;
 	};
 
-	struct REFLECTIVE(RhiPipelineObjectDesc)
+	struct REFLECTIVE(PipelineTemplate)
 	{
-		KEYH_REFLECT_DECLARE_BODY(RhiPipelineObjectDesc)
+		KEYH_REFLECT_DECLARE_BODY(PipelineTemplate)
 		KEYH_REFLECT_PROPERTY() ERhiPipelineType _type = ERhiPipelineType::Graphics;
 		RhiShaderBytecode _vertexShader;
 		RhiShaderBytecode _pixelShader;
@@ -165,4 +165,4 @@ namespace keyh
 	};
 }
 
-#include "generated/RhiPipelineObjectDesc.reflect_generated.inl"
+#include "generated/PipelineTemplate.reflect_generated.inl"

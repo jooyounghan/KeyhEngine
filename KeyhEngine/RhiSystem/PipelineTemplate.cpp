@@ -1,6 +1,5 @@
-#include "RhiSystemPch.h"
-#include "RhiPipelineObjectDesc.h"
-#include "generated/RhiPipelineObjectDesc.reflect_generated.cpp.inl"
+﻿#include "RhiSystemPch.h"
+#include "PipelineTemplate.h"
 
 namespace keyh
 {
@@ -12,5 +11,6 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(RhiInputBindingDesc)
 	KEYH_REFLECT_DEFINE_BODY(RhiInputAttributeDesc)
 	KEYH_REFLECT_DEFINE_BODY(RhiInputLayoutDesc)
-	KEYH_REFLECT_DEFINE_BODY(RhiPipelineObjectDesc)
+	KEYH_REFLECT_DEFINE_BODY(PipelineTemplate)
 }
+#include "generated/PipelineTemplate.reflect_generated.cpp.inl"

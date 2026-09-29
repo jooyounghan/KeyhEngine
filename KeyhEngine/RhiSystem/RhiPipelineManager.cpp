@@ -1,8 +1,32 @@
 ﻿#include "RhiSystemPch.h"
 #include "RhiPipelineManager.h"
 
+#include "PipelineTemplate.h"
+
 namespace keyh
 {
+	KEYH_REFLECT_DEFINE_BODY(PipelineObjectRegistry);
+
+	void PipelineObjectRegistry::mergePipelineTemplates(PipelineTemplateMap& otherPipelineTemplates)
+	{
+		for (HashBucket<FlyweightStringA, Ptr<PipelineTemplate>>& bucket : otherPipelineTemplates)
+		{
+			const FlyweightStringA& templateName = bucket.key();
+			Ptr<PipelineTemplate>& pipelineTemplate = bucket.value();
+
+			PipelineTemplateMap::FindResult findResult = _pipelineTemplates.find(templateName);
+			if (findResult.isFound() == true)
+			{
+				KEYH_ASSERT_DEV(false, "Duplicate pipeline template found: %s", templateName.c_str());
+				continue;
+			}
+			else
+			{
+				_pipelineTemplates.insert(templateName, keyh::move(pipelineTemplate));
+			}
+		}
+	}
+
 	static const StaticStringA& addPipelineDirectoryPathsFromFolder(const StaticStringA& folderPath, Vector<StaticStringA>& pipelineDirectoryPaths)
 	{
 		constexpr const utf8	kPipelineFolderPath[] = "\\Pipeline";
@@ -120,3 +144,4 @@ namespace keyh
 		}
 	}
 }
+#include "generated/RhiPipelineManager.reflect_generated.cpp.inl"

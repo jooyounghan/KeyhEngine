@@ -177,7 +177,7 @@
     <ClInclude Include="IRhiDevice.h" />
     <ClInclude Include="IRhiFence.h" />
     <ClInclude Include="IRhiPipelineObject.h" />
-    <ClInclude Include="RhiPipelineObjectDesc.h" />
+    <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiPipelineTemplate.h" />
@@ -200,7 +200,7 @@
     <ClCompile Include="IRhiDevice.cpp" />
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
-    <ClCompile Include="RhiPipelineObjectDesc.cpp" />
+    <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="IRhiInstance.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiPipelineTemplate.cpp" />

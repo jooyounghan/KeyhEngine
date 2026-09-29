@@ -54,9 +54,6 @@
     <ClInclude Include="MaterialLayout.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayoutRegistry.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="MaterialIncludeHandler.h">
       <Filter>헤더 파일\IncludeHandler</Filter>
     </ClInclude>
@@ -83,14 +80,14 @@
     <ClCompile Include="MaterialParameterDefinition.cpp">
       <Filter>소스 파일\Parameter</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialLayoutRegistry.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
     <ClCompile Include="MaterialIncludeHandler.cpp">
       <Filter>소스 파일\IncludeHandler</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="MaterialSystem.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>

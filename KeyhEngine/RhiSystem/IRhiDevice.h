@@ -17,7 +17,7 @@ namespace keyh
 	struct RhiTextureDesc;
 	struct RhiStaticSamplerDesc;
 	struct RhiFenceDesc;
-	struct RhiPipelineObjectDesc;
+	struct PipelineTemplate;
 
 	struct RhiAdapterInfo
 	{
@@ -53,7 +53,7 @@ namespace keyh
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
 		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
-		virtual Ptr<IRhiPipelineObject> createPipeline(const RhiPipelineObjectDesc& desc) = 0;
+		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate& pipelineTemplate) = 0;
 
 	public:
 		virtual void					allocateMemoryHeap() = 0;

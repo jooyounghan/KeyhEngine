@@ -34,6 +34,7 @@ namespace keyh
 					{
 						if (existingMaterialName == materialName)
 						{
+							KEYH_ASSERT_DEV(false, "Duplicate material name '%s' found in group '%s'.", materialName.c_str(), groupName.c_str());
 							isDuplicate = true;
 							break;
 						}
@@ -281,3 +282,4 @@ namespace keyh
 	}
 #endif
 }
+#include "generated/MaterialManager.reflect_generated.cpp.inl"
