@@ -8,16 +8,16 @@
 namespace keyh
 {
 	template<>
-	ReflectMetaObject ReflectObject<PipelineObjectRegistry>::initializeMetaObject()
+	ReflectMetaObject ReflectObject<PipelineTemplateRegistry>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<PipelineObjectRegistry, PipelineTemplateMap>(
+		metaObject.addReflectProperty<PipelineTemplateRegistry, PipelineTemplateMap>(
 			FlyweightStringA("PipelineTemplateMap"),
 			FlyweightStringA::Empty,
 			[](const PipelineTemplateMap& value) -> bool { return ReflectPropertyPolicy<PipelineTemplateMap>::isDefault(value); },
-			[](PipelineObjectRegistry& obj) -> PipelineTemplateMap& { return obj._pipelineTemplates; },
-			[](const PipelineObjectRegistry& obj) -> const PipelineTemplateMap& { return obj._pipelineTemplates; }
+			[](PipelineTemplateRegistry& obj) -> PipelineTemplateMap& { return obj._pipelineTemplates; },
+			[](const PipelineTemplateRegistry& obj) -> const PipelineTemplateMap& { return obj._pipelineTemplates; }
 		);
 
 		return metaObject;

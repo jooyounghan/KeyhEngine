@@ -34,21 +34,22 @@ namespace keyh
 	struct PipelineTemplate;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
-	class REFLECTIVE(PipelineObjectRegistry)
+	class REFLECTIVE(PipelineTemplateRegistry)
 	{
-		KEYH_REFLECT_DECLARE_BODY(PipelineObjectRegistry)
+		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
 
 	private:
 		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplateMap")
 		PipelineTemplateMap _pipelineTemplates;
 
 	public:
-		inline PipelineTemplateMap& getPipelineTemplates() { return _pipelineTemplates; }
+		inline const PipelineTemplateMap& getPipelineTemplates() { return _pipelineTemplates; }
 
 	public:
-		void mergePipelineTemplates(PipelineTemplateMap& otherPipelineTemplates);
+		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
 	};
 
+	DECLARE_DELEGATE(TemplateHandlerGetter, Vector<FlyweightStringA>, const FlyweightStringA&);
 	class RhiPipelineManager
 	{
 	public:
@@ -60,7 +61,10 @@ namespace keyh
 		Vector<StaticStringA>	_pipelineDirectoryPaths;
 
 	private:
-		PipelineObjectRegistry _pipelineObjectRegistry;
+		PipelineTemplateRegistry _pipelineTemplateRegistry;
+
+	public:
+		void initialize();
 
 	private:
 		void  updateForceRebuildFlag();
@@ -70,6 +74,10 @@ namespace keyh
 		void importPipelineTemplateRegistry(const Vector<StaticStringA>& directoryPaths);
 
 	private:
+		void importPipelineTemplate(const Vector<StaticStringA>& directoryPaths);
+
+	private:
+		DECLARE_DELEGATE_MEMBER(TemplateHandlerGetter, _templateHandlerGetter, setTemplateHandlerGetter);
 		
 	};
 }

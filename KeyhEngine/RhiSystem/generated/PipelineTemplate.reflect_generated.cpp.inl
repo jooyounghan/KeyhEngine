@@ -420,6 +420,14 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
+		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() FlyweightStringA>(
+			FlyweightStringA("_templateName"),
+			FlyweightStringA::Empty,
+			[](const KEYH_REFLECT_PROPERTY() FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() FlyweightStringA>::isDefault(value); },
+			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() FlyweightStringA& { return obj._templateName; },
+			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() FlyweightStringA& { return obj._templateName; }
+		);
+
 		metaObject.addReflectProperty<PipelineTemplate, RhiShaderBytecode>(
 			FlyweightStringA("_vertexShader"),
 			FlyweightStringA::Empty,

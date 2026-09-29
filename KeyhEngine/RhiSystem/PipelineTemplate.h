@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 
 namespace keyh
@@ -146,6 +146,7 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplate)
 		KEYH_REFLECT_PROPERTY() ERhiPipelineType _type = ERhiPipelineType::Graphics;
+		KEYH_REFLECT_PROPERTY() FlyweightStringA _templateName;
 		RhiShaderBytecode _vertexShader;
 		RhiShaderBytecode _pixelShader;
 		RhiShaderBytecode _hullShader;

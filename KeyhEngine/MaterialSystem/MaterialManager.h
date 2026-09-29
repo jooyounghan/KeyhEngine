@@ -18,10 +18,10 @@ namespace keyh
 		MaterialGroupTable _materialGroupTables;
 
 	public:
-		inline MaterialGroupTable& getMaterialGroupTables() { return _materialGroupTables; }
+		inline const MaterialGroupTable& getMaterialGroupTables() { return _materialGroupTables; }
 
 	public:
-		void mergeMaterialGroupTables(const MaterialGroupTable & otherMaterialGroupTables);
+		void mergeMaterialLayoutRegistry(MaterialLayoutRegistry& materialLayoutRegistry);
 	};
 
 	class MaterialManager
@@ -34,6 +34,9 @@ namespace keyh
 		);
 		~MaterialManager();
 		
+	public:
+		void initialize();
+
 	private:
 		bool					_forceRebuildMaterialLayout = false;
 		Vector<StaticStringA>	_materialDirectoryPaths;

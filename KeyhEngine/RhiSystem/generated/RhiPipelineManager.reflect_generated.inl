@@ -7,5 +7,5 @@
 
 namespace keyh
 {
-	template<> ReflectMetaObject ReflectObject<PipelineObjectRegistry>::initializeMetaObject();
+	template<> ReflectMetaObject ReflectObject<PipelineTemplateRegistry>::initializeMetaObject();
 }
