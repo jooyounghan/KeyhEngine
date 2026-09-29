@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\External\ExternalKeyhCommon.props" Condition="'$(_ExternalKeyhCommonPropsImported)' != 'true'" />
   <PropertyGroup>
@@ -9,11 +9,11 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceBarrier.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiComputePipeline.h;IRhiDevice.h;IRhiFence.h;IRhiGraphicsPipeline.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiPipelineLayout.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;</ForcedIncludeFiles>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceBarrier.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiPipelineObject.h;IRhiComputePipelineObject.h;IRhiDevice.h;IRhiFence.h;IRhiGraphicsPipelineObject.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiPipelineLayout.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(KeyhCommonCommonBaseLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(KeyhCommonReflectSystemLibrary);$(KeyhCommonCommonBaseLibrary);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)' == 'Win32' or '$(Platform)' == 'x64'">

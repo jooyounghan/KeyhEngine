@@ -1,4 +1,4 @@
-﻿#include "RhiSystemPch.h"
+#include "RhiSystemPch.h"
 #include "RhiEnum.h"
 
 namespace keyh
@@ -278,33 +278,33 @@ namespace keyh
 	}
 #pragma endregion
 
-#pragma region LogicOp
+
+#pragma region StencilOp
 	D3D12LogicOpInfo::D3D12LogicOpInfo(const char* name, D3D12_LOGIC_OP logicOp)
 		: LogicOpInfoBase{ name, logicOp }
 	{}
 
 	void D3D12LogicOpInfo::initializePlatformTable()
 	{
-		registerEntry(ELogicOp::Clear,       { "Clear",       D3D12_LOGIC_OP_CLEAR        });
-		registerEntry(ELogicOp::Set,         { "Set",         D3D12_LOGIC_OP_SET          });
-		registerEntry(ELogicOp::Copy,        { "Copy",        D3D12_LOGIC_OP_COPY         });
-		registerEntry(ELogicOp::CopyInverted,{ "CopyInverted",D3D12_LOGIC_OP_COPY_INVERTED});
-		registerEntry(ELogicOp::Noop,        { "Noop",        D3D12_LOGIC_OP_NOOP         });
-		registerEntry(ELogicOp::Invert,      { "Invert",      D3D12_LOGIC_OP_INVERT       });
-		registerEntry(ELogicOp::And,         { "And",         D3D12_LOGIC_OP_AND          });
-		registerEntry(ELogicOp::Nand,        { "Nand",        D3D12_LOGIC_OP_NAND         });
-		registerEntry(ELogicOp::Or,          { "Or",          D3D12_LOGIC_OP_OR           });
-		registerEntry(ELogicOp::Nor,         { "Nor",         D3D12_LOGIC_OP_NOR          });
-		registerEntry(ELogicOp::Xor,         { "Xor",         D3D12_LOGIC_OP_XOR          });
-		registerEntry(ELogicOp::Equiv,       { "Equiv",       D3D12_LOGIC_OP_EQUIV        });
-		registerEntry(ELogicOp::AndReverse,  { "AndReverse",  D3D12_LOGIC_OP_AND_REVERSE  });
+		registerEntry(ELogicOp::Clear, { "Clear", D3D12_LOGIC_OP_CLEAR });
+		registerEntry(ELogicOp::Set, { "Set", D3D12_LOGIC_OP_SET });
+		registerEntry(ELogicOp::Copy, { "Copy", D3D12_LOGIC_OP_COPY });
+		registerEntry(ELogicOp::CopyInverted, { "CopyInverted", D3D12_LOGIC_OP_COPY_INVERTED });
+		registerEntry(ELogicOp::Noop, { "Noop", D3D12_LOGIC_OP_NOOP });
+		registerEntry(ELogicOp::Invert, { "Invert", D3D12_LOGIC_OP_INVERT });
+		registerEntry(ELogicOp::And, { "And", D3D12_LOGIC_OP_AND });
+		registerEntry(ELogicOp::Nand, { "Nand", D3D12_LOGIC_OP_NAND });
+		registerEntry(ELogicOp::Or, { "Or", D3D12_LOGIC_OP_OR });
+		registerEntry(ELogicOp::Nor, { "Nor", D3D12_LOGIC_OP_NOR });
+		registerEntry(ELogicOp::Xor, { "Xor", D3D12_LOGIC_OP_XOR });
+		registerEntry(ELogicOp::Equiv, { "Equiv", D3D12_LOGIC_OP_EQUIV });
+		registerEntry(ELogicOp::AndReverse, { "AndReverse", D3D12_LOGIC_OP_AND_REVERSE });
 		registerEntry(ELogicOp::AndInverted, { "AndInverted", D3D12_LOGIC_OP_AND_INVERTED });
-		registerEntry(ELogicOp::OrReverse,   { "OrReverse",   D3D12_LOGIC_OP_OR_REVERSE   });
-		registerEntry(ELogicOp::OrInverted,  { "OrInverted",  D3D12_LOGIC_OP_OR_INVERTED  });
+		registerEntry(ELogicOp::OrReverse, { "OrReverse", D3D12_LOGIC_OP_OR_REVERSE });
+		registerEntry(ELogicOp::OrInverted, { "OrInverted", D3D12_LOGIC_OP_OR_INVERTED });
 	}
 #pragma endregion
 
-#pragma region StencilOp
 	D3D12StencilOpInfo::D3D12StencilOpInfo(const char* name, D3D12_STENCIL_OP stencilOp)
 		: StencilOpInfoBase{ name, stencilOp }
 	{}
@@ -333,7 +333,6 @@ namespace keyh
 		registerEntry(EPrimitiveTopologyType::Point,     { "Point",     D3D12_PRIMITIVE_TOPOLOGY_TYPE_POINT,     D3D_PRIMITIVE_TOPOLOGY_POINTLIST     });
 		registerEntry(EPrimitiveTopologyType::Line,      { "Line",      D3D12_PRIMITIVE_TOPOLOGY_TYPE_LINE,      D3D_PRIMITIVE_TOPOLOGY_LINELIST      });
 		registerEntry(EPrimitiveTopologyType::Triangle,  { "Triangle",  D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,  D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST  });
-		registerEntry(EPrimitiveTopologyType::Patch,     { "Patch",     D3D12_PRIMITIVE_TOPOLOGY_TYPE_PATCH,     D3D_PRIMITIVE_TOPOLOGY_1_CONTROL_POINT_PATCHLIST }); // Default to 1 control point; callers requiring other patch sizes must set the topology directly.
 	}
 #pragma endregion
 

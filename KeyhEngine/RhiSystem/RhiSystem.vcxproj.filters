@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="소스 파일">
@@ -165,10 +165,13 @@
     <ClInclude Include="D3D12Fence.h">
       <Filter>헤더 파일\Common\D3D12</Filter>
     </ClInclude>
-    <ClInclude Include="IRhiGraphicsPipeline.h">
+    <ClInclude Include="IRhiGraphicsPipelineObject.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="IRhiComputePipeline.h">
+    <ClInclude Include="IRhiPipelineObject.h">
+      <Filter>헤더 파일\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="IRhiComputePipelineObject.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="D3D12GraphicsPipeline.h">
@@ -233,10 +236,13 @@
     <ClCompile Include="IRhiTexture.cpp">
       <Filter>소스 파일\Common</Filter>
     </ClCompile>
-    <ClCompile Include="IRhiGraphicsPipeline.cpp">
+    <ClCompile Include="IRhiGraphicsPipelineObject.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="IRhiComputePipeline.cpp">
+    <ClCompile Include="IRhiPipelineObject.cpp">
+      <Filter>소스 파일\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="IRhiComputePipelineObject.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="D3D12ComputePipeline.cpp">

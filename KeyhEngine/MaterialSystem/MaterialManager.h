@@ -20,7 +20,8 @@ namespace keyh
 		~MaterialManager();
 		
 	private:
-		bool _forceRebuildMaterialLayout = false;
+		bool					_forceRebuildMaterialLayout = false;
+		Vector<StaticStringA>	_materialDirectoryPaths;
 
 	public:
 		using MaterialLayoutMap = HashMap<FlyweightStringA, Ptr<MaterialLayout>>;
@@ -32,7 +33,7 @@ namespace keyh
 		MaterialIncludeHandlerMap		_materialIncludeHandlers;
 
 	private:
-		Vector<StaticStringA> _materialDirectoryPaths;	
+		void updateForceRebuildFlag();
 
 	private:
 		void prepareMaterialDirectoryPaths();

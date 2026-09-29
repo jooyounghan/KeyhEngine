@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "IRhiDevice.h"
 
 namespace keyh
@@ -38,8 +38,8 @@ namespace keyh
 		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc, EHeapType heapType) override;
 		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence>				createFence(const RhiFenceDesc& desc) override;
-		virtual Ptr<IRhiGraphicsPipeline>	createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc) override;
-		virtual Ptr<IRhiComputePipeline>	createComputePipeline(const RhiComputePipelineDesc& desc) override;
+		virtual Ptr<IRhiGraphicsPipelineObject>	createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc) override;
+		virtual Ptr<IRhiComputePipelineObject>	createComputePipeline(const RhiComputePipelineDesc& desc) override;
 
 	public:
 		virtual void allocateMemoryHeap() override;

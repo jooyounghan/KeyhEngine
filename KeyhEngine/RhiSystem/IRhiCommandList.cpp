@@ -1,4 +1,4 @@
-﻿#include "RhiSystemPch.h"
+#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12CommandList.h"
 #include "D3D12CommandPool.h"
@@ -147,37 +147,32 @@ namespace keyh
 		_commandList->IASetPrimitiveTopology(D3D12PrimitiveTopologyTypeInfo::getInfo(topology)._topology);
 	}
 
-	void D3D12CommandList::setGraphicsPipeline(IRhiGraphicsPipeline* pipeline)
+	void D3D12CommandList::setPipeline(IRhiPipelineObject* pipeline)
 	{
 		if (pipeline == nullptr)
 		{
 			return;
 		}
 
-		D3D12GraphicsPipeline* d3d12Pipeline = static_cast<D3D12GraphicsPipeline*>(pipeline);
-		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-
-		D3D12PipelineLayout* d3d12Layout = static_cast<D3D12PipelineLayout*>(pipeline->getPipelineLayout());
-		if (d3d12Layout != nullptr)
+		if (D3D12GraphicsPipeline* graphicsPipeline = dynamic_cast<D3D12GraphicsPipeline*>(pipeline))
 		{
-			_commandList->SetGraphicsRootSignature(d3d12Layout->getNativeRootSignature());
-		}
-	}
-
-	void D3D12CommandList::setComputePipeline(IRhiComputePipeline* pipeline)
-	{
-		if (pipeline == nullptr)
-		{
+			_commandList->SetPipelineState(graphicsPipeline->getNativePipelineState());
+			D3D12PipelineLayout* layout = static_cast<D3D12PipelineLayout*>(graphicsPipeline->getPipelineLayout());
+			if (layout != nullptr)
+			{
+				_commandList->SetGraphicsRootSignature(layout->getNativeRootSignature());
+			}
 			return;
 		}
 
-		D3D12ComputePipeline* d3d12Pipeline = static_cast<D3D12ComputePipeline*>(pipeline);
-		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-
-		D3D12PipelineLayout* d3d12Layout = static_cast<D3D12PipelineLayout*>(pipeline->getPipelineLayout());
-		if (d3d12Layout != nullptr)
+		if (D3D12ComputePipeline* computePipeline = dynamic_cast<D3D12ComputePipeline*>(pipeline))
 		{
-			_commandList->SetComputeRootSignature(d3d12Layout->getNativeRootSignature());
+			_commandList->SetPipelineState(computePipeline->getNativePipelineState());
+			D3D12PipelineLayout* layout = static_cast<D3D12PipelineLayout*>(computePipeline->getPipelineLayout());
+			if (layout != nullptr)
+			{
+				_commandList->SetComputeRootSignature(layout->getNativeRootSignature());
+			}
 		}
 	}
 

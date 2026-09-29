@@ -1,12 +1,11 @@
-﻿#pragma once
+#pragma once
 #include "RhiEnum.h"
 #include "RhiResourceBarrier.h"
 
 namespace keyh
 {
 	class IRhiSampler;
-	class IRhiGraphicsPipeline;
-	class IRhiComputePipeline;
+	class IRhiPipelineObject;
 
 	class IRhiCommandList
 	{
@@ -28,8 +27,7 @@ namespace keyh
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) = 0;
 
 	public:
-		virtual void setGraphicsPipeline(IRhiGraphicsPipeline* pipeline) = 0;
-		virtual void setComputePipeline(IRhiComputePipeline* pipeline) = 0;
+		virtual void setPipeline(IRhiPipelineObject* pipeline) = 0;
 
 	public:
 		virtual void setVertexBuffers(uint32 startSlot, uint32 count, const RhiVertexBufferView* views) = 0;

@@ -12,8 +12,8 @@ namespace keyh
 	// ResourcePath/Pipeline에는 PipelineTemplateRegistry 파일이 존재한다.
 	// PipelineTemplateRegistry 파일에는 N개의 PipelineTemplate가 있다.
 	// PipelineTemplate는 IRhiPipelineTemplate를 상속받은 GraphicsPipelineTemplate, ComputePipelineTemplate가 존재한다.
-	// GraphicsPipelineTemplate는 IRhiGraphicsPipeline을 Reflection으로 구현한 상태이다.
-	// ComputePipelineTemplate는 IRhiComputePipeline을 Reflection으로 구현한 상태이다.
+	// GraphicsPipelineTemplate는 IRhiGraphicsPipelineObject을 Reflection으로 구현한 상태이다.
+	// ComputePipelineTemplate는 IRhiComputePipelineObject을 Reflection으로 구현한 상태이다.
 	// 둘다 TemplateName을 가지고 있으며, TemplateName이 있을 경우 Material과 연동된다고 보면 된다.
 
 	// 1. PieplineTemplateRegistry를 읽는다.
@@ -31,7 +31,25 @@ namespace keyh
 	// PipelineCache를 통해 PipelineObject를 생성한다.
 
 	class RhiPipelineManager
-	{	
+	{
+	public:
+		RhiPipelineManager();
+		~RhiPipelineManager();
+
+	private:
+		bool					_forceRebuildPipelineCache = false;
+		Vector<StaticStringA>	_pipelineDirectoryPaths;
+
+	public:
+		
+	private:
+		void  updateForceRebuildFlag();
+
+	private:
+		void preparePipelineDirectoryPaths();
+		void importPipelineTemplateRegistry(const Vector<StaticStringA>& directoryPaths);
+
+	private:
 		
 	};
 }

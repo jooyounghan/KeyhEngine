@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -178,8 +178,9 @@
     <ClInclude Include="IRhiCommandQueue.h" />
     <ClInclude Include="IRhiDevice.h" />
     <ClInclude Include="IRhiFence.h" />
-    <ClInclude Include="IRhiComputePipeline.h" />
-    <ClInclude Include="IRhiGraphicsPipeline.h" />
+    <ClInclude Include="IRhiComputePipelineObject.h" />
+    <ClInclude Include="IRhiGraphicsPipelineObject.h" />
+    <ClInclude Include="IRhiPipelineObject.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiPipelineLayout.h" />
@@ -197,13 +198,14 @@
     <ClCompile Include="D3D12ComputePipeline.cpp" />
     <ClCompile Include="D3D12GlobalResourceHeap.cpp" />
     <ClCompile Include="IRhiBuffer.cpp" />
-    <ClCompile Include="IRhiComputePipeline.cpp" />
+    <ClCompile Include="IRhiComputePipelineObject.cpp" />
     <ClCompile Include="IRhiCommandList.cpp" />
     <ClCompile Include="IRhiCommandPool.cpp" />
     <ClCompile Include="IRhiCommandQueue.cpp" />
     <ClCompile Include="IRhiDevice.cpp" />
     <ClCompile Include="IRhiFence.cpp" />
-    <ClCompile Include="IRhiGraphicsPipeline.cpp" />
+    <ClCompile Include="IRhiGraphicsPipelineObject.cpp" />
+    <ClCompile Include="IRhiPipelineObject.cpp" />
     <ClCompile Include="IRhiInstance.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiPipelineLayout.cpp" />

@@ -49,23 +49,13 @@ namespace keyh
 	)
 #endif
 	{
-#pragma region set ForceRebuildMaterialLayout
-		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-		if (commandLineManager.isCommandLinesRegistered() == false)
-		{
-			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before initializing resource paths.");
-			return;
-		}
-		_forceRebuildMaterialLayout = commandLineManager.isCommandLinePresent("ForceRebuildMaterialLayout");
-#pragma endregion
+		updateForceRebuildFlag();
 
 		prepareMaterialDirectoryPaths();
 
 		// Import MaterialLayoutRegistry from all material directories
-		{
-			importMaterialLayoutRegistry(_materialDirectoryPaths);
-		}
-
+		importMaterialLayoutRegistry(_materialDirectoryPaths);
+		
 		// Import MaterialLayout from all material directories		
 		{
 			_materialLayouts.clear();
@@ -79,6 +69,17 @@ namespace keyh
 
 	MaterialManager::~MaterialManager()
 	{
+	}
+
+	void MaterialManager::updateForceRebuildFlag()
+	{
+		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+		if (commandLineManager.isCommandLinesRegistered() == false)
+		{
+			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before updating force rebuild flag.");
+			return;
+		}
+		_forceRebuildMaterialLayout = commandLineManager.isCommandLinePresent("ForceRebuildMaterialLayout");
 	}
 
 	void MaterialManager::prepareMaterialDirectoryPaths()

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "RhiEnum.h"
 namespace keyh
 {
@@ -10,8 +10,8 @@ namespace keyh
 	class IRhiTexture;
 	class IRhiSampler;
 	class IRhiFence;
-	class IRhiGraphicsPipeline;
-	class IRhiComputePipeline;
+	class IRhiGraphicsPipelineObject;
+	class IRhiComputePipelineObject;
 
 	struct RHISwapChainDesc;
 	struct RhiBufferDesc;
@@ -55,8 +55,8 @@ namespace keyh
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
 		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
-		virtual Ptr<IRhiGraphicsPipeline> createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc) = 0;
-		virtual Ptr<IRhiComputePipeline> createComputePipeline(const RhiComputePipelineDesc& desc) = 0;
+		virtual Ptr<IRhiGraphicsPipelineObject> createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc) = 0;
+		virtual Ptr<IRhiComputePipelineObject> createComputePipeline(const RhiComputePipelineDesc& desc) = 0;
 
 	public:
 		virtual void					allocateMemoryHeap() = 0;

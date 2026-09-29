@@ -1,10 +1,10 @@
-﻿#pragma once
-// Internal D3D12 conversion helpers — not part of the public RHI interface.
+#pragma once
+// Internal D3D12 conversion helpers, not part of the public RHI interface.
 // Include only from D3D12 implementation .cpp files.
 #include "IRhiBuffer.h"
 #include "IRhiTexture.h"
 #include "IRhiSampler.h"
-#include "IRhiGraphicsPipeline.h"
+#include "IRhiGraphicsPipelineObject.h"
 #include "IRhiSwapChain.h"
 #include "RhiResourceBarrier.h"
 #include "D3D12Buffer.h"
@@ -129,15 +129,13 @@ namespace keyh
 		rasterizerDesc.CullMode              = D3D12CullModeInfo::getInfo(desc._cullMode)._cullMode;
 		rasterizerDesc.FrontCounterClockwise = desc._frontCounterClockwise ? TRUE : FALSE;
 		rasterizerDesc.DepthBias             = desc._depthBias;
-		rasterizerDesc.DepthBiasClamp        = desc._depthBiasClamp;
+		rasterizerDesc.DepthBiasClamp        = 0.f;
 		rasterizerDesc.SlopeScaledDepthBias  = desc._slopeScaledDepthBias;
-		rasterizerDesc.DepthClipEnable       = desc._depthClipEnable ? TRUE : FALSE;
-		rasterizerDesc.MultisampleEnable     = desc._multisampleEnable ? TRUE : FALSE;
-		rasterizerDesc.AntialiasedLineEnable = desc._antialiasedLineEnable ? TRUE : FALSE;
-		rasterizerDesc.ForcedSampleCount     = desc._forcedSampleCount;
-		rasterizerDesc.ConservativeRaster    = desc._conservativeRasterEnable
-			? D3D12_CONSERVATIVE_RASTERIZATION_MODE_ON
-			: D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
+		rasterizerDesc.DepthClipEnable       = TRUE;
+		rasterizerDesc.MultisampleEnable     = FALSE;
+		rasterizerDesc.AntialiasedLineEnable = FALSE;
+		rasterizerDesc.ForcedSampleCount     = 0;
+		rasterizerDesc.ConservativeRaster    = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
 		return rasterizerDesc;
 	}
 
@@ -160,11 +158,14 @@ namespace keyh
 	inline D3D12_BLEND_DESC toD3D12BlendDesc(const RhiBlendDesc& desc)
 	{
 		D3D12_BLEND_DESC blendDesc = {};
+		KEYH_ASSERT(desc._renderTarget.size() <= RhiMaxRenderTargets, "Render target blend count exceeds the common RHI maximum.");
 		blendDesc.AlphaToCoverageEnable  = desc._alphaToCoverageEnable ? TRUE : FALSE;
 		blendDesc.IndependentBlendEnable = desc._independentBlendEnable ? TRUE : FALSE;
 		for (uint32 idx = 0; idx < RhiMaxRenderTargets; ++idx)
 		{
-			blendDesc.RenderTarget[idx] = toD3D12RenderTargetBlendDesc(desc._renderTarget[idx]);
+			blendDesc.RenderTarget[idx] = idx < desc._renderTarget.size()
+				? toD3D12RenderTargetBlendDesc(desc._renderTarget[idx])
+				: toD3D12RenderTargetBlendDesc(RhiRenderTargetBlendDesc());
 		}
 		return blendDesc;
 	}
@@ -209,7 +210,7 @@ namespace keyh
 
 	inline const RhiInputBindingDesc* findRhiInputBindingDesc(const RhiInputLayoutDesc& desc, uint32 binding)
 	{
-		for (uint32 idx = 0; idx < desc._bindingCount; ++idx)
+		for (uint32 idx = 0; idx < desc._bindings.size(); ++idx)
 		{
 			const RhiInputBindingDesc& inputBinding = desc._bindings[idx];
 			KEYH_ASSERT(inputBinding._binding < D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, "Input binding index exceeds D3D12 maximum.");
@@ -227,21 +228,19 @@ namespace keyh
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
-		KEYH_ASSERT((desc._bindings == nullptr) == (desc._bindingCount == 0), "Input bindings and count must be specified together.");
-		KEYH_ASSERT((desc._attributes == nullptr) == (desc._attributeCount == 0), "Input attributes and count must be specified together.");
-		KEYH_ASSERT(desc._bindingCount <= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, "Input binding count exceeds D3D12 maximum.");
-		KEYH_ASSERT(desc._attributeCount <= maxInputElementCount, "Input attribute count exceeds the provided D3D12 input element capacity.");
-		KEYH_ASSERT(desc._attributeCount == 0 || outInputElements != nullptr, "D3D12 input element storage must be provided when input attributes are present.");
+		KEYH_ASSERT(desc._bindings.size() <= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, "Input binding count exceeds D3D12 maximum.");
+		KEYH_ASSERT(desc._attributes.size() <= maxInputElementCount, "Input attribute count exceeds the provided D3D12 input element capacity.");
+		KEYH_ASSERT(desc._attributes.empty() || outInputElements != nullptr, "D3D12 input element storage must be provided when input attributes are present.");
 
 		static constexpr const char* kD3D12InputSemanticName = "ATTRIBUTE";
 
-		for (uint32 idx = 0; idx < desc._bindingCount; ++idx)
+		for (uint32 idx = 0; idx < desc._bindings.size(); ++idx)
 		{
 			const RhiInputBindingDesc& inputBinding = desc._bindings[idx];
 			KEYH_ASSERT(inputBinding._strideInBytes > 0, "Input bindings must specify a non-zero stride.");
 		}
 
-		for (uint32 idx = 0; idx < desc._attributeCount; ++idx)
+		for (uint32 idx = 0; idx < desc._attributes.size(); ++idx)
 		{
 			const RhiInputAttributeDesc& inputAttribute = desc._attributes[idx];
 			const RhiInputBindingDesc* inputBinding = findRhiInputBindingDesc(desc, inputAttribute._binding);
@@ -263,8 +262,8 @@ namespace keyh
 		}
 
 		D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = {};
-		inputLayoutDesc.pInputElementDescs = desc._attributeCount > 0 ? outInputElements : nullptr;
-		inputLayoutDesc.NumElements        = desc._attributeCount;
+		inputLayoutDesc.pInputElementDescs = desc._attributes.empty() ? nullptr : outInputElements;
+		inputLayoutDesc.NumElements        = static_cast<UINT>(desc._attributes.size());
 		return inputLayoutDesc;
 	}
 
@@ -338,7 +337,7 @@ namespace keyh
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
-		const uint32 renderTargetCount = desc._renderTargetCount;
+		const uint32 renderTargetCount = static_cast<uint32>(desc._renderTargetFormats.size());
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
 		psoDesc.pRootSignature = desc._pipelineLayout != nullptr
@@ -358,16 +357,12 @@ namespace keyh
 		psoDesc.PrimitiveTopologyType = D3D12PrimitiveTopologyTypeInfo::getInfo(desc._primitiveTopologyType)._topologyType;
 		psoDesc.NumRenderTargets      = renderTargetCount;
 
-		if (desc._renderTargetFormats != nullptr)
+		if (renderTargetCount > 0)
 		{
 			for (uint32 idx = 0; idx < renderTargetCount; ++idx)
 			{
 				psoDesc.RTVFormats[idx] = D3D12ResourceFormatInfo::getInfo(desc._renderTargetFormats[idx])._format;
 			}
-		}
-		else
-		{
-			KEYH_ASSERT(renderTargetCount == 0, "Render target formats must be provided when render target count is non-zero.");
 		}
 
 		psoDesc.DSVFormat          = D3D12ResourceFormatInfo::getInfo(desc._depthStencilFormat)._format;

@@ -1,11 +1,11 @@
-﻿#pragma once
-#include "IRhiGraphicsPipeline.h"
+#pragma once
+#include "IRhiGraphicsPipelineObject.h"
 
 namespace keyh
 {
 	class D3D12Device;
 
-	class D3D12GraphicsPipeline : public IRhiGraphicsPipeline
+	class D3D12GraphicsPipeline : public IRhiGraphicsPipelineObject
 	{
 	public:
 		D3D12GraphicsPipeline(D3D12Device* device, const RhiGraphicsPipelineDesc& desc);

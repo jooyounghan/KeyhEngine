@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "RhiEnum.h"
 
 namespace keyh
@@ -292,6 +292,7 @@ namespace keyh
         static void initializePlatformTable();
     };
 #pragma endregion
+
 
 #pragma region LogicOp
     struct LogicOpInfoBase

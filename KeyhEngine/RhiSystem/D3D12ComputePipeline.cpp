@@ -1,4 +1,4 @@
-﻿#include "RhiSystemPch.h"
+#include "RhiSystemPch.h"
 #include "D3D12ComputePipeline.h"
 #include "D3D12Device.h"
 #include "D3D12PipelineLayout.h"
@@ -7,7 +7,7 @@
 namespace keyh
 {
 	D3D12ComputePipeline::D3D12ComputePipeline(D3D12Device* device, const RhiComputePipelineDesc& desc)
-		: IRhiComputePipeline(desc)
+		: IRhiComputePipelineObject(desc)
 	{
 		D3D12_COMPUTE_PIPELINE_STATE_DESC pipelineStateDesc = {};
 		pipelineStateDesc.pRootSignature = desc._pipelineLayout != nullptr

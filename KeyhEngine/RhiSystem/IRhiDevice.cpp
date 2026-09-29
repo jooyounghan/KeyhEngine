@@ -1,4 +1,4 @@
-﻿#include "RhiSystemPch.h"
+#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
@@ -110,12 +110,12 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiGraphicsPipeline> D3D12Device::createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc)
+	Ptr<IRhiGraphicsPipelineObject> D3D12Device::createGraphicsPipeline(const RhiGraphicsPipelineDesc& desc)
 	{
 		return makePtr<D3D12GraphicsPipeline>(this, desc);
 	}
 	
-	Ptr<IRhiComputePipeline> D3D12Device::createComputePipeline(const RhiComputePipelineDesc& desc)
+	Ptr<IRhiComputePipelineObject> D3D12Device::createComputePipeline(const RhiComputePipelineDesc& desc)
 	{
 		return makePtr<D3D12ComputePipeline>(this, desc);
 	}

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 namespace keyh
 {
     template<typename EnumType>
@@ -137,6 +137,7 @@ namespace keyh
     IEnumInfoTable<EnumType, InfoType, calculateFlagCount(EnumMax), Derived, true>
 
 #pragma region ResourceFormat
+    KEYH_REFLECT_ENUM
     enum class EResourceFormat
     {
         Unknown,
@@ -284,6 +285,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region ComparisonFunction
+	KEYH_REFLECT_ENUM
 	enum class EComparisonFunction : uint8
 	{
 		Never,
@@ -299,6 +301,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region FillMode
+	KEYH_REFLECT_ENUM
 	enum class EFillMode : uint8
 	{
 		Wireframe,
@@ -308,6 +311,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region CullMode
+	KEYH_REFLECT_ENUM
 	enum class ECullMode : uint8
 	{
 		None,
@@ -318,6 +322,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region BlendFactor
+	KEYH_REFLECT_ENUM
 	enum class EBlendFactor : uint8
 	{
 		Zero,
@@ -342,6 +347,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region BlendOp
+	KEYH_REFLECT_ENUM
 	enum class EBlendOp : uint8
 	{
 		Add,
@@ -353,30 +359,18 @@ namespace keyh
 	};
 #pragma endregion
 
+
 #pragma region LogicOp
+	KEYH_REFLECT_ENUM
 	enum class ELogicOp : uint8
 	{
-		Clear,
-		Set,
-		Copy,
-		CopyInverted,
-		Noop,
-		Invert,
-		And,
-		Nand,
-		Or,
-		Nor,
-		Xor,
-		Equiv,
-		AndReverse,
-		AndInverted,
-		OrReverse,
-		OrInverted,
-		Count
+		Clear, Set, Copy, CopyInverted, Noop, Invert, And, Nand,
+		Or, Nor, Xor, Equiv, AndReverse, AndInverted, OrReverse, OrInverted, Count
 	};
 #pragma endregion
 
 #pragma region ColorWriteMask
+	KEYH_REFLECT_ENUM
 	enum class EColorWriteMask : uint8
 	{
 		None  = 0,
@@ -390,6 +384,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region StencilOp
+	KEYH_REFLECT_ENUM
 	enum class EStencilOp : uint8
 	{
 		Keep,
@@ -405,13 +400,13 @@ namespace keyh
 #pragma endregion
 
 #pragma region PrimitiveTopologyType
+	KEYH_REFLECT_ENUM
 	enum class EPrimitiveTopologyType : uint8
 	{
 		Undefined,
 		Point,
 		Line,
 		Triangle,
-		Patch,
 		Count
 	};
 #pragma endregion
@@ -465,3 +460,5 @@ namespace keyh
 #pragma endregion
 
 }
+
+#include "generated/RhiEnum.reflect_generated.inl"

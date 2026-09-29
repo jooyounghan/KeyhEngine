@@ -1,4 +1,4 @@
-﻿#include "TestCommon.h"
+#include "TestCommon.h"
 #include "RhiTriangleTest.h"
 
 using namespace keyh;
@@ -170,15 +170,15 @@ void test_RhiSystem_d3d12_triangle_example()
 
 	if (vertexCompileSucceeded && pixelCompileSucceeded)
 	{
-		RhiInputBindingDesc inputBindings[] =
-		{
-			{ 0, sizeof(TriangleVertex), EVertexInputRate::PerVertex, 1 }
-		};
-		RhiInputAttributeDesc inputAttributes[] =
-		{
-			{ 0, 0, EResourceFormat::R32G32B32A32_Float, static_cast<uint32>(offsetof(TriangleVertex, _position)) },
-			{ 1, 0, EResourceFormat::R32G32B32A32_Float, static_cast<uint32>(offsetof(TriangleVertex, _color)) }
-		};
+		RhiInputBindingDesc inputBinding;
+		inputBinding._strideInBytes = sizeof(TriangleVertex);
+		RhiInputAttributeDesc positionAttribute;
+		positionAttribute._format = EResourceFormat::R32G32B32A32_Float;
+		positionAttribute._offsetInBytes = static_cast<uint32>(offsetof(TriangleVertex, _position));
+		RhiInputAttributeDesc colorAttribute;
+		colorAttribute._location = 1;
+		colorAttribute._format = EResourceFormat::R32G32B32A32_Float;
+		colorAttribute._offsetInBytes = static_cast<uint32>(offsetof(TriangleVertex, _color));
 		RhiBufferDesc vertexBufferDesc = {};
 		vertexBufferDesc._width = sizeof(kTriangleVertices);
 		vertexBufferDesc._dimension = EResourceDimension::Buffer;
@@ -213,22 +213,20 @@ void test_RhiSystem_d3d12_triangle_example()
 		pipelineDesc._vertexShader._sizeInBytes = vertexShader->GetBufferSize();
 		pipelineDesc._pixelShader._data = pixelShader->GetBufferPointer();
 		pipelineDesc._pixelShader._sizeInBytes = pixelShader->GetBufferSize();
-		pipelineDesc._inputLayout._bindings = inputBindings;
-		pipelineDesc._inputLayout._bindingCount = static_cast<uint32>(_countof(inputBindings));
-		pipelineDesc._inputLayout._attributes = inputAttributes;
-		pipelineDesc._inputLayout._attributeCount = static_cast<uint32>(_countof(inputAttributes));
+		pipelineDesc._inputLayout._bindings.push_back(inputBinding);
+		pipelineDesc._inputLayout._attributes.push_back(positionAttribute);
+		pipelineDesc._inputLayout._attributes.push_back(colorAttribute);
 		pipelineDesc._primitiveTopologyType = EPrimitiveTopologyType::Triangle;
-		pipelineDesc._renderTargetFormats = &renderTargetFormat;
-		pipelineDesc._renderTargetCount = 1;
+		pipelineDesc._renderTargetFormats.push_back(renderTargetFormat);
 		pipelineDesc._sampleCount = 1;
 
-		Ptr<IRhiGraphicsPipeline> graphicsPipeline = device->createGraphicsPipeline(pipelineDesc);
+		Ptr<IRhiGraphicsPipelineObject> graphicsPipeline = device->createGraphicsPipeline(pipelineDesc);
 		CHECK(graphicsPipeline != nullptr);
 
 		if (graphicsPipeline != nullptr)
 		{
 			commandList->begin();
-			commandList->setGraphicsPipeline(graphicsPipeline.get());
+			commandList->setPipeline(graphicsPipeline.get());
 			commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
 			commandList->setVertexBuffers(0, 1, &vertexBufferView);
 			commandList->drawInstanced(3, 1, 0, 0);

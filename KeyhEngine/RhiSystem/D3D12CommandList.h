@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "IRhiCommandList.h"
 
 namespace keyh
@@ -23,8 +23,7 @@ namespace keyh
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) override;
 
 	public:
-		virtual void setGraphicsPipeline(IRhiGraphicsPipeline* pipeline) override;
-		virtual void setComputePipeline(IRhiComputePipeline* pipeline) override;
+		virtual void setPipeline(IRhiPipelineObject* pipeline) override;
 
 	public:
 		virtual void setVertexBuffers(uint32 startSlot, uint32 count, const RhiVertexBufferView* views) override;
