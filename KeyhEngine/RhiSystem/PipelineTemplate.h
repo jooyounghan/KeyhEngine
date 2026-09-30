@@ -142,17 +142,35 @@ namespace keyh
 		Vector<RhiInputAttributeDesc> _attributes;
 	};
 
-	struct REFLECTIVE(PipelineTemplate)
+	class REFLECTIVE(ShaderEntry)
+	{
+		KEYH_REFLECT_DECLARE_BODY(ShaderEntry)
+
+	private:
+		KEYH_REFLECT_PROPERTY(PropertyName = "Stage")
+		EShaderStage _stage = EShaderStage::Vertex;
+		KEYH_REFLECT_PROPERTY(PropertyName = "EntryName")
+		StaticStringW _entryName;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderCompileVersion")
+		StaticStringW _shaderCompileVersion;
+
+	public:
+		inline EShaderStage getStage() const { return _stage; }
+		inline const StaticStringW& getEntryName() const { return _entryName; }
+		inline const StaticStringW& getShaderCompileVersion() const { return _shaderCompileVersion; }
+	};
+
+	class REFLECTIVE(PipelineTemplate)
 	{
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplate)
+
+	private:
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderEntry")	
+		Vector<ShaderEntry> _shaderEntryList;
+
+	private:
 		KEYH_REFLECT_PROPERTY() ERhiPipelineType _type = ERhiPipelineType::Graphics;
 		KEYH_REFLECT_PROPERTY() FlyweightStringA _templateName;
-		RhiShaderBytecode _vertexShader;
-		RhiShaderBytecode _pixelShader;
-		RhiShaderBytecode _hullShader;
-		RhiShaderBytecode _domainShader;
-		RhiShaderBytecode _geometryShader;
-		RhiShaderBytecode _computeShader;
 		KEYH_REFLECT_PROPERTY() RhiRasterizerDesc _rasterizerDesc;
 		KEYH_REFLECT_PROPERTY() RhiBlendDesc _blendDesc;
 		KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc _depthStencilDesc;
@@ -161,8 +179,10 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY() Vector<EResourceFormat> _renderTargetFormats;
 		KEYH_REFLECT_PROPERTY() EResourceFormat _depthStencilFormat = EResourceFormat::Unknown;
 		KEYH_REFLECT_PROPERTY() uint32 _sampleCount = 1;
-		const void* _rootSignatureData = nullptr;
-		size_t _rootSignatureSizeInBytes = 0;
+
+	public:
+		const FlyweightStringA& getTemplateName() const { return _templateName; }
+		const Vector<ShaderEntry>& getShaderEntryList() const { return _shaderEntryList; }
 	};
 }
 

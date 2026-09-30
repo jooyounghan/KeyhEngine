@@ -9,3 +9,13 @@ namespace keyh
 {
 	template<> ReflectMetaObject ReflectObject<PipelineTemplateRegistry>::initializeMetaObject();
 }
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<ShaderBlob>::initializeMetaObject();
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<ShaderCache>::initializeMetaObject();
+}

@@ -416,9 +416,52 @@ namespace keyh
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<ShaderEntry>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<ShaderEntry, EShaderStage>(
+			FlyweightStringA("Stage"),
+			FlyweightStringA::Empty,
+			[](const EShaderStage& value) -> bool { return ReflectPropertyPolicy<EShaderStage>::isDefault(value); },
+			[](ShaderEntry& obj) -> EShaderStage& { return obj._stage; },
+			[](const ShaderEntry& obj) -> const EShaderStage& { return obj._stage; }
+		);
+
+		metaObject.addReflectProperty<ShaderEntry, StaticStringW>(
+			FlyweightStringA("EntryName"),
+			FlyweightStringA::Empty,
+			[](const StaticStringW& value) -> bool { return ReflectPropertyPolicy<StaticStringW>::isDefault(value); },
+			[](ShaderEntry& obj) -> StaticStringW& { return obj._entryName; },
+			[](const ShaderEntry& obj) -> const StaticStringW& { return obj._entryName; }
+		);
+
+		metaObject.addReflectProperty<ShaderEntry, StaticStringW>(
+			FlyweightStringA("ShaderCompileVersion"),
+			FlyweightStringA::Empty,
+			[](const StaticStringW& value) -> bool { return ReflectPropertyPolicy<StaticStringW>::isDefault(value); },
+			[](ShaderEntry& obj) -> StaticStringW& { return obj._shaderCompileVersion; },
+			[](const ShaderEntry& obj) -> const StaticStringW& { return obj._shaderCompileVersion; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<PipelineTemplate>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<PipelineTemplate, Vector<ShaderEntry>>(
+			FlyweightStringA("ShaderEntry"),
+			FlyweightStringA::Empty,
+			[](const Vector<ShaderEntry>& value) -> bool { return ReflectPropertyPolicy<Vector<ShaderEntry>>::isDefault(value); },
+			[](PipelineTemplate& obj) -> Vector<ShaderEntry>& { return obj._shaderEntryList; },
+			[](const PipelineTemplate& obj) -> const Vector<ShaderEntry>& { return obj._shaderEntryList; }
+		);
 
 		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() FlyweightStringA>(
 			FlyweightStringA("_templateName"),
@@ -428,12 +471,12 @@ namespace keyh
 			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() FlyweightStringA& { return obj._templateName; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, RhiShaderBytecode>(
-			FlyweightStringA("_vertexShader"),
+		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiRasterizerDesc>(
+			FlyweightStringA("_rasterizerDesc"),
 			FlyweightStringA::Empty,
-			[](const RhiShaderBytecode& value) -> bool { return ReflectPropertyPolicy<RhiShaderBytecode>::isDefault(value); },
-			[](PipelineTemplate& obj) -> RhiShaderBytecode& { return obj._vertexShader; },
-			[](const PipelineTemplate& obj) -> const RhiShaderBytecode& { return obj._vertexShader; }
+			[](const KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() RhiRasterizerDesc>::isDefault(value); },
+			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& { return obj._rasterizerDesc; },
+			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& { return obj._rasterizerDesc; }
 		);
 
 		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiBlendDesc>(
@@ -490,14 +533,6 @@ namespace keyh
 			[](const KEYH_REFLECT_PROPERTY() uint32& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() uint32>::isDefault(value); },
 			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() uint32& { return obj._sampleCount; },
 			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() uint32& { return obj._sampleCount; }
-		);
-
-		metaObject.addReflectProperty<PipelineTemplate, const void*>(
-			FlyweightStringA("_rootSignatureData"),
-			FlyweightStringA::Empty,
-			[](const const void*& value) -> bool { return ReflectPropertyPolicy<const void*>::isDefault(value); },
-			[](PipelineTemplate& obj) -> const void*& { return obj._rootSignatureData; },
-			[](const PipelineTemplate& obj) -> const const void*& { return obj._rootSignatureData; }
 		);
 
 		return metaObject;

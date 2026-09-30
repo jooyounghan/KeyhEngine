@@ -2,8 +2,8 @@
 {
 	// Shader Compiler는 DXC Compiler + HLSL를 기반으로 하기에 
 	// Window를 위한 클래스로 설계
-	
-#ifdef KEYH_PLATFORM_WINDOWS
+
+#if defined(KEYH_SHADER_COMPILER_ENABLED)
 	struct ShaderBinaryData
 	{
 		Microsoft::WRL::ComPtr<IDxcBlob> _shaderCacheBlob;
@@ -30,16 +30,14 @@
 	public:
 		void				initialize();
 
-	private:
+	public:
 		ShaderBinaryData	compileShader(
 			const StaticStringW& shaderSource
 			, EShaderStage shaderStage
 			, const StaticStringW& entryPoint
 			, const StaticStringW& shaderCompileVersion
 			, IDxcIncludeHandler* includeHandler = nullptr
-#ifdef KEYH_DEV	
 			, bool isDevShader = false
-#endif
 		);
 	};
 #endif

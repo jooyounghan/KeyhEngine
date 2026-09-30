@@ -4,6 +4,7 @@
 
 namespace keyh
 {
+#if defined KEYH_SHADER_COMPILER_ENABLED
 	MaterialIncludeHandler::MaterialIncludeHandler(Microsoft::WRL::ComPtr<IDxcBlob> materialBlob)
 		: _materialShaderBlob(materialBlob)
 	{
@@ -39,4 +40,5 @@ namespace keyh
 		}
 		return E_NOTIMPL;
 	}
+#endif
 }

@@ -1,7 +1,12 @@
 ﻿#include "RhiSystemPch.h"
 #include "RhiPipelineManager.h"
+#include "RhiBackendManager.h"
 
 #include "PipelineTemplate.h"
+
+#if defined KEYH_SHADER_COMPILER_ENABLED
+#include "ShaderCompiler.h"
+#endif
 
 namespace keyh
 {
@@ -28,8 +33,26 @@ namespace keyh
 		otherPipelineTemplates._pipelineTemplates.clear();
 	}
 
-	constexpr const utf8	kShaderCacheBinaryFileExtension[] = "dxil";
-	constexpr size_t		kShaderCacheBinaryFileExtensionLength = sizeof(kShaderCacheBinaryFileExtension) - 1;
+	constexpr const utf8	kPipelineTemplateRegistryFileStem[] = "\\PipelineTemplateRegistry";
+	constexpr size_t		kPipelineTemplateRegistryFileStemLength = sizeof(kPipelineTemplateRegistryFileStem) - 1;
+
+	constexpr const utf8	kBinaryPath[] = "\\Binary";
+	constexpr size_t		kBinaryPathLength = sizeof(kBinaryPath) - 1;
+
+	constexpr const utf8	kPipelineTemplateRegistryBinaryExtension[] = ".bin";
+	constexpr size_t 		kPipelineTemplateRegistryBinaryExtensionLength = sizeof(kPipelineTemplateRegistryBinaryExtension) - 1;
+
+	constexpr const utf8	kShaderCacheBinaryExtension[] = ".keshader";
+	constexpr size_t		kShaderCacheBinaryExtensionLength = sizeof(kShaderCacheBinaryExtension) - 1;
+
+#if defined KEYH_DEV
+	constexpr const utf8	kPipelineTemplateRegistryRawExtension[] = ".json";
+	constexpr size_t 		kPipelineTemplateRegistryRawExtensionLength = sizeof(kPipelineTemplateRegistryRawExtension) - 1;
+
+	constexpr const utf8	kShaderRawExtension[] = ".hlsl";
+	constexpr size_t 		kShaderRawExtensionLength = sizeof(kShaderRawExtension) - 1;
+
+#endif
 
 	static const StaticStringA& addPipelineDirectoryPathsFromFolder(const StaticStringA& folderPath, Vector<StaticStringA>& pipelineDirectoryPaths)
 	{
@@ -42,47 +65,37 @@ namespace keyh
 		return pipelineDirectoryPaths.emplace_back(pipelineDirectoryPath.getBuffer(), pipelineDirectoryPath.size());
 	}
 
-	static StaticStringA getPipelineBinaryPath(const StaticStringA& pipelineDirectoryPath)
+	RhiPipelineManager::RhiPipelineManager(
+		RhiBackendManager* rhiBackendManager
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		, ShaderCompiler* shaderCompiler
+#endif
+	) 
+		: _rhiBackendManager(rhiBackendManager)
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		, _shaderCompiler(shaderCompiler)
+#endif
 	{
-		constexpr const utf8	kPipelineBinaryPath[] = "\\Binary";
-		constexpr size_t		kPipelineBinaryPathLength = sizeof(kPipelineBinaryPath) - 1;
-		StaticBufferA<kMaxPathLength> pipelineBinaryFilePath;
-		pipelineBinaryFilePath.format("%s%s", pipelineDirectoryPath.c_str(), kPipelineBinaryPath);
-		return StaticStringA(pipelineBinaryFilePath.getBuffer(), pipelineBinaryFilePath.size());
+	
 	}
-
-	static StaticStringA getShaderCacheStem(
-		const StaticStringA& pipelineName
-		, const EShaderStage& shaderStage
-		, const StaticStringA& templateName = StaticStringA::Empty
-		, const StaticStringA& variantName = StaticStringA::Empty
-	)
-	{
-		constexpr const utf8	kShaderCacheStemSeparator[] = "_";
-		constexpr size_t		kShaderCacheStemSeparatorLength = sizeof(kShaderCacheStemSeparator) - 1;
-
-		StaticBufferA<kMaxPathLength> buffer;
-
-		FNV1aHasher hasher;
-		StrUtil::uint32ToHexStr(HashUtil::foldHash(hasher.hash(pipelineName)), &buffer);
-
-
-		StaticBufferA<kMaxPathLength> shaderCacheStem;
-		shaderCacheStem.format("%s%s%s", pipelineName.c_str(), kShaderCacheStemSeparator, shaderStage.c_str());
-		return StaticStringA(shaderCacheStem.getBuffer(), shaderCacheStem.size());
-	}
-
-	RhiPipelineManager::RhiPipelineManager() {}
 
 	RhiPipelineManager::~RhiPipelineManager() {}
 
 	void RhiPipelineManager::initialize()
 	{
-		if (_templateHandlerGetter.isValid() == false)
+		if (_variantNamesGetter.isValid() == false)
 		{
-			KEYH_ASSERT_DEV(false, "TemplateHandlerGetter is not bound. Please call RhiPipelineManager::setTemplateHandlerGetter() before initializing.");
+			KEYH_ASSERT_DEV(false, "VariantNamesGetter is not bound. Please call RhiPipelineManager::setVariantNamesGetter() before initializing.");
 			return;
 		}
+
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		if (_variantIncludeHandlerGetter.isValid() == false)
+		{
+			KEYH_ASSERT_DEV(false, "VariantIncludeHandlerGetter is not bound. Please call RhiPipelineManager::setVariantIncludeHandlerGetter() before initializing.");
+			return;
+		}
+#endif
 
 		updateForceRebuildFlag();
 
@@ -103,6 +116,20 @@ namespace keyh
 
 	}
 
+	StaticStringA RhiPipelineManager::getPipelineTemplateRegistryBinaryPath(const StaticStringA& pipelineDirectoryPath)
+	{
+		StaticBufferA<kMaxPathLength> pipelineBinaryFilePath;
+		pipelineBinaryFilePath.format("%s%s", pipelineDirectoryPath.c_str(), kBinaryPath);
+		return StaticStringA(pipelineBinaryFilePath.getBuffer(), pipelineBinaryFilePath.size());
+	}
+
+	StaticStringA RhiPipelineManager::getShaderCacheBinaryPath(const StaticStringA& pipelineDirectoryPath)
+	{
+		StaticBufferA<kMaxPathLength> pipelineBinaryFilePath;
+		pipelineBinaryFilePath.format("%s%s%s", pipelineDirectoryPath.c_str(), kBinaryPath, _rhiBackendManager->getBackendTypeName().c_str());
+		return StaticStringA(pipelineBinaryFilePath.getBuffer(), pipelineBinaryFilePath.size());
+	}
+
 	void RhiPipelineManager::preparePipelineDirectoryPaths()
 	{
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
@@ -116,8 +143,11 @@ namespace keyh
 		{
 			FileUtil::createDirectory(pipelineDirectoryPath.c_str());
 
-			StaticStringA pipelineBinaryPath = getPipelineBinaryPath(pipelineDirectoryPath);
+			StaticStringA pipelineBinaryPath = getPipelineTemplateRegistryBinaryPath(pipelineDirectoryPath);
 			FileUtil::createDirectory(pipelineBinaryPath.c_str());
+
+			StaticStringA shaderCacheBinaryPath = getShaderCacheBinaryPath(pipelineDirectoryPath);
+			FileUtil::createDirectory(shaderCacheBinaryPath.c_str());
 		}
 	}
 
@@ -125,89 +155,124 @@ namespace keyh
 	{
 		for (const StaticStringA& directoryPath : directoryPaths)
 		{
-			constexpr const utf8	kPipelineTemplateRegistryFileStem[] = "\\PipelineTemplateRegistry";
-			constexpr size_t		kPipelineTemplateRegistryFileStemLength = sizeof(kPipelineTemplateRegistryFileStem) - 1;
+			const StaticStringA pipelineBinaryPath = getPipelineTemplateRegistryBinaryPath(directoryPath);
+			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryBinaryPath;
+			pipelineTemplateRegistryBinaryPath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryBinaryExtension);
+			StringViewA pipelineTemplateRegistryBinaryFileView(pipelineTemplateRegistryBinaryPath.getBuffer(), pipelineTemplateRegistryBinaryPath.size());
 
-			constexpr const utf8	kPipelineTemplateRegistryBinaryExtension[] = ".bin";
-			constexpr size_t 		kPipelineTemplateRegistryBinaryExtensionLength = sizeof(kPipelineTemplateRegistryBinaryExtension) - 1;
-
-			const StaticStringA pipelineBinaryPath = getPipelineBinaryPath(directoryPath);
-			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryBinaryFilePath;
-			pipelineTemplateRegistryBinaryFilePath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryBinaryExtension);
-
-			bool isPipelineTemplateBinaryLatest = FileUtil::isFileExist(pipelineTemplateRegistryBinaryFilePath.getBuffer());
+			bool isPipelineTemplateBinaryLatest = FileUtil::isFileExist(pipelineTemplateRegistryBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
-			constexpr const utf8	kPipelineTemplateRegistryRawExtension[] = ".json";
-			constexpr size_t 		kPipelineTemplateRegistryRawExtensionLength = sizeof(kPipelineTemplateRegistryRawExtension) - 1;
+			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryJsonPath;
+			pipelineTemplateRegistryJsonPath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryRawExtension);
+			StringViewA pipelineTemplateRegistryJsonPathView(pipelineTemplateRegistryJsonPath.getBuffer(), pipelineTemplateRegistryJsonPath.size());
 
-			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryJsonFilePath;
-			pipelineTemplateRegistryJsonFilePath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryRawExtension);
-
-			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryFilePath.getBuffer()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonFilePath.getBuffer());
+			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryFileView.c_str()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonPathView.c_str());
 #endif
 
+			PipelineTemplateRegistry pipelineTemplateRegistry;
 			if (isPipelineTemplateBinaryLatest)
 			{
-				StringViewA pipelineTemplateRegistryBinaryFilePathView(pipelineTemplateRegistryBinaryFilePath.getBuffer(), pipelineTemplateRegistryBinaryFilePath.size());
-
-				PipelineTemplateRegistry pipelineTemplateRegistry;
-				ReflectSerializer::deserializeFromBinary(pipelineTemplateRegistryBinaryFilePathView, &pipelineTemplateRegistry);
-				_pipelineTemplateRegistry.mergePipelineTemplates(pipelineTemplateRegistry);
+				ReflectSerializer::deserializeFromBinary(pipelineTemplateRegistryBinaryFileView, &pipelineTemplateRegistry);
 			}
 #if defined KEYH_DEV
 			else
 			{
-				StringViewA pipelineTemplateRegistryFilePathView(pipelineTemplateRegistryJsonFilePath.getBuffer(), pipelineTemplateRegistryJsonFilePath.size());
-				PipelineTemplateRegistry pipelineTemplateRegistry;
-				ReflectSerializer::deserializeFromJson(pipelineTemplateRegistryFilePathView, &pipelineTemplateRegistry);
+				ReflectSerializer::deserializeFromJson(pipelineTemplateRegistryJsonPathView, &pipelineTemplateRegistry);
 
 				// If Binary is not latest, export to binary file
-				ReflectSerializer::serializeToBinary(pipelineTemplateRegistryBinaryFilePath.getBuffer(), &pipelineTemplateRegistry);
-				_pipelineTemplateRegistry.mergePipelineTemplates(pipelineTemplateRegistry);
+				ReflectSerializer::serializeToBinary(pipelineTemplateRegistryBinaryFileView, &pipelineTemplateRegistry);
 			}
 #endif
+			importPipelineTemplate(directoryPath, pipelineTemplateRegistry);
+			_pipelineTemplateRegistry.mergePipelineTemplates(pipelineTemplateRegistry);
 		}
 	}
 
-	void RhiPipelineManager::importPipelineTemplate(const Vector<StaticStringA>& directoryPaths)
+	void RhiPipelineManager::importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry)
 	{
-		for (const StaticStringA& directoryPath : directoryPaths)
+		const StaticStringA binaryPath = getShaderCacheBinaryPath(directoryPath);
+		const PipelineTemplateMap& pipelineTemplates = pipelineTemplateRegistry.getPipelineTemplates();
+
+		for (const HashBucket<FlyweightStringA, Ptr<PipelineTemplate>>& bucket : pipelineTemplates)
 		{
-			const StaticStringA& pipelineBinaryPath = getPipelineBinaryPath(directoryPath);
+			const FlyweightStringA& pipelineName = bucket.key();
+			const PipelineTemplate* pipelineTemplate = bucket.value().get();
 
-			Vector<FileEntry> pipelineTemplateFileEntries = FileUtil::getFileList(directoryPath.c_str(), ".json");
+			ShaderCacheMap::FindResult findResult = _shaderCacheMap.find(pipelineName);
+			if (findResult.isFound() == true)
+			{
+				KEYH_ASSERT_DEV(false, "Duplicate pipeline template found: %s", pipelineName.c_str());
+				continue;
+			}
 
+			const FlyweightStringA& templateName = pipelineTemplate->getTemplateName();
+			Vector<FlyweightStringA> variantNames = _variantNamesGetter.invoke(templateName);
+			if (variantNames.empty())
+			{
+				const static FlyweightStringA defaultVariantName = FlyweightStringA("Default");
+				variantNames.push_back(defaultVariantName);
+			}
 
+			for (const FlyweightStringA& variantName : variantNames)
+			{
+				StaticBufferA<kMaxPathLength> shaderCacheBinaryPath;
+				shaderCacheBinaryPath.format("%s%s_%s%s", binaryPath.c_str(), pipelineName.c_str(), variantName.c_str(), kShaderCacheBinaryExtension);
+				StringViewA shaderCacheBinaryPathView(shaderCacheBinaryPath.getBuffer(), shaderCacheBinaryPath.size());
 
+				bool isShaderCacheBinaryLatest = FileUtil::isFileExist(shaderCacheBinaryPathView.c_str());
 
+#if defined KEYH_DEV
+				StaticBufferA<kMaxPathLength> shaderRawPath;
+				shaderRawPath.format("%s%s_%s%s", directoryPath.c_str(), pipelineName.c_str(), variantName.c_str(), kShaderRawExtension);
+				StringViewA shaderRawPathView(shaderRawPath.getBuffer(), shaderRawPath.size());
 
+				isShaderCacheBinaryLatest = isShaderCacheBinaryLatest || FileUtil::getFileTimeStamp(shaderCacheBinaryPathView.c_str()) >= FileUtil::getFileTimeStamp(shaderRawPathView.c_str());
+#endif
+				ShaderCache shaderCache;
+				if (isShaderCacheBinaryLatest)
+				{
+					ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPathView, &shaderCache);
+				}
+#if defined KEYH_SHADER_COMPILER_ENABLED
+				else
+				{
+					StaticStringW shaderRawPathW = StaticStringW::toWideString(StaticStringA(shaderRawPathView.c_str(), shaderRawPathView.size()));
+					IDxcIncludeHandler* includeHandler = _variantIncludeHandlerGetter.invoke(directoryPath, variantName);
+					const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
+					for (const ShaderEntry& shaderEntry : shaderEntryList)
+					{
+						const EShaderStage shaderStage = shaderEntry.getStage();
+						const StaticStringW& entryName = shaderEntry.getEntryName();
+						const StaticStringW& shaderCompileVersion = shaderEntry.getShaderCompileVersion();
 
+						ShaderBinaryData shaderBinaryData = _shaderCompiler->compileShader(
+							shaderRawPathW
+							, shaderStage
+							, entryName
+							, shaderCompileVersion
+							, includeHandler
+						);
 
+						ShaderBlob shaderBlob;
+						shaderBlob._shaderBlob.allocate(shaderBinaryData._shaderCacheBlob->GetBufferSize());
+						memcpy(shaderBlob._shaderBlob.getBuffer(), shaderBinaryData._shaderCacheBlob->GetBufferPointer(), shaderBinaryData._shaderCacheBlob->GetBufferSize());
 
+						if (shaderBinaryData._rootSignatureCacheBlob != nullptr)
+						{
+							shaderBlob._rootSignatureBlob.allocate(shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
+							memcpy(shaderBlob._rootSignatureBlob.getBuffer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferPointer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
 
+						}
 
+						shaderCache._shaderBlobs.push_back(keyh::move(shaderBlob));
+					}
 
-
-
-
-
-
-			//constexpr const utf8	kPipelineTemplateFileExtension[] = ".json";
-			//constexpr size_t 		kPipelineTemplateFileExtensionLength = sizeof(kPipelineTemplateFileExtension) - 1;
-			//const StaticStringA pipelineBinaryPath = getPipelineBinaryPath(directoryPath);
-			//const Vector<FileEntry> rebuildPipelineTemplateFileEntries = FileUtil::collectRebuildFileEntry(directoryPath.c_str(), "pipeline", pipelineBinaryPath.c_str(), kPipelineTemplateFileExtension, _forceRebuildPipelineCache);
-			//for (const FileEntry& pipelineTemplateFileEntry : rebuildPipelineTemplateFileEntries)
-			//{
-			//	const StaticStringA& pipelineTemplateFilePath = pipelineTemplateFileEntry._fileFullPath;
-			//	const StaticStringA& pipelineTemplateFileStem = pipelineTemplateFileEntry._fileStem;
-			//	PipelineTemplate pipelineTemplate;
-			//	StringViewA pipelineTemplateFilePathView(pipelineTemplateFilePath.c_str(), pipelineTemplateFilePath.size());
-			//	ReflectSerializer::deserializeFromJson(pipelineTemplateFilePathView, &pipelineTemplate);
-			//	pipelineTemplate.initialize();
-			//	Ptr<PipelineTemplate> pipelineTemplatePtr = makePtr<PipelineTemplate>(keyh::move(pipelineTemplate));
-			//	_pipelineTemplateRegistry.getPipelineTemplates().insert(pipelineTemplateFileStem, keyh::move(pipelineTemplatePtr));
-			//}
+					// If Binary is not latest, export to binary file
+					ReflectSerializer::serializeToBinary(shaderCacheBinaryPathView, &shaderCache);
+				}
+#endif
+			}
 		}
 	}
 }

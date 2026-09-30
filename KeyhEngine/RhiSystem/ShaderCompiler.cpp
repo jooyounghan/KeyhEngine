@@ -3,6 +3,7 @@
 
 namespace keyh
 {
+#if defined(KEYH_SHADER_COMPILER_ENABLED)
 	void ShaderCompiler::initialize()
 	{
 		DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&_compiler));
@@ -68,16 +69,14 @@ namespace keyh
         , const StaticStringW& entryPoint
         , const StaticStringW& shaderCompileVersion
         , IDxcIncludeHandler* includeHandler /*= nullptr*/
-#ifdef KEYH_DEV
 		, bool isDevShader
-#endif
 	)
     {
         ShaderBinaryData shaderBinaryData;
 
         File file;
-        //if (!file.load(shaderSource.c_str()))
-        //    return shaderBinaryData;
+        if (!file.load(shaderSource.c_str()))
+            return shaderBinaryData;
 
         DxcBuffer sourceBuffer = {};
         sourceBuffer.Ptr = file.getStringBuffer();;
@@ -123,5 +122,5 @@ namespace keyh
         }
         return shaderBinaryData;
     }
-
+#endif
 }

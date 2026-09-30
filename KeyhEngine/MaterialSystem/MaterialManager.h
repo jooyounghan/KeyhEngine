@@ -1,10 +1,9 @@
 ﻿#pragma once
 namespace keyh
 {
-#if defined KEYH_PLATFORM_WINDOWS
+#if defined KEYH_SHADER_COMPILER_ENABLED
 	class ShaderCompiler;
 #endif
-
 	class MaterialLayout;
 	class MaterialIncludeHandler;
 
@@ -18,7 +17,7 @@ namespace keyh
 		MaterialGroupTable _materialGroupTables;
 
 	public:
-		inline const MaterialGroupTable& getMaterialGroupTables() { return _materialGroupTables; }
+		inline const MaterialGroupTable& getMaterialGroupTables() const { return _materialGroupTables; }
 
 	public:
 		void mergeMaterialLayoutRegistry(MaterialLayoutRegistry& materialLayoutRegistry);
@@ -28,7 +27,7 @@ namespace keyh
 	{
 	public:
 		MaterialManager(
-#if defined KEYH_PLATFORM_WINDOWS
+#if defined KEYH_SHADER_COMPILER_ENABLED
 			ShaderCompiler* shaderCompiler
 #endif
 		);
@@ -43,32 +42,35 @@ namespace keyh
 
 	public:
 		using MaterialLayoutMap = HashMap<FlyweightStringA, Ptr<MaterialLayout>>;
-		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Ptr<MaterialIncludeHandler>>;
 
 	private:
 		MaterialLayoutRegistry			_materialLayoutRegistry;
 		MaterialLayoutMap				_materialLayouts;
-		MaterialIncludeHandlerMap		_materialIncludeHandlers;
 
 	private:
 		void updateForceRebuildFlag();
+
+	private:
+		StaticStringA getMaterialLayoutRegistryBinaryPath(const StaticStringA& materialDirectoryPath);
+		StaticStringA getMaterialLayoutBinaryPath(const StaticStringA& materialDirectoryPath);
 
 	private:
 		void prepareMaterialDirectoryPaths();
 		void importMaterialLayoutRegistry(const Vector<StaticStringA>& directoryPaths);
 
 	private:
-		void importMaterialLayout(const Vector<StaticStringA>& directoryPaths);
-#if defined KEYH_DEV
-		void importMaterialDefinitions(const Vector<StaticStringA>& directoryPaths);
-#endif
+		void importMaterialLayout(const StaticStringA& directoryPath, const MaterialLayoutRegistry& materialLayoutRegistry);
 
-#if defined KEYH_PLATFORM_WINDOWS
+#if defined KEYH_SHADER_COMPILER_ENABLED
+	public:
+		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Ptr<MaterialIncludeHandler>>;
+
 	private:
 		ShaderCompiler* _shaderCompiler = nullptr;
+		MaterialIncludeHandlerMap		_materialIncludeHandlers;
 
 	private:
-		void createMaterialIncludeHandlers();
+		IDxcIncludeHandler* requestMaterialIncludeHandler(const FlyweightStringA& materialName);
 #endif
 	};
 }

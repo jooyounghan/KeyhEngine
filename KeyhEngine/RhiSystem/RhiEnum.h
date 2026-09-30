@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 namespace keyh
 {
     template<typename EnumType>
@@ -135,6 +135,15 @@ namespace keyh
 
 #define EnumFlagTable(EnumType, InfoType, EnumMax, Derived)   \
     IEnumInfoTable<EnumType, InfoType, calculateFlagCount(EnumMax), Derived, true>
+
+
+	enum class EBackendType : uint8
+	{
+		D3D12,
+		Vulkan,
+		Metal,
+		Count
+	};
 
 #pragma region ResourceFormat
     KEYH_REFLECT_ENUM

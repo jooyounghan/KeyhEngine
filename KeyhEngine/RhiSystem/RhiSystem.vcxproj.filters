@@ -168,14 +168,14 @@
     <ClInclude Include="RhiPipelineManager.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="IRhiPipelineTemplate.h">
-      <Filter>헤더 파일\Pipeline</Filter>
-    </ClInclude>
     <ClInclude Include="PipelineTemplate.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="D3D12PipelineObject.h">
       <Filter>헤더 파일\Pipeline\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiBackendManager.h">
+      <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -233,14 +233,17 @@
     <ClCompile Include="RhiPipelineManager.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="IRhiPipelineTemplate.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
-    </ClCompile>
     <ClCompile Include="PipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiBackendManager.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>

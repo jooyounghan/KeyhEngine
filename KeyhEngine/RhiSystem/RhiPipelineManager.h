@@ -2,35 +2,11 @@
 
 namespace keyh
 {
-#pragma region Rules for PipelineManager
-	// ResourcePath마다 존재하는 RenderPass에 대한 Pipeline을 불러온다.
-	// Binary로 저장된 Pipeline을 불러오거나, Binary가 없으면 Shader를 Compile하고 Pipeline을 생성한다.
-	// RenderPass에는 PipelineTemplate이 존재하며,
-
-	// ResourcePath/Pipeline/Binary에 PipelineCache 파일이 존재
-	// PipelineCache 파일이 존재하면 Pipeline을 생성할 때 PipelineCache를 사용하여 PipelineObject을 생성한다.
-	// 개발 환경에서는 PipelineCache가 없거나, PipelineCache가 오래되었을 경우, PipelineCache를 다시 생성한다.
-	// ResourcePath/Pipeline에는 PipelineTemplateRegistry 파일이 존재한다.
-	// PipelineTemplateRegistry 파일에는 N개의 PipelineTemplate가 있다.
-	// PipelineTemplate는 IRhiPipelineTemplate를 상속받은 GraphicsPipelineTemplate, ComputePipelineTemplate가 존재한다.
-	// Graphics 및 Compute PipelineTemplate은 PipelineTemplate으로 변환된다.
-	// 둘다 TemplateName을 가지고 있으며, TemplateName이 있을 경우 Material과 연동된다고 보면 된다.
-
-	// 1. PieplineTemplateRegistry를 읽는다.
-	// 2. PipelineTemplate에 대해서 PipelineCache를 새로 만들어야하는지 아닌지 확인한다.
-	//   2.1 TemplateName이 있을 경우, TemplateChild에 대해서 2번을 수행한다.
-	//   2.2 TemplateHandlerGetter를 통해서 TemplateHandler를 가져와서 Compile한다.
-	// 3. 새로 만들지 않아도 되는 경우, 바이너리를 읽어서 PipelineCache 가지도록 한다.
-	// 4. 새로 만들어야하는 경우, PipelineTemplate을 통해 PipelineCache를 새로 만들고 이를 바이너리로 새로 추출한다.
-
-	// PipelineCache에는 RasterizerState, DepthStencilState, BlendState, InputLayoutState 등의 데이터와 ShaderBytecode를 만들 수 있는 경로를 가지고 있다.
-
-	// Template일 경우 어떻게 처리할 지는 외부에 Delegate 등으로 Template IDxcHandlerGetter 등을 설정하도록 한다.
-	// Material에서는 설정해서 Template에 대한 이름을 그룹이름으로 설정해서 N개의 템플릿을 처리한다.
-
-	// PipelineCache를 통해 PipelineObject를 생성한다.
-#pragma endregion
-
+#if defined(KEYH_SHADER_COMPILER_ENABLED)
+	class ShaderCompiler;
+#endif
+	class RhiShaderBytecode;
+	class RhiBackendManager;
 	struct PipelineTemplate;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
@@ -43,25 +19,70 @@ namespace keyh
 		PipelineTemplateMap _pipelineTemplates;
 
 	public:
-		inline const PipelineTemplateMap& getPipelineTemplates() { return _pipelineTemplates; }
+		inline const PipelineTemplateMap& getPipelineTemplates() const { return _pipelineTemplates; }
 
 	public:
 		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
 	};
 
-	DECLARE_DELEGATE(TemplateHandlerGetter, Vector<FlyweightStringA>, const FlyweightStringA&);
+	struct REFLECTIVE(ShaderBlob)
+	{
+		friend class RhiPipelineManager;
+
+		KEYH_REFLECT_DECLARE_BODY(ShaderBlob)
+
+	private:
+		KEYH_REFLECT_PROPERTY()
+		DynamicBuffer<byte> _shaderBlob;
+
+		KEYH_REFLECT_PROPERTY()
+		DynamicBuffer<byte> _rootSignatureBlob;
+	};
+
+	struct REFLECTIVE(ShaderCache)
+	{
+		friend class RhiPipelineManager;
+
+		KEYH_REFLECT_DECLARE_BODY(ShaderCache)
+
+	private:
+		KEYH_REFLECT_PROPERTY()
+		Vector<ShaderBlob> _shaderBlobs;
+
+	public:
+		const Vector<ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
+	};
+
+	DECLARE_DELEGATE(VariantNamesGetter, Vector<FlyweightStringA>, const FlyweightStringA& /*TemplateName*/);
+
+#if defined KEYH_SHADER_COMPILER_ENABLED
+	DECLARE_DELEGATE(VariantIncludeHandlerGetter, IDxcIncludeHandler*, const StaticStringA& /*Path*/, const FlyweightStringA& /*VariantName*/);
+#endif
+
 	class RhiPipelineManager
 	{
 	public:
-		RhiPipelineManager();
+		RhiPipelineManager(
+			RhiBackendManager* rhiBackendManager
+#if defined KEYH_SHADER_COMPILER_ENABLED
+			, ShaderCompiler* shaderCompiler
+#endif
+		);
 		~RhiPipelineManager();
+
+	private:
+		RhiBackendManager*		_rhiBackendManager = nullptr;
 
 	private:
 		bool					_forceRebuildPipelineCache = false;
 		Vector<StaticStringA>	_pipelineDirectoryPaths;
 
+	public:
+		using ShaderCacheMap = HashMap<FlyweightStringA, ShaderCache>;
+
 	private:
-		PipelineTemplateRegistry _pipelineTemplateRegistry;
+		PipelineTemplateRegistry	_pipelineTemplateRegistry;
+		ShaderCacheMap				_shaderCacheMap;
 
 	public:
 		void initialize();
@@ -70,15 +91,25 @@ namespace keyh
 		void  updateForceRebuildFlag();
 
 	private:
+		StaticStringA getPipelineTemplateRegistryBinaryPath(const StaticStringA& pipelineDirectoryPath);
+		StaticStringA getShaderCacheBinaryPath(const StaticStringA& pipelineDirectoryPath);
+
+	private:
 		void preparePipelineDirectoryPaths();
 		void importPipelineTemplateRegistry(const Vector<StaticStringA>& directoryPaths);
 
 	private:
-		void importPipelineTemplate(const Vector<StaticStringA>& directoryPaths);
+		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
 
 	private:
-		DECLARE_DELEGATE_MEMBER(TemplateHandlerGetter, _templateHandlerGetter, setTemplateHandlerGetter);
+		DECLARE_DELEGATE_MEMBER(VariantNamesGetter, _variantNamesGetter, setVariantNamesGetter);
 		
+#if defined KEYH_SHADER_COMPILER_ENABLED
+	private:
+		ShaderCompiler* _shaderCompiler = nullptr;
+		DECLARE_DELEGATE_MEMBER(VariantIncludeHandlerGetter, _variantIncludeHandlerGetter, setVariantIncludeHandlerGetter);
+#endif
+
 	};
 }
 

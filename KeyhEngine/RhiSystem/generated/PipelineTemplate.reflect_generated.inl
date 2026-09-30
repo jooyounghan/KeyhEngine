@@ -65,5 +65,10 @@ namespace keyh
 
 namespace keyh
 {
+	template<> ReflectMetaObject ReflectObject<ShaderEntry>::initializeMetaObject();
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<PipelineTemplate>::initializeMetaObject();
 }

@@ -2,7 +2,7 @@
 
 namespace keyh
 {
-#ifdef KEYH_PLATFORM_WINDOWS
+#ifdef KEYH_SHADER_COMPILER_ENABLED
 
 	using DxcIncludeHandlerBase = Microsoft::WRL::RuntimeClass<
 		Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>,

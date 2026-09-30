@@ -3,7 +3,7 @@
   "registries": [
     {
       "kind": "git",
-      "baseline": "86be0ef5e910ed1b891aaba47080c086ac94010c",
+      "baseline": "509149ad05bcff43bb802b467e063ed23ebe1f02",
       "repository": "https://github.com/jooyounghan/KeyhCommon.git",
       "packages": [
         "keyhcommon"
