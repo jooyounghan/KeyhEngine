@@ -22,7 +22,7 @@ namespace keyh
 			PipelineTemplateMap::FindResult findResult = _pipelineTemplates.find(templateName);
 			if (findResult.isFound() == true)
 			{
-				KEYH_ASSERT_DEV(false, "Duplicate pipeline template found: %s", templateName.c_str());
+				KEYH_ASSERT_DEV_ARGS(false, "Duplicate pipeline template found: %s", templateName.c_str());
 				continue;
 			}
 			else
@@ -202,7 +202,7 @@ namespace keyh
 			ShaderCacheMap::FindResult findResult = _shaderCacheMap.find(pipelineName);
 			if (findResult.isFound() == true)
 			{
-				KEYH_ASSERT_DEV(false, "Duplicate pipeline template found: %s", pipelineName.c_str());
+				KEYH_ASSERT_DEV_ARGS(false, "Duplicate pipeline template found: %s", pipelineName.c_str());
 				continue;
 			}
 

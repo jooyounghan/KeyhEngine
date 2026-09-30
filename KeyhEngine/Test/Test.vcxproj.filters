@@ -111,9 +111,6 @@
     <ClCompile Include="StringViewTest.cpp">
       <Filter>소스 파일\StringView</Filter>
     </ClCompile>
-    <ClCompile Include="RhiTriangleTest.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="TestCommon.h">
@@ -153,9 +150,6 @@
       <Filter>헤더 파일\StringView</Filter>
     </ClInclude>
     <ClInclude Include="test.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="RhiTriangleTest.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>

@@ -6,10 +6,10 @@
 namespace keyh
 {
 	D3D12PipelineObject::D3D12PipelineObject(D3D12Device* device, const PipelineTemplate& pipelineTemplate)
-		: _type(pipelineTemplate._type)
+		: _type(pipelineTemplate.getType())
 	{
 		KEYH_ASSERT((pipelineTemplate._rootSignatureData == nullptr) == (pipelineTemplate._rootSignatureSizeInBytes == 0), "Root signature data and size must either both be set or both be empty.");
-		KEYH_ASSERT(pipelineTemplate._type == ERhiPipelineType::Graphics || pipelineTemplate._type == ERhiPipelineType::Compute, "Pipeline type must be Graphics or Compute.");
+		KEYH_ASSERT(pipelineTemplate.getType() == ERhiPipelineType::Graphics || pipelineTemplate.getType() == ERhiPipelineType::Compute, "Pipeline type must be Graphics or Compute.");
 		if (pipelineTemplate._rootSignatureData != nullptr && pipelineTemplate._rootSignatureSizeInBytes > 0)
 		{
 			const HRESULT rootSignatureResult = device->getNativeDevice()->CreateRootSignature(
@@ -21,11 +21,11 @@ namespace keyh
 		}
 
 		HRESULT pipelineResult = E_INVALIDARG;
-		switch (pipelineTemplate._type)
+		switch (pipelineTemplate.getType())
 		{
 		case ERhiPipelineType::Graphics:
 		{
-			KEYH_ASSERT(pipelineTemplate._renderTargetFormats.size() <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Render target count exceeds D3D12 maximum.");
+			KEYH_ASSERT(pipelineTemplate.getRenderTargetFormats().size() <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Render target count exceeds D3D12 maximum.");
 			D3D12_INPUT_ELEMENT_DESC inputElements[D3D12_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT] = {};
 			D3D12_GRAPHICS_PIPELINE_STATE_DESC stateDesc = toD3D12GraphicsPipelineStateDesc(pipelineTemplate, inputElements, static_cast<uint32>(_countof(inputElements)));
 			stateDesc.pRootSignature = _rootSignature.Get();

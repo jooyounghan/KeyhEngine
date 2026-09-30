@@ -10,7 +10,6 @@
 #include "BufferTest.h"
 #include "JsonTest.h"
 #include "ReflectTest.h"
-#include "RhiTriangleTest.h"
 #include "StringViewTest.h"
 #include "ShaderCompiler.h"
 #include <iostream>

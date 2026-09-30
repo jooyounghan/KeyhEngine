@@ -64,13 +64,18 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	public:
 		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Ptr<MaterialIncludeHandler>>;
+		using MaterialDirectoryMap = HashMap<FlyweightStringA, StaticStringA>;
 
 	private:
-		ShaderCompiler* _shaderCompiler = nullptr;
-		MaterialIncludeHandlerMap		_materialIncludeHandlers;
+		ShaderCompiler*				_shaderCompiler = nullptr;
+		MaterialDirectoryMap		_materialDirectoryMap;
+		MaterialIncludeHandlerMap	_materialIncludeHandlers;
 
 	private:
 		IDxcIncludeHandler* requestMaterialIncludeHandler(const FlyweightStringA& materialName);
+
+	public:
+		void clearMaterialIncludeHandlers();
 #endif
 	};
 }

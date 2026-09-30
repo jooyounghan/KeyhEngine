@@ -3,12 +3,6 @@
 
 namespace keyh
 {
-	struct RhiShaderBytecode
-	{
-		const void* _data = nullptr;
-		size_t _sizeInBytes = 0;
-	};
-
 	KEYH_REFLECT_ENUM
 	enum class ERhiPipelineType : uint8 { Graphics, Compute, Count };
 
@@ -181,7 +175,16 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY() uint32 _sampleCount = 1;
 
 	public:
+		ERhiPipelineType getType() const { return _type; }
 		const FlyweightStringA& getTemplateName() const { return _templateName; }
+		const RhiRasterizerDesc& getRasterizerDesc() const { return _rasterizerDesc; }
+		const RhiBlendDesc& getBlendDesc() const { return _blendDesc; }
+		const RhiDepthStencilDesc& getDepthStencilDesc() const { return _depthStencilDesc; }
+		const RhiInputLayoutDesc& getInputLayout() const { return _inputLayout; }
+		EPrimitiveTopologyType getPrimitiveTopologyType() const { return _primitiveTopologyType; }
+		const Vector<EResourceFormat>& getRenderTargetFormats() const { return _renderTargetFormats; }
+		EResourceFormat getDepthStencilFormat() const { return _depthStencilFormat; }
+		uint32 getSampleCount() const { return _sampleCount; }
 		const Vector<ShaderEntry>& getShaderEntryList() const { return _shaderEntryList; }
 	};
 }

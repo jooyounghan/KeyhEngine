@@ -33,7 +33,7 @@ namespace keyh
 					{
 						if (existingMaterialName == materialName)
 						{
-							KEYH_ASSERT_DEV(false, "Duplicate material name '%s' found in group '%s'.", materialName.c_str(), groupName.c_str());
+							KEYH_ASSERT_DEV_ARGS(false, "Duplicate material name '%s' found in group '%s'.", materialName.c_str(), groupName.c_str());
 							isDuplicate = true;
 							break;
 						}
@@ -70,6 +70,11 @@ namespace keyh
 	constexpr const utf8	kMaterialLayoutRawExtension[] = ".material";
 	constexpr size_t 		kMaterialLayoutRawExtensionLength = sizeof(kMaterialLayoutRawExtension) - 1;
 #endif
+
+#if defined KEYH_SHADER_COMPILER_ENABLED
+	constexpr const utf8	kMaterialShaderExtension[] = ".hlsl";
+	constexpr size_t 		kMaterialShaderExtensionLength = sizeof(kMaterialShaderExtension) - 1;
+#endif 
 
 	static const StaticStringA& addMaterialDirectoryPathsFromFolder(const StaticStringA& folderPath, Vector<StaticStringA>& materialDirectoryPaths)
 	{
@@ -211,6 +216,10 @@ namespace keyh
 					continue;
 				}
 
+#if defined KEYH_SHADER_COMPILER_ENABLED
+				_materialDirectoryMap.insert(materialName, directoryPath);
+#endif
+
 				StaticBufferA<kMaxPathLength> materialLayoutBinaryPath;
 				materialLayoutBinaryPath.format("%s%s%s", binaryPath.c_str(), materialName, kMaterialLayoutBinaryExtension);
 				StringViewA materialLayoutBinaryPathView(materialLayoutBinaryPath.getBuffer(), materialLayoutBinaryPath.size());
@@ -252,25 +261,43 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	IDxcIncludeHandler* MaterialManager::requestMaterialIncludeHandler(const FlyweightStringA& materialName)
 	{
-		const StaticStringA tempHlslFilePath = "TempMaterialIncludeHandler.hlsl";
+		MaterialIncludeHandlerMap::FindResult materialIncludeHandlerFindResult = _materialIncludeHandlers.find(materialName);
+		if (materialIncludeHandlerFindResult.isFound())
+		{
+			return materialIncludeHandlerFindResult.value()->get();
+		}
+
+		MaterialDirectoryMap::FindResult materialDirectoryFindResult = _materialDirectoryMap.find(materialName);
+		if (!materialDirectoryFindResult.isFound())
+		{
+			return nullptr;
+		}
+
+		StaticBufferA<kMaxPathLength> materialHlslFilePath;
+		materialHlslFilePath.format("%s%s%s", materialDirectoryFindResult.value()->c_str(), materialName.c_str(), kMaterialShaderExtension);
 
 		File file;
-		if (!file.load(tempHlslFilePath.c_str()))
-		    return;
+		if (!file.load(materialHlslFilePath.getBuffer()))
+		    return nullptr;
 
 		Microsoft::WRL::ComPtr<IDxcBlob> materialBlob;
 		IDxcUtils* utils = _shaderCompiler->getUtils();
 		utils->CreateBlob(
 			file.getStringBuffer()
-			, file.getFileSize()
+			, static_cast<uint32>(file.getFileSize())
 			, DXC_CP_UTF8
 			, reinterpret_cast<IDxcBlobEncoding**>(materialBlob.GetAddressOf())
 		);
 
-		MaterialIncludeHandler materialIncludeHandler(materialBlob);
+		Ptr<MaterialIncludeHandler> materialIncludeHandler = makePtr<MaterialIncludeHandler>(materialBlob);
+		MaterialIncludeHandlerMap::InsertResult insertResult = _materialIncludeHandlers.insert(materialName, keyh::move(materialIncludeHandler));
 
-		// 이렇게 만들어두고 필요할 때 사용
-		return &materialIncludeHandler;
+		return insertResult.value().get();
+	}
+
+	void MaterialManager::clearMaterialIncludeHandlers()
+	{
+		_materialIncludeHandlers.clear();
 	}
 #endif
 }

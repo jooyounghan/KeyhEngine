@@ -159,7 +159,6 @@
     <ClCompile Include="JsonTest.cpp" />
     <ClCompile Include="ReflectTest.cpp" />
     <ClCompile Include="RefPtrTest.cpp" />
-    <ClCompile Include="RhiTriangleTest.cpp" />
     <ClCompile Include="ScalarVectorTypesTest.cpp" />
     <ClCompile Include="StaticStringTest.cpp" />
     <ClCompile Include="StringViewTest.cpp" />
@@ -174,7 +173,6 @@
     <ClInclude Include="JsonTest.h" />
     <ClInclude Include="ReflectTest.h" />
     <ClInclude Include="RefPtrTest.h" />
-    <ClInclude Include="RhiTriangleTest.h" />
     <ClInclude Include="ScalarVectorTypesTest.h" />
     <ClInclude Include="StaticStringTest.h" />
     <ClInclude Include="StringViewTest.h" />

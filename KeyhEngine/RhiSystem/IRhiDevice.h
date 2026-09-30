@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 namespace keyh
 {
@@ -11,13 +11,13 @@ namespace keyh
 	class IRhiSampler;
 	class IRhiFence;
 	class IRhiPipelineObject;
+	class PipelineTemplate;
 
 	struct RHISwapChainDesc;
 	struct RhiBufferDesc;
 	struct RhiTextureDesc;
 	struct RhiStaticSamplerDesc;
 	struct RhiFenceDesc;
-	struct PipelineTemplate;
 
 	struct RhiAdapterInfo
 	{

@@ -5,9 +5,8 @@ namespace keyh
 #if defined(KEYH_SHADER_COMPILER_ENABLED)
 	class ShaderCompiler;
 #endif
-	class RhiShaderBytecode;
 	class RhiBackendManager;
-	struct PipelineTemplate;
+	class PipelineTemplate;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
 	class REFLECTIVE(PipelineTemplateRegistry)
@@ -37,6 +36,10 @@ namespace keyh
 
 		KEYH_REFLECT_PROPERTY()
 		DynamicBuffer<byte> _rootSignatureBlob;
+
+	public:
+		const DynamicBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
+		const DynamicBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
 	};
 
 	struct REFLECTIVE(ShaderCache)
