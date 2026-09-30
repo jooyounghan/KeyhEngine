@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
@@ -109,9 +109,9 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate& pipelineTemplate)
+	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache)
 	{
-		return makePtr<D3D12PipelineObject>(this, pipelineTemplate);
+		return makePtr<D3D12PipelineObject>(this, pipelineTemplate, shaderCache);
 	}
 
 	void D3D12Device::allocateMemoryHeap()

@@ -1,5 +1,5 @@
-#pragma once
-#include "PipelineTemplate.h"
+﻿#pragma once
+#include "RhiEnum.h"
 
 namespace keyh
 {

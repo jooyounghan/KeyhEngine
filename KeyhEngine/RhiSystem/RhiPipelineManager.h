@@ -7,6 +7,7 @@ namespace keyh
 #endif
 	class RhiBackendManager;
 	class PipelineTemplate;
+	class ShaderCache;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
 	class REFLECTIVE(PipelineTemplateRegistry)
@@ -14,7 +15,6 @@ namespace keyh
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
 
 	private:
-		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplateMap")
 		PipelineTemplateMap _pipelineTemplates;
 
 	public:
@@ -22,38 +22,6 @@ namespace keyh
 
 	public:
 		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
-	};
-
-	struct REFLECTIVE(ShaderBlob)
-	{
-		friend class RhiPipelineManager;
-
-		KEYH_REFLECT_DECLARE_BODY(ShaderBlob)
-
-	private:
-		KEYH_REFLECT_PROPERTY()
-		DynamicBuffer<byte> _shaderBlob;
-
-		KEYH_REFLECT_PROPERTY()
-		DynamicBuffer<byte> _rootSignatureBlob;
-
-	public:
-		const DynamicBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
-		const DynamicBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
-	};
-
-	struct REFLECTIVE(ShaderCache)
-	{
-		friend class RhiPipelineManager;
-
-		KEYH_REFLECT_DECLARE_BODY(ShaderCache)
-
-	private:
-		KEYH_REFLECT_PROPERTY()
-		Vector<ShaderBlob> _shaderBlobs;
-
-	public:
-		const Vector<ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
 	};
 
 	DECLARE_DELEGATE(VariantNamesGetter, Vector<FlyweightStringA>, const FlyweightStringA& /*TemplateName*/);

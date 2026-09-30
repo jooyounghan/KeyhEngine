@@ -7,15 +7,6 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_ENUM_BEGIN(ERhiPipelineType)
-		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Graphics)
-		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Compute)
-		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Count)
-	KEYH_REFLECT_ENUM_END(ERhiPipelineType)
-}
-
-namespace keyh
-{
 	KEYH_REFLECT_ENUM_BEGIN(EVertexInputRate)
 		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerVertex)
 		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerInstance)

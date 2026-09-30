@@ -174,8 +174,11 @@
     <ClInclude Include="D3D12PipelineObject.h">
       <Filter>헤더 파일\Pipeline\D3D12</Filter>
     </ClInclude>
+    <ClInclude Include="ShaderCache.h">
+      <Filter>헤더 파일\Shader</Filter>
+    </ClInclude>
     <ClInclude Include="RhiBackendManager.h">
-      <Filter>헤더 파일</Filter>
+      <Filter>헤더 파일\Device</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -236,14 +239,18 @@
     <ClCompile Include="PipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
+    <ClCompile Include="ShaderCache.cpp">
+      <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
     <ClCompile Include="RhiBackendManager.cpp">
-      <Filter>소스 파일</Filter>
+      <Filter>소스 파일\Device</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>

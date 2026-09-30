@@ -145,6 +145,16 @@ namespace keyh
 		Count
 	};
 
+#pragma region PipelineType
+	KEYH_REFLECT_ENUM
+	enum class ERhiPipelineType : uint8 
+	{ 
+		Graphics, 
+		Compute, 
+		Count 
+	};
+#pragma endregion
+
 #pragma region ResourceFormat
     KEYH_REFLECT_ENUM
     enum class EResourceFormat

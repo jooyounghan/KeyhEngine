@@ -12,60 +12,6 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<PipelineTemplateRegistry, PipelineTemplateMap>(
-			FlyweightStringA("PipelineTemplateMap"),
-			FlyweightStringA::Empty,
-			[](const PipelineTemplateMap& value) -> bool { return ReflectPropertyPolicy<PipelineTemplateMap>::isDefault(value); },
-			[](PipelineTemplateRegistry& obj) -> PipelineTemplateMap& { return obj._pipelineTemplates; },
-			[](const PipelineTemplateRegistry& obj) -> const PipelineTemplateMap& { return obj._pipelineTemplates; }
-		);
-
-		return metaObject;
-	}
-}
-
-namespace keyh
-{
-	template<>
-	ReflectMetaObject ReflectObject<ShaderBlob>::initializeMetaObject()
-	{
-		ReflectMetaObject metaObject;
-
-		metaObject.addReflectProperty<ShaderBlob, DynamicBuffer<byte>>(
-			FlyweightStringA("_shaderBlob"),
-			FlyweightStringA::Empty,
-			[](const DynamicBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicBuffer<byte>>::isDefault(value); },
-			[](ShaderBlob& obj) -> DynamicBuffer<byte>& { return obj._shaderBlob; },
-			[](const ShaderBlob& obj) -> const DynamicBuffer<byte>& { return obj._shaderBlob; }
-		);
-
-		metaObject.addReflectProperty<ShaderBlob, DynamicBuffer<byte>>(
-			FlyweightStringA("_rootSignatureBlob"),
-			FlyweightStringA::Empty,
-			[](const DynamicBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicBuffer<byte>>::isDefault(value); },
-			[](ShaderBlob& obj) -> DynamicBuffer<byte>& { return obj._rootSignatureBlob; },
-			[](const ShaderBlob& obj) -> const DynamicBuffer<byte>& { return obj._rootSignatureBlob; }
-		);
-
-		return metaObject;
-	}
-}
-
-namespace keyh
-{
-	template<>
-	ReflectMetaObject ReflectObject<ShaderCache>::initializeMetaObject()
-	{
-		ReflectMetaObject metaObject;
-
-		metaObject.addReflectProperty<ShaderCache, Vector<ShaderBlob>>(
-			FlyweightStringA("_shaderBlobs"),
-			FlyweightStringA::Empty,
-			[](const Vector<ShaderBlob>& value) -> bool { return ReflectPropertyPolicy<Vector<ShaderBlob>>::isDefault(value); },
-			[](ShaderCache& obj) -> Vector<ShaderBlob>& { return obj._shaderBlobs; },
-			[](const ShaderCache& obj) -> const Vector<ShaderBlob>& { return obj._shaderBlobs; }
-		);
-
 		return metaObject;
 	}
 }

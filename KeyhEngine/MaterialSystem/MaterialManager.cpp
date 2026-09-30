@@ -138,11 +138,11 @@ namespace keyh
 	void MaterialManager::prepareMaterialDirectoryPaths()
 	{
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
-		const StaticStringA& commonResourcePath = resourcePathManager.getCommonResourcePath();
-		addMaterialDirectoryPathsFromFolder(commonResourcePath, _materialDirectoryPaths);
-
-		const StaticStringA& projectResourcePath = resourcePathManager.getProjectResourcePath();
-		addMaterialDirectoryPathsFromFolder(projectResourcePath, _materialDirectoryPaths);\
+		for (const StringViewA& resourcePath : resourcePathManager.getOrderedResourcePaths())
+		{
+			StaticStringA resourcePathString(resourcePath.c_str(), resourcePath.size());
+			addMaterialDirectoryPathsFromFolder(resourcePathString, _materialDirectoryPaths);
+		}
 
 		for (const StaticStringA& materialDirectoryPath : _materialDirectoryPaths)
 		{

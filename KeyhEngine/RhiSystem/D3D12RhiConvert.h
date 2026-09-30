@@ -9,7 +9,7 @@
 #include "RhiResourceBarrier.h"
 #include "D3D12Buffer.h"
 #include "D3D12Texture.h"
-#include "RhiPipelineManager.h"
+#include "ShaderCache.h"
 
 namespace keyh
 {

@@ -3,9 +3,6 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_ENUM
-	enum class ERhiPipelineType : uint8 { Graphics, Compute, Count };
-
 	struct REFLECTIVE(RhiRasterizerDesc)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiRasterizerDesc)

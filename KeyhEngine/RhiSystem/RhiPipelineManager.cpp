@@ -3,6 +3,7 @@
 #include "RhiBackendManager.h"
 
 #include "PipelineTemplate.h"
+#include "ShaderCache.h"
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 #include "ShaderCompiler.h"
@@ -27,7 +28,8 @@ namespace keyh
 			}
 			else
 			{
-				_pipelineTemplates.insert(templateName, keyh::move(pipelineTemplate));
+				FlyweightStringA movedTemplateName = templateName;
+				_pipelineTemplates.insert(keyh::move(movedTemplateName), keyh::move(pipelineTemplate));
 			}
 		}
 		otherPipelineTemplates._pipelineTemplates.clear();
@@ -133,11 +135,11 @@ namespace keyh
 	void RhiPipelineManager::preparePipelineDirectoryPaths()
 	{
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
-		const StaticStringA& commonResourcePath = resourcePathManager.getCommonResourcePath();
-		addPipelineDirectoryPathsFromFolder(commonResourcePath, _pipelineDirectoryPaths);
-
-		const StaticStringA& projectResourcePath = resourcePathManager.getProjectResourcePath();
-		addPipelineDirectoryPathsFromFolder(projectResourcePath, _pipelineDirectoryPaths);
+		for (const StringViewA& resourcePath : resourcePathManager.getOrderedResourcePaths())
+		{
+			StaticStringA resourcePathString(resourcePath.c_str(), resourcePath.size());
+			addPipelineDirectoryPathsFromFolder(resourcePathString, _pipelineDirectoryPaths);
+		}
 
 		for (const StaticStringA& pipelineDirectoryPath : _pipelineDirectoryPaths)
 		{

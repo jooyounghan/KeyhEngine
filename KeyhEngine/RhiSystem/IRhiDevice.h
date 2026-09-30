@@ -12,6 +12,7 @@ namespace keyh
 	class IRhiFence;
 	class IRhiPipelineObject;
 	class PipelineTemplate;
+	class ShaderCache;
 
 	struct RHISwapChainDesc;
 	struct RhiBufferDesc;
@@ -53,7 +54,7 @@ namespace keyh
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
 		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
-		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate& pipelineTemplate) = 0;
+		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache) = 0;
 
 	public:
 		virtual void					allocateMemoryHeap() = 0;

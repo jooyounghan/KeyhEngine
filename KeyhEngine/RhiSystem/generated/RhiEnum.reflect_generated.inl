@@ -7,6 +7,15 @@
 
 namespace keyh
 {
+	KEYH_REFLECT_ENUM_BEGIN(ERhiPipelineType)
+		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Graphics)
+		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Compute)
+		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Count)
+	KEYH_REFLECT_ENUM_END(ERhiPipelineType)
+}
+
+namespace keyh
+{
 	KEYH_REFLECT_ENUM_BEGIN(EResourceFormat)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, Unknown)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R32G32B32A32_Float)
