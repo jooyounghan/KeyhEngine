@@ -285,7 +285,7 @@ void test_Reflect_large_object_file_roundtrip_compare()
         return;
     }
 
-    const bool serialized = ReflectSerializer::serializeToJson(StringViewA(kRoundTripFilePath), &sourceObj);
+    const bool serialized = ReflectSerializer::serializeToJson(kRoundTripFilePath, &sourceObj);
     CHECK(serialized);
     if (!serialized)
     {

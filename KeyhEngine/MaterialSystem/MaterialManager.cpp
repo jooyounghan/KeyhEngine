@@ -164,7 +164,6 @@ namespace keyh
 
 			StaticBufferA<kMaxPathLength> materialLayoutRegistryBinaryPath;
 			materialLayoutRegistryBinaryPath.format("%s%s%s", materialBinaryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryBinaryExtension);
-			StringViewA materialLayoutRegistryBinaryPathView(materialLayoutRegistryBinaryPath.getBuffer(), materialLayoutRegistryBinaryPath.size());
 
 			bool isMaterialLayoutRegistryBinaryLatest = FileUtil::isFileExist(materialLayoutRegistryBinaryPath.getBuffer());
 
@@ -172,7 +171,6 @@ namespace keyh
 
 			StaticBufferA<kMaxPathLength> materialLayoutRegistryJsonPath;
 			materialLayoutRegistryJsonPath.format("%s%s%s", directoryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryRawExtension);
-			StringViewA materialLayoutRegistryJsonPathView(materialLayoutRegistryJsonPath.getBuffer(), materialLayoutRegistryJsonPath.size());
 
 			isMaterialLayoutRegistryBinaryLatest = isMaterialLayoutRegistryBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRegistryJsonPath.getBuffer());
 #endif
@@ -181,12 +179,12 @@ namespace keyh
 
 			if (isMaterialLayoutRegistryBinaryLatest)
 			{
-				ReflectSerializer::deserializeFromBinary(materialLayoutRegistryBinaryPathView, &materialLayoutRegistry);
+				ReflectSerializer::deserializeFromBinary(materialLayoutRegistryBinaryPath.getBuffer(), &materialLayoutRegistry);
 			}
 #if defined KEYH_DEV
 			else
 			{
-				ReflectSerializer::deserializeFromJson(materialLayoutRegistryJsonPathView, &materialLayoutRegistry);
+				ReflectSerializer::deserializeFromJson(materialLayoutRegistryJsonPath.getBuffer(), &materialLayoutRegistry);
 
 				// If Binary is not latest, export to binary file
 				ReflectSerializer::serializeToBinary(materialLayoutRegistryBinaryPath.getBuffer(), &materialLayoutRegistry);
@@ -222,33 +220,31 @@ namespace keyh
 
 				StaticBufferA<kMaxPathLength> materialLayoutBinaryPath;
 				materialLayoutBinaryPath.format("%s%s%s", binaryPath.c_str(), materialName, kMaterialLayoutBinaryExtension);
-				StringViewA materialLayoutBinaryPathView(materialLayoutBinaryPath.getBuffer(), materialLayoutBinaryPath.size());
 
-				bool isMaterialLayoutBinaryLatest = FileUtil::isFileExist(materialLayoutBinaryPathView.c_str());
+				bool isMaterialLayoutBinaryLatest = FileUtil::isFileExist(materialLayoutBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
 				StaticBufferA<kMaxPathLength> materialLayoutRawPath;
 				materialLayoutRawPath.format("%s%s%s", directoryPath.c_str(), materialName, kMaterialLayoutRawExtension);
-				StringViewA materialLayoutRawPathView(materialLayoutRawPath.getBuffer(), materialLayoutRawPath.size());
 
-				isMaterialLayoutBinaryLatest = isMaterialLayoutBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutBinaryPathView.c_str()) >= FileUtil::getFileTimeStamp(materialLayoutRawPathView.c_str());
+				isMaterialLayoutBinaryLatest = isMaterialLayoutBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRawPath.getBuffer());
 #endif
 
 				Ptr<MaterialLayout> materialLayout = makePtr<MaterialLayout>();
 
 				if (isMaterialLayoutBinaryLatest)
 				{
-					ReflectSerializer::deserializeFromBinary(materialLayoutBinaryPathView, materialLayout.get());
+					ReflectSerializer::deserializeFromBinary(materialLayoutBinaryPath.getBuffer(), materialLayout.get());
 				}
 #if defined KEYH_DEV
 				else
 				{
 					MaterialDefinition materialDefinition;
-					ReflectSerializer::deserializeFromJson(materialLayoutRawPathView, &materialDefinition);
+					ReflectSerializer::deserializeFromJson(materialLayoutRawPath.getBuffer(), &materialDefinition);
 					materialDefinition.initializeMaterialLayout(materialLayout.get());
 
 					// If Binary is not latest, export to binary file
-					ReflectSerializer::serializeToBinary(materialLayoutBinaryPathView, materialLayout.get());
+					ReflectSerializer::serializeToBinary(materialLayoutBinaryPath.getBuffer(), materialLayout.get());
 				}
 #endif
 				_materialLayouts.insert(materialName, keyh::move(materialLayout));

@@ -160,30 +160,28 @@ namespace keyh
 			const StaticStringA pipelineBinaryPath = getPipelineTemplateRegistryBinaryPath(directoryPath);
 			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryBinaryPath;
 			pipelineTemplateRegistryBinaryPath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryBinaryExtension);
-			StringViewA pipelineTemplateRegistryBinaryFileView(pipelineTemplateRegistryBinaryPath.getBuffer(), pipelineTemplateRegistryBinaryPath.size());
 
 			bool isPipelineTemplateBinaryLatest = FileUtil::isFileExist(pipelineTemplateRegistryBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
 			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryJsonPath;
 			pipelineTemplateRegistryJsonPath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryRawExtension);
-			StringViewA pipelineTemplateRegistryJsonPathView(pipelineTemplateRegistryJsonPath.getBuffer(), pipelineTemplateRegistryJsonPath.size());
 
-			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryFileView.c_str()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonPathView.c_str());
+			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonPath.getBuffer());
 #endif
 
 			PipelineTemplateRegistry pipelineTemplateRegistry;
 			if (isPipelineTemplateBinaryLatest)
 			{
-				ReflectSerializer::deserializeFromBinary(pipelineTemplateRegistryBinaryFileView, &pipelineTemplateRegistry);
+				ReflectSerializer::deserializeFromBinary(pipelineTemplateRegistryBinaryPath.getBuffer(), &pipelineTemplateRegistry);
 			}
 #if defined KEYH_DEV
 			else
 			{
-				ReflectSerializer::deserializeFromJson(pipelineTemplateRegistryJsonPathView, &pipelineTemplateRegistry);
+				ReflectSerializer::deserializeFromJson(pipelineTemplateRegistryJsonPath.getBuffer(), &pipelineTemplateRegistry);
 
 				// If Binary is not latest, export to binary file
-				ReflectSerializer::serializeToBinary(pipelineTemplateRegistryBinaryFileView, &pipelineTemplateRegistry);
+				ReflectSerializer::serializeToBinary(pipelineTemplateRegistryBinaryPath.getBuffer(), &pipelineTemplateRegistry);
 			}
 #endif
 			importPipelineTemplate(directoryPath, pipelineTemplateRegistry);
@@ -220,26 +218,24 @@ namespace keyh
 			{
 				StaticBufferA<kMaxPathLength> shaderCacheBinaryPath;
 				shaderCacheBinaryPath.format("%s%s_%s%s", binaryPath.c_str(), pipelineName.c_str(), variantName.c_str(), kShaderCacheBinaryExtension);
-				StringViewA shaderCacheBinaryPathView(shaderCacheBinaryPath.getBuffer(), shaderCacheBinaryPath.size());
 
-				bool isShaderCacheBinaryLatest = FileUtil::isFileExist(shaderCacheBinaryPathView.c_str());
+				bool isShaderCacheBinaryLatest = FileUtil::isFileExist(shaderCacheBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
 				StaticBufferA<kMaxPathLength> shaderRawPath;
 				shaderRawPath.format("%s%s_%s%s", directoryPath.c_str(), pipelineName.c_str(), variantName.c_str(), kShaderRawExtension);
-				StringViewA shaderRawPathView(shaderRawPath.getBuffer(), shaderRawPath.size());
 
-				isShaderCacheBinaryLatest = isShaderCacheBinaryLatest || FileUtil::getFileTimeStamp(shaderCacheBinaryPathView.c_str()) >= FileUtil::getFileTimeStamp(shaderRawPathView.c_str());
+				isShaderCacheBinaryLatest = isShaderCacheBinaryLatest || FileUtil::getFileTimeStamp(shaderCacheBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(shaderRawPath.getBuffer());
 #endif
 				ShaderCache shaderCache;
 				if (isShaderCacheBinaryLatest)
 				{
-					ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPathView, &shaderCache);
+					ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.getBuffer(), &shaderCache);
 				}
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				else
 				{
-					StaticStringW shaderRawPathW = StaticStringW::toWideString(StaticStringA(shaderRawPathView.c_str(), shaderRawPathView.size()));
+					StaticStringW shaderRawPathW = StaticStringW::toWideString(StaticStringA(shaderRawPath.getBuffer(), shaderRawPath.size()));
 					IDxcIncludeHandler* includeHandler = _variantIncludeHandlerGetter.invoke(directoryPath, variantName);
 					const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
 					for (const ShaderEntry& shaderEntry : shaderEntryList)
@@ -271,7 +267,7 @@ namespace keyh
 					}
 
 					// If Binary is not latest, export to binary file
-					ReflectSerializer::serializeToBinary(shaderCacheBinaryPathView, &shaderCache);
+					ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.getBuffer(), &shaderCache);
 				}
 #endif
 			}
