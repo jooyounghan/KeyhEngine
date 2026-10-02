@@ -260,7 +260,7 @@ namespace keyh
 		MaterialIncludeHandlerMap::FindResult materialIncludeHandlerFindResult = _materialIncludeHandlers.find(materialName);
 		if (materialIncludeHandlerFindResult.isFound())
 		{
-			return materialIncludeHandlerFindResult.value()->get();
+			return materialIncludeHandlerFindResult.value()->Get();
 		}
 
 		MaterialDirectoryMap::FindResult materialDirectoryFindResult = _materialDirectoryMap.find(materialName);
@@ -285,10 +285,15 @@ namespace keyh
 			, reinterpret_cast<IDxcBlobEncoding**>(materialBlob.GetAddressOf())
 		);
 
-		Ptr<MaterialIncludeHandler> materialIncludeHandler = makePtr<MaterialIncludeHandler>(materialBlob);
+		Microsoft::WRL::ComPtr<IDxcIncludeHandler> materialIncludeHandler = Microsoft::WRL::Make<MaterialIncludeHandler>(materialBlob);
+		if (materialIncludeHandler == nullptr)
+		{
+			KEYH_ASSERT(false, "Failed to create the material include handler.");
+			return nullptr;
+		}
 		MaterialIncludeHandlerMap::InsertResult insertResult = _materialIncludeHandlers.insert(materialName, keyh::move(materialIncludeHandler));
 
-		return insertResult.value().get();
+		return insertResult.value().Get();
 	}
 
 	void MaterialManager::clearMaterialIncludeHandlers()

@@ -63,7 +63,7 @@ namespace keyh
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	public:
-		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Ptr<MaterialIncludeHandler>>;
+		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Microsoft::WRL::ComPtr<IDxcIncludeHandler>>;
 		using MaterialDirectoryMap = HashMap<FlyweightStringA, StaticStringA>;
 
 	private:
