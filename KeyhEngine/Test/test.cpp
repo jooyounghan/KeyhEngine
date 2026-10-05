@@ -39,6 +39,7 @@ int main(int argc, char* argv[])
 
     ShaderCompiler shaderCompiler;
     MaterialManager materialManager(&shaderCompiler);
+    materialManager.initialize();
     //test_StaticString_create_and_length();
     //test_StaticString_copy();
     //test_StaticString_move();

@@ -51,10 +51,10 @@ namespace keyh
 		materialLayoutRegistry._materialGroupTables.clear();
 	}
 
-	constexpr const utf8	kMaterialLayoutRegistryFileStem[] = "\\MaterialLayoutRegistry";
+	constexpr const utf8	kMaterialLayoutRegistryFileStem[] = "MaterialLayoutRegistry";
 	constexpr size_t		kMaterialLayoutRegistryFileStemLength = sizeof(kMaterialLayoutRegistryFileStem) - 1;
 
-	constexpr const utf8	kBinaryPath[] = "\\Binary";
+	constexpr const utf8	kBinaryPath[] = "Binary";
 	constexpr size_t		kBinaryPathLength = sizeof(kBinaryPath) - 1;
 
 	constexpr const utf8	kMaterialLayoutRegistryBinaryExtension[] = ".bin";
@@ -78,11 +78,11 @@ namespace keyh
 
 	static const StaticStringA& addMaterialDirectoryPathsFromFolder(const StaticStringA& folderPath, Vector<StaticStringA>& materialDirectoryPaths)
 	{
-		constexpr const utf8	kMaterialFolderPath[] = "\\Material";
+		constexpr const utf8	kMaterialFolderPath[] = "Material";
 		constexpr size_t		kMaterialFolderPathLength = sizeof(kMaterialFolderPath) - 1;
 
 		StaticBufferA<kMaxPathLength> materialDirectoryPath;
-		materialDirectoryPath.format("%s%s", folderPath.c_str(), kMaterialFolderPath);
+		materialDirectoryPath.format("%s\\%s", folderPath.c_str(), kMaterialFolderPath);
 
 		return materialDirectoryPaths.emplace_back(materialDirectoryPath.getBuffer(), materialDirectoryPath.size());
 	}
@@ -126,7 +126,7 @@ namespace keyh
 	StaticStringA MaterialManager::getMaterialLayoutRegistryBinaryPath(const StaticStringA& materialDirectoryPath)
 	{
 		StaticBufferA<kMaxPathLength> materialBinaryFilePath;
-		materialBinaryFilePath.format("%s%s", materialDirectoryPath.c_str(), kBinaryPath);
+		materialBinaryFilePath.format("%s\\%s", materialDirectoryPath.c_str(), kBinaryPath);
 		return StaticStringA(materialBinaryFilePath.getBuffer(), materialBinaryFilePath.size());
 	}
 
@@ -163,16 +163,16 @@ namespace keyh
 			const StaticStringA materialBinaryPath = getMaterialLayoutRegistryBinaryPath(directoryPath);
 
 			StaticBufferA<kMaxPathLength> materialLayoutRegistryBinaryPath;
-			materialLayoutRegistryBinaryPath.format("%s%s%s", materialBinaryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryBinaryExtension);
+			materialLayoutRegistryBinaryPath.format("%s\\%s%s", materialBinaryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryBinaryExtension);
 
 			bool isMaterialLayoutRegistryBinaryLatest = FileUtil::isFileExist(materialLayoutRegistryBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
 
 			StaticBufferA<kMaxPathLength> materialLayoutRegistryJsonPath;
-			materialLayoutRegistryJsonPath.format("%s%s%s", directoryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryRawExtension);
+			materialLayoutRegistryJsonPath.format("%s\\%s%s", directoryPath.c_str(), kMaterialLayoutRegistryFileStem, kMaterialLayoutRegistryRawExtension);
 
-			isMaterialLayoutRegistryBinaryLatest = isMaterialLayoutRegistryBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRegistryJsonPath.getBuffer());
+			isMaterialLayoutRegistryBinaryLatest = isMaterialLayoutRegistryBinaryLatest && FileUtil::getFileTimeStamp(materialLayoutRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRegistryJsonPath.getBuffer());
 #endif
 
 			MaterialLayoutRegistry materialLayoutRegistry;
@@ -219,15 +219,15 @@ namespace keyh
 #endif
 
 				StaticBufferA<kMaxPathLength> materialLayoutBinaryPath;
-				materialLayoutBinaryPath.format("%s%s%s", binaryPath.c_str(), materialName, kMaterialLayoutBinaryExtension);
+				materialLayoutBinaryPath.format("%s\\%s%s", binaryPath.c_str(), materialName.c_str(), kMaterialLayoutBinaryExtension);
 
 				bool isMaterialLayoutBinaryLatest = FileUtil::isFileExist(materialLayoutBinaryPath.getBuffer());
 
 #if defined KEYH_DEV
 				StaticBufferA<kMaxPathLength> materialLayoutRawPath;
-				materialLayoutRawPath.format("%s%s%s", directoryPath.c_str(), materialName, kMaterialLayoutRawExtension);
+				materialLayoutRawPath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), kMaterialLayoutRawExtension);
 
-				isMaterialLayoutBinaryLatest = isMaterialLayoutBinaryLatest || FileUtil::getFileTimeStamp(materialLayoutBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRawPath.getBuffer());
+				isMaterialLayoutBinaryLatest = isMaterialLayoutBinaryLatest && FileUtil::getFileTimeStamp(materialLayoutBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(materialLayoutRawPath.getBuffer());
 #endif
 
 				Ptr<MaterialLayout> materialLayout = makePtr<MaterialLayout>();
@@ -241,6 +241,7 @@ namespace keyh
 				{
 					MaterialDefinition materialDefinition;
 					ReflectSerializer::deserializeFromJson(materialLayoutRawPath.getBuffer(), &materialDefinition);
+					materialDefinition.initialize();
 					materialDefinition.initializeMaterialLayout(materialLayout.get());
 
 					// If Binary is not latest, export to binary file
@@ -270,7 +271,7 @@ namespace keyh
 		}
 
 		StaticBufferA<kMaxPathLength> materialHlslFilePath;
-		materialHlslFilePath.format("%s%s%s", materialDirectoryFindResult.value()->c_str(), materialName.c_str(), kMaterialShaderExtension);
+		materialHlslFilePath.format("%s\\%s%s", materialDirectoryFindResult.value()->c_str(), materialName.c_str(), kMaterialShaderExtension);
 
 		File file;
 		if (!file.load(materialHlslFilePath.getBuffer()))

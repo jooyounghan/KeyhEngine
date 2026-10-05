@@ -82,7 +82,7 @@ namespace keyh
 		// Set gpuDefaultMemoryBlock with Default Values
 		_gpuDefaultMemoryBlock.allocate(totalSize);
 		byte* gpuDefaultMemoryBlockBuffer = _gpuDefaultMemoryBlock.getBuffer();
-		memset(gpuDefaultMemoryBlockBuffer, 0, totalSize);
+		_gpuDefaultMemoryBlock.write(gpuDefaultMemoryBlockBuffer, totalSize);
 
 		for (const MaterialBitFlagDefinition* materialBitFlagDef : _materialBitFlagDefinitions)
 		{

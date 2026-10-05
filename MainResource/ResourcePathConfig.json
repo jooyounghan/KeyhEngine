@@ -1,0 +1,8 @@
+{
+  "Description": "Common Resource",
+  "Children": [
+    {
+      "ProjectPath": "Main"
+    }
+  ]
+}

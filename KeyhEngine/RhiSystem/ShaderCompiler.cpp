@@ -4,6 +4,8 @@
 namespace keyh
 {
 #if defined(KEYH_SHADER_COMPILER_ENABLED)
+    Microsoft::WRL::ComPtr<IDxcIncludeHandler> ShaderCompiler::_defaultIncludeHandler;
+
 	void ShaderCompiler::initialize()
 	{
 		DxcCreateInstance(CLSID_DxcCompiler, IID_PPV_ARGS(&_compiler));

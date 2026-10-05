@@ -167,7 +167,7 @@ namespace keyh
 			StaticBufferA<kMaxPathLength> pipelineTemplateRegistryJsonPath;
 			pipelineTemplateRegistryJsonPath.format("%s%s%s", directoryPath.c_str(), kPipelineTemplateRegistryFileStem, kPipelineTemplateRegistryRawExtension);
 
-			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest || FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonPath.getBuffer());
+			isPipelineTemplateBinaryLatest = isPipelineTemplateBinaryLatest && FileUtil::getFileTimeStamp(pipelineTemplateRegistryBinaryPath.getBuffer()) >= FileUtil::getFileTimeStamp(pipelineTemplateRegistryJsonPath.getBuffer());
 #endif
 
 			PipelineTemplateRegistry pipelineTemplateRegistry;

@@ -3,12 +3,16 @@
   "Id": "2d3d8405-cd5e-49ff-b93d-d1db42496407",
   "Items": [
     {
+      "Id": "c8d95f8d-9b2f-423c-afad-fc02534c187f",
+      "Command": "ResourcePathConfig=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\MainResource\\ResourcePathConfig.json"
+    },
+    {
       "Id": "62534569-fecf-4b15-b649-ec835aaf3a4d",
       "Command": "CommonResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\CommonResource"
     },
     {
       "Id": "529fe8c6-47df-4d50-a763-5a35fbf19a95",
-      "Command": "ProjectResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\TestResource"
+      "Command": "MainResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\MainResource"
     }
   ]
 }
