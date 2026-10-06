@@ -267,6 +267,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region ShaderStage
+	KEYH_REFLECT_ENUM
 	enum class EShaderStage : uint8
 	{
 		Compute,

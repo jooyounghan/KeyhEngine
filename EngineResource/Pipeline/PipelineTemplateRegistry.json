@@ -1,0 +1,63 @@
+{
+  "PipelineTemplates": [
+    {
+      "Key": "TestPipeline",
+      "Value": {
+        "ShaderEntry": [
+          {
+            "Stage": "Vertex",
+            "EntryName": "VSMain",
+            "ShaderCompileVersion": "vs_6_0"
+          },
+          {
+            "Stage": "Pixel",
+            "EntryName": "PSMain",
+            "ShaderCompileVersion": "ps_6_0"
+          }
+        ],
+        "TemplateName": "TestMaterial",
+        "BlendDesc": {
+          "RenderTargets": [
+            {
+              "SrcBlend": "One",
+              "SrcBlendAlpha": "One",
+              "LogicOp": "Noop",
+              "RenderTargetWriteMask": "All"
+            }
+          ]
+        },
+        "DepthStencilDesc": {
+          "DepthEnable": true,
+          "DepthWriteEnable": true,
+          "DepthFunc": "LessEqual",
+          "StencilReadMask": 255,
+          "StencilWriteMask": 255
+        },
+        "InputLayout": {
+          "Bindings": [
+            {
+              "StrideInBytes": 20,
+              "InstanceStepRate": 1
+            }
+          ],
+          "Attributes": [
+            {
+              "Format": "R32G32B32A32_Float"
+            },
+            {
+              "Location": 1,
+              "Format": "R8G8B8A8_UNorm",
+              "OffsetInBytes": 16
+            }
+          ]
+        },
+        "PrimitiveTopologyType": "Triangle",
+        "RenderTargetFormats": [
+          "R8G8B8A8_UNorm"
+        ],
+        "DepthStencilFormat": "R32_Float",
+        "SampleCount": 1
+      }
+    }
+  ]
+}

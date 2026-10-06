@@ -15,6 +15,7 @@ namespace keyh
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
 
 	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplates")
 		PipelineTemplateMap _pipelineTemplates;
 
 	public:
@@ -24,9 +25,21 @@ namespace keyh
 		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
 	};
 
+	struct ShaderCacheEntry
+	{
+		StaticStringA		_shaderCacheBinaryPath;
+		FlyweightStringA	_pipelineName;
+		FlyweightStringA	_variantName;
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		StaticStringA		_variantRawPath;
+#endif
+	};
+
+
 	DECLARE_DELEGATE(VariantNamesGetter, const Vector<FlyweightStringA>&, const FlyweightStringA& /*TemplateName*/);
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
+	DECLARE_DELEGATE(VariantPathGetter, const StaticStringA&, const FlyweightStringA& /*VariantName*/);
 	DECLARE_DELEGATE(VariantIncludeHandlerGetter, IDxcIncludeHandler*, const FlyweightStringA& /*VariantName*/);
 #endif
 
@@ -70,6 +83,11 @@ namespace keyh
 		void importPipelineTemplateRegistry(const Vector<StaticStringA>& directoryPaths);
 
 	private:
+		Vector<ShaderCacheEntry> collectShaderCacheEntries(
+			const StaticStringA& binaryPath
+			, const FlyweightStringA& pipelineName
+			, const Vector<FlyweightStringA>& variantNames
+		);
 		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
 
 	private:
@@ -78,6 +96,8 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	private:
 		ShaderCompiler* _shaderCompiler = nullptr;
+		DECLARE_DELEGATE_MEMBER(VariantPathGetter, _variantRawPathGetter, setVariantRawPathGetter);
+		DECLARE_DELEGATE_MEMBER(VariantPathGetter, _variantShaderCachePathGetter, setVariantShaderCachePathGetter);
 		DECLARE_DELEGATE_MEMBER(VariantIncludeHandlerGetter, _variantIncludeHandlerGetter, setVariantIncludeHandlerGetter);
 #endif
 

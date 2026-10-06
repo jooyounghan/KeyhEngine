@@ -4,6 +4,7 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	class ShaderCompiler;
 #endif
+	class RhiBackendManager;
 	class MaterialLayout;
 	class MaterialIncludeHandler;
 
@@ -27,14 +28,15 @@ namespace keyh
 	{
 	public:
 		MaterialManager(
+			RhiBackendManager* rhiBackendManager
 #if defined KEYH_SHADER_COMPILER_ENABLED
-			ShaderCompiler* shaderCompiler
+			, ShaderCompiler* shaderCompiler
 #endif
 		);
 		~MaterialManager();
-		
-	public:
-		void initialize();
+
+	private:
+		RhiBackendManager* _rhiBackendManager = nullptr;
 
 	private:
 		bool					_forceRebuildMaterialLayout = false;
@@ -47,12 +49,16 @@ namespace keyh
 		MaterialLayoutRegistry			_materialLayoutRegistry;
 		MaterialLayoutMap				_materialLayouts;
 
+	public:
+		void initialize();
+
 	private:
 		void updateForceRebuildFlag();
 
 	private:
 		StaticStringA getMaterialLayoutRegistryBinaryPath(const StaticStringA& materialDirectoryPath);
 		StaticStringA getMaterialLayoutBinaryPath(const StaticStringA& materialDirectoryPath);
+		StaticStringA getShaderCacheBinaryPath(const StaticStringA& materialDirectoryPath);
 
 	private:
 		void prepareMaterialDirectoryPaths();
@@ -71,10 +77,13 @@ namespace keyh
 
 	private:
 		ShaderCompiler*				_shaderCompiler = nullptr;
-		MaterialDirectoryMap		_materialDirectoryMap;
+		MaterialDirectoryMap		_materialHlslFilePathMap;
+		MaterialDirectoryMap		_materialShaderCachePathMap;
 		MaterialIncludeHandlerMap	_materialIncludeHandlers;
 
 	public:
+		const StaticStringA&			getMaterialHlslFilePath(const FlyweightStringA& materialName);
+		const StaticStringA&			getMaterialShaderCachePath(const FlyweightStringA& materialName);
 		IDxcIncludeHandler*				requestMaterialIncludeHandler(const FlyweightStringA& materialName);
 
 	public:

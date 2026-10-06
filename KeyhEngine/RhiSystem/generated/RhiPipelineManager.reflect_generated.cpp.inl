@@ -12,6 +12,14 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
+		metaObject.addReflectProperty<PipelineTemplateRegistry, PipelineTemplateMap>(
+			FlyweightStringA("PipelineTemplates"),
+			FlyweightStringA::Empty,
+			[](const PipelineTemplateMap& value) -> bool { return ReflectPropertyPolicy<PipelineTemplateMap>::isDefault(value); },
+			[](PipelineTemplateRegistry& obj) -> PipelineTemplateMap& { return obj._pipelineTemplates; },
+			[](const PipelineTemplateRegistry& obj) -> const PipelineTemplateMap& { return obj._pipelineTemplates; }
+		);
+
 		return metaObject;
 	}
 }

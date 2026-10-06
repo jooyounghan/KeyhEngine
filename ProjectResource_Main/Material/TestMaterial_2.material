@@ -52,27 +52,21 @@
   ],
   "MaterialParameterDefinitions": [
     {
-      "Name": "TestParameter1",
-      "Type": "Float",
-      "DefaultValue": "1.1",
+      "Name": "Translation1",
+      "Type": "Float2",
+      "DefaultValue": "0.1, 0.1",
       "Desc": "Test Parameter Description"
     },
     {
-      "Name": "TestParameter2",
+      "Name": "BaseColor1",
       "Type": "Float3",
-      "DefaultValue": "1.23, 4.56, 7.89",
+      "DefaultValue": "0.0, 1.0, 0.0",
       "Desc": "Test Parameter Description"
     },
     {
-      "Name": "TestParameter3",
-      "Type": "Int",
-      "DefaultValue": "123",
-      "Desc": "Test Parameter Description"
-    },
-    {
-      "Name": "TestParameter4",
-      "Type": "Int2",
-      "DefaultValue": "456, 789",
+      "Name": "BaseColor2",
+      "Type": "Float3",
+      "DefaultValue": "0.0, 0.0, 1.0",
       "Desc": "Test Parameter Description"
     }
   ]

@@ -28,6 +28,22 @@ namespace keyh
 
 namespace keyh
 {
+	KEYH_REFLECT_ENUM_BEGIN(EShaderStage)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Compute)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Vertex)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Pixel)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Hull)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Domain)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Geometry)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Amplification)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Mesh)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, All)
+		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Count)
+	KEYH_REFLECT_ENUM_END(EShaderStage)
+}
+
+namespace keyh
+{
 	KEYH_REFLECT_ENUM_BEGIN(EComparisonFunction)
 		KEYH_REFLECT_ENUM_VALUE(EComparisonFunction, Never)
 		KEYH_REFLECT_ENUM_VALUE(EComparisonFunction, Less)
@@ -124,6 +140,11 @@ namespace keyh
 	KEYH_REFLECT_ENUM_BEGIN(EColorWriteMask)
 		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, None)
 		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, Red)
+		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, Green)
+		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, Blue)
+		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, Alpha)
+		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, All)
+		KEYH_REFLECT_ENUM_VALUE(EColorWriteMask, Max)
 	KEYH_REFLECT_ENUM_END(EColorWriteMask)
 }
 

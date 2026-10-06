@@ -1,0 +1,73 @@
+{
+  "MaterialName": "",
+  "MaterialBitFlagDefinitions": [
+    {
+      "Name": "Bit Flag Name0",
+      "BitIndex": 0,
+      "DefaultValue": true,
+      "Desc": "Bit Flag Description0"
+    },
+    {
+      "Name": "Bit Flag Name1",
+      "BitIndex": 1,
+      "DefaultValue": false,
+      "Desc": "Bit Flag Description1"
+    },
+    {
+      "Name": "Bit Flag Name2",
+      "BitIndex": 2,
+      "DefaultValue": true,
+      "Desc": "Bit Flag Description2"
+    },
+    {
+      "Name": "Bit Flag Name3",
+      "BitIndex": 3,
+      "DefaultValue": false,
+      "Desc": "Bit Flag Description3"
+    },
+    {
+      "Name": "Bit Flag Name4",
+      "BitIndex": 4,
+      "DefaultValue": true,
+      "Desc": "Bit Flag Description4"
+    },
+    {
+      "Name": "Bit Flag Name5",
+      "BitIndex": 5,
+      "DefaultValue": false,
+      "Desc": "Bit Flag Description5"
+    },
+    {
+      "Name": "Bit Flag Name6",
+      "BitIndex": 6,
+      "DefaultValue": true,
+      "Desc": "Bit Flag Description6"
+    },
+    {
+      "Name": "Bit Flag Name7",
+      "BitIndex": 7,
+      "DefaultValue": false,
+      "Desc": "Bit Flag Description7"
+    }
+  ],
+  "MaterialParameterDefinitions": [
+    {
+      "Name": "Translation1",
+      "Type": "Float2",
+      "DefaultValue": "0.1, 0.1",
+      "Desc": "Test Parameter Description"
+    },
+    {
+      "Name": "Translation2",
+      "Type": "Float2",
+      "DefaultValue": "-0.1, -0.1",
+      "Desc": "Test Parameter Description"
+    },
+    {
+      "Name": "BaseColor",
+      "Type": "Float3",
+      "DefaultValue": "1.0, 0.0, 0.0",
+      "Desc": "Test Parameter Description"
+    }
+  ]
+}

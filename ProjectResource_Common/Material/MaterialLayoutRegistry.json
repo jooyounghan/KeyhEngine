@@ -1,9 +1,9 @@
 {
   "MaterialGroupTables": [
     {
-      "Key": "Default",
+      "Key": "TestMaterial",
       "Value": [
-        "TestMaterial"
+        "TestMaterial_1"
       ]
     }
   ]

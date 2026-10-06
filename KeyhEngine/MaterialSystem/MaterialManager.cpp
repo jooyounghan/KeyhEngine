@@ -2,6 +2,8 @@
 #include "MaterialManager.h"
 #include "MaterialLayout.h"
 
+#include "RhiBackendManager.h"
+
 #ifdef KEYH_DEV
 #include "MaterialDefinition.h"
 #endif
@@ -63,6 +65,9 @@ namespace keyh
 	constexpr const utf8	kMaterialLayoutBinaryExtension[] = ".kem";
 	constexpr size_t		kMaterialLayoutBinaryExtensionLength = sizeof(kMaterialLayoutBinaryExtension) - 1;
 
+	constexpr const utf8	kShaderCacheBinaryExtension[] = ".keshader";
+	constexpr size_t		kShaderCacheBinaryExtensionLength = sizeof(kShaderCacheBinaryExtension) - 1;
+
 #if defined KEYH_DEV
 	constexpr const utf8	kMaterialLayoutRegistryRawExtension[] = ".json";
 	constexpr size_t 		kMaterialLayoutRegistryRawExtensionLength = sizeof(kMaterialLayoutRegistryRawExtension) - 1;
@@ -88,14 +93,17 @@ namespace keyh
 	}
 
 	MaterialManager::MaterialManager(
-#if defined KEYH_PLATFORM_WINDOWS
-		ShaderCompiler* shaderCompiler
+		RhiBackendManager* rhiBackendManager
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		, ShaderCompiler* shaderCompiler
+#endif
 	)
-		: _shaderCompiler(shaderCompiler)
-#else
-	)
+		: _rhiBackendManager(rhiBackendManager)
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		, _shaderCompiler(shaderCompiler)
 #endif
 	{
+
 	}
 
 	MaterialManager::~MaterialManager()
@@ -135,6 +143,13 @@ namespace keyh
 		return getMaterialLayoutRegistryBinaryPath(materialDirectoryPath);
 	}
 
+	StaticStringA MaterialManager::getShaderCacheBinaryPath(const StaticStringA& materialDirectoryPath)
+	{
+		StaticBufferA<kMaxPathLength> pipelineBinaryFilePath;
+		pipelineBinaryFilePath.format("%s\\%s\\%s", materialDirectoryPath.c_str(), kBinaryPath, _rhiBackendManager->getBackendTypeName().c_str());
+		return StaticStringA(pipelineBinaryFilePath.getBuffer(), pipelineBinaryFilePath.size());
+	}
+
 	void MaterialManager::prepareMaterialDirectoryPaths()
 	{
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
@@ -153,6 +168,9 @@ namespace keyh
 
 			StaticStringA materialLayoutBinaryPath = getMaterialLayoutBinaryPath(materialDirectoryPath);
 			FileUtil::createDirectory(materialLayoutBinaryPath.c_str());
+
+			StaticStringA shaderCacheBinaryPath = getShaderCacheBinaryPath(materialDirectoryPath);
+			FileUtil::createDirectory(shaderCacheBinaryPath.c_str());
 		}
 	}
 
@@ -215,7 +233,19 @@ namespace keyh
 				}
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
-				_materialDirectoryMap.insert(materialName, directoryPath);
+				{
+					StaticBufferA<kMaxPathLength> materialHlslFilePath;
+					materialHlslFilePath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), kMaterialShaderExtension);
+					StaticStringA materialHlslFilePathString(materialHlslFilePath.getBuffer(), materialHlslFilePath.size());
+					_materialHlslFilePathMap.insert(materialName, keyh::move(materialHlslFilePathString));					
+				}
+
+				{
+					StaticBufferA<kMaxPathLength> materialShaderCachePath;
+					materialShaderCachePath.format("%s\\%s%s", binaryPath.c_str(), materialName.c_str(), kShaderCacheBinaryExtension);
+					StaticStringA materialShaderCachePathString(materialShaderCachePath.getBuffer(), materialShaderCachePath.size());
+					_materialShaderCachePathMap.insert(materialName, keyh::move(materialShaderCachePathString));
+				}
 #endif
 
 				StaticBufferA<kMaxPathLength> materialLayoutBinaryPath;
@@ -269,6 +299,28 @@ namespace keyh
 	}
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
+	const StaticStringA& MaterialManager::getMaterialHlslFilePath(const FlyweightStringA& materialName)
+	{
+		MaterialDirectoryMap::FindResult findResult = _materialHlslFilePathMap.find(materialName);
+		if (findResult.isFound())
+		{
+			return *findResult.value();
+		}
+
+		return StaticStringA::Empty;
+	}
+
+	const StaticStringA& MaterialManager::getMaterialShaderCachePath(const FlyweightStringA& materialName)
+	{
+		MaterialDirectoryMap::FindResult findResult = _materialShaderCachePathMap.find(materialName);
+		if (findResult.isFound())
+		{
+			return *findResult.value();
+		}
+
+		return StaticStringA::Empty;
+	}
+
 	IDxcIncludeHandler* MaterialManager::requestMaterialIncludeHandler(const FlyweightStringA& materialName)
 	{
 		MaterialIncludeHandlerMap::FindResult materialIncludeHandlerFindResult = _materialIncludeHandlers.find(materialName);
@@ -277,17 +329,14 @@ namespace keyh
 			return materialIncludeHandlerFindResult.value()->Get();
 		}
 
-		MaterialDirectoryMap::FindResult materialDirectoryFindResult = _materialDirectoryMap.find(materialName);
-		if (!materialDirectoryFindResult.isFound())
+		MaterialDirectoryMap::FindResult materialHlslFilePathFindResult = _materialHlslFilePathMap.find(materialName);
+		if (!materialHlslFilePathFindResult.isFound())
 		{
 			return nullptr;
 		}
 
-		StaticBufferA<kMaxPathLength> materialHlslFilePath;
-		materialHlslFilePath.format("%s\\%s%s", materialDirectoryFindResult.value()->c_str(), materialName.c_str(), kMaterialShaderExtension);
-
 		File file;
-		if (!file.load(materialHlslFilePath.getBuffer()))
+		if (!file.load(materialHlslFilePathFindResult.value()->c_str()))
 		    return nullptr;
 
 		Microsoft::WRL::ComPtr<IDxcBlob> materialBlob;
