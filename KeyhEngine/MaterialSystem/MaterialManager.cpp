@@ -255,6 +255,19 @@ namespace keyh
 
 	}
 
+	const Vector<FlyweightStringA>& MaterialManager::getMaterialVariantNames(const FlyweightStringA& materialName)
+	{
+		const MaterialGroupTable& materialGroupTables = _materialLayoutRegistry.getMaterialGroupTables();
+		MaterialGroupTable::ConstFindResult findResult = materialGroupTables.find(materialName);
+		if (findResult.isFound())
+		{
+			return *findResult.value();
+		}
+
+		static const Vector<FlyweightStringA> empty;
+		return empty;
+	}
+
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	IDxcIncludeHandler* MaterialManager::requestMaterialIncludeHandler(const FlyweightStringA& materialName)
 	{

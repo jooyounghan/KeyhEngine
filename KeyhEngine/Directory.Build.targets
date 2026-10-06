@@ -1,6 +1,6 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Target Name="PrepareKeyhCommon"
-          BeforeTargets="PreBuildEvent;ClCompile"
+          BeforeTargets="PrepareForBuild;PreBuildEvent;ClCompile"
           DependsOnTargets="VcpkgInstallManifestDependencies"
           Condition="'$(MSBuildProjectExtension)' == '.vcxproj' and '$(DesignTimeBuild)' != 'true'">
     <Error Condition="'$(VcpkgEnabled)' != 'true' or '$(VcpkgEnableManifest)' != 'true'"

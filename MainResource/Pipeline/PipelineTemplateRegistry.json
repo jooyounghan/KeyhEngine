@@ -1,0 +1,89 @@
+{
+	"Type": "Graphics",
+	"TemplateName": "ExamplePipeline",
+	"RasterizerDesc": {
+		"FillMode": "Solid",
+		"CullMode": "Back",
+		"FrontCounterClockwise": false,
+		"DepthBias": 0,
+		"SlopeScaledDepthBias": 0.0
+	},
+	"BlendDesc": {
+		"AlphaToCoverageEnable": false,
+		"IndependentBlendEnable": false,
+		"RenderTargets": [
+			{
+				"BlendEnable": false,
+				"LogicOpEnable": false,
+				"SrcBlend": "One",
+				"DestBlend": "Zero",
+				"BlendOp": "Add",
+				"SrcBlendAlpha": "One",
+				"DestBlendAlpha": "Zero",
+				"BlendOpAlpha": "Add",
+				"LogicOp": "Noop",
+				"RenderTargetWriteMask": "All"
+			}
+		]
+	},
+	"DepthStencilDesc": {
+		"DepthEnable": true,
+		"DepthWriteEnable": true,
+		"DepthFunc": "LessEqual",
+		"StencilEnable": false,
+		"StencilReadMask": 255,
+		"StencilWriteMask": 255,
+		"FrontFace": {
+			"StencilFailOp": "Keep",
+			"StencilDepthFailOp": "Keep",
+			"StencilPassOp": "Keep",
+			"StencilFunc": "Always"
+		},
+		"BackFace": {
+			"StencilFailOp": "Keep",
+			"StencilDepthFailOp": "Keep",
+			"StencilPassOp": "Keep",
+			"StencilFunc": "Always"
+		}
+	},
+	"InputLayout": {
+		"Bindings": [
+			{
+				"Binding": 0,
+				"StrideInBytes": 20,
+				"InputRate": "PerVertex",
+				"InstanceStepRate": 1
+			}
+		],
+		"Attributes": [
+			{
+				"Location": 0,
+				"Binding": 0,
+				"Format": "R32G32B32A32_Float",
+				"OffsetInBytes": 0
+			},
+			{
+				"Location": 1,
+				"Binding": 0,
+				"Format": "R8G8B8A8_UNorm",
+				"OffsetInBytes": 16
+			}
+		]
+	},
+	"PrimitiveTopologyType": "Triangle",
+	"RenderTargetFormats": [ "R8G8B8A8_UNorm" ],
+	"DepthStencilFormat": "R32_Float",
+	"SampleCount": 1,
+	"ShaderEntry": [
+		{
+			"Stage": "Vertex",
+			"EntryName": "VSMain",
+			"ShaderCompileVersion": "vs_6_0"
+		},
+		{
+			"Stage": "Pixel",
+			"EntryName": "PSMain",
+			"ShaderCompileVersion": "ps_6_0"
+		}
+	]
+}

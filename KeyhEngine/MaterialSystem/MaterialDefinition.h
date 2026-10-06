@@ -32,7 +32,7 @@ namespace keyh
 	public:
 		~MaterialDefinition();
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialName")
 		FlyweightStringA _materialName;
 
@@ -45,7 +45,7 @@ namespace keyh
 	private:
 		Vector<MaterialBitFlagViewDesc>		_materialBitFlagViewDescs;
 		Vector<MaterialParameterViewDesc>	_materialParameterViewDescs;
-		DynamicBuffer<byte>					_gpuDefaultMemoryBlock;
+		DynamicDataBuffer<byte>				_gpuDefaultMemoryBlock;
 
 	public:
 		inline const Vector<MaterialBitFlagViewDesc>&		getMaterialBitFlagViewDescs() const { return _materialBitFlagViewDescs; }

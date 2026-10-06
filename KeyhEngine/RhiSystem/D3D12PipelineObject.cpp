@@ -12,7 +12,7 @@ namespace keyh
 		: _type(pipelineTemplate.getType())
 	{
 		KEYH_ASSERT(pipelineTemplate.getType() == ERhiPipelineType::Graphics || pipelineTemplate.getType() == ERhiPipelineType::Compute, "Pipeline type must be Graphics or Compute.");
-		const DynamicBuffer<byte>* rootSignatureBlob = nullptr;
+		const DynamicDataBuffer<byte>* rootSignatureBlob = nullptr;
 		const Vector<ShaderBlob>& shaderBlobList = shaderCache.getShaderBlobs();
 		for (const ShaderBlob& shaderBlob : shaderBlobList)
 		{

@@ -11,6 +11,7 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(RhiInputBindingDesc)
 	KEYH_REFLECT_DEFINE_BODY(RhiInputAttributeDesc)
 	KEYH_REFLECT_DEFINE_BODY(RhiInputLayoutDesc)
+	KEYH_REFLECT_DEFINE_BODY(ShaderEntry)
 	KEYH_REFLECT_DEFINE_BODY(PipelineTemplate)
 }
 #include "generated/PipelineTemplate.reflect_generated.cpp.inl"

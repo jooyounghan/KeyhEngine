@@ -14,7 +14,7 @@ namespace keyh
 		friend class MaterialDefinition;
 #endif
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialBitFlagViews")
 		MaterialBitFlagViews _materialBitFlagViews;
 
@@ -22,7 +22,7 @@ namespace keyh
 		MaterialParameterViews _materialParameterViews;
 	
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialMemorySize")
-		DynamicBuffer<byte> _gpuMaterialMemoryBlock;
+		DynamicDataBuffer<byte> _gpuMaterialMemoryBlock;
 
 	public:
 		void updateMaterialBitFlag(const FlyweightStringA & bitFlagName, bool value);

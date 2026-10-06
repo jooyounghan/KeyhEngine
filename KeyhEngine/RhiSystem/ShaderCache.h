@@ -7,16 +7,16 @@ namespace keyh
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderBlob)
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
-			DynamicBuffer<byte> _shaderBlob;
+			DynamicDataBuffer<byte> _shaderBlob;
 
 		KEYH_REFLECT_PROPERTY()
-			DynamicBuffer<byte> _rootSignatureBlob;
+			DynamicDataBuffer<byte> _rootSignatureBlob;
 
 	public:
-		const DynamicBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
-		const DynamicBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
+		const DynamicDataBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
+		const DynamicDataBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
 	};
 
 	class REFLECTIVE(ShaderCache)
@@ -25,7 +25,7 @@ namespace keyh
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderCache)
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
 			Vector<ShaderBlob> _shaderBlobs;
 

@@ -3,6 +3,20 @@
   "Id": "2d3d8405-cd5e-49ff-b93d-d1db42496407",
   "Items": [
     {
+      "Id": "f5910cd8-0d9e-4338-8813-de443c648271",
+      "Command": "ForceRebuild",
+      "Items": [
+        {
+          "Id": "63de1dae-9f4b-4063-a6d0-254bb5e09a86",
+          "Command": "ForceRebuildMaterialLayout"
+        },
+        {
+          "Id": "4492d121-48e8-4612-b7b2-1ab742a776b8",
+          "Command": "ForceRebuildPipelineCache"
+        }
+      ]
+    },
+    {
       "Id": "c8d95f8d-9b2f-423c-afad-fc02534c187f",
       "Command": "ResourcePathConfig=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\MainResource\\ResourcePathConfig.json"
     },

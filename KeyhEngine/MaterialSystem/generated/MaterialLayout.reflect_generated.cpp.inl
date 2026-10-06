@@ -28,12 +28,12 @@ namespace keyh
 			[](const MaterialLayout& obj) -> const MaterialParameterViews& { return obj._materialParameterViews; }
 		);
 
-		metaObject.addReflectProperty<MaterialLayout, DynamicBuffer<byte>>(
+		metaObject.addReflectProperty<MaterialLayout, DynamicDataBuffer<byte>>(
 			FlyweightStringA("MaterialMemorySize"),
 			FlyweightStringA::Empty,
-			[](const DynamicBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicBuffer<byte>>::isDefault(value); },
-			[](MaterialLayout& obj) -> DynamicBuffer<byte>& { return obj._gpuMaterialMemoryBlock; },
-			[](const MaterialLayout& obj) -> const DynamicBuffer<byte>& { return obj._gpuMaterialMemoryBlock; }
+			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
+			[](MaterialLayout& obj) -> DynamicDataBuffer<byte>& { return obj._gpuMaterialMemoryBlock; },
+			[](const MaterialLayout& obj) -> const DynamicDataBuffer<byte>& { return obj._gpuMaterialMemoryBlock; }
 		);
 
 		return metaObject;

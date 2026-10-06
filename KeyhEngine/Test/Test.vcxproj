@@ -153,32 +153,10 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="BufferTest.cpp" />
-    <ClCompile Include="ConcurrencyTest.cpp" />
-    <ClCompile Include="InlinedVectorTest.cpp" />
-    <ClCompile Include="JsonTest.cpp" />
-    <ClCompile Include="ReflectTest.cpp" />
-    <ClCompile Include="RefPtrTest.cpp" />
-    <ClCompile Include="ScalarVectorTypesTest.cpp" />
-    <ClCompile Include="StaticStringTest.cpp" />
-    <ClCompile Include="StringViewTest.cpp" />
     <ClCompile Include="test.cpp" />
-    <ClCompile Include="WeakPtrTest.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="BufferTest.h" />
-    <ClInclude Include="ConcurrencyTest.h" />
-    <ClInclude Include="FlyweightStringTest.h" />
-    <ClInclude Include="InlinedVectorTest.h" />
-    <ClInclude Include="JsonTest.h" />
-    <ClInclude Include="ReflectTest.h" />
-    <ClInclude Include="RefPtrTest.h" />
-    <ClInclude Include="ScalarVectorTypesTest.h" />
-    <ClInclude Include="StaticStringTest.h" />
-    <ClInclude Include="StringViewTest.h" />
-    <ClInclude Include="test.h" />
     <ClInclude Include="TestCommon.h" />
-    <ClInclude Include="WeakPtrTest.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Test.props" />

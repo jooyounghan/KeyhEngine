@@ -14,7 +14,7 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
 
-	private:
+	REFLECT_PRIVATE:
 		PipelineTemplateMap _pipelineTemplates;
 
 	public:
@@ -24,10 +24,10 @@ namespace keyh
 		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
 	};
 
-	DECLARE_DELEGATE(VariantNamesGetter, Vector<FlyweightStringA>, const FlyweightStringA& /*TemplateName*/);
+	DECLARE_DELEGATE(VariantNamesGetter, const Vector<FlyweightStringA>&, const FlyweightStringA& /*TemplateName*/);
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
-	DECLARE_DELEGATE(VariantIncludeHandlerGetter, IDxcIncludeHandler*, const StaticStringA& /*Path*/, const FlyweightStringA& /*VariantName*/);
+	DECLARE_DELEGATE(VariantIncludeHandlerGetter, IDxcIncludeHandler*, const FlyweightStringA& /*VariantName*/);
 #endif
 
 	class RhiPipelineManager

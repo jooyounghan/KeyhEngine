@@ -12,7 +12,7 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialLayoutRegistry)
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialGroupTables")
 		MaterialGroupTable _materialGroupTables;
 
@@ -61,6 +61,9 @@ namespace keyh
 	private:
 		void importMaterialLayout(const StaticStringA& directoryPath, const MaterialLayoutRegistry& materialLayoutRegistry);
 
+	public:
+		const Vector<FlyweightStringA>& getMaterialVariantNames(const FlyweightStringA& materialName);
+
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	public:
 		using MaterialIncludeHandlerMap = HashMap<FlyweightStringA, Microsoft::WRL::ComPtr<IDxcIncludeHandler>>;
@@ -71,8 +74,8 @@ namespace keyh
 		MaterialDirectoryMap		_materialDirectoryMap;
 		MaterialIncludeHandlerMap	_materialIncludeHandlers;
 
-	private:
-		IDxcIncludeHandler* requestMaterialIncludeHandler(const FlyweightStringA& materialName);
+	public:
+		IDxcIncludeHandler*				requestMaterialIncludeHandler(const FlyweightStringA& materialName);
 
 	public:
 		void clearMaterialIncludeHandlers();

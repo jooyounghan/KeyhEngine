@@ -12,20 +12,20 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<ShaderBlob, DynamicBuffer<byte>>(
+		metaObject.addReflectProperty<ShaderBlob, DynamicDataBuffer<byte>>(
 			FlyweightStringA("_shaderBlob"),
 			FlyweightStringA::Empty,
-			[](const DynamicBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicBuffer<byte>>::isDefault(value); },
-			[](ShaderBlob& obj) -> DynamicBuffer<byte>& { return obj._shaderBlob; },
-			[](const ShaderBlob& obj) -> const DynamicBuffer<byte>& { return obj._shaderBlob; }
+			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
+			[](ShaderBlob& obj) -> DynamicDataBuffer<byte>& { return obj._shaderBlob; },
+			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._shaderBlob; }
 		);
 
-		metaObject.addReflectProperty<ShaderBlob, DynamicBuffer<byte>>(
+		metaObject.addReflectProperty<ShaderBlob, DynamicDataBuffer<byte>>(
 			FlyweightStringA("_rootSignatureBlob"),
 			FlyweightStringA::Empty,
-			[](const DynamicBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicBuffer<byte>>::isDefault(value); },
-			[](ShaderBlob& obj) -> DynamicBuffer<byte>& { return obj._rootSignatureBlob; },
-			[](const ShaderBlob& obj) -> const DynamicBuffer<byte>& { return obj._rootSignatureBlob; }
+			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
+			[](ShaderBlob& obj) -> DynamicDataBuffer<byte>& { return obj._rootSignatureBlob; },
+			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._rootSignatureBlob; }
 		);
 
 		return metaObject;

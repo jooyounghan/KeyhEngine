@@ -13,7 +13,7 @@
 
 namespace keyh
 {
-	inline D3D12_SHADER_BYTECODE toD3D12ShaderBytecode(const DynamicBuffer<byte>& shaderBlob)
+	inline D3D12_SHADER_BYTECODE toD3D12ShaderBytecode(const DynamicDataBuffer<byte>& shaderBlob)
 	{
 		D3D12_SHADER_BYTECODE shaderBytecode = {};
 		shaderBytecode.pShaderBytecode = shaderBlob.getBuffer();

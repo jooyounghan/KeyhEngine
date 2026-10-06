@@ -13,7 +13,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiRasterizerDesc, EFillMode>(
-			FlyweightStringA("_fillMode"),
+			FlyweightStringA("FillMode"),
 			FlyweightStringA::Empty,
 			[](const EFillMode& value) -> bool { return ReflectPropertyPolicy<EFillMode>::isDefault(value); },
 			[](RhiRasterizerDesc& obj) -> EFillMode& { return obj._fillMode; },
@@ -21,7 +21,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRasterizerDesc, ECullMode>(
-			FlyweightStringA("_cullMode"),
+			FlyweightStringA("CullMode"),
 			FlyweightStringA::Empty,
 			[](const ECullMode& value) -> bool { return ReflectPropertyPolicy<ECullMode>::isDefault(value); },
 			[](RhiRasterizerDesc& obj) -> ECullMode& { return obj._cullMode; },
@@ -29,7 +29,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRasterizerDesc, bool>(
-			FlyweightStringA("_frontCounterClockwise"),
+			FlyweightStringA("FrontCounterClockwise"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiRasterizerDesc& obj) -> bool& { return obj._frontCounterClockwise; },
@@ -37,7 +37,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRasterizerDesc, int32>(
-			FlyweightStringA("_depthBias"),
+			FlyweightStringA("DepthBias"),
 			FlyweightStringA::Empty,
 			[](const int32& value) -> bool { return ReflectPropertyPolicy<int32>::isDefault(value); },
 			[](RhiRasterizerDesc& obj) -> int32& { return obj._depthBias; },
@@ -45,7 +45,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRasterizerDesc, float>(
-			FlyweightStringA("_slopeScaledDepthBias"),
+			FlyweightStringA("SlopeScaledDepthBias"),
 			FlyweightStringA::Empty,
 			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
 			[](RhiRasterizerDesc& obj) -> float& { return obj._slopeScaledDepthBias; },
@@ -64,7 +64,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, bool>(
-			FlyweightStringA("_blendEnable"),
+			FlyweightStringA("BlendEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> bool& { return obj._blendEnable; },
@@ -72,7 +72,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, bool>(
-			FlyweightStringA("_logicOpEnable"),
+			FlyweightStringA("LogicOpEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> bool& { return obj._logicOpEnable; },
@@ -80,7 +80,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendFactor>(
-			FlyweightStringA("_srcBlend"),
+			FlyweightStringA("SrcBlend"),
 			FlyweightStringA::Empty,
 			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendFactor& { return obj._srcBlend; },
@@ -88,7 +88,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendFactor>(
-			FlyweightStringA("_destBlend"),
+			FlyweightStringA("DestBlend"),
 			FlyweightStringA::Empty,
 			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendFactor& { return obj._destBlend; },
@@ -96,7 +96,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendOp>(
-			FlyweightStringA("_blendOp"),
+			FlyweightStringA("BlendOp"),
 			FlyweightStringA::Empty,
 			[](const EBlendOp& value) -> bool { return ReflectPropertyPolicy<EBlendOp>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendOp& { return obj._blendOp; },
@@ -104,7 +104,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendFactor>(
-			FlyweightStringA("_srcBlendAlpha"),
+			FlyweightStringA("SrcBlendAlpha"),
 			FlyweightStringA::Empty,
 			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendFactor& { return obj._srcBlendAlpha; },
@@ -112,7 +112,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendFactor>(
-			FlyweightStringA("_destBlendAlpha"),
+			FlyweightStringA("DestBlendAlpha"),
 			FlyweightStringA::Empty,
 			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendFactor& { return obj._destBlendAlpha; },
@@ -120,7 +120,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EBlendOp>(
-			FlyweightStringA("_blendOpAlpha"),
+			FlyweightStringA("BlendOpAlpha"),
 			FlyweightStringA::Empty,
 			[](const EBlendOp& value) -> bool { return ReflectPropertyPolicy<EBlendOp>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EBlendOp& { return obj._blendOpAlpha; },
@@ -128,7 +128,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, ELogicOp>(
-			FlyweightStringA("_logicOp"),
+			FlyweightStringA("LogicOp"),
 			FlyweightStringA::Empty,
 			[](const ELogicOp& value) -> bool { return ReflectPropertyPolicy<ELogicOp>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> ELogicOp& { return obj._logicOp; },
@@ -136,7 +136,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiRenderTargetBlendDesc, EColorWriteMask>(
-			FlyweightStringA("_renderTargetWriteMask"),
+			FlyweightStringA("RenderTargetWriteMask"),
 			FlyweightStringA::Empty,
 			[](const EColorWriteMask& value) -> bool { return ReflectPropertyPolicy<EColorWriteMask>::isDefault(value); },
 			[](RhiRenderTargetBlendDesc& obj) -> EColorWriteMask& { return obj._renderTargetWriteMask; },
@@ -155,7 +155,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiBlendDesc, bool>(
-			FlyweightStringA("_alphaToCoverageEnable"),
+			FlyweightStringA("AlphaToCoverageEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiBlendDesc& obj) -> bool& { return obj._alphaToCoverageEnable; },
@@ -163,7 +163,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiBlendDesc, bool>(
-			FlyweightStringA("_independentBlendEnable"),
+			FlyweightStringA("IndependentBlendEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiBlendDesc& obj) -> bool& { return obj._independentBlendEnable; },
@@ -171,7 +171,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiBlendDesc, Vector<RhiRenderTargetBlendDesc>>(
-			FlyweightStringA("_renderTarget"),
+			FlyweightStringA("RenderTargets"),
 			FlyweightStringA::Empty,
 			[](const Vector<RhiRenderTargetBlendDesc>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiRenderTargetBlendDesc>>::isDefault(value); },
 			[](RhiBlendDesc& obj) -> Vector<RhiRenderTargetBlendDesc>& { return obj._renderTarget; },
@@ -190,7 +190,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiDepthStencilOpDesc, EStencilOp>(
-			FlyweightStringA("_stencilFailOp"),
+			FlyweightStringA("StencilFailOp"),
 			FlyweightStringA::Empty,
 			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpDesc& obj) -> EStencilOp& { return obj._stencilFailOp; },
@@ -198,7 +198,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilOpDesc, EStencilOp>(
-			FlyweightStringA("_stencilDepthFailOp"),
+			FlyweightStringA("StencilDepthFailOp"),
 			FlyweightStringA::Empty,
 			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpDesc& obj) -> EStencilOp& { return obj._stencilDepthFailOp; },
@@ -206,7 +206,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilOpDesc, EStencilOp>(
-			FlyweightStringA("_stencilPassOp"),
+			FlyweightStringA("StencilPassOp"),
 			FlyweightStringA::Empty,
 			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpDesc& obj) -> EStencilOp& { return obj._stencilPassOp; },
@@ -214,7 +214,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilOpDesc, EComparisonFunction>(
-			FlyweightStringA("_stencilFunc"),
+			FlyweightStringA("StencilFunc"),
 			FlyweightStringA::Empty,
 			[](const EComparisonFunction& value) -> bool { return ReflectPropertyPolicy<EComparisonFunction>::isDefault(value); },
 			[](RhiDepthStencilOpDesc& obj) -> EComparisonFunction& { return obj._stencilFunc; },
@@ -233,7 +233,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, bool>(
-			FlyweightStringA("_depthEnable"),
+			FlyweightStringA("DepthEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> bool& { return obj._depthEnable; },
@@ -241,7 +241,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, bool>(
-			FlyweightStringA("_depthWriteEnable"),
+			FlyweightStringA("DepthWriteEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> bool& { return obj._depthWriteEnable; },
@@ -249,7 +249,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, EComparisonFunction>(
-			FlyweightStringA("_depthFunc"),
+			FlyweightStringA("DepthFunc"),
 			FlyweightStringA::Empty,
 			[](const EComparisonFunction& value) -> bool { return ReflectPropertyPolicy<EComparisonFunction>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> EComparisonFunction& { return obj._depthFunc; },
@@ -257,7 +257,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, bool>(
-			FlyweightStringA("_stencilEnable"),
+			FlyweightStringA("StencilEnable"),
 			FlyweightStringA::Empty,
 			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> bool& { return obj._stencilEnable; },
@@ -265,7 +265,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, uint8>(
-			FlyweightStringA("_stencilReadMask"),
+			FlyweightStringA("StencilReadMask"),
 			FlyweightStringA::Empty,
 			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> uint8& { return obj._stencilReadMask; },
@@ -273,7 +273,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, uint8>(
-			FlyweightStringA("_stencilWriteMask"),
+			FlyweightStringA("StencilWriteMask"),
 			FlyweightStringA::Empty,
 			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> uint8& { return obj._stencilWriteMask; },
@@ -281,7 +281,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, RhiDepthStencilOpDesc>(
-			FlyweightStringA("_frontFace"),
+			FlyweightStringA("FrontFace"),
 			FlyweightStringA::Empty,
 			[](const RhiDepthStencilOpDesc& value) -> bool { return ReflectPropertyPolicy<RhiDepthStencilOpDesc>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> RhiDepthStencilOpDesc& { return obj._frontFace; },
@@ -289,7 +289,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiDepthStencilDesc, RhiDepthStencilOpDesc>(
-			FlyweightStringA("_backFace"),
+			FlyweightStringA("BackFace"),
 			FlyweightStringA::Empty,
 			[](const RhiDepthStencilOpDesc& value) -> bool { return ReflectPropertyPolicy<RhiDepthStencilOpDesc>::isDefault(value); },
 			[](RhiDepthStencilDesc& obj) -> RhiDepthStencilOpDesc& { return obj._backFace; },
@@ -308,7 +308,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiInputBindingDesc, uint32>(
-			FlyweightStringA("_binding"),
+			FlyweightStringA("Binding"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputBindingDesc& obj) -> uint32& { return obj._binding; },
@@ -316,7 +316,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputBindingDesc, uint32>(
-			FlyweightStringA("_strideInBytes"),
+			FlyweightStringA("StrideInBytes"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputBindingDesc& obj) -> uint32& { return obj._strideInBytes; },
@@ -324,7 +324,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputBindingDesc, EVertexInputRate>(
-			FlyweightStringA("_inputRate"),
+			FlyweightStringA("InputRate"),
 			FlyweightStringA::Empty,
 			[](const EVertexInputRate& value) -> bool { return ReflectPropertyPolicy<EVertexInputRate>::isDefault(value); },
 			[](RhiInputBindingDesc& obj) -> EVertexInputRate& { return obj._inputRate; },
@@ -332,7 +332,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputBindingDesc, uint32>(
-			FlyweightStringA("_instanceStepRate"),
+			FlyweightStringA("InstanceStepRate"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputBindingDesc& obj) -> uint32& { return obj._instanceStepRate; },
@@ -351,7 +351,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiInputAttributeDesc, uint32>(
-			FlyweightStringA("_location"),
+			FlyweightStringA("Location"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputAttributeDesc& obj) -> uint32& { return obj._location; },
@@ -359,7 +359,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputAttributeDesc, uint32>(
-			FlyweightStringA("_binding"),
+			FlyweightStringA("Binding"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputAttributeDesc& obj) -> uint32& { return obj._binding; },
@@ -367,7 +367,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputAttributeDesc, EResourceFormat>(
-			FlyweightStringA("_format"),
+			FlyweightStringA("Format"),
 			FlyweightStringA::Empty,
 			[](const EResourceFormat& value) -> bool { return ReflectPropertyPolicy<EResourceFormat>::isDefault(value); },
 			[](RhiInputAttributeDesc& obj) -> EResourceFormat& { return obj._format; },
@@ -375,7 +375,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputAttributeDesc, uint32>(
-			FlyweightStringA("_offsetInBytes"),
+			FlyweightStringA("OffsetInBytes"),
 			FlyweightStringA::Empty,
 			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
 			[](RhiInputAttributeDesc& obj) -> uint32& { return obj._offsetInBytes; },
@@ -394,7 +394,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<RhiInputLayoutDesc, Vector<RhiInputBindingDesc>>(
-			FlyweightStringA("_bindings"),
+			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
 			[](const Vector<RhiInputBindingDesc>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiInputBindingDesc>>::isDefault(value); },
 			[](RhiInputLayoutDesc& obj) -> Vector<RhiInputBindingDesc>& { return obj._bindings; },
@@ -402,7 +402,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<RhiInputLayoutDesc, Vector<RhiInputAttributeDesc>>(
-			FlyweightStringA("_attributes"),
+			FlyweightStringA("Attributes"),
 			FlyweightStringA::Empty,
 			[](const Vector<RhiInputAttributeDesc>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiInputAttributeDesc>>::isDefault(value); },
 			[](RhiInputLayoutDesc& obj) -> Vector<RhiInputAttributeDesc>& { return obj._attributes; },
@@ -463,76 +463,84 @@ namespace keyh
 			[](const PipelineTemplate& obj) -> const Vector<ShaderEntry>& { return obj._shaderEntryList; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() FlyweightStringA>(
-			FlyweightStringA("_templateName"),
+		metaObject.addReflectProperty<PipelineTemplate, ERhiPipelineType>(
+			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() FlyweightStringA>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() FlyweightStringA& { return obj._templateName; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() FlyweightStringA& { return obj._templateName; }
+			[](const ERhiPipelineType& value) -> bool { return ReflectPropertyPolicy<ERhiPipelineType>::isDefault(value); },
+			[](PipelineTemplate& obj) -> ERhiPipelineType& { return obj._type; },
+			[](const PipelineTemplate& obj) -> const ERhiPipelineType& { return obj._type; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiRasterizerDesc>(
-			FlyweightStringA("_rasterizerDesc"),
+		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
+			FlyweightStringA("TemplateName"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() RhiRasterizerDesc>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& { return obj._rasterizerDesc; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() RhiRasterizerDesc& { return obj._rasterizerDesc; }
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._templateName; },
+			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._templateName; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiBlendDesc>(
-			FlyweightStringA("_blendDesc"),
+		metaObject.addReflectProperty<PipelineTemplate, RhiRasterizerDesc>(
+			FlyweightStringA("RasterizerDesc"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() RhiBlendDesc& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() RhiBlendDesc>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() RhiBlendDesc& { return obj._blendDesc; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() RhiBlendDesc& { return obj._blendDesc; }
+			[](const RhiRasterizerDesc& value) -> bool { return ReflectPropertyPolicy<RhiRasterizerDesc>::isDefault(value); },
+			[](PipelineTemplate& obj) -> RhiRasterizerDesc& { return obj._rasterizerDesc; },
+			[](const PipelineTemplate& obj) -> const RhiRasterizerDesc& { return obj._rasterizerDesc; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc>(
-			FlyweightStringA("_depthStencilDesc"),
+		metaObject.addReflectProperty<PipelineTemplate, RhiBlendDesc>(
+			FlyweightStringA("BlendDesc"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc& { return obj._depthStencilDesc; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() RhiDepthStencilDesc& { return obj._depthStencilDesc; }
+			[](const RhiBlendDesc& value) -> bool { return ReflectPropertyPolicy<RhiBlendDesc>::isDefault(value); },
+			[](PipelineTemplate& obj) -> RhiBlendDesc& { return obj._blendDesc; },
+			[](const PipelineTemplate& obj) -> const RhiBlendDesc& { return obj._blendDesc; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc>(
-			FlyweightStringA("_inputLayout"),
+		metaObject.addReflectProperty<PipelineTemplate, RhiDepthStencilDesc>(
+			FlyweightStringA("DepthStencilDesc"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc& { return obj._inputLayout; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() RhiInputLayoutDesc& { return obj._inputLayout; }
+			[](const RhiDepthStencilDesc& value) -> bool { return ReflectPropertyPolicy<RhiDepthStencilDesc>::isDefault(value); },
+			[](PipelineTemplate& obj) -> RhiDepthStencilDesc& { return obj._depthStencilDesc; },
+			[](const PipelineTemplate& obj) -> const RhiDepthStencilDesc& { return obj._depthStencilDesc; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType>(
-			FlyweightStringA("_primitiveTopologyType"),
+		metaObject.addReflectProperty<PipelineTemplate, RhiInputLayoutDesc>(
+			FlyweightStringA("InputLayout"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType& { return obj._primitiveTopologyType; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() EPrimitiveTopologyType& { return obj._primitiveTopologyType; }
+			[](const RhiInputLayoutDesc& value) -> bool { return ReflectPropertyPolicy<RhiInputLayoutDesc>::isDefault(value); },
+			[](PipelineTemplate& obj) -> RhiInputLayoutDesc& { return obj._inputLayout; },
+			[](const PipelineTemplate& obj) -> const RhiInputLayoutDesc& { return obj._inputLayout; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() Vector<EResourceFormat>>(
-			FlyweightStringA("_renderTargetFormats"),
+		metaObject.addReflectProperty<PipelineTemplate, EPrimitiveTopologyType>(
+			FlyweightStringA("PrimitiveTopologyType"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() Vector<EResourceFormat>& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() Vector<EResourceFormat>>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() Vector<EResourceFormat>& { return obj._renderTargetFormats; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() Vector<EResourceFormat>& { return obj._renderTargetFormats; }
+			[](const EPrimitiveTopologyType& value) -> bool { return ReflectPropertyPolicy<EPrimitiveTopologyType>::isDefault(value); },
+			[](PipelineTemplate& obj) -> EPrimitiveTopologyType& { return obj._primitiveTopologyType; },
+			[](const PipelineTemplate& obj) -> const EPrimitiveTopologyType& { return obj._primitiveTopologyType; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() EResourceFormat>(
-			FlyweightStringA("_depthStencilFormat"),
+		metaObject.addReflectProperty<PipelineTemplate, Vector<EResourceFormat>>(
+			FlyweightStringA("RenderTargetFormats"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() EResourceFormat& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() EResourceFormat>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() EResourceFormat& { return obj._depthStencilFormat; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() EResourceFormat& { return obj._depthStencilFormat; }
+			[](const Vector<EResourceFormat>& value) -> bool { return ReflectPropertyPolicy<Vector<EResourceFormat>>::isDefault(value); },
+			[](PipelineTemplate& obj) -> Vector<EResourceFormat>& { return obj._renderTargetFormats; },
+			[](const PipelineTemplate& obj) -> const Vector<EResourceFormat>& { return obj._renderTargetFormats; }
 		);
 
-		metaObject.addReflectProperty<PipelineTemplate, KEYH_REFLECT_PROPERTY() uint32>(
-			FlyweightStringA("_sampleCount"),
+		metaObject.addReflectProperty<PipelineTemplate, EResourceFormat>(
+			FlyweightStringA("DepthStencilFormat"),
 			FlyweightStringA::Empty,
-			[](const KEYH_REFLECT_PROPERTY() uint32& value) -> bool { return ReflectPropertyPolicy<KEYH_REFLECT_PROPERTY() uint32>::isDefault(value); },
-			[](PipelineTemplate& obj) -> KEYH_REFLECT_PROPERTY() uint32& { return obj._sampleCount; },
-			[](const PipelineTemplate& obj) -> const KEYH_REFLECT_PROPERTY() uint32& { return obj._sampleCount; }
+			[](const EResourceFormat& value) -> bool { return ReflectPropertyPolicy<EResourceFormat>::isDefault(value); },
+			[](PipelineTemplate& obj) -> EResourceFormat& { return obj._depthStencilFormat; },
+			[](const PipelineTemplate& obj) -> const EResourceFormat& { return obj._depthStencilFormat; }
+		);
+
+		metaObject.addReflectProperty<PipelineTemplate, uint32>(
+			FlyweightStringA("SampleCount"),
+			FlyweightStringA::Empty,
+			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](PipelineTemplate& obj) -> uint32& { return obj._sampleCount; },
+			[](const PipelineTemplate& obj) -> const uint32& { return obj._sampleCount; }
 		);
 
 		return metaObject;

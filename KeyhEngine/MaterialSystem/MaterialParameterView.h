@@ -38,7 +38,7 @@ namespace keyh
 			friend class MaterialDefinition;
 #endif
 
-	private:
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Type")
 		MaterialParameterType _parameterType;
 
