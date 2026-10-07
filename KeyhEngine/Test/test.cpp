@@ -18,6 +18,7 @@ int main(int argc, char* argv[])
     RhiBackendManager rhiBackendManager;
 #if defined KEYH_SHADER_COMPILER_ENABLED
     ShaderCompiler shaderCompiler;
+    shaderCompiler.initialize();
 #endif
 
     MaterialManager materialManager(&rhiBackendManager,

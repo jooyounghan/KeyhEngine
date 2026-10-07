@@ -13,9 +13,10 @@ namespace keyh
 	{
 		KEYH_ASSERT(pipelineTemplate.getType() == ERhiPipelineType::Graphics || pipelineTemplate.getType() == ERhiPipelineType::Compute, "Pipeline type must be Graphics or Compute.");
 		const DynamicDataBuffer<byte>* rootSignatureBlob = nullptr;
-		const Vector<ShaderBlob>& shaderBlobList = shaderCache.getShaderBlobs();
-		for (const ShaderBlob& shaderBlob : shaderBlobList)
+		const HashMap<EShaderStage, ShaderBlob>& shaderBlobMap = shaderCache.getShaderBlobs();
+		for (const HashMap<EShaderStage, ShaderBlob>::Bucket& shaderBlobBucket : shaderBlobMap)
 		{
+			const ShaderBlob& shaderBlob = shaderBlobBucket.value();
 			if (shaderBlob.getRootSignatureBlob().size() > 0)
 			{
 				rootSignatureBlob = &shaderBlob.getRootSignatureBlob();
@@ -46,10 +47,10 @@ namespace keyh
 		{
 			D3D12_COMPUTE_PIPELINE_STATE_DESC stateDesc = {};
 			stateDesc.pRootSignature = _rootSignature.Get();
-			for (const ShaderBlob& shaderBlob : shaderBlobList)
+			const ShaderBlob* computeShaderBlob = shaderCache.findShaderBlob(EShaderStage::Compute);
+			if (computeShaderBlob != nullptr)
 			{
-				stateDesc.CS = toD3D12ShaderBytecode(shaderBlob.getShaderBlob());
-				break;
+				stateDesc.CS = toD3D12ShaderBytecode(computeShaderBlob->getShaderBlob());
 			}
 			stateDesc.NodeMask = 0;
 			stateDesc.CachedPSO = {};

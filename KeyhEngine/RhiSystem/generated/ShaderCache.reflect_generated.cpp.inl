@@ -39,12 +39,12 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<ShaderCache, Vector<ShaderBlob>>(
+		metaObject.addReflectProperty<ShaderCache, HashMap<EShaderStage, ShaderBlob>>(
 			FlyweightStringA("_shaderBlobs"),
 			FlyweightStringA::Empty,
-			[](const Vector<ShaderBlob>& value) -> bool { return ReflectPropertyPolicy<Vector<ShaderBlob>>::isDefault(value); },
-			[](ShaderCache& obj) -> Vector<ShaderBlob>& { return obj._shaderBlobs; },
-			[](const ShaderCache& obj) -> const Vector<ShaderBlob>& { return obj._shaderBlobs; }
+			[](const HashMap<EShaderStage, ShaderBlob>& value) -> bool { return ReflectPropertyPolicy<HashMap<EShaderStage, ShaderBlob>>::isDefault(value); },
+			[](ShaderCache& obj) -> HashMap<EShaderStage, ShaderBlob>& { return obj._shaderBlobs; },
+			[](const ShaderCache& obj) -> const HashMap<EShaderStage, ShaderBlob>& { return obj._shaderBlobs; }
 		);
 
 		return metaObject;

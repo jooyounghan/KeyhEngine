@@ -2,6 +2,9 @@
   "MaterialName": "",
   "MaterialBitFlagDefinitions": [
     {
+      "BitFlagGroupName" : "_materialBitFlag",
+      "BitFlags": [
+    {
       "Name": "Bit Flag Name0",
       "BitIndex": 0,
       "DefaultValue": true,
@@ -49,24 +52,32 @@
       "DefaultValue": false,
       "Desc": "Bit Flag Description7"
     }
+      ]
+    }
   ],
   "MaterialParameterDefinitions": [
     {
       "Name": "Translation1",
       "Type": "Float2",
-      "DefaultValue": "0.1, 0.1",
+      "DefaultValue": "0.1, 0.0",
       "Desc": "Test Parameter Description"
     },
     {
       "Name": "Translation2",
       "Type": "Float2",
-      "DefaultValue": "-0.1, -0.1",
+      "DefaultValue": "-0.1, 0.0",
       "Desc": "Test Parameter Description"
     },
     {
-      "Name": "BaseColor",
+      "Name": "BaseColor1",
       "Type": "Float3",
       "DefaultValue": "1.0, 0.0, 0.0",
+      "Desc": "Test Parameter Description"
+    },
+    {
+      "Name": "BaseColor2",
+      "Type": "Float3",
+      "DefaultValue": "0.0, 1.0, 0.0",
       "Desc": "Test Parameter Description"
     }
   ]

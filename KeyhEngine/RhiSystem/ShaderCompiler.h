@@ -32,7 +32,8 @@
 
 	public:
 		ShaderBinaryData	compileShader(
-			const StaticStringW& shaderSource
+			const StaticStringW& shaderFilePath
+			, const StaticStringW& shaderIncludePath
 			, EShaderStage shaderStage
 			, const StaticStringW& entryPoint
 			, const StaticStringW& shaderCompileVersion

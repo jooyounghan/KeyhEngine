@@ -339,7 +339,7 @@ namespace keyh
 		if (!file.load(materialHlslFilePathFindResult.value()->c_str()))
 		    return nullptr;
 
-		Microsoft::WRL::ComPtr<IDxcBlob> materialBlob;
+ 		Microsoft::WRL::ComPtr<IDxcBlob> materialBlob;
 		IDxcUtils* utils = _shaderCompiler->getUtils();
 		utils->CreateBlob(
 			file.getStringBuffer()

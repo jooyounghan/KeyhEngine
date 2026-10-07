@@ -7,12 +7,12 @@
           {
             "Stage": "Vertex",
             "EntryName": "VSMain",
-            "ShaderCompileVersion": "vs_6_0"
+            "ShaderCompileVersion": "vs_6_6"
           },
           {
             "Stage": "Pixel",
             "EntryName": "PSMain",
-            "ShaderCompileVersion": "ps_6_0"
+            "ShaderCompileVersion": "ps_6_6"
           }
         ],
         "TemplateName": "TestMaterial",

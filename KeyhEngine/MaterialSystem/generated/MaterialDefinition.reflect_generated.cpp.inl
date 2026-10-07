@@ -20,12 +20,12 @@ namespace keyh
 			[](const MaterialDefinition& obj) -> const FlyweightStringA& { return obj._materialName; }
 		);
 
-		metaObject.addReflectProperty<MaterialDefinition, OwnerVector<MaterialBitFlagDefinition>>(
+		metaObject.addReflectProperty<MaterialDefinition, OwnerVector<MaterialBitFlagGroupDefinition>>(
 			FlyweightStringA("MaterialBitFlagDefinitions"),
 			FlyweightStringA::Empty,
-			[](const OwnerVector<MaterialBitFlagDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialBitFlagDefinition>>::isDefault(value); },
-			[](MaterialDefinition& obj) -> OwnerVector<MaterialBitFlagDefinition>& { return obj._materialBitFlagDefinitions; },
-			[](const MaterialDefinition& obj) -> const OwnerVector<MaterialBitFlagDefinition>& { return obj._materialBitFlagDefinitions; }
+			[](const OwnerVector<MaterialBitFlagGroupDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialBitFlagGroupDefinition>>::isDefault(value); },
+			[](MaterialDefinition& obj) -> OwnerVector<MaterialBitFlagGroupDefinition>& { return obj._materialBitFlagDefinitions; },
+			[](const MaterialDefinition& obj) -> const OwnerVector<MaterialBitFlagGroupDefinition>& { return obj._materialBitFlagDefinitions; }
 		);
 
 		metaObject.addReflectProperty<MaterialDefinition, OwnerVector<MaterialParameterDefinition>>(

@@ -66,7 +66,8 @@ namespace keyh
     }
 
     ShaderBinaryData ShaderCompiler::compileShader(
-        const StaticStringW& shaderSource
+        const StaticStringW& shaderFilePath
+        , const StaticStringW& shaderIncludePath
         , EShaderStage shaderStage
         , const StaticStringW& entryPoint
         , const StaticStringW& shaderCompileVersion
@@ -77,7 +78,7 @@ namespace keyh
         ShaderBinaryData shaderBinaryData;
 
         File file;
-        if (!file.load(shaderSource.c_str()))
+        if (!file.load(shaderFilePath.c_str()))
             return shaderBinaryData;
 
         DxcBuffer sourceBuffer = {};
@@ -88,7 +89,7 @@ namespace keyh
         Vector<LPCWSTR> arguments;
 
         arguments.push_back(L"-I");
-        arguments.push_back(shaderSource.c_str());
+        arguments.push_back(shaderIncludePath.c_str());
 
         arguments.push_back(L"-E");
         arguments.push_back(entryPoint.c_str());
@@ -111,7 +112,7 @@ namespace keyh
             &sourceBuffer,
             arguments.data(),
             static_cast<uint32_t>(arguments.size()),
-            includeHandler != nullptr ? includeHandler : _defaultIncludeHandler.Get(),
+            includeHandler,
             IID_PPV_ARGS(&pResult)
         );
 

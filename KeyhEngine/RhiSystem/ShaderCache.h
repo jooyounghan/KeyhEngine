@@ -27,10 +27,13 @@ namespace keyh
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
-			Vector<ShaderBlob> _shaderBlobs;
+			HashMap<EShaderStage, ShaderBlob> _shaderBlobs;
 
 	public:
-		const Vector<ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
+		inline const HashMap<EShaderStage, ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
+
+	public:
+		const ShaderBlob* findShaderBlob(EShaderStage shaderStage) const;
 	};
 }
 

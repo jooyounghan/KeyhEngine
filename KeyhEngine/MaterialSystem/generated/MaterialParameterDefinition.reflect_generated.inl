@@ -12,5 +12,10 @@ namespace keyh
 
 namespace keyh
 {
+	template<> ReflectMetaObject ReflectObject<MaterialBitFlagGroupDefinition>::initializeMetaObject();
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<MaterialParameterDefinition>::initializeMetaObject();
 }

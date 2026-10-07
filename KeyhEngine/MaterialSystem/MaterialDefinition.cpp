@@ -50,13 +50,17 @@ namespace keyh
 
 	void MaterialDefinition::initialize()
 	{
-		const size_t bitFlagByteSize = MemoryUtil::align(_materialBitFlagDefinitions.size(), 8) / 8;
-		uint32 totalSize = static_cast<uint32>(MemoryUtil::align(bitFlagByteSize, 4));
+		uint32 totalSize = static_cast<uint32>(_materialBitFlagDefinitions.size() * sizeof(uint32));
 
 		// Convert MaterialBitFlagDefinitions To MaterialBitFlagViewDescs
-		for (const MaterialBitFlagDefinition* materialBitFlagDef : _materialBitFlagDefinitions)
+		for (uint32 groupIndex = 0; groupIndex < _materialBitFlagDefinitions.size(); ++groupIndex)
 		{
-			_materialBitFlagViewDescs.emplace_back(materialBitFlagDef->_parameterName, materialBitFlagDef->_bitIndex);
+			const MaterialBitFlagGroupDefinition* groupDef = _materialBitFlagDefinitions[groupIndex];
+			for (const MaterialBitFlagDefinition* materialBitFlagDef : groupDef->_bitFlags)
+			{
+				KEYH_ASSERT(materialBitFlagDef->_bitIndex < 32, "Material bit flag BitIndex must be between 0 and 31 within its group");
+				_materialBitFlagViewDescs.emplace_back(materialBitFlagDef->_parameterName, groupIndex * 32 + materialBitFlagDef->_bitIndex);
+			}
 		}
 
 		for (const MaterialParameterDefinition* materialParameterDef : _materialParameterDefinitions)
@@ -84,11 +88,15 @@ namespace keyh
 		byte* gpuDefaultMemoryBlockBuffer = _gpuDefaultMemoryBlock.getBuffer();
 		_gpuDefaultMemoryBlock.write(gpuDefaultMemoryBlockBuffer, totalSize);
 
-		for (const MaterialBitFlagDefinition* materialBitFlagDef : _materialBitFlagDefinitions)
+		for (uint32 groupIndex = 0; groupIndex < _materialBitFlagDefinitions.size(); ++groupIndex)
 		{
-			uint32 byteIndex = materialBitFlagDef->_bitIndex / 8;
-			const byte bitMask = static_cast<byte>(materialBitFlagDef->_defaultValue) << (materialBitFlagDef->_bitIndex % 8);
-			gpuDefaultMemoryBlockBuffer[byteIndex] |= bitMask;
+			const MaterialBitFlagGroupDefinition* groupDef = _materialBitFlagDefinitions[groupIndex];
+			for (const MaterialBitFlagDefinition* materialBitFlagDef : groupDef->_bitFlags)
+			{
+				const uint32 byteIndex = groupIndex * sizeof(uint32) + materialBitFlagDef->_bitIndex / 8;
+				const byte bitMask = static_cast<byte>(materialBitFlagDef->_defaultValue) << (materialBitFlagDef->_bitIndex % 8);
+				gpuDefaultMemoryBlockBuffer[byteIndex] |= bitMask;
+			}
 		}
 
 		const uint32 materialParameterViewDescsSize = static_cast<uint32>(_materialParameterViewDescs.size());

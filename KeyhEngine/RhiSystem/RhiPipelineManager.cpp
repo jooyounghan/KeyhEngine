@@ -256,6 +256,7 @@ namespace keyh
 			StaticBufferA<kMaxPathLength> shaderRawPath;
 			shaderRawPath.format("%s\\%s%s", directoryPath.c_str(), pipelineName.c_str(), kShaderRawExtension);
 			StaticStringW shaderRawPathW = StaticStringW::toWideString(StaticStringA(shaderRawPath.getBuffer(), shaderRawPath.size()));
+			StaticStringW shaderIncludePath = StaticStringW::toWideString(StaticStringA(directoryPath.c_str(), directoryPath.size()));
 #endif
 
 			Vector<ShaderCacheEntry> shaderCacheBinaryEntries = collectShaderCacheEntries(binaryPath, pipelineName, variantNames);
@@ -296,6 +297,7 @@ namespace keyh
 
 						ShaderBinaryData shaderBinaryData = _shaderCompiler->compileShader(
 							shaderRawPathW
+							, shaderIncludePath
 							, shaderStage
 							, entryName
 							, shaderCompileVersion
@@ -313,7 +315,7 @@ namespace keyh
 
 						}
 
-						shaderCache._shaderBlobs.push_back(keyh::move(shaderBlob));
+						shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
 					}
 
 					// If Binary is not latest, export to binary file

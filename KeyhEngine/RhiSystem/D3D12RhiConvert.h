@@ -339,19 +339,23 @@ namespace keyh
 		uint32 maxInputElementCount)
 	{
 		const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate.getShaderEntryList();
-		const Vector<ShaderBlob>& shaderBlobList = shaderCache.getShaderBlobs();
-		KEYH_ASSERT(shaderEntryList.size() == shaderBlobList.size(), "Pipeline template shader entries and shader cache blobs must have the same count.");
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
-		for (uint32 idx = 0; idx < shaderEntryList.size(); ++idx)
+		for (const ShaderEntry& shaderEntry : shaderEntryList)
 		{
-			switch (shaderEntryList[idx].getStage())
+			const ShaderBlob* shaderBlob = shaderCache.findShaderBlob(shaderEntry.getStage());
+			KEYH_ASSERT(shaderBlob != nullptr, "Shader cache must contain a blob for every pipeline template shader stage.");
+			if (shaderBlob == nullptr)
 			{
-			case EShaderStage::Vertex: psoDesc.VS = toD3D12ShaderBytecode(shaderBlobList[idx].getShaderBlob()); break;
-			case EShaderStage::Pixel: psoDesc.PS = toD3D12ShaderBytecode(shaderBlobList[idx].getShaderBlob()); break;
-			case EShaderStage::Hull: psoDesc.HS = toD3D12ShaderBytecode(shaderBlobList[idx].getShaderBlob()); break;
-			case EShaderStage::Domain: psoDesc.DS = toD3D12ShaderBytecode(shaderBlobList[idx].getShaderBlob()); break;
-			case EShaderStage::Geometry: psoDesc.GS = toD3D12ShaderBytecode(shaderBlobList[idx].getShaderBlob()); break;
+				continue;
+			}
+			switch (shaderEntry.getStage())
+			{
+			case EShaderStage::Vertex: psoDesc.VS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob()); break;
+			case EShaderStage::Pixel: psoDesc.PS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob()); break;
+			case EShaderStage::Hull: psoDesc.HS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob()); break;
+			case EShaderStage::Domain: psoDesc.DS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob()); break;
+			case EShaderStage::Geometry: psoDesc.GS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob()); break;
 			default: break;
 			}
 		}

@@ -3,7 +3,7 @@
 
 namespace keyh
 {
-	class MaterialBitFlagDefinition;
+	class MaterialBitFlagGroupDefinition;
 	class MaterialParameterDefinition;
 	class MaterialLayout;
 
@@ -37,7 +37,7 @@ namespace keyh
 		FlyweightStringA _materialName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialBitFlagDefinitions")
-		OwnerVector<MaterialBitFlagDefinition> _materialBitFlagDefinitions;
+		OwnerVector<MaterialBitFlagGroupDefinition> _materialBitFlagDefinitions;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialParameterDefinitions")
 		OwnerVector<MaterialParameterDefinition> _materialParameterDefinitions;

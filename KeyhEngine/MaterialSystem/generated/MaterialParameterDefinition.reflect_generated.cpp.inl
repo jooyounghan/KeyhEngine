@@ -51,6 +51,33 @@ namespace keyh
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<MaterialBitFlagGroupDefinition>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<MaterialBitFlagGroupDefinition, StaticStringA>(
+			FlyweightStringA("BitFlagGroupName"),
+			FlyweightStringA::Empty,
+			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](MaterialBitFlagGroupDefinition& obj) -> StaticStringA& { return obj._bitFlagGroupName; },
+			[](const MaterialBitFlagGroupDefinition& obj) -> const StaticStringA& { return obj._bitFlagGroupName; }
+		);
+
+		metaObject.addReflectProperty<MaterialBitFlagGroupDefinition, OwnerVector<MaterialBitFlagDefinition>>(
+			FlyweightStringA("BitFlags"),
+			FlyweightStringA::Empty,
+			[](const OwnerVector<MaterialBitFlagDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialBitFlagDefinition>>::isDefault(value); },
+			[](MaterialBitFlagGroupDefinition& obj) -> OwnerVector<MaterialBitFlagDefinition>& { return obj._bitFlags; },
+			[](const MaterialBitFlagGroupDefinition& obj) -> const OwnerVector<MaterialBitFlagDefinition>& { return obj._bitFlags; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<MaterialParameterDefinition>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
