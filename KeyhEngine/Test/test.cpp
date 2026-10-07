@@ -16,6 +16,8 @@ int main(int argc, char* argv[])
     resourcePathManager.initializeResourcePaths();
 
     RhiBackendManager rhiBackendManager;
+    Vector<StaticStringA> materialDirectoryPaths;
+    Vector<StaticStringA> pipelineDirectoryPaths;
 #if defined KEYH_SHADER_COMPILER_ENABLED
     ShaderCompiler shaderCompiler;
     shaderCompiler.initialize();
@@ -28,19 +30,11 @@ int main(int argc, char* argv[])
     );
     materialManager.initialize();
 
-    RhiPipelineManager rhiPipelineManager(&rhiBackendManager,
+    RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager,
 #if defined KEYH_SHADER_COMPILER_ENABLED
         & shaderCompiler
 #endif
     );
-
-	rhiPipelineManager.setVariantNamesGetter(&materialManager, &MaterialManager::getMaterialVariantNames);
-
-#if defined KEYH_SHADER_COMPILER_ENABLED
-	rhiPipelineManager.setVariantRawPathGetter(&materialManager, &MaterialManager::getMaterialHlslFilePath);
-	rhiPipelineManager.setVariantShaderCachePathGetter(&materialManager, &MaterialManager::getMaterialShaderCachePath);
-	rhiPipelineManager.setVariantIncludeHandlerGetter(&materialManager, &MaterialManager::requestMaterialIncludeHandler);
-#endif
 
 	rhiPipelineManager.initialize();
 

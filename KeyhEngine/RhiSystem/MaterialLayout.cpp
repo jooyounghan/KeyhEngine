@@ -1,4 +1,4 @@
-﻿#include "MaterialSystemPch.h"
+#include "RhiSystemPch.h"
 #include "MaterialLayout.h"
 
 namespace keyh

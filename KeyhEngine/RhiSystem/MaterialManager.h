@@ -5,6 +5,7 @@ namespace keyh
 	class ShaderCompiler;
 #endif
 	class RhiBackendManager;
+	class BaseDataManager;
 	class MaterialLayout;
 	class MaterialIncludeHandler;
 
@@ -24,7 +25,7 @@ namespace keyh
 		void mergeMaterialLayoutRegistry(MaterialLayoutRegistry& materialLayoutRegistry);
 	};
 
-	class MaterialManager
+	class MaterialManager : public BaseDataManager
 	{
 	public:
 		MaterialManager(
@@ -38,10 +39,6 @@ namespace keyh
 	private:
 		RhiBackendManager* _rhiBackendManager = nullptr;
 
-	private:
-		bool					_forceRebuildMaterialLayout = false;
-		Vector<StaticStringA>	_materialDirectoryPaths;
-
 	public:
 		using MaterialLayoutMap = HashMap<FlyweightStringA, Ptr<MaterialLayout>>;
 
@@ -53,21 +50,18 @@ namespace keyh
 		void initialize();
 
 	private:
-		void updateForceRebuildFlag();
+		bool isRawDataSupported() const override;
+		void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
-	private:
-		StaticStringA getMaterialLayoutRegistryBinaryPath(const StaticStringA& materialDirectoryPath);
-		StaticStringA getMaterialLayoutBinaryPath(const StaticStringA& materialDirectoryPath);
-		StaticStringA getShaderCacheBinaryPath(const StaticStringA& materialDirectoryPath);
-
-	private:
-		void prepareMaterialDirectoryPaths();
-		void importMaterialLayoutRegistry(const Vector<StaticStringA>& directoryPaths);
+	public:
+		void createMaterialLayoutRegistryFromRaw(const StaticStringA& rawPath, MaterialLayoutRegistry& data);
+		void importMaterialLayoutRegistry(const StaticStringA& directoryPath, MaterialLayoutRegistry& data);
 
 	private:
 		void importMaterialLayout(const StaticStringA& directoryPath, const MaterialLayoutRegistry& materialLayoutRegistry);
 
 	public:
+		void createMaterialLayoutFromRaw(const StaticStringA& rawPath, MaterialLayout& layout);
 		const Vector<FlyweightStringA>& getMaterialVariantNames(const FlyweightStringA& materialName);
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -93,3 +87,4 @@ namespace keyh
 }
 
 #include "generated/MaterialManager.reflect_generated.inl"
+

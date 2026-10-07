@@ -6,6 +6,8 @@ namespace keyh
 	class ShaderCompiler;
 #endif
 	class RhiBackendManager;
+	class MaterialManager;
+	class BaseDataManager;
 	class PipelineTemplate;
 	class ShaderCache;
 
@@ -36,18 +38,12 @@ namespace keyh
 	};
 
 
-	DECLARE_DELEGATE(VariantNamesGetter, const Vector<FlyweightStringA>&, const FlyweightStringA& /*TemplateName*/);
-
-#if defined KEYH_SHADER_COMPILER_ENABLED
-	DECLARE_DELEGATE(VariantPathGetter, const StaticStringA&, const FlyweightStringA& /*VariantName*/);
-	DECLARE_DELEGATE(VariantIncludeHandlerGetter, IDxcIncludeHandler*, const FlyweightStringA& /*VariantName*/);
-#endif
-
-	class RhiPipelineManager
+	class RhiPipelineManager : public BaseDataManager
 	{
 	public:
 		RhiPipelineManager(
 			RhiBackendManager* rhiBackendManager
+			, MaterialManager* materialManager
 #if defined KEYH_SHADER_COMPILER_ENABLED
 			, ShaderCompiler* shaderCompiler
 #endif
@@ -56,11 +52,7 @@ namespace keyh
 
 	private:
 		RhiBackendManager*		_rhiBackendManager = nullptr;
-
-	private:
-		bool					_forceRebuildPipelineCache = false;
-		Vector<StaticStringA>	_pipelineDirectoryPaths;
-
+		MaterialManager*		_materialManager = nullptr;
 	public:
 		using ShaderCacheMap = HashMap<FlyweightStringA, ShaderCache>;
 
@@ -72,15 +64,12 @@ namespace keyh
 		void initialize();
 
 	private:
-		void  updateForceRebuildFlag();
+		bool isRawDataSupported() const override;
+		void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
-	private:
-		StaticStringA getPipelineTemplateRegistryBinaryPath(const StaticStringA& pipelineDirectoryPath);
-		StaticStringA getShaderCacheBinaryPath(const StaticStringA& pipelineDirectoryPath);
-
-	private:
-		void preparePipelineDirectoryPaths();
-		void importPipelineTemplateRegistry(const Vector<StaticStringA>& directoryPaths);
+	public:
+		void createPipelineTemplateRegistryFromRaw(const StaticStringA& rawPath, PipelineTemplateRegistry& data);
+		void importPipelineTemplateRegistry(const StaticStringA& directoryPath, PipelineTemplateRegistry& data);
 
 	private:
 		Vector<ShaderCacheEntry> collectShaderCacheEntries(
@@ -90,15 +79,9 @@ namespace keyh
 		);
 		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
 
-	private:
-		DECLARE_DELEGATE_MEMBER(VariantNamesGetter, _variantNamesGetter, setVariantNamesGetter);
-		
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	private:
 		ShaderCompiler* _shaderCompiler = nullptr;
-		DECLARE_DELEGATE_MEMBER(VariantPathGetter, _variantRawPathGetter, setVariantRawPathGetter);
-		DECLARE_DELEGATE_MEMBER(VariantPathGetter, _variantShaderCachePathGetter, setVariantShaderCachePathGetter);
-		DECLARE_DELEGATE_MEMBER(VariantIncludeHandlerGetter, _variantIncludeHandlerGetter, setVariantIncludeHandlerGetter);
 #endif
 
 	};

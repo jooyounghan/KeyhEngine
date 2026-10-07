@@ -1,4 +1,4 @@
-﻿#include "MaterialSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "MaterialDefinition.h"
 #include "MaterialParameterDefinition.h"
 
@@ -71,7 +71,7 @@ namespace keyh
 				totalSize = MemoryUtil::align(totalSize, 16);
 			}
 
-			// Convert MAterialParameterDefinitions To MaterialParameterViewDescs
+			// Convert MaterialParameterDefinitions To MaterialParameterViewDescs
 			_materialParameterViewDescs.emplace_back(
 				materialParameterDef->_parameterName
 				, materialParameterDef->_parameterType

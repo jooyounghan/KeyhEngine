@@ -7,9 +7,6 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/RenderCore/">
-    <Project Path="MaterialSystem/MaterialSystem.vcxproj" Id="2c6ed981-4f90-4c4a-ad05-f1d776a2a9c6">
-      <BuildType Solution="DevRelease|*" Project="Release" />
-    </Project>
     <Project Path="RhiSystem/RhiSystem.vcxproj" Id="66accf7b-05be-4d44-a3db-8d984d900305">
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>

@@ -73,6 +73,12 @@
     <Filter Include="헤더 파일\Shader">
       <UniqueIdentifier>{1640701c-1ea3-41cf-a886-91bd177a8000}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\Material">
+      <UniqueIdentifier>{d11b5b74-20d9-4c7a-9182-5f2298cd57c1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Material">
+      <UniqueIdentifier>{68069457-6f1e-4481-9b6b-3a488918e740}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -180,6 +186,33 @@
     <ClInclude Include="RhiBackendManager.h">
       <Filter>헤더 파일\Device</Filter>
     </ClInclude>
+    <ClInclude Include="BaseDataManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="BaseDataManager.hpp">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialDefinition.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialEnum.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialIncludeHandler.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialLayout.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialManager.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialParameterDefinition.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialParameterView.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
@@ -245,11 +278,36 @@
     <ClCompile Include="RhiBackendManager.cpp">
       <Filter>소스 파일\Device</Filter>
     </ClCompile>
+    <ClCompile Include="BaseDataManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialDefinition.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialEnum.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialIncludeHandler.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialLayout.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialManager.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialParameterDefinition.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialParameterView.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>

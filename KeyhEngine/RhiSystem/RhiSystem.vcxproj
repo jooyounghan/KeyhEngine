@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -190,6 +190,15 @@
     <ClInclude Include="RhiResourceBarrier.h" />
     <ClInclude Include="ShaderCache.h" />
     <ClInclude Include="ShaderCompiler.h" />
+    <ClInclude Include="MaterialDefinition.h" />
+    <ClInclude Include="MaterialEnum.h" />
+    <ClInclude Include="MaterialIncludeHandler.h" />
+    <ClInclude Include="MaterialLayout.h" />
+    <ClInclude Include="MaterialManager.h" />
+    <ClInclude Include="MaterialParameterDefinition.h" />
+    <ClInclude Include="MaterialParameterView.h" />
+    <ClInclude Include="BaseDataManager.h" />
+    <ClInclude Include="BaseDataManager.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="D3D12PipelineObject.cpp" />
@@ -218,6 +227,14 @@
     <ClCompile Include="RhiEnum.cpp" />
     <ClCompile Include="ShaderCache.cpp" />
     <ClCompile Include="ShaderCompiler.cpp" />
+    <ClCompile Include="MaterialDefinition.cpp" />
+    <ClCompile Include="MaterialEnum.cpp" />
+    <ClCompile Include="MaterialIncludeHandler.cpp" />
+    <ClCompile Include="MaterialLayout.cpp" />
+    <ClCompile Include="MaterialManager.cpp" />
+    <ClCompile Include="MaterialParameterDefinition.cpp" />
+    <ClCompile Include="MaterialParameterView.cpp" />
+    <ClCompile Include="BaseDataManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />

@@ -19,3 +19,5 @@
 #if defined(KEYH_PLATFORM_WINDOWS) && defined(KEYH_DEV)
 #define KEYH_SHADER_COMPILER_ENABLED
 #endif
+#include "BaseDataManager.h"
+#include "MaterialManager.h"
