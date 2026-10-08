@@ -9,8 +9,8 @@ namespace keyh
 		IRhiInstance() = default;
 		virtual ~IRhiInstance() = default;
 
-	public:
-		static Ptr<IRhiInstance> create();
+		public:
+			static Ptr<IRhiInstance> create(EBackendType backendType = EBackendType::D3D12);
 
 	public:
 		virtual bool initialize() = 0;

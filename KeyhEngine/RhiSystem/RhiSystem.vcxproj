@@ -170,6 +170,8 @@
     <ClInclude Include="D3D12Texture.h" />
     <ClInclude Include="D3D12RhiConvert.h" />
     <ClInclude Include="D3D12RhiEnum.h" />
+    <ClInclude Include="VulkanDevice.h" />
+    <ClInclude Include="VulkanInstance.h" />
     <ClInclude Include="IRhiBuffer.h" />
     <ClInclude Include="IRhiCommandList.h" />
     <ClInclude Include="IRhiCommandPool.h" />
@@ -203,11 +205,14 @@
   <ItemGroup>
     <ClCompile Include="D3D12PipelineObject.cpp" />
     <ClCompile Include="D3D12GlobalResourceHeap.cpp" />
+    <ClCompile Include="VulkanDevice.cpp" />
+    <ClCompile Include="VulkanInstance.cpp" />
     <ClCompile Include="IRhiBuffer.cpp" />
     <ClCompile Include="IRhiCommandList.cpp" />
     <ClCompile Include="IRhiCommandPool.cpp" />
     <ClCompile Include="IRhiCommandQueue.cpp" />
     <ClCompile Include="IRhiDevice.cpp" />
+    <ClCompile Include="D3D12Instance.cpp" />
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />

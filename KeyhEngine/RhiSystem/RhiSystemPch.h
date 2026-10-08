@@ -8,6 +8,7 @@
 #include <dxcapi.h>
 #include <dxgi1_6.h>
 #include <d3d12shader.h>
+#include <vulkan/vulkan.h>
 
 #include "D3D12RhiEnum.h"
 

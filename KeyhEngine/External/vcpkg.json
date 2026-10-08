@@ -6,6 +6,7 @@
   "dependencies": [
     "keyhcommon",
     "directx-headers",
-    "directx-dxc"
+    "directx-dxc",
+    "vulkan"
   ]
 }
