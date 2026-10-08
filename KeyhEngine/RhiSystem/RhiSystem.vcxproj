@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -203,7 +203,16 @@
     <ClInclude Include="BaseDataManager.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="D3D12PipelineObject.cpp" />
+    <ClCompile Include="D3D12PipelineObject.cpp" />    <ClCompile Include="D3D12Buffer.cpp" />
+    <ClCompile Include="D3D12CommandList.cpp" />
+    <ClCompile Include="D3D12CommandPool.cpp" />
+    <ClCompile Include="D3D12CommandQueue.cpp" />
+    <ClCompile Include="D3D12Device.cpp" />
+    <ClCompile Include="D3D12Fence.cpp" />
+    <ClCompile Include="D3D12MemoryHeap.cpp" />
+    <ClCompile Include="D3D12Sampler.cpp" />
+    <ClCompile Include="D3D12SwapChain.cpp" />
+    <ClCompile Include="D3D12Texture.cpp" />
     <ClCompile Include="D3D12GlobalResourceHeap.cpp" />
     <ClCompile Include="VulkanDevice.cpp" />
     <ClCompile Include="VulkanInstance.cpp" />
@@ -248,3 +257,4 @@
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
+
