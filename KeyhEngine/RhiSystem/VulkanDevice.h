@@ -40,5 +40,6 @@ namespace keyh
 	private:
 		const VulkanPhysicalDeviceInfo* _physicalDeviceInfo = nullptr;
 		VkDevice						_device = VK_NULL_HANDLE;
+		bool							_timelineSemaphoreSupported = false;
 	};
 }

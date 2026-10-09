@@ -120,6 +120,9 @@
     <ClInclude Include="VulkanDevice.h">
       <Filter>헤더 파일\Device</Filter>
     </ClInclude>
+    <ClInclude Include="VulkanFence.h">
+      <Filter>헤더 파일\Common</Filter>
+    </ClInclude>
     <ClInclude Include="VulkanInstance.h">
       <Filter>헤더 파일\Device</Filter>
     </ClInclude>
@@ -256,6 +259,9 @@
     </ClCompile>
     <ClCompile Include="VulkanDevice.cpp">
       <Filter>소스 파일\Device</Filter>
+    </ClCompile>
+    <ClCompile Include="VulkanFence.cpp">
+      <Filter>소스 파일\Common</Filter>
     </ClCompile>
     <ClCompile Include="VulkanInstance.cpp">
       <Filter>소스 파일\Device</Filter>

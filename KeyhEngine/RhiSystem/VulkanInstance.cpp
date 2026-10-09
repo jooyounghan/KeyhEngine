@@ -24,7 +24,7 @@ namespace keyh
 		applicationInfo.applicationVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
 		applicationInfo.pEngineName = "KeyhEngine";
 		applicationInfo.engineVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
-		applicationInfo.apiVersion = VK_API_VERSION_1_0;
+		applicationInfo.apiVersion = VK_API_VERSION_1_2;
 
 		VkInstanceCreateInfo instanceCreateInfo = {};
 		instanceCreateInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
