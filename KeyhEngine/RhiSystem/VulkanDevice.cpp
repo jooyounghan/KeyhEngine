@@ -1,41 +1,77 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "VulkanDevice.h"
+#include "VulkanInstance.h"
 
 namespace keyh
 {
-	VulkanDevice::VulkanDevice(VkPhysicalDevice physicalDevice)
-		: _physicalDevice(physicalDevice)
-	{}
+	VulkanDevice::VulkanDevice(const VulkanPhysicalDeviceInfo* physicalDeviceInfo)
+		: _physicalDeviceInfo(physicalDeviceInfo)
+	{
+	}
+
+	VulkanDevice::~VulkanDevice()
+	{
+		if (_device != VK_NULL_HANDLE)
+			vkDestroyDevice(_device, nullptr);
+	}
 
 	bool VulkanDevice::initialize()
 	{
-		if (_physicalDevice == VK_NULL_HANDLE)
+		if (_physicalDeviceInfo == nullptr || _physicalDeviceInfo->_physicalDevice == VK_NULL_HANDLE)
 		{
-			KEYH_ASSERT(false, "Vulkan physical device must be valid before initialization.");
+			KEYH_ASSERT(false, "Vulkan physical device must be valid before logical device initialization.");
 			return false;
 		}
 
-		VkPhysicalDeviceProperties properties = {};
-		vkGetPhysicalDeviceProperties(_physicalDevice, &properties);
-		_adapterInfo.description = properties.deviceName;
-		_adapterInfo.vendorId = properties.vendorID;
-		_adapterInfo.deviceId = properties.deviceID;
-		_adapterInfo.isSoftware = properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU;
-
-		VkPhysicalDeviceMemoryProperties memoryProperties = {};
-		vkGetPhysicalDeviceMemoryProperties(_physicalDevice, &memoryProperties);
-		for (uint32 index = 0; index < memoryProperties.memoryHeapCount; ++index)
+		StaticArray<VkDeviceQueueCreateInfo, kCommandQueueTypeCount>	queueCreateInfos;
+		StaticArray<float, kCommandQueueTypeCount>						queuePriorities;
+		uint32 queueCreateInfoCount = 0;
+		for (uint32 queueTypeIndex = 0; queueTypeIndex < kCommandQueueTypeCount; ++queueTypeIndex)
 		{
-			const VkMemoryHeap& memoryHeap = memoryProperties.memoryHeaps[index];
-			if ((memoryHeap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0)
-				_adapterInfo.dedicatedVideoMemory += static_cast<size_t>(memoryHeap.size);
-			else
-				_adapterInfo.sharedSystemMemory += static_cast<size_t>(memoryHeap.size);
+			const uint32 familyIndex = _physicalDeviceInfo->_queueFamilyIndices[queueTypeIndex];
+			if (familyIndex == kInvalidUint32)
+			{
+				KEYH_ASSERT(false, "Vulkan queue role must map to a family with at least one queue before logical device initialization.");
+				return false;
+			}
+
+			// check if this family index has already been added to the queue create info list
+			bool familyAlreadyAdded = false;
+			for (uint32 queueInfoIndex = 0; queueInfoIndex < queueCreateInfoCount; ++queueInfoIndex)
+			{
+				if (queueCreateInfos[queueInfoIndex].queueFamilyIndex == familyIndex)
+				{
+					familyAlreadyAdded = true;
+					break;
+				}
+			}
+
+			if (familyAlreadyAdded)
+				continue;
+
+			queuePriorities[queueCreateInfoCount] = 1.0f;
+			VkDeviceQueueCreateInfo& queueCreateInfo = queueCreateInfos[queueCreateInfoCount];
+			queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+			queueCreateInfo.queueFamilyIndex = familyIndex;
+			queueCreateInfo.queueCount = 1;
+			queueCreateInfo.pQueuePriorities = &queuePriorities[queueCreateInfoCount];
+			++queueCreateInfoCount;
+		}
+
+		VkDeviceCreateInfo deviceCreateInfo = {};
+		deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+		deviceCreateInfo.queueCreateInfoCount = queueCreateInfoCount;
+		deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
+
+		const VkResult deviceResult = vkCreateDevice(_physicalDeviceInfo->_physicalDevice, &deviceCreateInfo, nullptr, &_device);
+		if (deviceResult != VK_SUCCESS)
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create Vulkan logical device. VkResult: %d", deviceResult);
+			return false;
 		}
 
 		return true;
 	}
-
 	Ptr<IRhiCommandQueue> VulkanDevice::createCommandQueue(ECommandQueueType)
 	{
 		KEYH_ASSERT_DEV(false, "Vulkan command queues are not implemented in this initialization stage.");

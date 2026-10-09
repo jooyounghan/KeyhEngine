@@ -37,12 +37,6 @@ namespace keyh
 		IRhiDevice() = default;
 		virtual ~IRhiDevice() = default;
 
-	protected:
-		RhiAdapterInfo _adapterInfo;
-
-	public:
-		inline const RhiAdapterInfo& getInfo() const { return _adapterInfo; }
-
 	public:
 		virtual bool initialize() = 0;
 

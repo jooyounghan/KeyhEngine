@@ -233,9 +233,6 @@
     <ClCompile Include="D3D12Instance.cpp">
       <Filter>소스 파일\Device</Filter>
     </ClCompile>
-    <ClCompile Include="IRhiInstance.cpp">
-      <Filter>소스 파일\Device</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiSwapChain.cpp">
       <Filter>소스 파일\Device</Filter>
     </ClCompile>

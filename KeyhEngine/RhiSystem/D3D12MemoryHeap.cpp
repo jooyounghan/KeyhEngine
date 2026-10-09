@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12MemoryHeap.h"
 #include "D3D12Buffer.h"
@@ -37,10 +37,6 @@ namespace keyh
 		d3dDesc.Flags = toD3D12HeapFlags(desc);
 		return d3dDesc;
 	}
-
-	IRhiMemoryHeap::IRhiMemoryHeap(const RhiHeapDesc& desc)
-		: _desc(desc)
-	{}
 
 	D3D12MemoryHeap::D3D12MemoryHeap(D3D12Device* device, const RhiHeapDesc& desc)
 		: _device(device)

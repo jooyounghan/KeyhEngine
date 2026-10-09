@@ -176,6 +176,7 @@ namespace keyh
 		Copy,
 		Count
 	};
+	constexpr uint32 kCommandQueueTypeCount = static_cast<uint32>(ECommandQueueType::Count);
 #pragma endregion
 
 #pragma region HeapType

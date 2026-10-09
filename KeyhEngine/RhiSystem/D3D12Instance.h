@@ -3,7 +3,6 @@
 
 namespace keyh
 {
-#pragma region D3D12Instance
 	class D3D12Instance : public IRhiInstance
 	{
 	public:
@@ -11,10 +10,18 @@ namespace keyh
 		virtual ~D3D12Instance() override = default;
 
 	public:
-		virtual bool initialize() override;
+		virtual bool					initialize() override;
+
+	public:
+		virtual uint32					getAdapterCount() const override;
+		virtual const RhiAdapterInfo*	getAdapterInfo(uint32 adapterIndex) const override;
+
+	public:
+		virtual Ptr<IRhiDevice>			createDevice(uint32 adapterIndex) override;
 
 	private:
-		Microsoft::WRL::ComPtr<IDXGIFactory7>	_factory;
+		Microsoft::WRL::ComPtr<IDXGIFactory7>			_factory;
+		Vector<Microsoft::WRL::ComPtr<IDXGIAdapter4>>	_adapters;
+		Vector<RhiAdapterInfo>							_adapterInfos;
 	};
-#pragma endregion
 }

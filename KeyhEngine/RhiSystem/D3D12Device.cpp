@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
@@ -23,28 +23,12 @@ namespace keyh
 
 	bool D3D12Device::initialize()
 	{
-		DXGI_ADAPTER_DESC1 desc;
-		HRESULT hr = _adapter->GetDesc1(&desc);
-		if (FAILED(hr))
-		{
-			KEYH_ASSERT(false, "Failed to get adapter description.");
-			return false;
-		}
-
-		_adapterInfo.description = desc.Description;
-		_adapterInfo.dedicatedVideoMemory = desc.DedicatedVideoMemory;
-		_adapterInfo.dedicatedSystemMemory = desc.DedicatedSystemMemory;
-		_adapterInfo.sharedSystemMemory = desc.SharedSystemMemory;
-		_adapterInfo.vendorId = desc.VendorId;
-		_adapterInfo.deviceId = desc.DeviceId;
-		_adapterInfo.isSoftware = (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
-
 		constexpr D3D_FEATURE_LEVEL featureLevels[] = {
 				D3D_FEATURE_LEVEL_12_2,
 				D3D_FEATURE_LEVEL_12_1,
 				D3D_FEATURE_LEVEL_12_0
 		};
-
+		HRESULT hr;
 		bool isDeviceCreated = false;
 		for (const D3D_FEATURE_LEVEL featureLevel : featureLevels)
 		{

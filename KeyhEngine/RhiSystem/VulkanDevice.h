@@ -1,8 +1,10 @@
-#pragma once
+﻿#pragma once
 #include "IRhiDevice.h"
 
 namespace keyh
 {
+	struct VulkanPhysicalDeviceInfo;
+
 	class VulkanCommandQueue;
 	class VulkanCommandPool;
 	class VulkanSwapChain;
@@ -15,11 +17,11 @@ namespace keyh
 	class VulkanDevice : public IRhiDevice
 	{
 	public:
-		VulkanDevice(VkPhysicalDevice physicalDevice);
-		virtual ~VulkanDevice() override = default;
+		VulkanDevice(const VulkanPhysicalDeviceInfo* physicalDeviceInfo);
+		virtual ~VulkanDevice() override;
 
 	public:
-		inline VkPhysicalDevice getNativePhysicalDevice() const { return _physicalDevice; }
+		inline VkDevice getNativeDevice() const { return _device; }
 
 	public:
 		virtual bool initialize() override;
@@ -36,6 +38,7 @@ namespace keyh
 		virtual void allocateMemoryHeap() override;
 
 	private:
-		VkPhysicalDevice _physicalDevice = VK_NULL_HANDLE;
+		const VulkanPhysicalDeviceInfo* _physicalDeviceInfo = nullptr;
+		VkDevice						_device = VK_NULL_HANDLE;
 	};
 }
