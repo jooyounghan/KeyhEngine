@@ -5,26 +5,17 @@
 
 namespace keyh
 {
-	D3D12CommandPool::D3D12CommandPool(D3D12Device* device, ECommandQueueType queueType)
-		: IRhiCommandPool(device, queueType)
-		, _d3d12Device(device)
+	D3D12CommandPool::D3D12CommandPool(D3D12Device* device, ECommandQueueType queueType, uint32 commandListCount)
+		: IRhiCommandPool(queueType, commandListCount)
 	{
-		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		_d3d12Device->getNativeDevice()->CreateCommandAllocator(
-			commandQueueInfo._type, IID_PPV_ARGS(&_allocator)
-		);
-	}
-
-	Ptr<IRhiCommandList> D3D12CommandPool::allocateCommandList()
-	{
-		return makePtr<D3D12CommandList>(this, _queueType);
-	}
-
-	void D3D12CommandPool::reset()
-	{
-		if (_allocator)
+		if (device == nullptr || device->getNativeDevice() == nullptr || commandListCount == 0)
 		{
-			_allocator->Reset();
+			KEYH_ASSERT(false, "D3D12 device must be initialized and command list count must be nonzero before creating a command pool.");
+			return;
 		}
+
+		ID3D12Device* nativeDevice = device->getNativeDevice();
+		for (uint32 commandListIndex = 0; commandListIndex < commandListCount; ++commandListIndex)
+			_commandLists[commandListIndex] = makePtr<IRhiCommandList, D3D12CommandList>(nativeDevice, _queueType);
 	}
 }

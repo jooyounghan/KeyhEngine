@@ -3,7 +3,9 @@
 
 namespace keyh
 {
+	class IRhiCommandList;
 	class IRhiDevice;
+	class IRhiFence;
 
 	class IRhiCommandQueue
 	{
@@ -12,6 +14,6 @@ namespace keyh
 		virtual ~IRhiCommandQueue() = default;
 
 	public:
-		virtual void executeCommandLists() = 0;
+		virtual void executeCommandLists(const IRhiCommandList* const* commandLists, uint32 commandListCount, IRhiFence* signalFence, uint64 signalValue) = 0;
 	};
 }

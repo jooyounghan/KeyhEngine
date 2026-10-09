@@ -1,7 +1,5 @@
 #include "RhiSystemPch.h"
-#include "D3D12Device.h"
 #include "D3D12CommandList.h"
-#include "D3D12CommandPool.h"
 #include "D3D12Sampler.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12RhiEnum.h"
@@ -9,32 +7,65 @@
 
 namespace keyh
 {
-	D3D12CommandList::D3D12CommandList(D3D12CommandPool* commandPool, ECommandQueueType queueType)
+	D3D12CommandList::D3D12CommandList(ID3D12Device* device, ECommandQueueType queueType)
 		: IRhiCommandList(queueType)
-		, _ownerPool(commandPool)
 	{
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		ID3D12Device* d3d12Device = commandPool->getD3D12Device()->getNativeDevice();
-		d3d12Device->CreateCommandList(0, commandQueueInfo._type, commandPool->getNativeCommandPool(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
+		if (device == nullptr)
+		{
+			KEYH_ASSERT(false, "D3D12 device must be valid before command list creation.");
+			return;
+		}
+
+		HRESULT result = device->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
+		if (FAILED(result))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command allocator. HRESULT: 0x%X", result);
+			return;
+		}
+
+		result = device->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
+		if (FAILED(result))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command list. HRESULT: 0x%X", result);
+			return;
+		}
+
+		const HRESULT closeResult = _commandList->Close();
+		if (FAILED(closeResult))
+			KEYH_ASSERT_ARGS(false, "Failed to close newly created D3D12 command list. HRESULT: 0x%X", closeResult);
 	}
 
 	void D3D12CommandList::begin()
-	{}
+	{
+		if (_commandList == nullptr || _allocator == nullptr)
+			return;
+
+		const HRESULT allocatorResult = _allocator->Reset();
+		if (FAILED(allocatorResult))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to reset D3D12 command allocator after GPU completion. HRESULT: 0x%X", allocatorResult);
+			return;
+		}
+
+		const HRESULT result = _commandList->Reset(_allocator.Get(), nullptr);
+		if (FAILED(result))
+			KEYH_ASSERT_ARGS(false, "Failed to begin D3D12 command list recording. HRESULT: 0x%X", result);
+	}
 
 	void D3D12CommandList::end()
 	{
 		if (_commandList)
 		{
-			_commandList->Close();
+			const HRESULT result = _commandList->Close();
+			if (FAILED(result))
+				KEYH_ASSERT_ARGS(false, "Failed to end D3D12 command list recording. HRESULT: 0x%X", result);
 		}
 	}
 
 	void D3D12CommandList::reset()
 	{
-		//if (_commandList && _ownerPool)
-		//{
-		//	_commandList->Reset(_ownerPool->getNativeAllocator(), nullptr);
-		//}
+		begin();
 	}
 
 	void D3D12CommandList::setViewports(uint32 count, const RhiViewport* viewports)

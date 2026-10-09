@@ -12,7 +12,7 @@ namespace keyh
 		virtual ~D3D12CommandQueue() override = default;
 
 	public:
-		virtual void executeCommandLists() override;
+		virtual void executeCommandLists(const IRhiCommandList* const* commandLists, uint32 commandListCount, IRhiFence* signalFence, uint64 signalValue) override;
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> _commandQueue;

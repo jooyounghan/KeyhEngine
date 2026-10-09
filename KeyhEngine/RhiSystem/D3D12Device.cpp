@@ -66,9 +66,15 @@ namespace keyh
 		return makePtr<D3D12CommandQueue>(this, commandQueueType);
 	}
 
-	Ptr<IRhiCommandPool> D3D12Device::createCommandPool(ECommandQueueType commandQueueType)
+	Ptr<IRhiCommandPool> D3D12Device::createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount)
 	{
-		return makePtr<D3D12CommandPool>(this, commandQueueType);
+		if (_device == nullptr || commandListCount == 0)
+		{
+			KEYH_ASSERT(false, "D3D12 device must be initialized and command list count must be nonzero before creating a command pool.");
+			return {};
+		}
+
+		return makePtr<D3D12CommandPool>(this, commandQueueType, commandListCount);
 	}
 	
 	Ptr<IRhiSwapChain> D3D12Device::createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue)

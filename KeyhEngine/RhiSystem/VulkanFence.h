@@ -17,6 +17,9 @@ namespace keyh
 		virtual void waitForSignal(uint64 timeoutInNanoseconds) override;
 		virtual uint64 getCompletedValue() const override;
 
+	public:
+		inline VkSemaphore getNativeSemaphore() const { return _semaphore; }
+
 	private:
 		VulkanDevice* _device = nullptr;
 		VkSemaphore _semaphore = VK_NULL_HANDLE;

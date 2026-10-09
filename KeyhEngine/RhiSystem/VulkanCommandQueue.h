@@ -12,7 +12,7 @@ namespace keyh
 		virtual ~VulkanCommandQueue() override = default;
 
 	public:
-		virtual void executeCommandLists() override;
+		virtual void executeCommandLists(const IRhiCommandList* const* commandLists, uint32 commandListCount, IRhiFence* signalFence, uint64 signalValue) override;
 
 	public:
 		inline VkQueue getNativeQueue() const { return _queue; }

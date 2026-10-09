@@ -4,24 +4,35 @@
 namespace keyh
 {
 	class IRhiCommandList;
-	class IRhiDevice;
+	class IRhiFence;
 
 	class IRhiCommandPool
 	{
 	public:
-		IRhiCommandPool(IRhiDevice* device, ECommandQueueType queueType);
+		IRhiCommandPool(ECommandQueueType queueType, uint32 commandListCount);
 		virtual ~IRhiCommandPool() = default;
 
 	public:
-		virtual  Ptr<IRhiCommandList> allocateCommandList() = 0;
-		virtual void reset() = 0;
+		IRhiCommandList* requestCommandList();
+		// The completion fence must remain alive until update() makes this list available again.
+		void returnCommandList(IRhiCommandList* commandList, IRhiFence* completionFence, uint64 completionValue);
+		void update();
 
 	public:
-		inline IRhiDevice* getDevice() const { return _device; }
 		inline ECommandQueueType getQueueType() const { return _queueType; }
 
 	protected:
-		IRhiDevice*			_device;
+		enum class ECommandListState : uint8
+		{
+			Available,
+			Requested,
+			Pending
+		};
+
 		ECommandQueueType	_queueType;
+		Vector<Ptr<IRhiCommandList>> _commandLists;
+		Vector<ECommandListState> _commandListStates;
+		Vector<IRhiFence*> _completionFences;
+		Vector<uint64> _completionValues;
 	};
 }

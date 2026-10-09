@@ -2,6 +2,7 @@
 #include "VulkanDevice.h"
 #include "VulkanInstance.h"
 #include "VulkanCommandQueue.h"
+#include "VulkanCommandPool.h"
 #include "VulkanFence.h"
 
 namespace keyh
@@ -104,10 +105,16 @@ namespace keyh
 		return makePtr<VulkanCommandQueue>(this, commandQueueType);
 	}
 
-	Ptr<IRhiCommandPool> VulkanDevice::createCommandPool(ECommandQueueType)
+	Ptr<IRhiCommandPool> VulkanDevice::createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan command pools are not implemented in this initialization stage.");
-		return {};
+		const uint32 queueTypeIndex = static_cast<uint32>(commandQueueType);
+		if (_device == VK_NULL_HANDLE || queueTypeIndex >= kCommandQueueTypeCount || commandListCount == 0)
+		{
+			KEYH_ASSERT(false, "Vulkan device and queue type must be valid and command list count must be nonzero before creating a command pool.");
+			return {};
+		}
+
+		return makePtr<VulkanCommandPool>(this, commandQueueType, commandListCount);
 	}
 
 	Ptr<IRhiSwapChain> VulkanDevice::createSwapChain(const RHISwapChainDesc&, IRhiCommandQueue*)

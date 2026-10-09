@@ -42,7 +42,7 @@ namespace keyh
 
 	public:
 		virtual Ptr<IRhiCommandQueue>	createCommandQueue(ECommandQueueType commandQueueType) = 0;
-		virtual Ptr<IRhiCommandPool>	createCommandPool(ECommandQueueType commandQueueType) = 0;
+		virtual Ptr<IRhiCommandPool>	createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) = 0;
 		virtual Ptr<IRhiSwapChain>		createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) = 0;
 		virtual Ptr<IRhiBuffer>			createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc, EHeapType heapType = EHeapType::Default) = 0;

@@ -171,6 +171,8 @@
     <ClInclude Include="D3D12RhiConvert.h" />
     <ClInclude Include="D3D12RhiEnum.h" />
     <ClInclude Include="VulkanDevice.h" />
+	<ClInclude Include="VulkanCommandPool.h" />
+	<ClInclude Include="VulkanCommandList.h" />
 	<ClInclude Include="VulkanCommandQueue.h" />
 	<ClInclude Include="VulkanFence.h" />
     <ClInclude Include="VulkanInstance.h" />
@@ -217,6 +219,8 @@
     <ClCompile Include="D3D12Texture.cpp" />
     <ClCompile Include="D3D12GlobalResourceHeap.cpp" />
     <ClCompile Include="VulkanDevice.cpp" />
+	<ClCompile Include="VulkanCommandPool.cpp" />
+	<ClCompile Include="VulkanCommandList.cpp" />
 	<ClCompile Include="VulkanCommandQueue.cpp" />
 	<ClCompile Include="VulkanFence.cpp" />
     <ClCompile Include="VulkanInstance.cpp" />
