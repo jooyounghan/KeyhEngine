@@ -3,7 +3,5 @@
 
 namespace keyh
 {
-	IRhiCommandQueue::IRhiCommandQueue(ECommandQueueType commandQueueType)
-		: _commandQueueType(commandQueueType)
-	{}
+	IRhiCommandQueue::IRhiCommandQueue() = default;
 }

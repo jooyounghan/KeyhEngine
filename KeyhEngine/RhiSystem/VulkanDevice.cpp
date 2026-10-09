@@ -1,6 +1,7 @@
 ﻿#include "RhiSystemPch.h"
 #include "VulkanDevice.h"
 #include "VulkanInstance.h"
+#include "VulkanCommandQueue.h"
 #include "VulkanFence.h"
 
 namespace keyh
@@ -91,10 +92,16 @@ namespace keyh
 
 		return true;
 	}
-	Ptr<IRhiCommandQueue> VulkanDevice::createCommandQueue(ECommandQueueType)
+	Ptr<IRhiCommandQueue> VulkanDevice::createCommandQueue(ECommandQueueType commandQueueType)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan command queues are not implemented in this initialization stage.");
-		return {};
+		const uint32 queueTypeIndex = static_cast<uint32>(commandQueueType);
+		if (_device == VK_NULL_HANDLE || queueTypeIndex >= kCommandQueueTypeCount)
+		{
+			KEYH_ASSERT(false, "Vulkan device must be initialized and queue type must be valid before creating a command queue.");
+			return {};
+		}
+
+		return makePtr<VulkanCommandQueue>(this, commandQueueType);
 	}
 
 	Ptr<IRhiCommandPool> VulkanDevice::createCommandPool(ECommandQueueType)

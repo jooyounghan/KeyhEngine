@@ -5,11 +5,10 @@
 namespace keyh
 {
 	D3D12CommandQueue::D3D12CommandQueue(D3D12Device* device, ECommandQueueType commandQueueType)
-		: IRhiCommandQueue(commandQueueType)
 	{
 		ID3D12Device* d3d12Device = device->getNativeDevice();
 
-		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(_commandQueueType);
+		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(commandQueueType);
 		D3D12_COMMAND_QUEUE_DESC queueDesc = {};
 		queueDesc.Type = commandQueueInfo._type;
 		queueDesc.NodeMask = 0;

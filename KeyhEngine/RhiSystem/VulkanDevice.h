@@ -22,6 +22,7 @@ namespace keyh
 
 	public:
 		inline VkDevice getNativeDevice() const { return _device; }
+		inline const VulkanPhysicalDeviceInfo* getPhysicalDeviceInfo() const { return _physicalDeviceInfo; }
 
 	public:
 		virtual bool initialize() override;

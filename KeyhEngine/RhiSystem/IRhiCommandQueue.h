@@ -8,11 +8,8 @@ namespace keyh
 	class IRhiCommandQueue
 	{
 	public:
-		IRhiCommandQueue(ECommandQueueType commandQueueType);
+		IRhiCommandQueue();
 		virtual ~IRhiCommandQueue() = default;
-
-	protected:
-		ECommandQueueType _commandQueueType;
 
 	public:
 		virtual void executeCommandLists() = 0;
