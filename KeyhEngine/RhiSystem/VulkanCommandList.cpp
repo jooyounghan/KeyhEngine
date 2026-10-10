@@ -49,17 +49,54 @@ namespace keyh
 			KEYH_ASSERT_ARGS(false, "Failed to reset Vulkan command buffer. VkResult: %d", result);
 	}
 
-	void VulkanCommandList::setViewports(uint32, const RhiViewport*)
+	void VulkanCommandList::setViewports(const RhiViewport* viewports, uint32 count)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan viewport recording is not implemented yet.");
+		if (_commandBuffer == VK_NULL_HANDLE || count == 0 || viewports == nullptr)
+		{
+			KEYH_ASSERT_DEV(count == 0 || viewports != nullptr, "Viewport data must be valid when setting one or more Vulkan viewports.");
+			return;
+		}
+
+		Vector<VkViewport> nativeViewports;
+		nativeViewports.resize(count);
+		for (uint32 viewportIndex = 0; viewportIndex < count; ++viewportIndex)
+		{
+			const RhiViewport& viewport = viewports[viewportIndex];
+			VkViewport& nativeViewport = nativeViewports[viewportIndex];
+			nativeViewport.x = viewport.x;
+			nativeViewport.y = viewport.y;
+			nativeViewport.width = viewport.width;
+			nativeViewport.height = viewport.height;
+			nativeViewport.minDepth = viewport.minDepth;
+			nativeViewport.maxDepth = viewport.maxDepth;
+		}
+		vkCmdSetViewport(_commandBuffer, 0, count, nativeViewports.data());
 	}
 
-	void VulkanCommandList::setScissorRects(uint32, const RhiRect*)
+	void VulkanCommandList::setScissorRects(const RhiRect* rects, uint32 count)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan scissor recording is not implemented yet.");
+		if (_commandBuffer == VK_NULL_HANDLE || count == 0 || rects == nullptr)
+		{
+			KEYH_ASSERT_DEV(count == 0 || rects != nullptr, "Scissor rectangle data must be valid when setting one or more Vulkan scissors.");
+			return;
+		}
+
+		Vector<VkRect2D> nativeRects;
+		nativeRects.resize(count);
+		for (uint32 rectIndex = 0; rectIndex < count; ++rectIndex)
+		{
+			const RhiRect& rect = rects[rectIndex];
+			KEYH_ASSERT(rect.right >= rect.left && rect.bottom >= rect.top, "Scissor rectangles must have non-negative extents.");
+			VkRect2D& nativeRect = nativeRects[rectIndex];
+			nativeRect.offset.x = rect.left;
+			nativeRect.offset.y = rect.top;
+			nativeRect.extent.width = static_cast<uint32>(rect.right - rect.left);
+			nativeRect.extent.height = static_cast<uint32>(rect.bottom - rect.top);
+		}
+		vkCmdSetScissor(_commandBuffer, 0, count, nativeRects.data());
 	}
 
-	void VulkanCommandList::setSampler(uint32, IRhiSampler*)
+	void VulkanCommandList::setSampler(IRhiSampler*, uint32)
 	{
 		KEYH_ASSERT_DEV(false, "Vulkan sampler binding is not implemented yet.");
 	}
@@ -74,17 +111,17 @@ namespace keyh
 		KEYH_ASSERT_DEV(false, "Vulkan pipeline binding is not implemented yet.");
 	}
 
-	void VulkanCommandList::setVertexBuffers(uint32, uint32, const RhiVertexBufferView*)
+	void VulkanCommandList::setVertexBuffers(const RhiVertexBufferView*, uint32, uint32)
 	{
 		KEYH_ASSERT_DEV(false, "Vulkan vertex buffer binding is not implemented yet.");
 	}
 
-	void VulkanCommandList::resourceBarrier(uint32, const RhiResourceBarrier*)
+	void VulkanCommandList::resourceBarrier(const RhiResourceBarrier*, uint32)
 	{
 		KEYH_ASSERT_DEV(false, "Vulkan resource barriers are not implemented yet.");
 	}
 
-	void VulkanCommandList::setRenderTargets(uint32, const RhiCpuDescriptorHandle*, RhiCpuDescriptorHandle)
+	void VulkanCommandList::setRenderTargets(const RhiCpuDescriptorHandle*, RhiCpuDescriptorHandle, uint32)
 	{
 		KEYH_ASSERT_DEV(false, "Vulkan render target binding is not implemented yet.");
 	}
@@ -99,18 +136,36 @@ namespace keyh
 		KEYH_ASSERT_DEV(false, "Vulkan depth stencil clearing is not implemented yet.");
 	}
 
-	void VulkanCommandList::drawInstanced(uint32, uint32, uint32, uint32)
+	void VulkanCommandList::drawInstanced(uint32 vertexCountPerInstance, uint32 instanceCount, uint32 startVertexLocation, uint32 startInstanceLocation)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan draw recording is not implemented yet.");
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
+			return;
+		}
+		if (_commandBuffer != VK_NULL_HANDLE)
+			vkCmdDraw(_commandBuffer, vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
 	}
 
-	void VulkanCommandList::drawIndexedInstanced(uint32, uint32, uint32, int32_t, uint32)
+	void VulkanCommandList::drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan indexed draw recording is not implemented yet.");
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
+			return;
+		}
+		if (_commandBuffer != VK_NULL_HANDLE)
+			vkCmdDrawIndexed(_commandBuffer, indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
-	void VulkanCommandList::dispatch(uint32, uint32, uint32)
+	void VulkanCommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan dispatch recording is not implemented yet.");
+		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
+		{
+			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
+			return;
+		}
+		if (_commandBuffer != VK_NULL_HANDLE)
+			vkCmdDispatch(_commandBuffer, threadGroupCountX, threadGroupCountY, threadGroupCountZ);
 	}
 }

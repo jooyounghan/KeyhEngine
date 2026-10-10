@@ -21,22 +21,22 @@ namespace keyh
 		virtual void reset() = 0;
 
 	public:
-		virtual void setViewports(uint32 count, const RhiViewport* viewports) = 0;
-		virtual void setScissorRects(uint32 count, const RhiRect* rects) = 0;
-		virtual void setSampler(uint32 slot, IRhiSampler* sampler) = 0;
+		virtual void setViewports(const RhiViewport* viewports, uint32 count) = 0;
+		virtual void setScissorRects(const RhiRect* rects, uint32 count) = 0;
+		virtual void setSampler(IRhiSampler* sampler, uint32 slot) = 0;
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) = 0;
 
 	public:
 		virtual void setPipeline(IRhiPipelineObject* pipeline) = 0;
 
 	public:
-		virtual void setVertexBuffers(uint32 startSlot, uint32 count, const RhiVertexBufferView* views) = 0;
+		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) = 0;
 
 	public:
-		virtual void resourceBarrier(uint32 count, const RhiResourceBarrier* barriers) = 0;
+		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) = 0;
 
 	public:
-		virtual void setRenderTargets(uint32 rtvCount, const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle) = 0;
+		virtual void setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount) = 0;
 		virtual void clearRenderTargetView(RhiCpuDescriptorHandle rtvHandle, const float colorRgba[4]) = 0;
 		virtual void clearDepthStencilView(RhiCpuDescriptorHandle dsvHandle, float depth, uint8_t stencil) = 0;
 

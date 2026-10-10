@@ -68,111 +68,172 @@ namespace keyh
 		begin();
 	}
 
-	void D3D12CommandList::setViewports(uint32 count, const RhiViewport* viewports)
+	void D3D12CommandList::setViewports(const RhiViewport* viewports, uint32 count)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "setViewports is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	InlinedVector<D3D12_VIEWPORT, 16> d3dViewports(count);
-		//	for (uint32 i = 0; i < count; ++i)
-		//	{
-		//		d3dViewports[i] = { viewports[i].x, viewports[i].y, viewports[i].width, viewports[i].height, viewports[i].minDepth, viewports[i].maxDepth };
-		//	}
-		//	_commandList->RSSetViewports(count, d3dViewports.data());
-		//}
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Viewport commands require a Direct command list.");
+			return;
+		}
+		if (_commandList == nullptr || count == 0 || viewports == nullptr)
+		{
+			KEYH_ASSERT_DEV(count == 0 || viewports != nullptr, "Viewport data must be valid when setting one or more viewports.");
+			return;
+		}
+		if (count > D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE)
+		{
+			KEYH_ASSERT(false, "Viewport count exceeds the D3D12 per-pipeline limit.");
+			return;
+		}
+
+		Vector<D3D12_VIEWPORT> d3dViewports;
+		d3dViewports.resize(count);
+		for (uint32 viewportIndex = 0; viewportIndex < count; ++viewportIndex)
+		{
+			const RhiViewport& viewport = viewports[viewportIndex];
+			d3dViewports[viewportIndex] = { viewport.x, viewport.y, viewport.width, viewport.height, viewport.minDepth, viewport.maxDepth };
+		}
+		_commandList->RSSetViewports(count, d3dViewports.data());
 	}
 
-	void D3D12CommandList::setScissorRects(uint32 count, const RhiRect* rects)
+	void D3D12CommandList::setScissorRects(const RhiRect* rects, uint32 count)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "setScissorRects is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	InlinedVector<D3D12_RECT, 16> d3dRects(count);
-		//	for (uint32 i = 0; i < count; ++i)
-		//	{
-		//		d3dRects[i] = { rects[i].left, rects[i].top, rects[i].right, rects[i].bottom };
-		//	}
-		//	_commandList->RSSetScissorRects(count, d3dRects.data());
-		//}
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Scissor commands require a Direct command list.");
+			return;
+		}
+		if (_commandList == nullptr || count == 0 || rects == nullptr)
+		{
+			KEYH_ASSERT_DEV(count == 0 || rects != nullptr, "Scissor rectangle data must be valid when setting one or more rectangles.");
+			return;
+		}
+		if (count > D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE)
+		{
+			KEYH_ASSERT(false, "Scissor rectangle count exceeds the D3D12 per-pipeline limit.");
+			return;
+		}
+
+		Vector<D3D12_RECT> d3dRects;
+		d3dRects.resize(count);
+		for (uint32 rectIndex = 0; rectIndex < count; ++rectIndex)
+		{
+			KEYH_ASSERT(rects[rectIndex].right >= rects[rectIndex].left && rects[rectIndex].bottom >= rects[rectIndex].top, "Scissor rectangles must have non-negative extents.");
+			d3dRects[rectIndex] = { rects[rectIndex].left, rects[rectIndex].top, rects[rectIndex].right, rects[rectIndex].bottom };
+		}
+		_commandList->RSSetScissorRects(count, d3dRects.data());
 	}
 
-	void D3D12CommandList::setSampler(uint32 slot, IRhiSampler* sampler)
+	void D3D12CommandList::setSampler(IRhiSampler* sampler, uint32 slot)
 	{
 		if (sampler == nullptr)
 		{
 			return;
 		}
 
-		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler);
-		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
+		if (_commandList == nullptr)
+			return;
 
-		_commandList->SetGraphicsRootDescriptorTable(slot, gpuHandle);
+		D3D12Sampler* d3d12Sampler = dynamic_cast<D3D12Sampler*>(sampler);
+		if (d3d12Sampler == nullptr)
+		{
+			KEYH_ASSERT(false, "D3D12 command list can only bind D3D12 samplers.");
+			return;
+		}
+		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
+		if (_queueType == ECommandQueueType::Direct)
+			_commandList->SetGraphicsRootDescriptorTable(slot, gpuHandle);
+		else if (_queueType == ECommandQueueType::Compute)
+			_commandList->SetComputeRootDescriptorTable(slot, gpuHandle);
+		else
+			KEYH_ASSERT(false, "Sampler binding is not supported on a Copy command list.");
 	}
 
-	void D3D12CommandList::setRenderTargets(uint32 rtvCount, const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle)
+	void D3D12CommandList::setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "setRenderTargets is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	InlinedVector<D3D12_CPU_DESCRIPTOR_HANDLE, 8> d3dRtvHandles(rtvCount);
-		//	for (uint32 i = 0; i < rtvCount; ++i)
-		//	{
-		//		d3dRtvHandles[i] = { rtvHandles[i].ptr };
-		//	}
-		//	D3D12_CPU_DESCRIPTOR_HANDLE d3dDsvHandle{ dsvHandle.ptr };
-		//	_commandList->OMSetRenderTargets(rtvCount, d3dRtvHandles.data(), FALSE, &d3dDsvHandle);
-		//}
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Render target commands require a Direct command list.");
+			return;
+		}
+		if (_commandList == nullptr || (rtvCount > 0 && rtvHandles == nullptr) || rtvCount > D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT)
+		{
+			KEYH_ASSERT(false, "Render target handles and count must be valid for D3D12.");
+			return;
+		}
+		Vector<D3D12_CPU_DESCRIPTOR_HANDLE> d3dRtvHandles;
+		d3dRtvHandles.resize(rtvCount);
+		for (uint32 rtvIndex = 0; rtvIndex < rtvCount; ++rtvIndex)
+			d3dRtvHandles[rtvIndex].ptr = rtvHandles[rtvIndex].ptr;
+		D3D12_CPU_DESCRIPTOR_HANDLE d3dDsvHandle = {};
+		d3dDsvHandle.ptr = dsvHandle.ptr;
+		_commandList->OMSetRenderTargets(rtvCount, rtvCount > 0 ? d3dRtvHandles.data() : nullptr, FALSE, dsvHandle.ptr != 0 ? &d3dDsvHandle : nullptr);
 	}
 
 	void D3D12CommandList::clearRenderTargetView(RhiCpuDescriptorHandle rtvHandle, const float colorRgba[4])
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "clearRenderTargetView is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	D3D12_CPU_DESCRIPTOR_HANDLE d3dHandle{ rtvHandle.ptr };
-		//	_commandList->ClearRenderTargetView(d3dHandle, colorRgba, 0, nullptr);
-		//}
+		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || colorRgba == nullptr || rtvHandle.ptr == 0)
+		{
+			KEYH_ASSERT(false, "Clearing a render target requires a Direct command list and valid color and descriptor data.");
+			return;
+		}
+		D3D12_CPU_DESCRIPTOR_HANDLE d3dHandle = {};
+		d3dHandle.ptr = rtvHandle.ptr;
+		_commandList->ClearRenderTargetView(d3dHandle, colorRgba, 0, nullptr);
 	}
 
 	void D3D12CommandList::clearDepthStencilView(RhiCpuDescriptorHandle dsvHandle, float depth, uint8_t stencil)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "clearDepthStencilView is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	D3D12_CPU_DESCRIPTOR_HANDLE d3dHandle{ dsvHandle.ptr };
-		//	_commandList->ClearDepthStencilView(d3dHandle, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, depth, stencil, 0, nullptr);
-		//}
+		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || dsvHandle.ptr == 0)
+		{
+			KEYH_ASSERT(false, "Clearing depth stencil requires a Direct command list and a valid descriptor.");
+			return;
+		}
+		D3D12_CPU_DESCRIPTOR_HANDLE d3dHandle = {};
+		d3dHandle.ptr = dsvHandle.ptr;
+		_commandList->ClearDepthStencilView(d3dHandle, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, depth, stencil, 0, nullptr);
 	}
 
 	void D3D12CommandList::drawInstanced(uint32 vertexCountPerInstance, uint32 instanceCount, uint32 startVertexLocation, uint32 startInstanceLocation)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "drawInstanced is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	_commandList->DrawInstanced(vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
-		//}
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
+			return;
+		}
+		if (_commandList != nullptr)
+			_commandList->DrawInstanced(vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation)
 	{
-		//assert(_queueType == ECommandQueueType::Graphics && "drawIndexedInstanced is only valid on Graphics CommandList");
-		//if (_commandList && _queueType == ECommandQueueType::Graphics)
-		//{
-		//	_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
-		//}
+		if (_queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
+			return;
+		}
+		if (_commandList != nullptr)
+			_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
-		//assert((_queueType == ECommandQueueType::Graphics || _queueType == ECommandQueueType::Compute) && "dispatch is only valid on Graphics or Compute CommandList");
-		//if (_commandList && (_queueType == ECommandQueueType::Graphics || _queueType == ECommandQueueType::Compute))
-		//{
-		//	_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
-		//}
+		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
+		{
+			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
+			return;
+		}
+		if (_commandList != nullptr)
+			_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
 	}
 
 	void D3D12CommandList::setPrimitiveTopology(EPrimitiveTopologyType topology)
 	{
+		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "Primitive topology commands require a valid Direct command list.");
+			return;
+		}
 		_commandList->IASetPrimitiveTopology(D3D12PrimitiveTopologyTypeInfo::getInfo(topology)._topology);
 	}
 
@@ -183,53 +244,66 @@ namespace keyh
 			return;
 		}
 
+		if (_commandList == nullptr)
+			return;
+
 		D3D12PipelineObject* d3d12Pipeline = dynamic_cast<D3D12PipelineObject*>(pipeline);
 		if (d3d12Pipeline == nullptr)
 		{
+			KEYH_ASSERT(false, "D3D12 command list can only bind D3D12 pipeline objects.");
 			return;
 		}
-		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics)
+		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+		{
+			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
 			_commandList->SetGraphicsRootSignature(d3d12Pipeline->getNativeRootSignature());
-		else
+		}
+		else if (d3d12Pipeline->getType() == ERhiPipelineType::Compute && (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
+		{
+			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
 			_commandList->SetComputeRootSignature(d3d12Pipeline->getNativeRootSignature());
+		}
+		else
+			KEYH_ASSERT(false, "Pipeline type is not supported by this command list queue.");
 	}
 
-	void D3D12CommandList::setVertexBuffers(uint32 startSlot, uint32 count, const RhiVertexBufferView* views)
+	void D3D12CommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
 	{
-		if (views == nullptr || count == 0)
+		if (count == 0)
 		{
+			return;
+		}
+		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || views == nullptr || startSlot >= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT || count > D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT - startSlot)
+		{
+			KEYH_ASSERT(false, "Vertex buffer range must be valid on a Direct command list.");
 			return;
 		}
 
 		D3D12_VERTEX_BUFFER_VIEW d3dViews[D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT];
-		const uint32 clampedCount = count < D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT ? count : D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT;
-		for (uint32 i = 0; i < clampedCount; ++i)
+		for (uint32 i = 0; i < count; ++i)
 		{
 			d3dViews[i] = toD3D12VertexBufferView(views[i]);
 		}
-		_commandList->IASetVertexBuffers(startSlot, clampedCount, d3dViews);
+		_commandList->IASetVertexBuffers(startSlot, count, d3dViews);
 	}
 
-	void D3D12CommandList::resourceBarrier(uint32 count, const RhiResourceBarrier* barriers)
+	void D3D12CommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)
 	{
-		if (barriers == nullptr || count == 0)
+		if (count == 0)
 		{
 			return;
 		}
-
-		D3D12_RESOURCE_BARRIER d3dBarriers[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT * 2];
-		uint32 barrierCount = 0;
-
-		for (uint32 i = 0; i < count && barrierCount < _countof(d3dBarriers); ++i)
+		if (_commandList == nullptr || barriers == nullptr)
 		{
-			d3dBarriers[barrierCount++] = toD3D12ResourceBarrier(barriers[i]);
+			KEYH_ASSERT(false, "Barrier data and a valid command list are required when recording resource barriers.");
+			return;
 		}
 
-		if (barrierCount > 0)
-		{
-			_commandList->ResourceBarrier(barrierCount, d3dBarriers);
-		}
+		Vector<D3D12_RESOURCE_BARRIER> d3dBarriers;
+		d3dBarriers.resize(count);
+		for (uint32 barrierIndex = 0; barrierIndex < count; ++barrierIndex)
+			d3dBarriers[barrierIndex] = toD3D12ResourceBarrier(barriers[barrierIndex]);
+		_commandList->ResourceBarrier(count, d3dBarriers.data());
 	}
 }
 
