@@ -9,6 +9,7 @@ namespace keyh
 	public:
 		virtual ~IRhiPipelineObject() = default;
 		virtual ERhiPipelineType getType() const = 0;
+		virtual bool isValid() const = 0;
 	};
 }
 

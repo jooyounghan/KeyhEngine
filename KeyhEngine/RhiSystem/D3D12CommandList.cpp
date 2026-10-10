@@ -234,8 +234,9 @@ namespace keyh
 
 	void D3D12CommandList::setPipeline(IRhiPipelineObject* pipeline)
 	{
-		if (pipeline == nullptr)
+		if (pipeline == nullptr || pipeline->isValid() == false)
 		{
+			KEYH_ASSERT(false, "A valid pipeline object is required for D3D12 pipeline binding.");
 			return;
 		}
 

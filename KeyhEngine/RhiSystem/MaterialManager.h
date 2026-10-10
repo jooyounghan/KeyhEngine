@@ -45,13 +45,15 @@ namespace keyh
 	private:
 		MaterialLayoutRegistry			_materialLayoutRegistry;
 		MaterialLayoutMap				_materialLayouts;
+		HashMap<FlyweightStringA, StaticStringA> _materialDirectoryPathMap;
 
 	public:
-		void initialize();
+		virtual void initialize() override;
 
 	private:
-		bool isRawDataSupported() const override;
-		void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
+		virtual bool isRawDataSupported() const override;
+		virtual void prepareResourceDirectoryPaths() override;
+		virtual void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
 	public:
 		void createMaterialLayoutRegistryFromRaw(const StaticStringA& rawPath, MaterialLayoutRegistry& data);
@@ -63,6 +65,7 @@ namespace keyh
 	public:
 		void createMaterialLayoutFromRaw(const StaticStringA& rawPath, MaterialLayout& layout);
 		const Vector<FlyweightStringA>& getMaterialVariantNames(const FlyweightStringA& materialName);
+		const StaticStringA& getMaterialDirectoryPath(const FlyweightStringA& materialName) const;
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	public:

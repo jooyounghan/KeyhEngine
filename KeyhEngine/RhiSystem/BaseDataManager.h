@@ -16,11 +16,11 @@ namespace keyh
 		static const utf8* getShaderExtension();
 
 	public:
-		void initialize();
+		virtual void initialize();
 
 	protected:
 		const Vector<StaticStringA>& getResourceDirectoryPaths() const;
-		bool isForceRebuildEnabled() const;
+		virtual bool isForceRebuildEnabled() const;
 
 	protected:
 		StaticStringA getBinaryDirectoryPath(const StaticStringA& directoryPath);
@@ -29,7 +29,7 @@ namespace keyh
 		StaticStringA getBackendBinaryDirectoryPath(const StaticStringA& directoryPath, const StaticStringA& backendName);
 
 	protected:
-		void prepareResourceDirectoryPaths();
+		virtual void prepareResourceDirectoryPaths();
 
 	protected:
 		template <typename DataType, typename DerivedType, void (DerivedType::*CreateFromRawFunction)(const StaticStringA&, DataType&), void (DerivedType::*ImportFunction)(const StaticStringA&, DataType&)>

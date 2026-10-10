@@ -14,6 +14,7 @@ namespace keyh
 		~D3D12PipelineObject() override = default;
 
 		ERhiPipelineType getType() const override { return _type; }
+		bool isValid() const override { return _rootSignature != nullptr && _pipelineState != nullptr; }
 		ID3D12RootSignature* getNativeRootSignature() const { return _rootSignature.Get(); }
 		ID3D12PipelineState* getNativePipelineState() const { return _pipelineState.Get(); }
 

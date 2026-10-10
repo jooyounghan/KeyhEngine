@@ -73,6 +73,7 @@ namespace keyh
         , const StaticStringW& shaderCompileVersion
         , IDxcIncludeHandler* includeHandler /*= nullptr*/
 		, bool isDevShader
+		, bool isSpirv
 	)
     {
         ShaderBinaryData shaderBinaryData;
@@ -97,6 +98,13 @@ namespace keyh
         arguments.push_back(L"-T");
         arguments.push_back(shaderCompileVersion.c_str());
 
+		if (isSpirv)
+		{
+			arguments.push_back(L"-spirv");
+			arguments.push_back(L"-fspv-target-env=vulkan1.2");
+			arguments.push_back(L"-fvk-use-dx-layout");
+		}
+
         if (isDevShader)
         {
             arguments.push_back(DXC_ARG_DEBUG);
@@ -119,7 +127,8 @@ namespace keyh
         handleShaderCompileResult(hr, pResult.Get());
         
         pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
-        if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
+		// Vulkan pipeline layouts are built by the application from SPIR-V resource requirements; DXC's serialized root signature is D3D12-specific.
+		if (isSpirv == false && pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
         {
             pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
         }

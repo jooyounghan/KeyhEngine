@@ -91,8 +91,6 @@ namespace keyh
 	void MaterialManager::createMaterialLayoutRegistryFromRaw(const StaticStringA& rawPath, MaterialLayoutRegistry& data) { ReflectSerializer::deserializeFromJson(rawPath.c_str(), &data); }
 	void MaterialManager::importMaterialLayoutRegistry(const StaticStringA& directoryPath, MaterialLayoutRegistry& registry)
 	{
-		const StaticStringA shaderCachePath = getBackendBinaryDirectoryPath(directoryPath, _rhiBackendManager->getBackendTypeName());
-		FileUtil::createDirectory(shaderCachePath.c_str());
 		importMaterialLayout(directoryPath, registry);
 		_materialLayoutRegistry.mergeMaterialLayoutRegistry(registry);
 	}
@@ -105,6 +103,20 @@ namespace keyh
 			StaticBufferA<kMaxPathLength> materialDirectoryPath;
 			materialDirectoryPath.format("%s\\Material", resourcePath.c_str());
 			directoryPaths.emplace_back(materialDirectoryPath.getBuffer(), materialDirectoryPath.size());
+		}
+	}
+
+	void MaterialManager::prepareResourceDirectoryPaths()
+	{
+		BaseDataManager::prepareResourceDirectoryPaths();
+		const Vector<EBackendType> backendTypes = _rhiBackendManager->getSupportedBackendTypes();
+		for (const StaticStringA& directoryPath : getResourceDirectoryPaths())
+		{
+			for (const EBackendType backendType : backendTypes)
+			{
+				const StaticStringA binaryDirectoryPath = _rhiBackendManager->getBackendBinaryDirectoryPath(directoryPath, backendType);
+				FileUtil::createDirectory(binaryDirectoryPath.c_str());
+			}
 		}
 	}
 
@@ -126,6 +138,7 @@ namespace keyh
 					KEYH_ASSERT_DEV_ARGS(false, "MaterialLayout already exists[%s]", materialName.c_str());
 					continue;
 				}
+				_materialDirectoryPathMap.insert(materialName, StaticStringA(directoryPath));
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				{
@@ -175,6 +188,13 @@ namespace keyh
 
 		static const Vector<FlyweightStringA> empty;
 		return empty;
+	}
+
+	const StaticStringA& MaterialManager::getMaterialDirectoryPath(const FlyweightStringA& materialName) const
+	{
+		HashMap<FlyweightStringA, StaticStringA>::ConstFindResult findResult = _materialDirectoryPathMap.find(materialName);
+		KEYH_ASSERT(findResult.isFound(), "Material directory must be registered before requesting its path.");
+		return *findResult.value();
 	}
 
 #if defined KEYH_SHADER_COMPILER_ENABLED

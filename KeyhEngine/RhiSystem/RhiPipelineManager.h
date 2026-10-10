@@ -61,11 +61,13 @@ namespace keyh
 		ShaderCacheMap				_shaderCacheMap;
 
 	public:
-		void initialize();
+		virtual void initialize() override;
+		virtual bool isForceRebuildEnabled() const override;
 
 	private:
-		bool isRawDataSupported() const override;
-		void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
+		virtual bool isRawDataSupported() const override;
+		virtual void prepareResourceDirectoryPaths() override;
+		virtual void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
 	public:
 		void createPipelineTemplateRegistryFromRaw(const StaticStringA& rawPath, PipelineTemplateRegistry& data);
@@ -73,9 +75,10 @@ namespace keyh
 
 	private:
 		Vector<ShaderCacheEntry> collectShaderCacheEntries(
-			const StaticStringA& binaryPath
+			const StaticStringA& directoryPath
 			, const FlyweightStringA& pipelineName
 			, const Vector<FlyweightStringA>& variantNames
+			, EBackendType backendType
 		);
 		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
 
@@ -83,6 +86,7 @@ namespace keyh
 	private:
 		ShaderCompiler* _shaderCompiler = nullptr;
 #endif
+		bool _forceRebuildAllPlatformEnable = false;
 
 	};
 }

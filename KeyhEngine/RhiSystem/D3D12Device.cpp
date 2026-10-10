@@ -104,7 +104,10 @@ namespace keyh
 	
 	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache)
 	{
-		return makePtr<D3D12PipelineObject>(this, pipelineTemplate, shaderCache);
+		Ptr<IRhiPipelineObject> pipeline = makePtr<IRhiPipelineObject, D3D12PipelineObject>(this, pipelineTemplate, shaderCache);
+		if (pipeline->isValid() == false)
+			return {};
+		return pipeline;
 	}
 }
 

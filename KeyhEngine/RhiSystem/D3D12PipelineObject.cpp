@@ -11,6 +11,11 @@ namespace keyh
 	D3D12PipelineObject::D3D12PipelineObject(D3D12Device* device, const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache)
 		: _type(pipelineTemplate.getType())
 	{
+		if (device == nullptr || device->getNativeDevice() == nullptr)
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a pipeline object.");
+			return;
+		}
 		KEYH_ASSERT(pipelineTemplate.getType() == ERhiPipelineType::Graphics || pipelineTemplate.getType() == ERhiPipelineType::Compute, "Pipeline type must be Graphics or Compute.");
 		const DynamicDataBuffer<byte>* rootSignatureBlob = nullptr;
 		const HashMap<EShaderStage, ShaderBlob>& shaderBlobMap = shaderCache.getShaderBlobs();
@@ -30,6 +35,11 @@ namespace keyh
 				reinterpret_cast<void**>(_rootSignature.GetAddressOf()));
 			KEYH_ASSERT_ARGS(SUCCEEDED(rootSignatureResult), "Failed to create D3D12 root signature. HRESULT: 0x%X", rootSignatureResult);
 		}
+		if (_rootSignature == nullptr)
+		{
+			KEYH_ASSERT(false, "D3D12 pipeline creation requires a compiled root signature.");
+			return;
+		}
 
 		HRESULT pipelineResult = E_INVALIDARG;
 		switch (pipelineTemplate.getType())
@@ -48,10 +58,12 @@ namespace keyh
 			D3D12_COMPUTE_PIPELINE_STATE_DESC stateDesc = {};
 			stateDesc.pRootSignature = _rootSignature.Get();
 			const ShaderBlob* computeShaderBlob = shaderCache.findShaderBlob(EShaderStage::Compute);
-			if (computeShaderBlob != nullptr)
+			if (computeShaderBlob == nullptr || computeShaderBlob->getShaderBlob().size() == 0)
 			{
-				stateDesc.CS = toD3D12ShaderBytecode(computeShaderBlob->getShaderBlob());
+				KEYH_ASSERT(false, "D3D12 compute pipeline requires a non-empty compute shader blob.");
+				return;
 			}
+			stateDesc.CS = toD3D12ShaderBytecode(computeShaderBlob->getShaderBlob());
 			stateDesc.NodeMask = 0;
 			stateDesc.CachedPSO = {};
 			stateDesc.Flags = D3D12_PIPELINE_STATE_FLAG_NONE;

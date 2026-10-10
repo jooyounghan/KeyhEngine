@@ -57,10 +57,16 @@ namespace keyh
 	void RhiPipelineManager::initialize()
 	{
 		KEYH_ASSERT_DEV(_materialManager != nullptr, "MaterialManager must be provided before initializing RhiPipelineManager.");
-
+		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+		_forceRebuildAllPlatformEnable = commandLineManager.isCommandLinePresent("ForceRebuildAllPlatformPipelineCache");
 		BaseDataManager::initialize();
 
 		importDataFiles<PipelineTemplateRegistry, RhiPipelineManager, &RhiPipelineManager::createPipelineTemplateRegistryFromRaw, &RhiPipelineManager::importPipelineTemplateRegistry>();
+	}
+
+	bool RhiPipelineManager::isForceRebuildEnabled() const
+	{
+		return BaseDataManager::isForceRebuildEnabled() || _forceRebuildAllPlatformEnable;
 	}
 
 	bool RhiPipelineManager::isRawDataSupported() const
@@ -79,8 +85,6 @@ namespace keyh
 
 	void RhiPipelineManager::importPipelineTemplateRegistry(const StaticStringA& directoryPath, PipelineTemplateRegistry& registry)
 	{
-		const StaticStringA shaderCachePath = getBackendBinaryDirectoryPath(directoryPath, _rhiBackendManager->getBackendTypeName());
-		FileUtil::createDirectory(shaderCachePath.c_str());
 		importPipelineTemplate(directoryPath, registry);
 		_pipelineTemplateRegistry.mergePipelineTemplates(registry);
 	}
@@ -94,28 +98,48 @@ namespace keyh
 		directoryPaths.emplace_back(pipelineDirectoryPath.getBuffer(), pipelineDirectoryPath.size());
 	}
 
+	void RhiPipelineManager::prepareResourceDirectoryPaths()
+	{
+		BaseDataManager::prepareResourceDirectoryPaths();
+		Vector<EBackendType> backendTypes;
+		if (_forceRebuildAllPlatformEnable)
+			backendTypes = _rhiBackendManager->getSupportedBackendTypes();
+		else
+			backendTypes.push_back(_rhiBackendManager->getBackendType());
+
+		for (const StaticStringA& directoryPath : getResourceDirectoryPaths())
+		{
+			for (const EBackendType backendType : backendTypes)
+			{
+				const StaticStringA binaryDirectoryPath = _rhiBackendManager->getBackendBinaryDirectoryPath(directoryPath, backendType);
+				FileUtil::createDirectory(binaryDirectoryPath.c_str());
+			}
+		}
+	}
+
 	Vector<ShaderCacheEntry> RhiPipelineManager::collectShaderCacheEntries(
-		const StaticStringA& binaryPath
+		const StaticStringA& directoryPath
 		, const FlyweightStringA& pipelineName
 		, const Vector<FlyweightStringA>& variantNames
+		, EBackendType backendType
 	)
 	{
 		Vector<ShaderCacheEntry> shaderCacheBinaryEntries;
 		if (variantNames.empty())
 		{
-			StaticBufferA<kMaxPathLength> shaderCacheBinaryPath;
-			shaderCacheBinaryPath.format("%s\\%s%s", binaryPath.c_str(), pipelineName.c_str(), getShaderCacheExtension());
-			shaderCacheBinaryEntries.push_back({ StaticStringA(shaderCacheBinaryPath.getBuffer(), shaderCacheBinaryPath.size()), pipelineName, FlyweightStringA::Empty
+			const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(directoryPath, pipelineName.c_str(), getShaderCacheExtension(), backendType);
+			shaderCacheBinaryEntries.push_back({ shaderCacheBinaryPath, pipelineName, FlyweightStringA::Empty
 #if defined KEYH_SHADER_COMPILER_ENABLED	
-					, StaticStringA::Empty
+				, StaticStringA::Empty
 #endif		
-				});
+			});
 		}
 		else
 		{
 			for (const FlyweightStringA& variantName : variantNames)
 			{
-				const StaticStringA& shaderCacheBinaryPath = _materialManager->getMaterialShaderCachePath(variantName);
+				const StaticStringA& materialDirectoryPath = _materialManager->getMaterialDirectoryPath(variantName);
+				const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(materialDirectoryPath, variantName.c_str(), getShaderCacheExtension(), backendType);
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				const StaticStringA& variantRawPath = _materialManager->getMaterialHlslFilePath(variantName);
 #endif
@@ -123,7 +147,7 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED	
 					, variantRawPath
 #endif
-					});
+				});
 			}
 		}
 		return shaderCacheBinaryEntries;
@@ -131,7 +155,6 @@ namespace keyh
 
 	void RhiPipelineManager::importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry)
 	{
-		const StaticStringA binaryPath = getBackendBinaryDirectoryPath(directoryPath, _rhiBackendManager->getBackendTypeName());
 		const PipelineTemplateMap& pipelineTemplates = pipelineTemplateRegistry.getPipelineTemplates();
 
 		for (const HashBucket<FlyweightStringA, Ptr<PipelineTemplate>>& bucket : pipelineTemplates)
@@ -160,10 +183,18 @@ namespace keyh
 			StaticStringW shaderIncludePath = StaticStringW::toWideString(StaticStringA(directoryPath.c_str(), directoryPath.size()));
 #endif
 
-			Vector<ShaderCacheEntry> shaderCacheBinaryEntries = collectShaderCacheEntries(binaryPath, pipelineName, variantNames);
+			Vector<EBackendType> backendTypes;
+			if (_forceRebuildAllPlatformEnable)
+				backendTypes = _rhiBackendManager->getSupportedBackendTypes();
+			else
+				backendTypes.push_back(_rhiBackendManager->getBackendType());
 
-			for (const ShaderCacheEntry& shaderCacheBinaryEntry : shaderCacheBinaryEntries)
+			for (const EBackendType backendType : backendTypes)
 			{
+				const bool isCurrentBackend = backendType == _rhiBackendManager->getBackendType();
+				Vector<ShaderCacheEntry> shaderCacheBinaryEntries = collectShaderCacheEntries(directoryPath, pipelineName, variantNames, backendType);
+				for (const ShaderCacheEntry& shaderCacheBinaryEntry : shaderCacheBinaryEntries)
+				{
 				const StaticStringA& shaderCacheBinaryPath = shaderCacheBinaryEntry._shaderCacheBinaryPath;
 
 				bool isShaderCacheBinaryLatest = isForceRebuildEnabled() == false && FileUtil::isFileExist(shaderCacheBinaryPath.c_str());
@@ -179,7 +210,8 @@ namespace keyh
 				ShaderCache shaderCache;
 				if (isShaderCacheBinaryLatest)
 				{
-					ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
+					if (isCurrentBackend)
+						ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
 				}
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				else
@@ -203,7 +235,14 @@ namespace keyh
 							, entryName
 							, shaderCompileVersion
 							, includeHandler
+							, false
+							, backendType == EBackendType::Vulkan
 						);
+						if (shaderBinaryData._shaderCacheBlob == nullptr)
+						{
+							KEYH_ASSERT(false, "DXC failed to produce a shader binary for the requested platform.");
+							continue;
+						}
 
 						ShaderBlob shaderBlob;
 						shaderBlob._shaderBlob.allocate(shaderBinaryData._shaderCacheBlob->GetBufferSize());
@@ -219,10 +258,10 @@ namespace keyh
 						shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
 					}
 
-					// If Binary is not latest, export to binary file
 					ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
 				}
 #endif
+				}
 			}
 		}
 	}
