@@ -270,7 +270,11 @@ namespace keyh
 	inline D3D12_VERTEX_BUFFER_VIEW toD3D12VertexBufferView(const RhiVertexBufferView& view)
 	{
 		D3D12_VERTEX_BUFFER_VIEW d3dView = {};
-		d3dView.BufferLocation = static_cast<D3D12_GPU_VIRTUAL_ADDRESS>(view._bufferLocation);
+		KEYH_ASSERT(view._buffer != nullptr, "Vertex buffer view must reference an RHI buffer.");
+		const D3D12Buffer* buffer = static_cast<const D3D12Buffer*>(view._buffer);
+		ID3D12Resource* resource = buffer->getNativeResource();
+		KEYH_ASSERT(resource != nullptr, "Vertex buffer view must reference a valid D3D12 buffer resource.");
+		d3dView.BufferLocation = resource != nullptr ? resource->GetGPUVirtualAddress() + view._offsetInBytes : 0;
 		d3dView.SizeInBytes    = view._sizeInBytes;
 		d3dView.StrideInBytes  = view._strideInBytes;
 		return d3dView;

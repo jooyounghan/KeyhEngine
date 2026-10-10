@@ -272,6 +272,18 @@ namespace keyh
 		D3D12_VERTEX_BUFFER_VIEW d3dViews[D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT];
 		for (uint32 i = 0; i < count; ++i)
 		{
+			if (views[i]._buffer == nullptr || views[i]._sizeInBytes == 0 || views[i]._strideInBytes == 0)
+			{
+				KEYH_ASSERT(false, "Vertex buffer views require a buffer and nonzero size and stride.");
+				return;
+			}
+			const D3D12Buffer* buffer = static_cast<const D3D12Buffer*>(views[i]._buffer);
+			const uint64 bufferSize = buffer->getDesc()._width;
+			if (views[i]._offsetInBytes > bufferSize || views[i]._sizeInBytes > bufferSize - views[i]._offsetInBytes)
+			{
+				KEYH_ASSERT(false, "Vertex buffer view range exceeds the referenced buffer size.");
+				return;
+			}
 			d3dViews[i] = toD3D12VertexBufferView(views[i]);
 		}
 		_commandList->IASetVertexBuffers(startSlot, count, d3dViews);

@@ -1,6 +1,8 @@
 ﻿#pragma once
 namespace keyh
 {
+	class IRhiBuffer;
+
     template<typename EnumType>
     constexpr uint32 calculateFlagCount(EnumType maxFlag)
     {
@@ -464,7 +466,8 @@ namespace keyh
 #pragma region RhiVertexBufferView
 	struct RhiVertexBufferView
 	{
-		size_t _bufferLocation = 0;
+		IRhiBuffer* _buffer = nullptr;
+		uint64 _offsetInBytes = 0;
 		uint32 _sizeInBytes    = 0;
 		uint32 _strideInBytes  = 0;
 	};

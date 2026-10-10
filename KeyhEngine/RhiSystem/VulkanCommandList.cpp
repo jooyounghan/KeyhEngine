@@ -114,9 +114,38 @@ namespace keyh
 		KEYH_ASSERT_DEV(false, "Vulkan pipeline binding is not implemented yet.");
 	}
 
-	void VulkanCommandList::setVertexBuffers(const RhiVertexBufferView*, uint32, uint32)
+	void VulkanCommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan vertex buffer binding is not implemented yet.");
+		if (count == 0)
+			return;
+		if (_queueType != ECommandQueueType::Direct || _commandBuffer == VK_NULL_HANDLE || views == nullptr || count > UINT32_MAX - startSlot)
+		{
+			KEYH_ASSERT(false, "Valid vertex buffer data and a Direct Vulkan command list are required for vertex buffer binding.");
+			return;
+		}
+
+		Vector<VkBuffer> buffers;
+		Vector<VkDeviceSize> offsets;
+		buffers.resize(count);
+		offsets.resize(count);
+		for (uint32 viewIndex = 0; viewIndex < count; ++viewIndex)
+		{
+			if (views[viewIndex]._buffer == nullptr)
+			{
+				KEYH_ASSERT(false, "Vulkan vertex buffer views must reference an RHI buffer.");
+				return;
+			}
+			const VulkanBuffer* buffer = static_cast<const VulkanBuffer*>(views[viewIndex]._buffer);
+			const uint64 bufferSize = buffer->getDesc()._width;
+			if (buffer->getNativeBuffer() == VK_NULL_HANDLE || views[viewIndex]._sizeInBytes == 0 || views[viewIndex]._strideInBytes == 0 || views[viewIndex]._offsetInBytes > bufferSize || views[viewIndex]._sizeInBytes > bufferSize - views[viewIndex]._offsetInBytes)
+			{
+				KEYH_ASSERT(false, "Vulkan vertex buffer view must reference a valid buffer range with nonzero size and stride.");
+				return;
+			}
+			buffers[viewIndex] = buffer->getNativeBuffer();
+			offsets[viewIndex] = views[viewIndex]._offsetInBytes;
+		}
+		vkCmdBindVertexBuffers(_commandBuffer, startSlot, count, buffers.data(), offsets.data());
 	}
 
 	void VulkanCommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)
