@@ -31,6 +31,7 @@ namespace keyh
 
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) = 0;
+		virtual void setIndexBuffer(const RhiIndexBufferView& view) = 0;
 
 	public:
 		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) = 0;

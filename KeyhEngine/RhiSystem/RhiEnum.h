@@ -473,6 +473,22 @@ namespace keyh
 	};
 #pragma endregion
 
+#pragma region RhiIndexBufferView
+	 enum class EIndexFormat : uint8
+	 {
+		UInt16,
+		UInt32
+	 };
+
+	struct RhiIndexBufferView
+	{
+		IRhiBuffer* _buffer = nullptr;
+		uint64 _offsetInBytes = 0;
+		uint32 _sizeInBytes = 0;
+		EIndexFormat _format = EIndexFormat::UInt32;
+	};
+#pragma endregion
+
 #pragma region ResourceBarrierType
 	enum class EResourceBarrierType : uint8
 	{

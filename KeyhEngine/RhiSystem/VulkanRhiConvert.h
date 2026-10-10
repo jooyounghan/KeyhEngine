@@ -35,6 +35,16 @@ namespace keyh
 		}
 	}
 
+	inline VkIndexType toVulkanIndexType(EIndexFormat format)
+	{
+		switch (format)
+		{
+		case EIndexFormat::UInt16: return VK_INDEX_TYPE_UINT16;
+		case EIndexFormat::UInt32: return VK_INDEX_TYPE_UINT32;
+		default: return VK_INDEX_TYPE_MAX_ENUM;
+		}
+	}
+
 	inline VkFormat toVulkanFormat(EResourceFormat format)
 	{
 		switch (format)
