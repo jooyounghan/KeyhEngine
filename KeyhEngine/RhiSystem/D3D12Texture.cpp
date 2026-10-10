@@ -10,11 +10,11 @@ namespace keyh
 		, _resource(keyh::move(resource))
 	{}
 
-	D3D12Texture::D3D12Texture(D3D12Device* device, const RhiTextureDesc& desc, EHeapType heapType)
+	D3D12Texture::D3D12Texture(D3D12Device* device, const RhiTextureDesc& desc)
 		: IRhiTexture(desc)
 	{
 		D3D12_HEAP_PROPERTIES heapProperties = {};
-		heapProperties.Type = D3D12HeapTypeInfo::getInfo(heapType)._heapType;
+		heapProperties.Type = D3D12HeapTypeInfo::getInfo(EHeapType::Default)._heapType;
 		heapProperties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
 		heapProperties.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
 

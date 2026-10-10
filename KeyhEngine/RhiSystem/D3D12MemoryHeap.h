@@ -23,5 +23,7 @@ namespace keyh
 	public:
 		virtual Ptr<IRhiBuffer> createBuffer(const RhiBufferDesc& desc) override;
 		virtual Ptr<IRhiBuffer> createPlacedBuffer(const RhiBufferDesc& desc, uint32 offset) override;
+		virtual Ptr<IRhiTexture> createTexture(const RhiTextureDesc& desc) override;
+		virtual Ptr<IRhiTexture> createPlacedTexture(const RhiTextureDesc& desc, uint32 offset) override;
 	};
 }

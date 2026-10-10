@@ -82,14 +82,14 @@ namespace keyh
 		return makePtr<D3D12SwapChain>(desc, this, presentQueue);
 	}
 	
-	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc, EHeapType heapType)
+	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc)
 	{
-		return makePtr<D3D12Buffer>(this, desc, heapType);
+		return makePtr<D3D12Buffer>(this, desc);
 	}
 	
-	Ptr<IRhiTexture> D3D12Device::createTexture(const RhiTextureDesc& desc, EHeapType heapType)
+	Ptr<IRhiTexture> D3D12Device::createTexture(const RhiTextureDesc& desc)
 	{
-		return makePtr<D3D12Texture>(this, desc, heapType);
+		return makePtr<D3D12Texture>(this, desc);
 	}
 	
 	Ptr<IRhiSampler> D3D12Device::createSampler(const RhiStaticSamplerDesc& desc)

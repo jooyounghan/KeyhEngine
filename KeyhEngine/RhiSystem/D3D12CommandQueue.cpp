@@ -28,10 +28,15 @@ namespace keyh
 			return;
 		}
 
-		D3D12Fence* d3d12Fence = dynamic_cast<D3D12Fence*>(signalFence);
-		if (d3d12Fence == nullptr || d3d12Fence->getNativeFence() == nullptr)
+		if (signalFence == nullptr)
 		{
-			KEYH_ASSERT(false, "D3D12 command queue submission requires a valid D3D12 fence for completion tracking.");
+			KEYH_ASSERT(false, "D3D12 command queue submission requires a valid completion fence.");
+			return;
+		}
+		D3D12Fence* d3d12Fence = static_cast<D3D12Fence*>(signalFence);
+		if (d3d12Fence->getNativeFence() == nullptr)
+		{
+			KEYH_ASSERT(false, "D3D12 completion fence must contain a valid native fence.");
 			return;
 		}
 
@@ -51,12 +56,7 @@ namespace keyh
 				return;
 			}
 
-			const D3D12CommandList* d3d12CommandList = dynamic_cast<const D3D12CommandList*>(commandLists[commandListIndex]);
-			if (d3d12CommandList == nullptr)
-			{
-				KEYH_ASSERT(false, "D3D12 command queue can only submit D3D12 command lists.");
-				return;
-			}
+			const D3D12CommandList* d3d12CommandList = static_cast<const D3D12CommandList*>(commandLists[commandListIndex]);
 
 			nativeCommandLists[commandListIndex] = d3d12CommandList->getNativeCommandList();
 		}

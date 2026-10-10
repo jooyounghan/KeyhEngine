@@ -1,5 +1,8 @@
 #include "RhiSystemPch.h"
 #include "VulkanCommandList.h"
+#include "VulkanBuffer.h"
+#include "VulkanTexture.h"
+#include "VulkanRhiConvert.h"
 
 namespace keyh
 {
@@ -116,9 +119,101 @@ namespace keyh
 		KEYH_ASSERT_DEV(false, "Vulkan vertex buffer binding is not implemented yet.");
 	}
 
-	void VulkanCommandList::resourceBarrier(const RhiResourceBarrier*, uint32)
+	void VulkanCommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan resource barriers are not implemented yet.");
+		if (count == 0)
+			return;
+		if (_commandBuffer == VK_NULL_HANDLE || barriers == nullptr)
+		{
+			KEYH_ASSERT(false, "Valid Vulkan command buffer and barrier data are required to record resource barriers.");
+			return;
+		}
+
+		Vector<VkMemoryBarrier> memoryBarriers;
+		Vector<VkBufferMemoryBarrier> bufferBarriers;
+		Vector<VkImageMemoryBarrier> imageBarriers;
+		for (uint32 barrierIndex = 0; barrierIndex < count; ++barrierIndex)
+		{
+			const RhiResourceBarrier& barrier = barriers[barrierIndex];
+			if (barrier._type != EResourceBarrierType::Transition)
+			{
+				KEYH_ASSERT(false, "Vulkan currently supports transition resource barriers only.");
+				return;
+			}
+
+			if (barrier._transition._target == EResourceBarrierTarget::Buffer)
+			{
+				VulkanBuffer* buffer = barrier._transition._buffer == nullptr ? nullptr : static_cast<VulkanBuffer*>(barrier._transition._buffer);
+				if (buffer == nullptr || buffer->getNativeBuffer() == VK_NULL_HANDLE)
+				{
+					KEYH_ASSERT(false, "Vulkan buffer transition requires a valid Vulkan buffer resource.");
+					return;
+				}
+				VkBufferMemoryBarrier& nativeBarrier = bufferBarriers.emplace_back();
+				nativeBarrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
+				nativeBarrier.srcAccessMask = toVulkanAccessFlags(barrier._transition._stateBefore);
+				nativeBarrier.dstAccessMask = toVulkanAccessFlags(barrier._transition._stateAfter);
+				nativeBarrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+				nativeBarrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+				nativeBarrier.buffer = buffer->getNativeBuffer();
+				nativeBarrier.offset = 0;
+				nativeBarrier.size = VK_WHOLE_SIZE;
+			}
+			else
+			{
+				VulkanTexture* texture = barrier._transition._texture == nullptr ? nullptr : static_cast<VulkanTexture*>(barrier._transition._texture);
+				if (texture == nullptr || texture->getNativeImage() == VK_NULL_HANDLE)
+				{
+					KEYH_ASSERT(false, "Vulkan texture transition requires a valid Vulkan image resource.");
+					return;
+				}
+				const RhiTextureDesc& textureDesc = texture->getDesc();
+				VkImageMemoryBarrier& nativeBarrier = imageBarriers.emplace_back();
+				nativeBarrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+				nativeBarrier.srcAccessMask = toVulkanAccessFlags(barrier._transition._stateBefore);
+				nativeBarrier.dstAccessMask = toVulkanAccessFlags(barrier._transition._stateAfter);
+				nativeBarrier.oldLayout = texture->markInitialLayoutTransition()
+					? VK_IMAGE_LAYOUT_UNDEFINED
+					: toVulkanImageLayout(barrier._transition._stateBefore);
+				nativeBarrier.newLayout = toVulkanImageLayout(barrier._transition._stateAfter);
+				nativeBarrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+				nativeBarrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+				nativeBarrier.image = texture->getNativeImage();
+				nativeBarrier.subresourceRange.aspectMask = toVulkanImageAspectFlags(textureDesc._resourceFlags);
+				if (barrier._transition._subresource == kInvalidUint32)
+				{
+					nativeBarrier.subresourceRange.baseMipLevel = 0;
+					nativeBarrier.subresourceRange.levelCount = textureDesc._mipLevels;
+					nativeBarrier.subresourceRange.baseArrayLayer = 0;
+					nativeBarrier.subresourceRange.layerCount = textureDesc._dimension == EResourceDimension::Texture2D ? textureDesc._depthOrArraySize : 1;
+				}
+				else
+				{
+					const uint32 mipLevel = barrier._transition._subresource % textureDesc._mipLevels;
+					const uint32 arrayLayer = barrier._transition._subresource / textureDesc._mipLevels;
+					const uint32 arrayLayerCount = textureDesc._dimension == EResourceDimension::Texture2D ? textureDesc._depthOrArraySize : 1;
+					if (mipLevel >= textureDesc._mipLevels || arrayLayer >= arrayLayerCount)
+					{
+						KEYH_ASSERT(false, "Texture barrier subresource index is outside the texture mip and layer range.");
+						return;
+					}
+					nativeBarrier.subresourceRange.baseMipLevel = mipLevel;
+					nativeBarrier.subresourceRange.levelCount = 1;
+					nativeBarrier.subresourceRange.baseArrayLayer = arrayLayer;
+					nativeBarrier.subresourceRange.layerCount = 1;
+				}
+			}
+		}
+
+		const VkPipelineStageFlags pipelineStages = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
+		vkCmdPipelineBarrier(
+			_commandBuffer,
+			pipelineStages,
+			pipelineStages,
+			0,
+			static_cast<uint32>(memoryBarriers.size()), memoryBarriers.empty() ? nullptr : memoryBarriers.data(),
+			static_cast<uint32>(bufferBarriers.size()), bufferBarriers.empty() ? nullptr : bufferBarriers.data(),
+			static_cast<uint32>(imageBarriers.size()), imageBarriers.empty() ? nullptr : imageBarriers.data());
 	}
 
 	void VulkanCommandList::setRenderTargets(const RhiCpuDescriptorHandle*, RhiCpuDescriptorHandle, uint32)

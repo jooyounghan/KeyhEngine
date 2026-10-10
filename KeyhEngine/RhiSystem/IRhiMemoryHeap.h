@@ -5,6 +5,8 @@ namespace keyh
 {
 	class IRhiBuffer;
 	struct RhiBufferDesc;
+	class IRhiTexture;
+	struct RhiTextureDesc;
 
 	struct RhiHeapDesc
 	{
@@ -31,5 +33,7 @@ namespace keyh
 	public:
 		virtual Ptr<IRhiBuffer> createBuffer(const RhiBufferDesc& desc) = 0;
 		virtual Ptr<IRhiBuffer> createPlacedBuffer(const RhiBufferDesc& desc, uint32 offset) = 0;
+		virtual Ptr<IRhiTexture> createTexture(const RhiTextureDesc& desc) = 0;
+		virtual Ptr<IRhiTexture> createPlacedTexture(const RhiTextureDesc& desc, uint32 offset) = 0;
 	};
 }

@@ -41,10 +41,15 @@ namespace keyh
 			return;
 		}
 
-		VulkanFence* vulkanFence = dynamic_cast<VulkanFence*>(signalFence);
-		if (vulkanFence == nullptr || vulkanFence->getNativeSemaphore() == VK_NULL_HANDLE)
+		if (signalFence == nullptr)
 		{
-			KEYH_ASSERT(false, "Vulkan command queue submission requires a valid Vulkan timeline fence for completion tracking.");
+			KEYH_ASSERT(false, "Vulkan command queue submission requires a valid completion fence.");
+			return;
+		}
+		VulkanFence* vulkanFence = static_cast<VulkanFence*>(signalFence);
+		if (vulkanFence->getNativeSemaphore() == VK_NULL_HANDLE)
+		{
+			KEYH_ASSERT(false, "Vulkan completion fence must contain a valid timeline semaphore.");
 			return;
 		}
 
@@ -64,12 +69,7 @@ namespace keyh
 				return;
 			}
 
-			const VulkanCommandList* vulkanCommandList = dynamic_cast<const VulkanCommandList*>(commandLists[commandListIndex]);
-			if (vulkanCommandList == nullptr)
-			{
-				KEYH_ASSERT(false, "Vulkan command queue can only submit Vulkan command lists.");
-				return;
-			}
+			const VulkanCommandList* vulkanCommandList = static_cast<const VulkanCommandList*>(commandLists[commandListIndex]);
 
 			nativeCommandBuffers[commandListIndex] = vulkanCommandList->getNativeCommandBuffer();
 		}

@@ -4,6 +4,8 @@
 #include "VulkanCommandQueue.h"
 #include "VulkanCommandPool.h"
 #include "VulkanFence.h"
+#include "VulkanBuffer.h"
+#include "VulkanTexture.h"
 
 namespace keyh
 {
@@ -123,16 +125,30 @@ namespace keyh
 		return {};
 	}
 
-	Ptr<IRhiBuffer> VulkanDevice::createBuffer(const RhiBufferDesc&, EHeapType)
+	Ptr<IRhiBuffer> VulkanDevice::createBuffer(const RhiBufferDesc& desc)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan buffers are not implemented in this initialization stage.");
-		return {};
+		if (_device == VK_NULL_HANDLE || _physicalDeviceInfo == nullptr)
+		{
+			KEYH_ASSERT(false, "Vulkan device must be initialized before creating a buffer.");
+			return {};
+		}
+		Ptr<VulkanBuffer> buffer = makePtr<VulkanBuffer>(_device, _physicalDeviceInfo->_physicalDevice, desc);
+		if (buffer->getNativeBuffer() == VK_NULL_HANDLE)
+			return {};
+		return Ptr<IRhiBuffer>(keyh::move(buffer));
 	}
 
-	Ptr<IRhiTexture> VulkanDevice::createTexture(const RhiTextureDesc&, EHeapType)
+	Ptr<IRhiTexture> VulkanDevice::createTexture(const RhiTextureDesc& desc)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan textures are not implemented in this initialization stage.");
-		return {};
+		if (_device == VK_NULL_HANDLE || _physicalDeviceInfo == nullptr)
+		{
+			KEYH_ASSERT(false, "Vulkan device must be initialized before creating a texture.");
+			return {};
+		}
+		Ptr<VulkanTexture> texture = makePtr<VulkanTexture>(_device, _physicalDeviceInfo->_physicalDevice, desc);
+		if (texture->getNativeImage() == VK_NULL_HANDLE)
+			return {};
+		return Ptr<IRhiTexture>(keyh::move(texture));
 	}
 
 	Ptr<IRhiSampler> VulkanDevice::createSampler(const RhiStaticSamplerDesc&)

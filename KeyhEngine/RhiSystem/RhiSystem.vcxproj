@@ -174,7 +174,10 @@
 	<ClInclude Include="VulkanCommandPool.h" />
 	<ClInclude Include="VulkanCommandList.h" />
 	<ClInclude Include="VulkanCommandQueue.h" />
-	<ClInclude Include="VulkanFence.h" />
+    <ClInclude Include="VulkanFence.h" />
+    <ClInclude Include="VulkanBuffer.h" />
+    <ClInclude Include="VulkanTexture.h" />
+    <ClInclude Include="VulkanRhiConvert.h" />
     <ClInclude Include="VulkanInstance.h" />
     <ClInclude Include="IRhiBuffer.h" />
     <ClInclude Include="IRhiCommandList.h" />
@@ -222,7 +225,9 @@
 	<ClCompile Include="VulkanCommandPool.cpp" />
 	<ClCompile Include="VulkanCommandList.cpp" />
 	<ClCompile Include="VulkanCommandQueue.cpp" />
-	<ClCompile Include="VulkanFence.cpp" />
+    <ClCompile Include="VulkanFence.cpp" />
+    <ClCompile Include="VulkanBuffer.cpp" />
+    <ClCompile Include="VulkanTexture.cpp" />
     <ClCompile Include="VulkanInstance.cpp" />
     <ClCompile Include="IRhiBuffer.cpp" />
     <ClCompile Include="IRhiCommandList.cpp" />

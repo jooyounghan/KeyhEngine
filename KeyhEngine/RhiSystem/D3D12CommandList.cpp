@@ -134,12 +134,7 @@ namespace keyh
 		if (_commandList == nullptr)
 			return;
 
-		D3D12Sampler* d3d12Sampler = dynamic_cast<D3D12Sampler*>(sampler);
-		if (d3d12Sampler == nullptr)
-		{
-			KEYH_ASSERT(false, "D3D12 command list can only bind D3D12 samplers.");
-			return;
-		}
+		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler);
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
 		if (_queueType == ECommandQueueType::Direct)
 			_commandList->SetGraphicsRootDescriptorTable(slot, gpuHandle);
@@ -247,12 +242,7 @@ namespace keyh
 		if (_commandList == nullptr)
 			return;
 
-		D3D12PipelineObject* d3d12Pipeline = dynamic_cast<D3D12PipelineObject*>(pipeline);
-		if (d3d12Pipeline == nullptr)
-		{
-			KEYH_ASSERT(false, "D3D12 command list can only bind D3D12 pipeline objects.");
-			return;
-		}
+		D3D12PipelineObject* d3d12Pipeline = static_cast<D3D12PipelineObject*>(pipeline);
 		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
 		{
 			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());

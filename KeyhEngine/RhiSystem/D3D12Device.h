@@ -34,8 +34,8 @@ namespace keyh
 		virtual Ptr<IRhiCommandQueue>		createCommandQueue(ECommandQueueType commandQueueType) override;
 		virtual Ptr<IRhiCommandPool>		createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) override;
 		virtual Ptr<IRhiSwapChain>			createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) override;
-		virtual Ptr<IRhiBuffer>				createBuffer(const RhiBufferDesc& desc, EHeapType heapType) override;
-		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc, EHeapType heapType) override;
+		virtual Ptr<IRhiBuffer>				createBuffer(const RhiBufferDesc& desc) override;
+		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence>				createFence(const RhiFenceDesc& desc) override;
 		virtual Ptr<IRhiPipelineObject>		createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache) override;
