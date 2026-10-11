@@ -18,5 +18,6 @@ namespace keyh
 
 	public:
 		virtual Ptr<IRhiDevice>			createDevice(uint32 adapterIndex) = 0;
+		Ptr<IRhiDevice>					createHighPerformanceDevice();
 	};
 }

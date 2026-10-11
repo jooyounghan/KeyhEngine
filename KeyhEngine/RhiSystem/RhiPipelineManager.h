@@ -8,6 +8,8 @@ namespace keyh
 	class RhiBackendManager;
 	class MaterialManager;
 	class BaseDataManager;
+	class IRhiDevice;
+	class IRhiPipelineObject;
 	class PipelineTemplate;
 	class ShaderCache;
 
@@ -44,6 +46,7 @@ namespace keyh
 		RhiPipelineManager(
 			RhiBackendManager* rhiBackendManager
 			, MaterialManager* materialManager
+			, IRhiDevice* rhiDevice
 #if defined KEYH_SHADER_COMPILER_ENABLED
 			, ShaderCompiler* shaderCompiler
 #endif
@@ -53,25 +56,31 @@ namespace keyh
 	private:
 		RhiBackendManager*		_rhiBackendManager = nullptr;
 		MaterialManager*		_materialManager = nullptr;
+		IRhiDevice*			_rhiDevice = nullptr;
 	public:
-		using ShaderCacheMap = HashMap<FlyweightStringA, ShaderCache>;
+		using VariantPipelineObjectMap = HashMap<FlyweightStringA, Ptr<IRhiPipelineObject>>;
+		using PipelineObjectMap = HashMap<FlyweightStringA, VariantPipelineObjectMap>;
 
 	private:
 		PipelineTemplateRegistry	_pipelineTemplateRegistry;
-		ShaderCacheMap				_shaderCacheMap;
+		PipelineObjectMap			_pipelineObjects;
 
 	public:
 		virtual void initialize() override;
 		virtual bool isForceRebuildEnabled() const override;
 
 	private:
-		virtual bool isRawDataSupported() const override;
 		virtual void prepareResourceDirectoryPaths() override;
+		virtual void prepareForceBuildFlag() override;
+
+	private:
+		virtual bool isRawDataSupported() const override;
 		virtual void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
 	public:
 		void createPipelineTemplateRegistryFromRaw(const StaticStringA& rawPath, PipelineTemplateRegistry& data);
 		void importPipelineTemplateRegistry(const StaticStringA& directoryPath, PipelineTemplateRegistry& data);
+		IRhiPipelineObject* getPipelineObject(const FlyweightStringA& pipelineName, const FlyweightStringA& variantName = FlyweightStringA::Empty) const;
 
 	private:
 		Vector<ShaderCacheEntry> collectShaderCacheEntries(

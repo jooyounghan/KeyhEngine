@@ -4,6 +4,7 @@
 
 #include "RhiPipelineManager.h"
 #include "RhiBackendManager.h"
+#include "IRhiInstance.h"
 
 using namespace keyh;
 
@@ -16,6 +17,14 @@ int main(int argc, char* argv[])
     resourcePathManager.initializeResourcePaths();
 
     RhiBackendManager rhiBackendManager;
+    Ptr<IRhiInstance> rhiInstance = rhiBackendManager.createInstance();
+    if (rhiInstance == nullptr || rhiInstance->initialize() == false)
+        return 1;
+
+    Ptr<IRhiDevice> rhiDevice = rhiInstance->createHighPerformanceDevice();
+    if (rhiDevice == nullptr)
+        return 1;
+
     Vector<StaticStringA> materialDirectoryPaths;
     Vector<StaticStringA> pipelineDirectoryPaths;
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -30,7 +39,7 @@ int main(int argc, char* argv[])
     );
     materialManager.initialize();
 
-    RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager,
+    RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager, rhiDevice.get(),
 #if defined KEYH_SHADER_COMPILER_ENABLED
         & shaderCompiler
 #endif

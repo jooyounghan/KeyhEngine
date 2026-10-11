@@ -4,6 +4,8 @@
 
 #include "PipelineTemplate.h"
 #include "ShaderCache.h"
+#include "IRhiDevice.h"
+#include "IRhiPipelineObject.h"
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 #include "ShaderCompiler.h"
@@ -38,6 +40,7 @@ namespace keyh
 	RhiPipelineManager::RhiPipelineManager(
 		RhiBackendManager* rhiBackendManager
 		, MaterialManager* materialManager
+		, IRhiDevice* rhiDevice
 #if defined KEYH_SHADER_COMPILER_ENABLED
 		, ShaderCompiler* shaderCompiler
 #endif
@@ -45,6 +48,7 @@ namespace keyh
 		: BaseDataManager("ForceRebuildPipelineCache", "PipelineTemplateRegistry")
 		, _rhiBackendManager(rhiBackendManager)
 		, _materialManager(materialManager)
+		, _rhiDevice(rhiDevice)
 #if defined KEYH_SHADER_COMPILER_ENABLED
 		, _shaderCompiler(shaderCompiler)
 #endif
@@ -57,8 +61,11 @@ namespace keyh
 	void RhiPipelineManager::initialize()
 	{
 		KEYH_ASSERT_DEV(_materialManager != nullptr, "MaterialManager must be provided before initializing RhiPipelineManager.");
-		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-		_forceRebuildAllPlatformEnable = commandLineManager.isCommandLinePresent("ForceRebuildAllPlatformPipelineCache");
+		KEYH_ASSERT_DEV(_rhiBackendManager != nullptr, "RhiBackendManager must be provided before initializing RhiPipelineManager.");
+		KEYH_ASSERT_DEV(_rhiDevice != nullptr, "An initialized IRhiDevice must be provided before initializing RhiPipelineManager.");
+		if (_materialManager == nullptr || _rhiBackendManager == nullptr || _rhiDevice == nullptr)
+			return;
+
 		BaseDataManager::initialize();
 
 		importDataFiles<PipelineTemplateRegistry, RhiPipelineManager, &RhiPipelineManager::createPipelineTemplateRegistryFromRaw, &RhiPipelineManager::importPipelineTemplateRegistry>();
@@ -89,6 +96,17 @@ namespace keyh
 		_pipelineTemplateRegistry.mergePipelineTemplates(registry);
 	}
 
+	IRhiPipelineObject* RhiPipelineManager::getPipelineObject(const FlyweightStringA& pipelineName, const FlyweightStringA& variantName) const
+	{
+		PipelineObjectMap::ConstFindResult pipelineFindResult = _pipelineObjects.find(pipelineName);
+		if (pipelineFindResult.isFound() == false)
+			return nullptr;
+
+		const VariantPipelineObjectMap& variantPipelineObjects = *pipelineFindResult.value();
+		VariantPipelineObjectMap::ConstFindResult variantFindResult = variantPipelineObjects.find(variantName);
+		return variantFindResult.isFound() ? variantFindResult.value()->get() : nullptr;
+	}
+
 	void RhiPipelineManager::collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths)
 	{
 		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
@@ -117,6 +135,16 @@ namespace keyh
 		}
 	}
 
+	void RhiPipelineManager::prepareForceBuildFlag()
+	{
+		BaseDataManager::prepareForceBuildFlag();
+
+		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+
+		constexpr const utf8* forceRebuildAllPlatformCommandLineName = "ForceRebuildAllPlatformPipelineCache";
+		_forceRebuildAllPlatformEnable = commandLineManager.isCommandLinePresent(forceRebuildAllPlatformCommandLineName);
+	}
+
 	Vector<ShaderCacheEntry> RhiPipelineManager::collectShaderCacheEntries(
 		const StaticStringA& directoryPath
 		, const FlyweightStringA& pipelineName
@@ -139,7 +167,14 @@ namespace keyh
 			for (const FlyweightStringA& variantName : variantNames)
 			{
 				const StaticStringA& materialDirectoryPath = _materialManager->getMaterialDirectoryPath(variantName);
-				const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(materialDirectoryPath, variantName.c_str(), getShaderCacheExtension(), backendType);
+				StaticBufferA<kMaxPathLength> shaderCacheFileName;
+				shaderCacheFileName.format("%s_%s", pipelineName.c_str(), variantName.c_str());
+				const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(
+					materialDirectoryPath
+					, shaderCacheFileName.getBuffer()
+					, getShaderCacheExtension()
+					, backendType
+				);
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				const StaticStringA& variantRawPath = _materialManager->getMaterialHlslFilePath(variantName);
 #endif
@@ -162,16 +197,15 @@ namespace keyh
 			const FlyweightStringA& pipelineName = bucket.key();
 			const PipelineTemplate* pipelineTemplate = bucket.value().get();
 
-			ShaderCacheMap::FindResult findResult = _shaderCacheMap.find(pipelineName);
-			if (findResult.isFound() == true)
+			PipelineObjectMap::FindResult pipelineObjectFindResult = _pipelineObjects.find(pipelineName);
+			if (pipelineObjectFindResult.isFound() == true)
 			{
 				KEYH_ASSERT_DEV_ARGS(false, "Duplicate pipeline template found: %s", pipelineName.c_str());
 				continue;
 			}
 
-			// If the Template has a Variant Name, the binary file for the ShaderCache is stored at the path specified by the VariantIncludeHandler, 
-			// which typically corresponds to the project - specific Resource path for the associated Material.
-			// If no Variant Name is specified, the binary file is stored in the Pipeline directory under EngineResource.
+			// Variant shader caches are stored beside their material resources. A cache includes the pipeline name to keep different pipelines separate.
+			// Templates without variants store their cache in the EngineResource Pipeline directory.
 
 			const FlyweightStringA& templateName = pipelineTemplate->getTemplateName();
 			const Vector<FlyweightStringA>& variantNames = _materialManager->getMaterialVariantNames(templateName);
@@ -179,7 +213,8 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 			StaticBufferA<kMaxPathLength> shaderRawPath;
 			shaderRawPath.format("%s\\%s%s", directoryPath.c_str(), pipelineName.c_str(), getShaderExtension());
-			StaticStringW shaderRawPathW = StaticStringW::toWideString(StaticStringA(shaderRawPath.getBuffer(), shaderRawPath.size()));
+			const StaticStringA shaderRawPathA(shaderRawPath.getBuffer(), shaderRawPath.size());
+			StaticStringW shaderRawPathW = StaticStringW::toWideString(shaderRawPathA);
 			StaticStringW shaderIncludePath = StaticStringW::toWideString(StaticStringA(directoryPath.c_str(), directoryPath.size()));
 #endif
 
@@ -195,72 +230,102 @@ namespace keyh
 				Vector<ShaderCacheEntry> shaderCacheBinaryEntries = collectShaderCacheEntries(directoryPath, pipelineName, variantNames, backendType);
 				for (const ShaderCacheEntry& shaderCacheBinaryEntry : shaderCacheBinaryEntries)
 				{
-				const StaticStringA& shaderCacheBinaryPath = shaderCacheBinaryEntry._shaderCacheBinaryPath;
+					const StaticStringA& shaderCacheBinaryPath = shaderCacheBinaryEntry._shaderCacheBinaryPath;
+					const FlyweightStringA& variantName = shaderCacheBinaryEntry._variantName;
 
-				bool isShaderCacheBinaryLatest = isForceRebuildEnabled() == false && FileUtil::isFileExist(shaderCacheBinaryPath.c_str());
+					bool isShaderCacheBinaryLatest = isForceRebuildEnabled() == false && FileUtil::isFileExist(shaderCacheBinaryPath.c_str());
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
-				const StaticStringA& variantRawPath = shaderCacheBinaryEntry._variantRawPath;
-				if (variantRawPath.empty() == false)
-				{
-					isShaderCacheBinaryLatest = isShaderCacheBinaryLatest && FileUtil::getFileTimeStamp(shaderCacheBinaryPath.c_str()) >= FileUtil::getFileTimeStamp(variantRawPath.c_str());
-				}
+					const StaticStringA& variantRawPath = shaderCacheBinaryEntry._variantRawPath;
+					isShaderCacheBinaryLatest = isShaderCacheBinaryLatest
+						&& FileUtil::getFileTimeStamp(shaderCacheBinaryPath.c_str()) >= FileUtil::getFileTimeStamp(shaderRawPathA.c_str());
+					if (variantRawPath.empty() == false)
+					{
+						isShaderCacheBinaryLatest = isShaderCacheBinaryLatest 
+							&& FileUtil::getFileTimeStamp(shaderCacheBinaryPath.c_str()) >= FileUtil::getFileTimeStamp(variantRawPath.c_str());
+					}
 #endif
 
-				ShaderCache shaderCache;
-				if (isShaderCacheBinaryLatest)
-				{
-					if (isCurrentBackend)
-						ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
-				}
-#if defined KEYH_SHADER_COMPILER_ENABLED
-				else
-				{
-					const FlyweightStringA& variantName = shaderCacheBinaryEntry._variantName;
-					IDxcIncludeHandler* includeHandler = variantName.empty() ? 
-						ShaderCompiler::getDefaultIncludeHandler() 
-						: _materialManager->requestMaterialIncludeHandler(variantName);
-
-					const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
-					for (const ShaderEntry& shaderEntry : shaderEntryList)
+					ShaderCache shaderCache;
+					if (isShaderCacheBinaryLatest)
 					{
-						const EShaderStage shaderStage = shaderEntry.getStage();
-						const StaticStringW& entryName = shaderEntry.getEntryName();
-						const StaticStringW& shaderCompileVersion = shaderEntry.getShaderCompileVersion();
-
-						ShaderBinaryData shaderBinaryData = _shaderCompiler->compileShader(
-							shaderRawPathW
-							, shaderIncludePath
-							, shaderStage
-							, entryName
-							, shaderCompileVersion
-							, includeHandler
-							, false
-							, backendType == EBackendType::Vulkan
-						);
-						if (shaderBinaryData._shaderCacheBlob == nullptr)
-						{
-							KEYH_ASSERT(false, "DXC failed to produce a shader binary for the requested platform.");
+						if (isCurrentBackend)
+							ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
+					}
+#if defined KEYH_SHADER_COMPILER_ENABLED
+					else
+					{
+						bool isShaderCompileSuccessful = true;
+						KEYH_ASSERT(_shaderCompiler != nullptr, "ShaderCompiler must be provided to rebuild a shader cache.");
+						if (_shaderCompiler == nullptr)
 							continue;
-						}
 
-						ShaderBlob shaderBlob;
-						shaderBlob._shaderBlob.allocate(shaderBinaryData._shaderCacheBlob->GetBufferSize());
-						memcpy(shaderBlob._shaderBlob.getBuffer(), shaderBinaryData._shaderCacheBlob->GetBufferPointer(), shaderBinaryData._shaderCacheBlob->GetBufferSize());
+						IDxcIncludeHandler* includeHandler = variantName.empty() ? 
+							ShaderCompiler::getDefaultIncludeHandler() 
+							: _materialManager->requestMaterialIncludeHandler(variantName);
 
-						if (shaderBinaryData._rootSignatureCacheBlob != nullptr)
+						const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
+						for (const ShaderEntry& shaderEntry : shaderEntryList)
 						{
-							shaderBlob._rootSignatureBlob.allocate(shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
-							memcpy(shaderBlob._rootSignatureBlob.getBuffer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferPointer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
+							const EShaderStage shaderStage = shaderEntry.getStage();
+							const StaticStringW& entryName = shaderEntry.getEntryName();
+							const StaticStringW& shaderCompileVersion = shaderEntry.getShaderCompileVersion();
 
+							ShaderBinaryData shaderBinaryData = _shaderCompiler->compileShader(
+								shaderRawPathW
+								, shaderIncludePath
+								, shaderStage
+								, entryName
+								, shaderCompileVersion
+								, includeHandler
+								, false
+								, backendType == EBackendType::Vulkan
+							);
+							if (shaderBinaryData._shaderCacheBlob == nullptr)
+							{
+								KEYH_ASSERT(false, "DXC failed to produce a shader binary for the requested platform.");
+								isShaderCompileSuccessful = false;
+								break;
+							}
+
+							ShaderBlob shaderBlob;
+							shaderBlob._shaderBlob.allocate(shaderBinaryData._shaderCacheBlob->GetBufferSize());
+							memcpy(shaderBlob._shaderBlob.getBuffer(), shaderBinaryData._shaderCacheBlob->GetBufferPointer(), shaderBinaryData._shaderCacheBlob->GetBufferSize());
+
+							if (shaderBinaryData._rootSignatureCacheBlob != nullptr)
+							{
+								shaderBlob._rootSignatureBlob.allocate(shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
+								memcpy(shaderBlob._rootSignatureBlob.getBuffer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferPointer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
+
+							}
+
+							shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
 						}
 
-						shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
+						ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
+					}
+#endif
+					if (isCurrentBackend == false)
+						continue;
+
+					Ptr<IRhiPipelineObject> pipelineObject = _rhiDevice->createPipeline(*pipelineTemplate, shaderCache);
+					if (pipelineObject == nullptr || pipelineObject->isValid() == false)
+					{
+						KEYH_ASSERT_DEV(false, "Failed to create a pipeline object from the active backend shader cache.");
+						continue;
 					}
 
-					ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
-				}
-#endif
+					PipelineObjectMap::FindResult pipelineObjectFindResult = _pipelineObjects.find(pipelineName);
+					if (pipelineObjectFindResult.isFound())
+					{
+						pipelineObjectFindResult.value()->insert(variantName, keyh::move(pipelineObject));
+					}
+					else
+					{
+						VariantPipelineObjectMap variantPipelineObjects;
+						variantPipelineObjects.insert(variantName, keyh::move(pipelineObject));
+						_pipelineObjects.insert(pipelineName, keyh::move(variantPipelineObjects));
+					}
 				}
 			}
 		}

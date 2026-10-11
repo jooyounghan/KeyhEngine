@@ -51,8 +51,10 @@ namespace keyh
 		virtual void initialize() override;
 
 	private:
-		virtual bool isRawDataSupported() const override;
 		virtual void prepareResourceDirectoryPaths() override;
+
+	private:
+		virtual bool isRawDataSupported() const override;
 		virtual void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
 
 	public:

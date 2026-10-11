@@ -25,13 +25,7 @@ namespace keyh
 
 	void BaseDataManager::initialize()
 	{
-		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-		if (commandLineManager.isCommandLinesRegistered() == false)
-		{
-			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before updating force rebuild flag.");
-			return;
-		}
-		_forceRebuildEnabled = commandLineManager.isCommandLinePresent(_forceRebuildCommandLineName);
+		prepareForceBuildFlag();
 		prepareResourceDirectoryPaths();
 	}
 
@@ -44,6 +38,17 @@ namespace keyh
 			const StaticStringA binaryDirectoryPath = getBinaryDirectoryPath(directoryPath);
 			FileUtil::createDirectory(binaryDirectoryPath.c_str());
 		}
+	}
+
+	void BaseDataManager::prepareForceBuildFlag()
+	{
+		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+		if (commandLineManager.isCommandLinesRegistered() == false)
+		{
+			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before updating force rebuild flag.");
+			return;
+		}
+		_forceRebuildEnabled = commandLineManager.isCommandLinePresent(_forceRebuildCommandLineName);
 	}
 
 	const Vector<StaticStringA>& BaseDataManager::getResourceDirectoryPaths() const { return _resourceDirectoryPaths; }

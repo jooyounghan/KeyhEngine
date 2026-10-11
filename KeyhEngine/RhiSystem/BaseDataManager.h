@@ -30,6 +30,7 @@ namespace keyh
 
 	protected:
 		virtual void prepareResourceDirectoryPaths();
+		virtual void prepareForceBuildFlag();
 
 	protected:
 		template <typename DataType, typename DerivedType, void (DerivedType::*CreateFromRawFunction)(const StaticStringA&, DataType&), void (DerivedType::*ImportFunction)(const StaticStringA&, DataType&)>

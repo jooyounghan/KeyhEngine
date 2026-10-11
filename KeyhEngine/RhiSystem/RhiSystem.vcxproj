@@ -234,6 +234,7 @@
     <ClCompile Include="IRhiCommandPool.cpp" />
     <ClCompile Include="IRhiCommandQueue.cpp" />
     <ClCompile Include="IRhiDevice.cpp" />
+    <ClCompile Include="IRhiInstance.cpp" />
     <ClCompile Include="D3D12Instance.cpp" />
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
