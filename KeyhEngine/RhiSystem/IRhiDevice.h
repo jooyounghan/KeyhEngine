@@ -48,7 +48,7 @@ namespace keyh
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc) = 0;
 		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
-		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache) = 0;
+		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache) = 0;
 
 	public:
 		virtual void					allocateMemoryHeap() = 0;

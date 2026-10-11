@@ -308,7 +308,7 @@ namespace keyh
 					if (isCurrentBackend == false)
 						continue;
 
-					Ptr<IRhiPipelineObject> pipelineObject = _rhiDevice->createPipeline(*pipelineTemplate, shaderCache);
+					Ptr<IRhiPipelineObject> pipelineObject = _rhiDevice->createPipeline(pipelineTemplate, &shaderCache);
 					if (pipelineObject == nullptr || pipelineObject->isValid() == false)
 					{
 						KEYH_ASSERT_DEV(false, "Failed to create a pipeline object from the active backend shader cache.");

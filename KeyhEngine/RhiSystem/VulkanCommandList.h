@@ -23,7 +23,7 @@ namespace keyh
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) override;
 		virtual void setPipeline(IRhiPipelineObject* pipeline) override;
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) override;
-		virtual void setIndexBuffer(const RhiIndexBufferView& view) override;
+		virtual void setIndexBuffer(const RhiIndexBufferView* view) override;
 		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) override;
 		virtual void setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount) override;
 		virtual void clearRenderTargetView(RhiCpuDescriptorHandle rtvHandle, const float colorRgba[4]) override;

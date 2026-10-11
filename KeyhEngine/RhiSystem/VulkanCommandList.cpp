@@ -148,24 +148,27 @@ namespace keyh
 		vkCmdBindVertexBuffers(_commandBuffer, startSlot, count, buffers.data(), offsets.data());
 	}
 
-	void VulkanCommandList::setIndexBuffer(const RhiIndexBufferView& view)
+	void VulkanCommandList::setIndexBuffer(const RhiIndexBufferView* view)
 	{
-		if (_queueType != ECommandQueueType::Direct || _commandBuffer == VK_NULL_HANDLE || view._buffer == nullptr || view._sizeInBytes == 0)
+		KEYH_ASSERT_DEV(view != nullptr, "An index buffer view is required to bind an index buffer.");
+		if (view == nullptr)
+			return;
+		if (_queueType != ECommandQueueType::Direct || _commandBuffer == VK_NULL_HANDLE || view->_buffer == nullptr || view->_sizeInBytes == 0)
 		{
 			KEYH_ASSERT(false, "Index buffer binding requires a Direct command list and a valid buffer view.");
 			return;
 		}
 
-		const VulkanBuffer* buffer = static_cast<const VulkanBuffer*>(view._buffer);
+		const VulkanBuffer* buffer = static_cast<const VulkanBuffer*>(view->_buffer);
 		const uint64 bufferSize = buffer->getDesc()._width;
-		const uint32 indexSize = view._format == EIndexFormat::UInt16 ? sizeof(uint16) : sizeof(uint32);
-		if (buffer->getNativeBuffer() == VK_NULL_HANDLE || view._offsetInBytes > bufferSize || view._sizeInBytes > bufferSize - view._offsetInBytes || view._offsetInBytes % indexSize != 0 || view._sizeInBytes % indexSize != 0)
+		const uint32 indexSize = view->_format == EIndexFormat::UInt16 ? sizeof(uint16) : sizeof(uint32);
+		if (buffer->getNativeBuffer() == VK_NULL_HANDLE || view->_offsetInBytes > bufferSize || view->_sizeInBytes > bufferSize - view->_offsetInBytes || view->_offsetInBytes % indexSize != 0 || view->_sizeInBytes % indexSize != 0)
 		{
 			KEYH_ASSERT(false, "Index buffer view must fit the buffer and align to the selected index format.");
 			return;
 		}
 
-		vkCmdBindIndexBuffer(_commandBuffer, buffer->getNativeBuffer(), view._offsetInBytes, toVulkanIndexType(view._format));
+		vkCmdBindIndexBuffer(_commandBuffer, buffer->getNativeBuffer(), view->_offsetInBytes, toVulkanIndexType(view->_format));
 	}
 
 	void VulkanCommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)
@@ -313,3 +316,4 @@ namespace keyh
 			vkCmdDispatch(_commandBuffer, threadGroupCountX, threadGroupCountY, threadGroupCountZ);
 	}
 }
+

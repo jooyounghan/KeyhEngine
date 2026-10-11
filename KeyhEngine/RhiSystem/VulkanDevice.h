@@ -35,7 +35,7 @@ namespace keyh
 		virtual Ptr<IRhiTexture> createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiSampler> createSampler(const RhiStaticSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence> createFence(const RhiFenceDesc& desc) override;
-		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache) override;
+		virtual Ptr<IRhiPipelineObject> createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache) override;
 		virtual void allocateMemoryHeap() override;
 
 	private:

@@ -47,5 +47,23 @@ int main(int argc, char* argv[])
 
 	rhiPipelineManager.initialize();
 
-    return 1;
+    const FlyweightStringA pipelineName("TestPipeline");
+    const FlyweightStringA variantName("TestMaterial_1");
+    IRhiPipelineObject* pipelineObject = rhiPipelineManager.getPipelineObject(pipelineName, variantName);
+    if (pipelineObject == nullptr || pipelineObject->isValid() == false)
+        return 1;
+
+    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct);
+    if (commandPool == nullptr)
+        return 1;
+
+    IRhiCommandList* commandList = commandPool->requestCommandList();
+    if (commandList == nullptr)
+        return 1;
+
+    commandList->begin();
+    commandList->setPipeline(pipelineObject);
+    commandList->end();
+
+    return 0;
 }

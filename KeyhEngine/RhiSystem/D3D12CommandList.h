@@ -25,7 +25,7 @@ namespace keyh
 
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) override;
-		virtual void setIndexBuffer(const RhiIndexBufferView& view) override;
+		virtual void setIndexBuffer(const RhiIndexBufferView* view) override;
 
 	public:
 		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) override;

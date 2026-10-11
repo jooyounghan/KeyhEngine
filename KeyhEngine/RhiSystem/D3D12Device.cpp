@@ -102,8 +102,12 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate& pipelineTemplate, const ShaderCache& shaderCache)
+	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache)
 	{
+		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a pipeline object.");
+		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a pipeline object.");
+		if (pipelineTemplate == nullptr || shaderCache == nullptr)
+			return {};
 		Ptr<IRhiPipelineObject> pipeline = makePtr<IRhiPipelineObject, D3D12PipelineObject>(this, pipelineTemplate, shaderCache);
 		if (pipeline->isValid() == false)
 			return {};

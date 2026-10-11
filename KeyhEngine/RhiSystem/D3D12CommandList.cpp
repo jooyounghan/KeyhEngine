@@ -290,18 +290,21 @@ namespace keyh
 		_commandList->IASetVertexBuffers(startSlot, count, d3dViews);
 	}
 
-	void D3D12CommandList::setIndexBuffer(const RhiIndexBufferView& view)
+	void D3D12CommandList::setIndexBuffer(const RhiIndexBufferView* view)
 	{
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || view._buffer == nullptr || view._sizeInBytes == 0)
+		KEYH_ASSERT_DEV(view != nullptr, "An index buffer view is required to bind an index buffer.");
+		if (view == nullptr)
+			return;
+		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || view->_buffer == nullptr || view->_sizeInBytes == 0)
 		{
 			KEYH_ASSERT(false, "Index buffer binding requires a Direct command list and a valid buffer view.");
 			return;
 		}
 
-		const D3D12Buffer* buffer = static_cast<const D3D12Buffer*>(view._buffer);
+		const D3D12Buffer* buffer = static_cast<const D3D12Buffer*>(view->_buffer);
 		const uint64 bufferSize = buffer->getDesc()._width;
-		const uint32 indexSize = view._format == EIndexFormat::UInt16 ? sizeof(uint16) : sizeof(uint32);
-		if (view._offsetInBytes > bufferSize || view._sizeInBytes > bufferSize - view._offsetInBytes || view._offsetInBytes % indexSize != 0 || view._sizeInBytes % indexSize != 0)
+		const uint32 indexSize = view->_format == EIndexFormat::UInt16 ? sizeof(uint16) : sizeof(uint32);
+		if (view->_offsetInBytes > bufferSize || view->_sizeInBytes > bufferSize - view->_offsetInBytes || view->_offsetInBytes % indexSize != 0 || view->_sizeInBytes % indexSize != 0)
 		{
 			KEYH_ASSERT(false, "Index buffer view must fit the buffer and align to the selected index format.");
 			return;
@@ -314,9 +317,9 @@ namespace keyh
 			KEYH_ASSERT(false, "Index buffer view requires a valid D3D12 buffer resource.");
 			return;
 		}
-		d3dView.BufferLocation = resource->GetGPUVirtualAddress() + view._offsetInBytes;
-		d3dView.SizeInBytes = view._sizeInBytes;
-		d3dView.Format = view._format == EIndexFormat::UInt16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
+		d3dView.BufferLocation = resource->GetGPUVirtualAddress() + view->_offsetInBytes;
+		d3dView.SizeInBytes = view->_sizeInBytes;
+		d3dView.Format = view->_format == EIndexFormat::UInt16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
 		_commandList->IASetIndexBuffer(&d3dView);
 	}
 
@@ -339,5 +342,6 @@ namespace keyh
 		_commandList->ResourceBarrier(count, d3dBarriers.data());
 	}
 }
+
 
 

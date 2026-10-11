@@ -168,8 +168,12 @@ namespace keyh
 		return makePtr<VulkanFence>(this, desc);
 	}
 
-	Ptr<IRhiPipelineObject> VulkanDevice::createPipeline(const PipelineTemplate&, const ShaderCache&)
+	Ptr<IRhiPipelineObject> VulkanDevice::createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache)
 	{
+		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a Vulkan pipeline object.");
+		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a Vulkan pipeline object.");
+		if (pipelineTemplate == nullptr || shaderCache == nullptr)
+			return {};
 		KEYH_ASSERT_DEV(false, "Vulkan pipelines are not implemented in this initialization stage.");
 		return {};
 	}
