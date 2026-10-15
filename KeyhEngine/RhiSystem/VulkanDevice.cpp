@@ -6,6 +6,7 @@
 #include "VulkanFence.h"
 #include "VulkanBuffer.h"
 #include "VulkanTexture.h"
+#include "VulkanPipelineObject.h"
 
 namespace keyh
 {
@@ -65,6 +66,9 @@ namespace keyh
 
 		VkPhysicalDeviceTimelineSemaphoreFeatures timelineSemaphoreFeatures = {};
 		timelineSemaphoreFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES;
+		VkPhysicalDeviceDynamicRenderingFeatures dynamicRenderingFeatures = {};
+		dynamicRenderingFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DYNAMIC_RENDERING_FEATURES;
+		timelineSemaphoreFeatures.pNext = &dynamicRenderingFeatures;
 		VkPhysicalDeviceProperties physicalDeviceProperties = {};
 		vkGetPhysicalDeviceProperties(_physicalDeviceInfo->_physicalDevice, &physicalDeviceProperties);
 		if (physicalDeviceProperties.apiVersion < VK_API_VERSION_1_2)
@@ -82,12 +86,18 @@ namespace keyh
 			KEYH_ASSERT(false, "Vulkan physical device must support timeline semaphores for fence operations.");
 			return false;
 		}
+		if (physicalDeviceProperties.apiVersion < VK_API_VERSION_1_3 || dynamicRenderingFeatures.dynamicRendering != VK_TRUE)
+		{
+			KEYH_ASSERT(false, "Vulkan physical device must support dynamic rendering for graphics pipelines.");
+			return false;
+		}
 
 		VkDeviceCreateInfo deviceCreateInfo = {};
 		deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 		deviceCreateInfo.queueCreateInfoCount = queueCreateInfoCount;
 		deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
 		timelineSemaphoreFeatures.timelineSemaphore = VK_TRUE;
+		dynamicRenderingFeatures.dynamicRendering = VK_TRUE;
 		deviceCreateInfo.pNext = &timelineSemaphoreFeatures;
 
 		const VkResult deviceResult = vkCreateDevice(_physicalDeviceInfo->_physicalDevice, &deviceCreateInfo, nullptr, &_device);
@@ -172,8 +182,15 @@ namespace keyh
 		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a Vulkan pipeline object.");
 		if (pipelineTemplate == nullptr || shaderCache == nullptr)
 			return {};
-		KEYH_ASSERT_DEV(false, "Vulkan pipelines are not implemented in this initialization stage.");
-		return {};
+		if (_device == VK_NULL_HANDLE)
+		{
+			KEYH_ASSERT(false, "Vulkan device must be initialized before creating a pipeline.");
+			return {};
+		}
+		Ptr<VulkanPipelineObject> pipeline = makePtr<VulkanPipelineObject>(_device, pipelineTemplate, shaderCache);
+		if (pipeline->isValid() == false)
+			return {};
+		return Ptr<IRhiPipelineObject>(keyh::move(pipeline));
 	}
 
 	void VulkanDevice::allocateMemoryHeap()

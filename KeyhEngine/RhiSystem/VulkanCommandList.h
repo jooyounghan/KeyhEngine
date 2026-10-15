@@ -4,6 +4,7 @@
 namespace keyh
 {
 	class VulkanCommandPool;
+	class VulkanPipelineObject;
 
 	class VulkanCommandList : public IRhiCommandList
 	{
@@ -37,5 +38,6 @@ namespace keyh
 
 	private:
 		VkCommandBuffer _commandBuffer = VK_NULL_HANDLE;
+		ERhiPipelineType _boundPipelineType = ERhiPipelineType::Count;
 	};
 }

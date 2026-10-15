@@ -3,6 +3,7 @@
 #include "VulkanBuffer.h"
 #include "VulkanTexture.h"
 #include "VulkanRhiConvert.h"
+#include "VulkanPipelineObject.h"
 
 namespace keyh
 {
@@ -109,9 +110,27 @@ namespace keyh
 		KEYH_ASSERT_DEV(false, "Vulkan primitive topology recording is not implemented yet.");
 	}
 
-	void VulkanCommandList::setPipeline(IRhiPipelineObject*)
+	void VulkanCommandList::setPipeline(IRhiPipelineObject* pipeline)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan pipeline binding is not implemented yet.");
+		if (_commandBuffer == VK_NULL_HANDLE || pipeline == nullptr || pipeline->isValid() == false)
+		{
+			KEYH_ASSERT(false, "A valid pipeline and command buffer are required for Vulkan pipeline binding.");
+			return;
+		}
+		if (pipeline->getType() == ERhiPipelineType::Graphics && _queueType != ECommandQueueType::Direct)
+		{
+			KEYH_ASSERT(false, "Vulkan graphics pipelines can only be bound on a Direct command list.");
+			return;
+		}
+		if (pipeline->getType() == ERhiPipelineType::Compute && _queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
+		{
+			KEYH_ASSERT(false, "Vulkan compute pipelines can only be bound on a Direct or Compute command list.");
+			return;
+		}
+
+		const VulkanPipelineObject* vulkanPipeline = static_cast<const VulkanPipelineObject*>(pipeline);
+		vkCmdBindPipeline(_commandBuffer, vulkanPipeline->getType() == ERhiPipelineType::Graphics ? VK_PIPELINE_BIND_POINT_GRAPHICS : VK_PIPELINE_BIND_POINT_COMPUTE, vulkanPipeline->getNativePipeline());
+		_boundPipelineType = vulkanPipeline->getType();
 	}
 
 	void VulkanCommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
@@ -290,6 +309,11 @@ namespace keyh
 			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
 			return;
 		}
+		if (_boundPipelineType != ERhiPipelineType::Graphics)
+		{
+			KEYH_ASSERT(false, "A graphics pipeline must be bound before issuing a draw command.");
+			return;
+		}
 		if (_commandBuffer != VK_NULL_HANDLE)
 			vkCmdDraw(_commandBuffer, vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
 	}
@@ -301,6 +325,11 @@ namespace keyh
 			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
 			return;
 		}
+		if (_boundPipelineType != ERhiPipelineType::Graphics)
+		{
+			KEYH_ASSERT(false, "A graphics pipeline must be bound before issuing an indexed draw command.");
+			return;
+		}
 		if (_commandBuffer != VK_NULL_HANDLE)
 			vkCmdDrawIndexed(_commandBuffer, indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
@@ -310,6 +339,11 @@ namespace keyh
 		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
 		{
 			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
+			return;
+		}
+		if (_boundPipelineType != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "A compute pipeline must be bound before issuing a dispatch command.");
 			return;
 		}
 		if (_commandBuffer != VK_NULL_HANDLE)

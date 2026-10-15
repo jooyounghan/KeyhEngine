@@ -4,6 +4,149 @@
 
 namespace keyh
 {
+	inline VkShaderStageFlagBits toVulkanShaderStage(EShaderStage stage)
+	{
+		switch (stage)
+		{
+		case EShaderStage::Compute: return VK_SHADER_STAGE_COMPUTE_BIT;
+		case EShaderStage::Vertex: return VK_SHADER_STAGE_VERTEX_BIT;
+		case EShaderStage::Pixel: return VK_SHADER_STAGE_FRAGMENT_BIT;
+		case EShaderStage::Hull: return VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
+		case EShaderStage::Domain: return VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
+		case EShaderStage::Geometry: return VK_SHADER_STAGE_GEOMETRY_BIT;
+		default: return static_cast<VkShaderStageFlagBits>(0);
+		}
+	}
+
+	inline VkCompareOp toVulkanCompareOp(EComparisonFunction function)
+	{
+		switch (function)
+		{
+		case EComparisonFunction::Never: return VK_COMPARE_OP_NEVER;
+		case EComparisonFunction::Less: return VK_COMPARE_OP_LESS;
+		case EComparisonFunction::Equal: return VK_COMPARE_OP_EQUAL;
+		case EComparisonFunction::LessEqual: return VK_COMPARE_OP_LESS_OR_EQUAL;
+		case EComparisonFunction::Greater: return VK_COMPARE_OP_GREATER;
+		case EComparisonFunction::NotEqual: return VK_COMPARE_OP_NOT_EQUAL;
+		case EComparisonFunction::GreaterEqual: return VK_COMPARE_OP_GREATER_OR_EQUAL;
+		case EComparisonFunction::Always: return VK_COMPARE_OP_ALWAYS;
+		default: return VK_COMPARE_OP_ALWAYS;
+		}
+	}
+
+	inline VkStencilOp toVulkanStencilOp(EStencilOp operation)
+	{
+		switch (operation)
+		{
+		case EStencilOp::Keep: return VK_STENCIL_OP_KEEP;
+		case EStencilOp::Zero: return VK_STENCIL_OP_ZERO;
+		case EStencilOp::Replace: return VK_STENCIL_OP_REPLACE;
+		case EStencilOp::IncrSat: return VK_STENCIL_OP_INCREMENT_AND_CLAMP;
+		case EStencilOp::DecrSat: return VK_STENCIL_OP_DECREMENT_AND_CLAMP;
+		case EStencilOp::Invert: return VK_STENCIL_OP_INVERT;
+		case EStencilOp::Incr: return VK_STENCIL_OP_INCREMENT_AND_WRAP;
+		case EStencilOp::Decr: return VK_STENCIL_OP_DECREMENT_AND_WRAP;
+		default: return VK_STENCIL_OP_KEEP;
+		}
+	}
+
+	inline VkStencilOpState toVulkanStencilState(const RhiDepthStencilOpDesc& desc, uint32 readMask, uint32 writeMask)
+	{
+		VkStencilOpState state = {};
+		state.failOp = toVulkanStencilOp(desc._stencilFailOp);
+		state.passOp = toVulkanStencilOp(desc._stencilPassOp);
+		state.depthFailOp = toVulkanStencilOp(desc._stencilDepthFailOp);
+		state.compareOp = toVulkanCompareOp(desc._stencilFunc);
+		state.compareMask = readMask;
+		state.writeMask = writeMask;
+		state.reference = 0;
+		return state;
+	}
+
+	inline VkBlendFactor toVulkanBlendFactor(EBlendFactor factor)
+	{
+		switch (factor)
+		{
+		case EBlendFactor::Zero: return VK_BLEND_FACTOR_ZERO;
+		case EBlendFactor::One: return VK_BLEND_FACTOR_ONE;
+		case EBlendFactor::SrcColor: return VK_BLEND_FACTOR_SRC_COLOR;
+		case EBlendFactor::InvSrcColor: return VK_BLEND_FACTOR_ONE_MINUS_SRC_COLOR;
+		case EBlendFactor::SrcAlpha: return VK_BLEND_FACTOR_SRC_ALPHA;
+		case EBlendFactor::InvSrcAlpha: return VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+		case EBlendFactor::DstAlpha: return VK_BLEND_FACTOR_DST_ALPHA;
+		case EBlendFactor::InvDstAlpha: return VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA;
+		case EBlendFactor::DstColor: return VK_BLEND_FACTOR_DST_COLOR;
+		case EBlendFactor::InvDstColor: return VK_BLEND_FACTOR_ONE_MINUS_DST_COLOR;
+		case EBlendFactor::SrcAlphaSat: return VK_BLEND_FACTOR_SRC_ALPHA_SATURATE;
+		case EBlendFactor::ConstantColor: return VK_BLEND_FACTOR_CONSTANT_COLOR;
+		case EBlendFactor::InvConstantColor: return VK_BLEND_FACTOR_ONE_MINUS_CONSTANT_COLOR;
+		case EBlendFactor::Src1Color: return VK_BLEND_FACTOR_SRC1_COLOR;
+		case EBlendFactor::InvSrc1Color: return VK_BLEND_FACTOR_ONE_MINUS_SRC1_COLOR;
+		case EBlendFactor::Src1Alpha: return VK_BLEND_FACTOR_SRC1_ALPHA;
+		case EBlendFactor::InvSrc1Alpha: return VK_BLEND_FACTOR_ONE_MINUS_SRC1_ALPHA;
+		default: return VK_BLEND_FACTOR_ONE;
+		}
+	}
+
+	inline VkBlendOp toVulkanBlendOp(EBlendOp operation)
+	{
+		switch (operation)
+		{
+		case EBlendOp::Add: return VK_BLEND_OP_ADD;
+		case EBlendOp::Subtract: return VK_BLEND_OP_SUBTRACT;
+		case EBlendOp::RevSubtract: return VK_BLEND_OP_REVERSE_SUBTRACT;
+		case EBlendOp::Min: return VK_BLEND_OP_MIN;
+		case EBlendOp::Max: return VK_BLEND_OP_MAX;
+		default: return VK_BLEND_OP_ADD;
+		}
+	}
+
+	inline VkLogicOp toVulkanLogicOp(ELogicOp operation)
+	{
+		switch (operation)
+		{
+		case ELogicOp::Clear: return VK_LOGIC_OP_CLEAR;
+		case ELogicOp::Set: return VK_LOGIC_OP_SET;
+		case ELogicOp::Copy: return VK_LOGIC_OP_COPY;
+		case ELogicOp::CopyInverted: return VK_LOGIC_OP_COPY_INVERTED;
+		case ELogicOp::Noop: return VK_LOGIC_OP_NO_OP;
+		case ELogicOp::Invert: return VK_LOGIC_OP_INVERT;
+		case ELogicOp::And: return VK_LOGIC_OP_AND;
+		case ELogicOp::Nand: return VK_LOGIC_OP_NAND;
+		case ELogicOp::Or: return VK_LOGIC_OP_OR;
+		case ELogicOp::Nor: return VK_LOGIC_OP_NOR;
+		case ELogicOp::Xor: return VK_LOGIC_OP_XOR;
+		case ELogicOp::Equiv: return VK_LOGIC_OP_EQUIVALENT;
+		case ELogicOp::AndReverse: return VK_LOGIC_OP_AND_REVERSE;
+		case ELogicOp::AndInverted: return VK_LOGIC_OP_AND_INVERTED;
+		case ELogicOp::OrReverse: return VK_LOGIC_OP_OR_REVERSE;
+		case ELogicOp::OrInverted: return VK_LOGIC_OP_OR_INVERTED;
+		default: return VK_LOGIC_OP_NO_OP;
+		}
+	}
+
+	inline VkColorComponentFlags toVulkanColorWriteMask(EColorWriteMask mask)
+	{
+		const uint32 bits = static_cast<uint32>(mask);
+		VkColorComponentFlags result = 0;
+		if ((bits & static_cast<uint32>(EColorWriteMask::Red)) != 0) result |= VK_COLOR_COMPONENT_R_BIT;
+		if ((bits & static_cast<uint32>(EColorWriteMask::Green)) != 0) result |= VK_COLOR_COMPONENT_G_BIT;
+		if ((bits & static_cast<uint32>(EColorWriteMask::Blue)) != 0) result |= VK_COLOR_COMPONENT_B_BIT;
+		if ((bits & static_cast<uint32>(EColorWriteMask::Alpha)) != 0) result |= VK_COLOR_COMPONENT_A_BIT;
+		return result;
+	}
+
+	inline VkPrimitiveTopology toVulkanPrimitiveTopology(EPrimitiveTopologyType topology)
+	{
+		switch (topology)
+		{
+		case EPrimitiveTopologyType::Point: return VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+		case EPrimitiveTopologyType::Line: return VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
+		case EPrimitiveTopologyType::Triangle: return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		default: return VK_PRIMITIVE_TOPOLOGY_MAX_ENUM;
+		}
+	}
+
 	inline VkMemoryPropertyFlags toVulkanMemoryPropertyFlags(EHeapType heapType)
 	{
 		switch (heapType)
@@ -50,6 +193,8 @@ namespace keyh
 		switch (format)
 		{
 		case EResourceFormat::R32G32B32A32_Float: return VK_FORMAT_R32G32B32A32_SFLOAT;
+		case EResourceFormat::R32G32B32_Float: return VK_FORMAT_R32G32B32_SFLOAT;
+		case EResourceFormat::R32G32_Float: return VK_FORMAT_R32G32_SFLOAT;
 		case EResourceFormat::B8G8R8A8_UNorm: return VK_FORMAT_B8G8R8A8_UNORM;
 		case EResourceFormat::R8G8B8A8_UNorm: return VK_FORMAT_R8G8B8A8_UNORM;
 		case EResourceFormat::R32_Float: return VK_FORMAT_R32_SFLOAT;
