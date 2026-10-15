@@ -67,24 +67,28 @@ namespace keyh
 		timelineSemaphoreFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES;
 		VkPhysicalDeviceProperties physicalDeviceProperties = {};
 		vkGetPhysicalDeviceProperties(_physicalDeviceInfo->_physicalDevice, &physicalDeviceProperties);
-		if (physicalDeviceProperties.apiVersion >= VK_API_VERSION_1_2)
+		if (physicalDeviceProperties.apiVersion < VK_API_VERSION_1_2)
 		{
-			VkPhysicalDeviceFeatures2 physicalDeviceFeatures = {};
-			physicalDeviceFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
-			physicalDeviceFeatures.pNext = &timelineSemaphoreFeatures;
-			vkGetPhysicalDeviceFeatures2(_physicalDeviceInfo->_physicalDevice, &physicalDeviceFeatures);
-			_timelineSemaphoreSupported = timelineSemaphoreFeatures.timelineSemaphore == VK_TRUE;
+			KEYH_ASSERT(false, "Vulkan 1.2 or later is required for timeline semaphore fences.");
+			return false;
+		}
+
+		VkPhysicalDeviceFeatures2 physicalDeviceFeatures = {};
+		physicalDeviceFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+		physicalDeviceFeatures.pNext = &timelineSemaphoreFeatures;
+		vkGetPhysicalDeviceFeatures2(_physicalDeviceInfo->_physicalDevice, &physicalDeviceFeatures);
+		if (timelineSemaphoreFeatures.timelineSemaphore != VK_TRUE)
+		{
+			KEYH_ASSERT(false, "Vulkan physical device must support timeline semaphores for fence operations.");
+			return false;
 		}
 
 		VkDeviceCreateInfo deviceCreateInfo = {};
 		deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 		deviceCreateInfo.queueCreateInfoCount = queueCreateInfoCount;
 		deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
-		if (_timelineSemaphoreSupported)
-		{
-			timelineSemaphoreFeatures.timelineSemaphore = VK_TRUE;
-			deviceCreateInfo.pNext = &timelineSemaphoreFeatures;
-		}
+		timelineSemaphoreFeatures.timelineSemaphore = VK_TRUE;
+		deviceCreateInfo.pNext = &timelineSemaphoreFeatures;
 
 		const VkResult deviceResult = vkCreateDevice(_physicalDeviceInfo->_physicalDevice, &deviceCreateInfo, nullptr, &_device);
 		if (deviceResult != VK_SUCCESS)
@@ -159,12 +163,6 @@ namespace keyh
 
 	Ptr<IRhiFence> VulkanDevice::createFence(const RhiFenceDesc& desc)
 	{
-		if (_timelineSemaphoreSupported == false)
-		{
-			KEYH_ASSERT_DEV(false, "Vulkan timeline semaphores must be supported before creating a value-based fence.");
-			return {};
-		}
-
 		return makePtr<VulkanFence>(this, desc);
 	}
 
