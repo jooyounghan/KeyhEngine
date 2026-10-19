@@ -42,7 +42,6 @@ namespace keyh
 			, const StaticStringW& shaderCompileVersion
 			, IDxcIncludeHandler* includeHandler = nullptr
 			, bool isDevShader = false
-			, bool isSpirv = false
 		);
 	};
 #endif

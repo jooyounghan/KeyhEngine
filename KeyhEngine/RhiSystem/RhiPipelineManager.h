@@ -67,11 +67,9 @@ namespace keyh
 
 	public:
 		virtual void initialize() override;
-		virtual bool isForceRebuildEnabled() const override;
 
 	private:
 		virtual void prepareResourceDirectoryPaths() override;
-		virtual void prepareForceBuildFlag() override;
 
 	private:
 		virtual bool isRawDataSupported() const override;
@@ -87,7 +85,6 @@ namespace keyh
 			const StaticStringA& directoryPath
 			, const FlyweightStringA& pipelineName
 			, const Vector<FlyweightStringA>& variantNames
-			, EBackendType backendType
 		);
 		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
 
@@ -95,7 +92,6 @@ namespace keyh
 	private:
 		ShaderCompiler* _shaderCompiler = nullptr;
 #endif
-		bool _forceRebuildAllPlatformEnable = false;
 
 	};
 }

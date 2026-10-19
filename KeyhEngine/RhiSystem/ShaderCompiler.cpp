@@ -1,7 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "ShaderCompiler.h"
 #include "D3D12RhiConvert.h"
-#include "VulkanRhiConvert.h"
 #include "RhiShaderReflectLayout.h"
 
 namespace keyh
@@ -27,55 +26,6 @@ namespace keyh
 		reflectedBinding._registerSpace = bindingData._registerSpace;
 		reflectedBinding._bindCount = bindingData._bindCount;
 		shaderReflectLayout.addBinding(reflectedBinding);
-	}
-
-	static bool reflectSpirvShaderLayout(const byte* spirvBinary, size_t spirvSize, EShaderStage shaderStage, RhiShaderReflectLayout& shaderReflectLayout)
-	{
-		if (spirvBinary == nullptr || spirvSize == 0)
-			return false;
-
-		SpvReflectShaderModule module = {};
-		const SpvReflectResult createResult = spvReflectCreateShaderModule(spirvSize, spirvBinary, &module);
-		if (createResult != SPV_REFLECT_RESULT_SUCCESS)
-			return false;
-
-		uint32 bindingCount = 0;
-		SpvReflectResult enumerateResult = spvReflectEnumerateDescriptorBindings(&module, &bindingCount, nullptr);
-		if (enumerateResult != SPV_REFLECT_RESULT_SUCCESS)
-		{
-			spvReflectDestroyShaderModule(&module);
-			return false;
-		}
-
-		Vector<SpvReflectDescriptorBinding*> bindings;
-		bindings.resize(bindingCount);
-		enumerateResult = spvReflectEnumerateDescriptorBindings(&module, &bindingCount, bindings.data());
-		if (enumerateResult != SPV_REFLECT_RESULT_SUCCESS)
-		{
-			spvReflectDestroyShaderModule(&module);
-			return false;
-		}
-
-		bool isSupported = true;
-		for (SpvReflectDescriptorBinding* binding : bindings)
-		{
-			EDescriptorType descriptorType = EDescriptorType::Count;
-			if (toRhiDescriptorType(*binding, &descriptorType) == false)
-			{
-				isSupported = false;
-				break;
-			}
-
-			ShaderResourceBindingData bindingData;
-			bindingData._descriptorType = descriptorType;
-			bindingData._shaderRegister = binding->binding;
-			bindingData._registerSpace = binding->set;
-			bindingData._bindCount = binding->count;
-			appendShaderResourceBinding(shaderReflectLayout, shaderStage, bindingData);
-		}
-
-		spvReflectDestroyShaderModule(&module);
-		return isSupported;
 	}
 
 	static bool reflectDxilShaderLayout(
@@ -183,7 +133,6 @@ namespace keyh
         , const StaticStringW& shaderCompileVersion
         , IDxcIncludeHandler* includeHandler /*= nullptr*/
 		, bool isDevShader
-		, bool isSpirv
 	)
     {
         ShaderBinaryData shaderBinaryData;
@@ -207,13 +156,6 @@ namespace keyh
 
         arguments.push_back(L"-T");
         arguments.push_back(shaderCompileVersion.c_str());
-
-		if (isSpirv)
-		{
-			arguments.push_back(L"-spirv");
-			arguments.push_back(L"-fspv-target-env=vulkan1.2");
-			arguments.push_back(L"-fvk-use-dx-layout");
-		}
 
         if (isDevShader)
         {
@@ -239,23 +181,9 @@ namespace keyh
         pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
 		if (shaderBinaryData._shaderCacheBlob == nullptr)
 			return shaderBinaryData;
-		if (isSpirv)
-		{
-			if (reflectSpirvShaderLayout(
-				static_cast<const byte*>(shaderBinaryData._shaderCacheBlob->GetBufferPointer()),
-				shaderBinaryData._shaderCacheBlob->GetBufferSize(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
-			{
-				KEYH_ASSERT(false, "SPIRV-Reflect failed to map SPIR-V bindings to the common RHI layout.");
-				return shaderBinaryData;
-			}
-		}
-		else
-		{
-			if (reflectDxilShaderLayout(pResult.Get(), _utils.Get(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
-				return shaderBinaryData;
-		}
-		// Vulkan pipeline layouts are built by the application from SPIR-V resource requirements; DXC's serialized root signature is D3D12-specific.
-		if (isSpirv == false && pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
+		if (reflectDxilShaderLayout(pResult.Get(), _utils.Get(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
+			return shaderBinaryData;
+		if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
         {
             pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
         }

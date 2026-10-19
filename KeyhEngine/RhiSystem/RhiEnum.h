@@ -142,8 +142,6 @@ namespace keyh
 	enum class EBackendType : uint8
 	{
 		D3D12,
-		Vulkan,
-		Metal,
 		Count
 	};
 

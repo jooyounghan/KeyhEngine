@@ -109,14 +109,10 @@ namespace keyh
 	void MaterialManager::prepareResourceDirectoryPaths()
 	{
 		BaseDataManager::prepareResourceDirectoryPaths();
-		const Vector<EBackendType> backendTypes = _rhiBackendManager->getSupportedBackendTypes();
 		for (const StaticStringA& directoryPath : getResourceDirectoryPaths())
 		{
-			for (const EBackendType backendType : backendTypes)
-			{
-				const StaticStringA binaryDirectoryPath = _rhiBackendManager->getBackendBinaryDirectoryPath(directoryPath, backendType);
-				FileUtil::createDirectory(binaryDirectoryPath.c_str());
-			}
+			const StaticStringA binaryDirectoryPath = _rhiBackendManager->getBackendBinaryDirectoryPath(directoryPath, _rhiBackendManager->getBackendType());
+			FileUtil::createDirectory(binaryDirectoryPath.c_str());
 		}
 	}
 

@@ -17,7 +17,6 @@ namespace keyh
 	public:
 		EBackendType getBackendType() const { return _backendType; }
 		const StaticStringA& getBackendTypeName(EBackendType backendType) const;
-		Vector<EBackendType> getSupportedBackendTypes() const;
 		StaticStringA getBackendBinaryDirectoryPath(const StaticStringA& directoryPath, EBackendType backendType) const;
 		StaticStringA getBackendBinaryFilePath(const StaticStringA& directoryPath, const utf8* fileName, const utf8* fileExtension, EBackendType backendType) const;
 		Ptr<IRhiInstance> createInstance() const;

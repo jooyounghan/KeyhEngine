@@ -46,10 +46,7 @@
     <Filter Include="헤더 파일\Enum\D3D12">
       <UniqueIdentifier>{e9a6839b-a922-448a-9728-aff5697ebfb6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Enum\Vulkan">
-      <UniqueIdentifier>{80c3fcb4-3f49-47dc-8fa1-855a6c2cb0d6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Memory\D3D12">
+<Filter Include="헤더 파일\Memory\D3D12">
       <UniqueIdentifier>{e272edfd-0fdb-44b4-a3f5-d3dae3610b4a}</UniqueIdentifier>
     </Filter>
     <Filter Include="헤더 파일\Device\D3D12">
@@ -122,36 +119,6 @@
     </ClInclude>
     <ClInclude Include="D3D12RhiEnum.h">
       <Filter>헤더 파일\Enum\D3D12</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanDevice.h">
-      <Filter>헤더 파일\Device</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanCommandPool.h">
-      <Filter>헤더 파일\Command</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanCommandList.h">
-      <Filter>헤더 파일\Command</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanCommandQueue.h">
-      <Filter>헤더 파일\Command</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanFence.h">
-      <Filter>헤더 파일\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanBuffer.h">
-      <Filter>헤더 파일\Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanTexture.h">
-      <Filter>헤더 파일\Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanPipelineObject.h">
-      <Filter>헤더 파일\Pipeline\Vulkan</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanRhiConvert.h">
-      <Filter>헤더 파일\Enum\Vulkan</Filter>
-    </ClInclude>
-    <ClInclude Include="VulkanInstance.h">
-      <Filter>헤더 파일\Device</Filter>
     </ClInclude>
     <ClInclude Include="D3D12RhiConvert.h">
       <Filter>헤더 파일\Enum\D3D12</Filter>
@@ -290,33 +257,6 @@
     <ClCompile Include="D3D12GlobalResourceHeap.cpp">
       <Filter>소스 파일\Device</Filter>
     </ClCompile>
-    <ClCompile Include="VulkanDevice.cpp">
-      <Filter>소스 파일\Device</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanCommandPool.cpp">
-      <Filter>소스 파일\Command</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanCommandList.cpp">
-      <Filter>소스 파일\Command</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanCommandQueue.cpp">
-      <Filter>소스 파일\Command</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanFence.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanBuffer.cpp">
-      <Filter>소스 파일\Memory</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanTexture.cpp">
-      <Filter>소스 파일\Memory</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanPipelineObject.cpp">
-      <Filter>소스 파일\Pipeline\Vulkan</Filter>
-    </ClCompile>
-    <ClCompile Include="VulkanInstance.cpp">
-      <Filter>소스 파일\Device</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiSampler.cpp">
       <Filter>소스 파일\Common</Filter>
     </ClCompile>
@@ -358,7 +298,8 @@
     </ClCompile>
     <ClCompile Include="D3D12CommandQueue.cpp">
       <Filter>소스 파일\Command</Filter>
-    </ClCompile>    <ClCompile Include="D3D12PipelineObject.cpp">
+    </ClCompile>
+    <ClCompile Include="D3D12PipelineObject.cpp">
       <Filter>소스 파일\Pipeline\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="ShaderCompiler.cpp">

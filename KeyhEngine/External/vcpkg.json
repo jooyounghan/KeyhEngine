@@ -6,8 +6,6 @@
   "dependencies": [
     "keyhcommon",
     "directx-headers",
-    "directx-dxc",
-    "vulkan",
-    "spirv-reflect"
+    "directx-dxc"
   ]
 }

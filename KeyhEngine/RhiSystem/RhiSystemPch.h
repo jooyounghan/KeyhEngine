@@ -8,12 +8,12 @@
 #include <dxcapi.h>
 #include <dxgi1_6.h>
 #include <d3d12shader.h>
-#include <vulkan/vulkan.h>
-#include <spirv-reflect/spirv_reflect.h>
 
 #include "D3D12RhiEnum.h"
 
 #pragma comment(lib, "dxcompiler.lib")
+#pragma comment(lib, "d3d12.lib")
+#pragma comment(lib, "dxgi.lib")
 #else
 #endif
 #pragma endregion
