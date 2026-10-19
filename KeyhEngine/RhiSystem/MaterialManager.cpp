@@ -125,15 +125,15 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				{
 					StaticBufferA<kMaxPathLength> materialHlslFilePath;
-					materialHlslFilePath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), getShaderExtension());
+					materialHlslFilePath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), kShaderExtension);
 					StaticStringA materialHlslFilePathString(materialHlslFilePath.getBuffer(), materialHlslFilePath.size());
 					_materialHlslFilePathMap.insert(materialName, keyh::move(materialHlslFilePathString));					
 				}
 
 #endif
 				StaticBufferA<kMaxPathLength> materialLayoutRawPath;
-				materialLayoutRawPath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), getMaterialSourceExtension());
-				const StaticStringA materialLayoutBinaryPath = getBinaryFilePath(directoryPath, materialName.c_str(), getMaterialLayoutExtension());
+				materialLayoutRawPath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), kMaterialSourceExtension);
+				const StaticStringA materialLayoutBinaryPath = getBinaryFilePath(directoryPath, materialName.c_str(), kMaterialLayoutExtension);
 
 				Ptr<MaterialLayout> materialLayout = makePtr<MaterialLayout>();
 				loadDataFile<MaterialLayout, MaterialManager, &MaterialManager::createMaterialLayoutFromRaw>(materialLayoutBinaryPath, StaticStringA(materialLayoutRawPath.getBuffer(), materialLayoutRawPath.size()), materialLayout.get());

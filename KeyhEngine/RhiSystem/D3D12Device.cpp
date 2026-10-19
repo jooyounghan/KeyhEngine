@@ -79,7 +79,11 @@ namespace keyh
 	
 	Ptr<IRhiSwapChain> D3D12Device::createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue)
 	{
-		return makePtr<D3D12SwapChain>(desc, this, presentQueue);
+		Ptr<IRhiSwapChain> swapChain = makePtr<IRhiSwapChain, D3D12SwapChain>(desc, this, presentQueue);
+		D3D12SwapChain* d3d12SwapChain = static_cast<D3D12SwapChain*>(swapChain.get());
+		if (d3d12SwapChain->isValid() == false)
+			return {};
+		return swapChain;
 	}
 	
 	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc)

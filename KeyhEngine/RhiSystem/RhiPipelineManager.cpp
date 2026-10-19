@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "RhiPipelineManager.h"
 #include "RhiBackendManager.h"
 
@@ -130,7 +130,7 @@ namespace keyh
 		Vector<ShaderCacheEntry> shaderCacheBinaryEntries;
 		if (variantNames.empty())
 		{
-			const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(directoryPath, pipelineName.c_str(), getShaderCacheExtension(), _rhiBackendManager->getBackendType());
+			const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(directoryPath, pipelineName.c_str(), kShaderCacheExtension, _rhiBackendManager->getBackendType());
 			shaderCacheBinaryEntries.push_back({ shaderCacheBinaryPath, pipelineName, FlyweightStringA::Empty
 #if defined KEYH_SHADER_COMPILER_ENABLED	
 				, StaticStringA::Empty
@@ -147,7 +147,7 @@ namespace keyh
 				const StaticStringA shaderCacheBinaryPath = _rhiBackendManager->getBackendBinaryFilePath(
 					materialDirectoryPath
 					, shaderCacheFileName.getBuffer()
-					, getShaderCacheExtension()
+					, kShaderCacheExtension
 					, _rhiBackendManager->getBackendType()
 				);
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -187,7 +187,7 @@ namespace keyh
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 			StaticBufferA<kMaxPathLength> shaderRawPath;
-			shaderRawPath.format("%s\\%s%s", directoryPath.c_str(), pipelineName.c_str(), getShaderExtension());
+			shaderRawPath.format("%s\\%s%s", directoryPath.c_str(), pipelineName.c_str(), kShaderExtension);
 			const StaticStringA shaderRawPathA(shaderRawPath.getBuffer(), shaderRawPath.size());
 #endif
 

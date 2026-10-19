@@ -5,6 +5,7 @@ namespace keyh
 {
 	class IRhiTexture;
 	class IRhiCommandQueue;
+	struct RhiCpuDescriptorHandle;
 
 	struct RHISwapChainDesc
 	{
@@ -31,7 +32,9 @@ namespace keyh
 	public:
 		virtual void			present() = 0;
 		virtual void			resize(uint32 width, uint32 height) = 0;
+		virtual uint32 getCurrentBackBufferIndex() const = 0;
 		virtual IRhiTexture*	getBackBuffer(uint32 index) = 0;
+		virtual RhiCpuDescriptorHandle getBackBufferRenderTargetView(uint32 index) = 0;
 	};
 }
 

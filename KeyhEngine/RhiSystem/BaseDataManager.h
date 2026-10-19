@@ -8,12 +8,12 @@ namespace keyh
 		BaseDataManager(const utf8* forceRebuildCommandLineName, const utf8* registryFileName);
 		
 	protected:
-		static const utf8* getBinaryExtension();
-		static const utf8* getJsonExtension();
-		static const utf8* getMaterialLayoutExtension();
-		static const utf8* getMaterialSourceExtension();
-		static const utf8* getShaderCacheExtension();
-		static const utf8* getShaderExtension();
+		static constexpr const utf8 kBinaryExtension[] = ".bin";
+		static constexpr const utf8 kJsonExtension[] = ".json";
+		static constexpr const utf8 kMaterialLayoutExtension[] = ".kem";
+		static constexpr const utf8 kMaterialSourceExtension[] = ".material";
+		static constexpr const utf8 kShaderCacheExtension[] = ".keshader";
+		static constexpr const utf8 kShaderExtension[] = ".hlsl";
 
 	public:
 		virtual void initialize();

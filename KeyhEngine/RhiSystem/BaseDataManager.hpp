@@ -5,15 +5,14 @@ namespace keyh
 	template <typename DataType, typename DerivedType, void (DerivedType::*CreateFromRawFunction)(const StaticStringA&, DataType&), void (DerivedType::*ImportFunction)(const StaticStringA&, DataType&)>
 	void BaseDataManager::importDataFiles()
 	{
-		const utf8* rawExtension = getJsonExtension();
 		const bool forceRebuild = isForceRebuildEnabled();
 		const bool supportsRawData = isRawDataSupported();
 
 		for (const StaticStringA& directoryPath : getResourceDirectoryPaths())
 		{
-			const StaticStringA binaryPath = getRegistryBinaryPath(directoryPath, getBinaryExtension());
+			const StaticStringA binaryPath = getRegistryBinaryPath(directoryPath, kBinaryExtension);
 			StaticBufferA<kMaxPathLength> rawPath;
-			rawPath.format("%s\\%s%s", directoryPath.c_str(), _registryFileName, rawExtension);
+			rawPath.format("%s\\%s%s", directoryPath.c_str(), _registryFileName, kJsonExtension);
 
 			DataType data;
 			const StaticStringA rawFilePath(rawPath.getBuffer(), rawPath.size());

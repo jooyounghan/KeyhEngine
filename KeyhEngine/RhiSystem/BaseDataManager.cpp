@@ -3,25 +3,11 @@
 
 namespace keyh
 {
-	static constexpr const utf8 kBinaryExtension[] = ".bin";
-	static constexpr const utf8 kJsonExtension[] = ".json";
-	static constexpr const utf8 kMaterialLayoutExtension[] = ".kem";
-	static constexpr const utf8 kMaterialSourceExtension[] = ".material";
-	static constexpr const utf8 kShaderCacheExtension[] = ".keshader";
-	static constexpr const utf8 kShaderExtension[] = ".hlsl";
-
 	BaseDataManager::BaseDataManager(const utf8* forceRebuildCommandLineName, const utf8* registryFileName)
 		: _forceRebuildCommandLineName(forceRebuildCommandLineName)
 		, _registryFileName(registryFileName)
 	{
 	}
-
-	constexpr const utf8* BaseDataManager::getBinaryExtension()			{ return kBinaryExtension; }
-	constexpr const utf8* BaseDataManager::getJsonExtension()			{ return kJsonExtension; }
-	constexpr const utf8* BaseDataManager::getMaterialLayoutExtension()	{ return kMaterialLayoutExtension; }
-	constexpr const utf8* BaseDataManager::getMaterialSourceExtension()	{ return kMaterialSourceExtension; }
-	constexpr const utf8* BaseDataManager::getShaderCacheExtension()	{ return kShaderCacheExtension; }
-	constexpr const utf8* BaseDataManager::getShaderExtension()			{ return kShaderExtension; }
 
 	void BaseDataManager::initialize()
 	{
