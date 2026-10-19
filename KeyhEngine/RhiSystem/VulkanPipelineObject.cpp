@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "VulkanPipelineObject.h"
 #include "PipelineTemplate.h"
 #include "ShaderCache.h"
@@ -23,9 +23,11 @@ namespace keyh
 
 		Vector<VkShaderModule> shaderModules;
 		Vector<VkPipelineShaderStageCreateInfo> shaderStages;
+		Vector<StaticStringA> shaderEntryPoints;
 		const Vector<ShaderEntry>& shaderEntries = pipelineTemplate->getShaderEntryList();
 		shaderModules.reserve(shaderEntries.size());
 		shaderStages.reserve(shaderEntries.size());
+		shaderEntryPoints.reserve(shaderEntries.size());
 		for (const ShaderEntry& shaderEntry : shaderEntries)
 		{
 			const ShaderBlob* shaderBlob = shaderCache->findShaderBlob(shaderEntry.getStage());
@@ -51,11 +53,21 @@ namespace keyh
 			}
 			shaderModules.push_back(shaderModule);
 
+			const StaticStringW& wideEntryPoint = shaderEntry.getEntryName();
+			StaticStringA entryPoint = StaticStringA::toNarrowString(wideEntryPoint);
+			if (entryPoint.empty())
+			{
+				KEYH_ASSERT(false, "Vulkan shader entry point name must convert to a non-empty UTF-8 string.");
+				destroyShaderModules(_device, shaderModules);
+				return;
+			}
+			const StaticStringA& entryPointRef = shaderEntryPoints.emplace_back(keyh::move(entryPoint));
+
 			VkPipelineShaderStageCreateInfo& shaderStage = shaderStages.emplace_back();
 			shaderStage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
 			shaderStage.stage = stage;
 			shaderStage.module = shaderModule;
-			shaderStage.pName = "main";
+			shaderStage.pName = entryPointRef.c_str();
 		}
 
 		if (shaderStages.empty())
