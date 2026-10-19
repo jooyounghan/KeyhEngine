@@ -32,16 +32,12 @@ int main(int argc, char* argv[])
     shaderCompiler.initialize();
 #endif
 
-    MaterialManager materialManager(&rhiBackendManager,
-#if defined KEYH_SHADER_COMPILER_ENABLED
-        & shaderCompiler
-#endif
-    );
+    MaterialManager materialManager(&rhiBackendManager);
     materialManager.initialize();
 
-    RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager, rhiDevice.get(),
+    RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager, rhiDevice.get()
 #if defined KEYH_SHADER_COMPILER_ENABLED
-        & shaderCompiler
+        , &shaderCompiler
 #endif
     );
 

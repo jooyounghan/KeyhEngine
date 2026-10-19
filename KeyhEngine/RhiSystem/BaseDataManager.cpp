@@ -16,12 +16,12 @@ namespace keyh
 	{
 	}
 
-	const utf8* BaseDataManager::getBinaryExtension()			{ return kBinaryExtension; }
-	const utf8* BaseDataManager::getJsonExtension()				{ return kJsonExtension; }
-	const utf8* BaseDataManager::getMaterialLayoutExtension()	{ return kMaterialLayoutExtension; }
-	const utf8* BaseDataManager::getMaterialSourceExtension()	{ return kMaterialSourceExtension; }
-	const utf8* BaseDataManager::getShaderCacheExtension()		{ return kShaderCacheExtension; }
-	const utf8* BaseDataManager::getShaderExtension()			{ return kShaderExtension; }
+	constexpr const utf8* BaseDataManager::getBinaryExtension()			{ return kBinaryExtension; }
+	constexpr const utf8* BaseDataManager::getJsonExtension()			{ return kJsonExtension; }
+	constexpr const utf8* BaseDataManager::getMaterialLayoutExtension()	{ return kMaterialLayoutExtension; }
+	constexpr const utf8* BaseDataManager::getMaterialSourceExtension()	{ return kMaterialSourceExtension; }
+	constexpr const utf8* BaseDataManager::getShaderCacheExtension()	{ return kShaderCacheExtension; }
+	constexpr const utf8* BaseDataManager::getShaderExtension()			{ return kShaderExtension; }
 
 	void BaseDataManager::initialize()
 	{

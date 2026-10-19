@@ -6,7 +6,9 @@ namespace keyh
 
 	class REFLECTIVE(ShaderBlob)
 	{
-		friend class RhiPipelineManager;
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		friend class ShaderCompiler;
+#endif
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderBlob)
 
@@ -28,7 +30,9 @@ namespace keyh
 
 	class REFLECTIVE(ShaderCache)
 	{
-		friend class RhiPipelineManager;
+#if defined KEYH_SHADER_COMPILER_ENABLED
+		friend class ShaderCompiler;
+#endif
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderCache)
 
@@ -38,6 +42,7 @@ namespace keyh
 
 	public:
 		inline const HashMap<EShaderStage, ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
+		static bool loadFromBinary(const StaticStringA& binaryFilePath, ShaderCache& shaderCache);
 
 	public:
 		const ShaderBlob* findShaderBlob(EShaderStage shaderStage) const;

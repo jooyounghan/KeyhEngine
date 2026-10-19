@@ -2,6 +2,9 @@
 #include "ShaderCompiler.h"
 #include "D3D12RhiConvert.h"
 #include "RhiShaderReflectLayout.h"
+#include "ShaderCache.h"
+#include "PipelineTemplate.h"
+#include "MaterialIncludeHandler.h"
 
 namespace keyh
 {
@@ -100,9 +103,87 @@ namespace keyh
 		}
 	}
 
+	Microsoft::WRL::ComPtr<IDxcIncludeHandler> ShaderCompiler::createMaterialIncludeHandler(const StaticStringA& variantFilePath)
+	{
+		Microsoft::WRL::ComPtr<IDxcIncludeHandler> includeHandler;
+		File file;
+		if (_utils == nullptr || file.load(variantFilePath.c_str()) == false)
+			return includeHandler;
+
+		Microsoft::WRL::ComPtr<IDxcBlobEncoding> materialBlob;
+		const HRESULT result = _utils->CreateBlob(file.getStringBuffer(), static_cast<uint32>(file.getFileSize()), DXC_CP_UTF8, &materialBlob);
+		if (FAILED(result) || materialBlob == nullptr)
+			return includeHandler;
+
+		includeHandler = Microsoft::WRL::Make<MaterialIncludeHandler>(materialBlob);
+		return includeHandler;
+	}
+
+	bool ShaderCompiler::loadShaderCache(const StaticStringA& shaderFilePath, const StaticStringA& shaderIncludePath, const StaticStringA& binaryFilePath,
+		const StaticStringA& variantFilePath, const PipelineTemplate& pipelineTemplate,
+		bool forceRebuild, ShaderCache& shaderCache)
+	{
+		bool isLatest = forceRebuild == false && FileUtil::isFileExist(binaryFilePath.c_str());
+		if (isLatest)
+		{
+			const uint64 binaryTime = FileUtil::getFileTimeStamp(binaryFilePath.c_str());
+			isLatest = binaryTime >= FileUtil::getFileTimeStamp(shaderFilePath.c_str());
+			if (variantFilePath.empty() == false)
+				isLatest = isLatest && binaryTime >= FileUtil::getFileTimeStamp(variantFilePath.c_str());
+		}
+
+		if (isLatest)
+		{
+			return ShaderCache::loadFromBinary(binaryFilePath, shaderCache);
+		}
+
+		if (_compiler == nullptr || _utils == nullptr)
+			return false;
+
+		Microsoft::WRL::ComPtr<IDxcIncludeHandler> materialIncludeHandler;
+		IDxcIncludeHandler* includeHandler = getDefaultIncludeHandler();
+		if (variantFilePath.empty() == false)
+		{
+			materialIncludeHandler = createMaterialIncludeHandler(variantFilePath);
+			if (materialIncludeHandler == nullptr)
+				return false;
+			includeHandler = materialIncludeHandler.Get();
+		}
+
+		StaticStringW shaderFilePathW = StaticStringW::toWideString(shaderFilePath);
+		StaticStringW includeDirectoryW = StaticStringW::toWideString(shaderIncludePath);
+		const Vector<ShaderEntry>& shaderEntries = pipelineTemplate.getShaderEntryList();
+		for (const ShaderEntry& shaderEntry : shaderEntries)
+		{
+			ShaderBinaryData binaryData = compileShader(shaderFilePathW, includeDirectoryW, shaderEntry.getStage(),
+				shaderEntry.getEntryName(), shaderEntry.getShaderCompileVersion(), includeHandler, false);
+			if (binaryData._shaderCacheBlob == nullptr)
+				return false;
+
+			ShaderBlob shaderBlob;
+			shaderBlob._shaderBlob.allocate(binaryData._shaderCacheBlob->GetBufferSize());
+			memcpy(shaderBlob._shaderBlob.getBuffer(), binaryData._shaderCacheBlob->GetBufferPointer(), binaryData._shaderCacheBlob->GetBufferSize());
+			if (binaryData._rootSignatureCacheBlob != nullptr)
+			{
+				shaderBlob._rootSignatureBlob.allocate(binaryData._rootSignatureCacheBlob->GetBufferSize());
+				memcpy(shaderBlob._rootSignatureBlob.getBuffer(), binaryData._rootSignatureCacheBlob->GetBufferPointer(), binaryData._rootSignatureCacheBlob->GetBufferSize());
+			}
+			shaderBlob._shaderReflectLayout = binaryData._shaderReflectLayout;
+			shaderCache._shaderBlobs.insert(shaderEntry.getStage(), keyh::move(shaderBlob));
+		}
+
+		if (shaderCache.getShaderBlobs().empty())
+			return false;
+
+		ReflectSerializer::serializeToBinary(binaryFilePath.c_str(), &shaderCache);
+		return true;
+	}
+
     static void handleShaderCompileResult(HRESULT hr, IDxcResult* pResult)
     {
         KEYH_ASSERT_DEV(pResult != nullptr, "Compile Result must not nullptr");
+		if (pResult == nullptr)
+			return;
 
         IDxcBlobUtf8* pErrors = nullptr;
         HRESULT logHr = pResult->GetOutput(DXC_OUT_ERRORS, IID_PPV_ARGS(&pErrors), nullptr);
@@ -177,12 +258,20 @@ namespace keyh
         );
 
         handleShaderCompileResult(hr, pResult.Get());
+		if (FAILED(hr) || pResult == nullptr)
+			return shaderBinaryData;
+
+		HRESULT compileStatus = S_OK;
+		if (FAILED(pResult->GetStatus(&compileStatus)) || FAILED(compileStatus))
+			return shaderBinaryData;
         
         pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
 		if (shaderBinaryData._shaderCacheBlob == nullptr)
 			return shaderBinaryData;
+
 		if (reflectDxilShaderLayout(pResult.Get(), _utils.Get(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
 			return shaderBinaryData;
+
 		if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
         {
             pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);

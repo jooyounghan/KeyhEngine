@@ -1,4 +1,4 @@
-﻿#include "RhiSystemPch.h"
+#include "RhiSystemPch.h"
 #include "RhiPipelineManager.h"
 #include "RhiBackendManager.h"
 
@@ -6,7 +6,6 @@
 #include "ShaderCache.h"
 #include "IRhiDevice.h"
 #include "IRhiPipelineObject.h"
-#include "RhiShaderReflectLayout.h"
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 #include "ShaderCompiler.h"
@@ -190,8 +189,6 @@ namespace keyh
 			StaticBufferA<kMaxPathLength> shaderRawPath;
 			shaderRawPath.format("%s\\%s%s", directoryPath.c_str(), pipelineName.c_str(), getShaderExtension());
 			const StaticStringA shaderRawPathA(shaderRawPath.getBuffer(), shaderRawPath.size());
-			StaticStringW shaderRawPathW = StaticStringW::toWideString(shaderRawPathA);
-			StaticStringW shaderIncludePath = StaticStringW::toWideString(StaticStringA(directoryPath.c_str(), directoryPath.size()));
 #endif
 
 			Vector<ShaderCacheEntry> shaderCacheBinaryEntries = collectShaderCacheEntries(directoryPath, pipelineName, variantNames);
@@ -200,76 +197,16 @@ namespace keyh
 				const StaticStringA& shaderCacheBinaryPath = shaderCacheBinaryEntry._shaderCacheBinaryPath;
 				const FlyweightStringA& variantName = shaderCacheBinaryEntry._variantName;
 
-				bool isShaderCacheBinaryLatest = isForceRebuildEnabled() == false && FileUtil::isFileExist(shaderCacheBinaryPath.c_str());
-
-#if defined KEYH_SHADER_COMPILER_ENABLED
-				const StaticStringA& variantRawPath = shaderCacheBinaryEntry._variantRawPath;
-				isShaderCacheBinaryLatest = isShaderCacheBinaryLatest
-					&& FileUtil::getFileTimeStamp(shaderCacheBinaryPath.c_str()) >= FileUtil::getFileTimeStamp(shaderRawPathA.c_str());
-				if (variantRawPath.empty() == false)
-				{
-					isShaderCacheBinaryLatest = isShaderCacheBinaryLatest 
-						&& FileUtil::getFileTimeStamp(shaderCacheBinaryPath.c_str()) >= FileUtil::getFileTimeStamp(variantRawPath.c_str());
-				}
-#endif
-
 				ShaderCache shaderCache;
-				if (isShaderCacheBinaryLatest)
-					ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
-
 #if defined KEYH_SHADER_COMPILER_ENABLED
-				if (isShaderCacheBinaryLatest == false)
-				{
-					bool isShaderCompileSuccessful = true;
-					KEYH_ASSERT(_shaderCompiler != nullptr, "ShaderCompiler must be provided to rebuild a shader cache.");
-					if (_shaderCompiler == nullptr)
-						continue;
-
-					IDxcIncludeHandler* includeHandler = variantName.empty() ? 
-						ShaderCompiler::getDefaultIncludeHandler() 
-						: _materialManager->requestMaterialIncludeHandler(variantName);
-
-					const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
-					for (const ShaderEntry& shaderEntry : shaderEntryList)
-					{
-						const EShaderStage shaderStage = shaderEntry.getStage();
-						const StaticStringW& entryName = shaderEntry.getEntryName();
-						const StaticStringW& shaderCompileVersion = shaderEntry.getShaderCompileVersion();
-
-						ShaderBinaryData shaderBinaryData = _shaderCompiler->compileShader(
-							shaderRawPathW
-							, shaderIncludePath
-							, shaderStage
-							, entryName
-							, shaderCompileVersion
-							, includeHandler
-							, false
-						);
-						if (shaderBinaryData._shaderCacheBlob == nullptr)
-						{
-							KEYH_ASSERT(false, "DXC failed to produce a shader binary for the requested platform.");
-							isShaderCompileSuccessful = false;
-							break;
-						}
-
-						ShaderBlob shaderBlob;
-						shaderBlob._shaderBlob.allocate(shaderBinaryData._shaderCacheBlob->GetBufferSize());
-						memcpy(shaderBlob._shaderBlob.getBuffer(), shaderBinaryData._shaderCacheBlob->GetBufferPointer(), shaderBinaryData._shaderCacheBlob->GetBufferSize());
-
-						if (shaderBinaryData._rootSignatureCacheBlob != nullptr)
-						{
-							shaderBlob._rootSignatureBlob.allocate(shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
-							memcpy(shaderBlob._rootSignatureBlob.getBuffer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferPointer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
-
-						}
-						shaderBlob._shaderReflectLayout = shaderBinaryData._shaderReflectLayout;
-						shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
-					}
-					if (isShaderCompileSuccessful == false)
-						continue;
-
-					ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
-				}
+				KEYH_ASSERT(_shaderCompiler != nullptr, "ShaderCompiler must be provided before loading a shader cache.");
+				if (_shaderCompiler == nullptr || _shaderCompiler->loadShaderCache(shaderRawPathA, directoryPath,
+					shaderCacheBinaryPath, shaderCacheBinaryEntry._variantRawPath, *pipelineTemplate,
+					isForceRebuildEnabled(), shaderCache) == false)
+					continue;
+#else
+				if (ShaderCache::loadFromBinary(shaderCacheBinaryPath, shaderCache) == false)
+					continue;
 #endif
 				Ptr<IRhiPipelineObject> pipelineObject = _rhiDevice->createPipeline(pipelineTemplate, &shaderCache);
 				if (pipelineObject == nullptr || pipelineObject->isValid() == false)

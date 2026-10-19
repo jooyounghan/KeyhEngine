@@ -9,11 +9,6 @@
 #include "MaterialDefinition.h"
 #endif
 
-#if defined KEYH_SHADER_COMPILER_ENABLED
-#include "ShaderCompiler.h"
-#include "MaterialIncludeHandler.h"
-#endif
-
 namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(MaterialLayoutRegistry);
@@ -54,17 +49,9 @@ namespace keyh
 		materialLayoutRegistry._materialGroupTables.clear();
 	}
 
-	MaterialManager::MaterialManager(
-		RhiBackendManager* rhiBackendManager
-#if defined KEYH_SHADER_COMPILER_ENABLED
-		, ShaderCompiler* shaderCompiler
-#endif
-	)
+	MaterialManager::MaterialManager(RhiBackendManager* rhiBackendManager)
 		: BaseDataManager("ForceRebuildMaterialLayout", "MaterialLayoutRegistry")
 		, _rhiBackendManager(rhiBackendManager)
-#if defined KEYH_SHADER_COMPILER_ENABLED
-		, _shaderCompiler(shaderCompiler)
-#endif
 	{
 
 	}
@@ -118,7 +105,6 @@ namespace keyh
 
 	void MaterialManager::importMaterialLayout(const StaticStringA& directoryPath, const MaterialLayoutRegistry& materialLayoutRegistry)
 	{
-		const StaticStringA binaryPath = getBinaryDirectoryPath(directoryPath);
 		const MaterialGroupTable& materialGroupTable = materialLayoutRegistry.getMaterialGroupTables();
 
 		for (const HashBucket<FlyweightStringA, Vector<FlyweightStringA>>& bucket : materialGroupTable)
@@ -144,22 +130,14 @@ namespace keyh
 					_materialHlslFilePathMap.insert(materialName, keyh::move(materialHlslFilePathString));					
 				}
 
-				{
-					StaticBufferA<kMaxPathLength> materialShaderCachePath;
-					materialShaderCachePath.format("%s\\%s%s", binaryPath.c_str(), materialName.c_str(), getShaderCacheExtension());
-					StaticStringA materialShaderCachePathString(materialShaderCachePath.getBuffer(), materialShaderCachePath.size());
-					_materialShaderCachePathMap.insert(materialName, keyh::move(materialShaderCachePathString));
-				}
 #endif
-
 				StaticBufferA<kMaxPathLength> materialLayoutRawPath;
-					materialLayoutRawPath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), getMaterialSourceExtension());
-			const StaticStringA materialLayoutBinaryPath = getBinaryFilePath(directoryPath, materialName.c_str(), getMaterialLayoutExtension());
+				materialLayoutRawPath.format("%s\\%s%s", directoryPath.c_str(), materialName.c_str(), getMaterialSourceExtension());
+				const StaticStringA materialLayoutBinaryPath = getBinaryFilePath(directoryPath, materialName.c_str(), getMaterialLayoutExtension());
 
 				Ptr<MaterialLayout> materialLayout = makePtr<MaterialLayout>();
 				loadDataFile<MaterialLayout, MaterialManager, &MaterialManager::createMaterialLayoutFromRaw>(materialLayoutBinaryPath, StaticStringA(materialLayoutRawPath.getBuffer(), materialLayoutRawPath.size()), materialLayout.get());
 				_materialLayouts.insert(materialName, keyh::move(materialLayout));
-
 			}
 		}
 
@@ -203,60 +181,6 @@ namespace keyh
 		}
 
 		return StaticStringA::Empty;
-	}
-
-	const StaticStringA& MaterialManager::getMaterialShaderCachePath(const FlyweightStringA& materialName)
-	{
-		MaterialDirectoryMap::FindResult findResult = _materialShaderCachePathMap.find(materialName);
-		if (findResult.isFound())
-		{
-			return *findResult.value();
-		}
-
-		return StaticStringA::Empty;
-	}
-
-	IDxcIncludeHandler* MaterialManager::requestMaterialIncludeHandler(const FlyweightStringA& materialName)
-	{
-		MaterialIncludeHandlerMap::FindResult materialIncludeHandlerFindResult = _materialIncludeHandlers.find(materialName);
-		if (materialIncludeHandlerFindResult.isFound())
-		{
-			return materialIncludeHandlerFindResult.value()->Get();
-		}
-
-		MaterialDirectoryMap::FindResult materialHlslFilePathFindResult = _materialHlslFilePathMap.find(materialName);
-		if (!materialHlslFilePathFindResult.isFound())
-		{
-			return nullptr;
-		}
-
-		File file;
-		if (!file.load(materialHlslFilePathFindResult.value()->c_str()))
-		    return nullptr;
-
- 		Microsoft::WRL::ComPtr<IDxcBlob> materialBlob;
-		IDxcUtils* utils = _shaderCompiler->getUtils();
-		utils->CreateBlob(
-			file.getStringBuffer()
-			, static_cast<uint32>(file.getFileSize())
-			, DXC_CP_UTF8
-			, reinterpret_cast<IDxcBlobEncoding**>(materialBlob.GetAddressOf())
-		);
-
-		Microsoft::WRL::ComPtr<IDxcIncludeHandler> materialIncludeHandler = Microsoft::WRL::Make<MaterialIncludeHandler>(materialBlob);
-		if (materialIncludeHandler == nullptr)
-		{
-			KEYH_ASSERT(false, "Failed to create the material include handler.");
-			return nullptr;
-		}
-		MaterialIncludeHandlerMap::InsertResult insertResult = _materialIncludeHandlers.insert(materialName, keyh::move(materialIncludeHandler));
-
-		return insertResult.value().Get();
-	}
-
-	void MaterialManager::clearMaterialIncludeHandlers()
-	{
-		_materialIncludeHandlers.clear();
 	}
 #endif
 }
