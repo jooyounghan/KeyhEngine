@@ -29,10 +29,9 @@ namespace keyh
 		shaderReflectLayout.addBinding(reflectedBinding);
 	}
 
-	static bool reflectSpirvShaderLayout(const byte* spirvBinary, size_t spirvSize, EShaderStage shaderStage, RhiShaderReflectLayout* shaderReflectLayout)
+	static bool reflectSpirvShaderLayout(const byte* spirvBinary, size_t spirvSize, EShaderStage shaderStage, RhiShaderReflectLayout& shaderReflectLayout)
 	{
-		KEYH_ASSERT_DEV(shaderReflectLayout != nullptr, "SPIR-V reflection output is required.");
-		if (shaderReflectLayout == nullptr || spirvBinary == nullptr || spirvSize == 0)
+		if (spirvBinary == nullptr || spirvSize == 0)
 			return false;
 
 		SpvReflectShaderModule module = {};
@@ -72,7 +71,7 @@ namespace keyh
 			bindingData._shaderRegister = binding->binding;
 			bindingData._registerSpace = binding->set;
 			bindingData._bindCount = binding->count;
-			appendShaderResourceBinding(*shaderReflectLayout, shaderStage, bindingData);
+			appendShaderResourceBinding(shaderReflectLayout, shaderStage, bindingData);
 		}
 
 		spvReflectDestroyShaderModule(&module);
@@ -83,12 +82,11 @@ namespace keyh
 		IDxcResult* compileResult,
 		IDxcUtils* dxcUtils,
 		EShaderStage shaderStage,
-		RhiShaderReflectLayout* shaderReflectLayout)
+		RhiShaderReflectLayout& shaderReflectLayout)
 	{
 		KEYH_ASSERT_DEV(compileResult != nullptr, "DXIL reflection requires a completed DXC result.");
 		KEYH_ASSERT_DEV(dxcUtils != nullptr, "DXIL reflection requires initialized DXC utilities.");
-		KEYH_ASSERT_DEV(shaderReflectLayout != nullptr, "DXIL reflection output is required.");
-		if (compileResult == nullptr || dxcUtils == nullptr || shaderReflectLayout == nullptr)
+		if (compileResult == nullptr || dxcUtils == nullptr)
 			return false;
 
 		Microsoft::WRL::ComPtr<IDxcBlob> reflectionBlob;
@@ -134,7 +132,7 @@ namespace keyh
 			bindingData._shaderRegister = bindingDesc.BindPoint;
 			bindingData._registerSpace = bindingDesc.Space;
 			bindingData._bindCount = bindingDesc.BindCount;
-			appendShaderResourceBinding(*shaderReflectLayout, shaderStage, bindingData);
+			appendShaderResourceBinding(shaderReflectLayout, shaderStage, bindingData);
 		}
 		return true;
 	}
@@ -151,29 +149,6 @@ namespace keyh
 			_utils->CreateDefaultIncludeHandler(_defaultIncludeHandler.GetAddressOf());
 		}
 	}
-
-    static StaticStringW getTargetProfile(EShaderStage shaderStage, const FlyweightStringW& shaderCompileVersion)
-    {
-        constexpr const wchar_t* shaderProfiles[] =
-        {
-            L"cs_", // Compute Shader
-            L"vs_", // Vertex Shader
-            L"ps_", // Pixel Shader
-            L"hs_", // Hull Shader
-            L"ds_", // Domain Shader
-            L"gs_", // Geometry Shader
-            L"as_", // Amplification Shader
-            L"ms_"  // Mesh Shader
-        };
-		constexpr size_t shaderProfileLength = sizeof(L"xx_") / sizeof(wchar_t) - 1;
-
-        const size_t shaderTypeIndex = static_cast<size_t>(shaderStage);
-		StaticBuffer<wchar_t, 16> targetProfileBuffer;
-		targetProfileBuffer.write(shaderProfiles[shaderTypeIndex], shaderProfileLength);
-        targetProfileBuffer.write(shaderCompileVersion.c_str(), shaderCompileVersion.size());
-        
-        return StaticStringW(targetProfileBuffer.getBuffer(), targetProfileBuffer.size());
-    }
 
     static void handleShaderCompileResult(HRESULT hr, IDxcResult* pResult)
     {
@@ -268,7 +243,7 @@ namespace keyh
 		{
 			if (reflectSpirvShaderLayout(
 				static_cast<const byte*>(shaderBinaryData._shaderCacheBlob->GetBufferPointer()),
-				shaderBinaryData._shaderCacheBlob->GetBufferSize(), shaderStage, &shaderBinaryData._shaderReflectLayout) == false)
+				shaderBinaryData._shaderCacheBlob->GetBufferSize(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
 			{
 				KEYH_ASSERT(false, "SPIRV-Reflect failed to map SPIR-V bindings to the common RHI layout.");
 				return shaderBinaryData;
@@ -276,7 +251,7 @@ namespace keyh
 		}
 		else
 		{
-			if (reflectDxilShaderLayout(pResult.Get(), _utils.Get(), shaderStage, &shaderBinaryData._shaderReflectLayout) == false)
+			if (reflectDxilShaderLayout(pResult.Get(), _utils.Get(), shaderStage, shaderBinaryData._shaderReflectLayout) == false)
 				return shaderBinaryData;
 		}
 		// Vulkan pipeline layouts are built by the application from SPIR-V resource requirements; DXC's serialized root signature is D3D12-specific.

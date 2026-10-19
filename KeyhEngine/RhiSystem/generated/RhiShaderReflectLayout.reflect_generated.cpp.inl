@@ -63,14 +63,6 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<RhiShaderReflectLayout, bool>(
-			FlyweightStringA("Valid"),
-			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
-			[](RhiShaderReflectLayout& obj) -> bool& { return obj._valid; },
-			[](const RhiShaderReflectLayout& obj) -> const bool& { return obj._valid; }
-		);
-
 		metaObject.addReflectProperty<RhiShaderReflectLayout, Vector<RhiShaderResourceBinding>>(
 			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
