@@ -22,9 +22,11 @@ namespace keyh
 
 	public:
 		inline size_t getHash() const { return _hashValue; }
+		inline const RhiStaticSamplerDesc& getDesc() const { return _desc; }
 
 	protected:
 		size_t _hashValue = 0;
+		RhiStaticSamplerDesc _desc;
 	};
 }
 

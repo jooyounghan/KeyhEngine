@@ -1,4 +1,6 @@
-﻿namespace keyh
+#include "RhiShaderReflectLayout.h"
+
+namespace keyh
 {
 	// Shader Compiler는 DXC Compiler + HLSL를 기반으로 하기에 
 	// Window를 위한 클래스로 설계
@@ -8,6 +10,7 @@
 	{
 		Microsoft::WRL::ComPtr<IDxcBlob> _shaderCacheBlob;
 		Microsoft::WRL::ComPtr<IDxcBlob> _rootSignatureCacheBlob;
+		RhiShaderReflectLayout _shaderReflectLayout;
 	};
 
 	class ShaderCompiler
@@ -44,3 +47,7 @@
 	};
 #endif
 }
+
+
+
+

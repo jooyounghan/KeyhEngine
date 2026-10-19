@@ -1,9 +1,43 @@
 #pragma once
 #include "IRhiBuffer.h"
 #include "IRhiTexture.h"
+#include "RhiShaderReflectLayout.h"
 
 namespace keyh
 {
+	inline bool toRhiDescriptorType(const SpvReflectDescriptorBinding& binding, EDescriptorType* descriptorType)
+	{
+		KEYH_ASSERT_DEV(descriptorType != nullptr, "Descriptor type output is required when converting a SPIR-V descriptor binding.");
+		if (descriptorType == nullptr)
+			return false;
+
+		switch (binding.descriptor_type)
+		{
+		case SPV_REFLECT_DESCRIPTOR_TYPE_SAMPLER:
+			*descriptorType = EDescriptorType::Sampler;
+			return true;
+		case SPV_REFLECT_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER:
+		case SPV_REFLECT_DESCRIPTOR_TYPE_SAMPLED_IMAGE:
+			*descriptorType = EDescriptorType::SampledImage;
+			return true;
+		case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_IMAGE:
+			*descriptorType = EDescriptorType::StorageImage;
+			return true;
+		case SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER:
+		case SPV_REFLECT_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC:
+			*descriptorType = EDescriptorType::UniformBuffer;
+			return true;
+		case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_BUFFER:
+		case SPV_REFLECT_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC:
+			*descriptorType = (binding.decoration_flags & SPV_REFLECT_DECORATION_NON_WRITABLE) != 0
+				? EDescriptorType::StorageBufferReadOnly
+				: EDescriptorType::StorageBufferReadWrite;
+			return true;
+		default:
+			return false;
+		}
+	}
+
 	inline VkShaderStageFlagBits toVulkanShaderStage(EShaderStage stage)
 	{
 		switch (stage)

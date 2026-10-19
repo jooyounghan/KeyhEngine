@@ -16,6 +16,7 @@ namespace keyh
 
 	void VulkanCommandList::begin()
 	{
+		_boundPipeline = nullptr;
 		if (_commandBuffer == VK_NULL_HANDLE)
 			return;
 
@@ -100,9 +101,12 @@ namespace keyh
 		vkCmdSetScissor(_commandBuffer, 0, count, nativeRects.data());
 	}
 
-	void VulkanCommandList::setSampler(IRhiSampler*, uint32)
+	void VulkanCommandList::setSampler(IRhiSampler* sampler, uint32)
 	{
-		KEYH_ASSERT_DEV(false, "Vulkan sampler binding is not implemented yet.");
+		if (sampler == nullptr || _boundPipeline == nullptr || _boundPipeline->getShaderReflectLayout().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
+			KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
+		else
+			KEYH_ASSERT_DEV(false, "Vulkan sampler binding is not implemented yet.");
 	}
 
 	void VulkanCommandList::setPrimitiveTopology(EPrimitiveTopologyType)
@@ -129,8 +133,8 @@ namespace keyh
 		}
 
 		const VulkanPipelineObject* vulkanPipeline = static_cast<const VulkanPipelineObject*>(pipeline);
+		_boundPipeline = pipeline;
 		vkCmdBindPipeline(_commandBuffer, vulkanPipeline->getType() == ERhiPipelineType::Graphics ? VK_PIPELINE_BIND_POINT_GRAPHICS : VK_PIPELINE_BIND_POINT_COMPUTE, vulkanPipeline->getNativePipeline());
-		_boundPipelineType = vulkanPipeline->getType();
 	}
 
 	void VulkanCommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
@@ -309,7 +313,7 @@ namespace keyh
 			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
 			return;
 		}
-		if (_boundPipelineType != ERhiPipelineType::Graphics)
+		if (_boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
 		{
 			KEYH_ASSERT(false, "A graphics pipeline must be bound before issuing a draw command.");
 			return;
@@ -325,7 +329,7 @@ namespace keyh
 			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
 			return;
 		}
-		if (_boundPipelineType != ERhiPipelineType::Graphics)
+		if (_boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
 		{
 			KEYH_ASSERT(false, "A graphics pipeline must be bound before issuing an indexed draw command.");
 			return;
@@ -341,7 +345,7 @@ namespace keyh
 			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
 			return;
 		}
-		if (_boundPipelineType != ERhiPipelineType::Compute)
+		if (_boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Compute)
 		{
 			KEYH_ASSERT(false, "A compute pipeline must be bound before issuing a dispatch command.");
 			return;

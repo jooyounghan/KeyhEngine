@@ -13,7 +13,8 @@ namespace keyh
 	}
 
 	VulkanPipelineObject::VulkanPipelineObject(VkDevice device, const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache)
-		: _device(device)
+		: IRhiPipelineObject(pipelineTemplate, shaderCache)
+		, _device(device)
 		, _type(pipelineTemplate != nullptr ? pipelineTemplate->getType() : ERhiPipelineType::Count)
 	{
 		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a Vulkan pipeline object.");

@@ -9,7 +9,8 @@
 namespace keyh
 {
 	D3D12PipelineObject::D3D12PipelineObject(D3D12Device* device, const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache)
-		: _type(pipelineTemplate != nullptr ? pipelineTemplate->getType() : ERhiPipelineType::Graphics)
+		: IRhiPipelineObject(pipelineTemplate, shaderCache)
+		, _type(pipelineTemplate != nullptr ? pipelineTemplate->getType() : ERhiPipelineType::Graphics)
 	{
 		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a D3D12 pipeline object.");
 		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a D3D12 pipeline object.");

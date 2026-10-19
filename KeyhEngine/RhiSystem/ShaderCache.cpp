@@ -6,6 +6,7 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(ShaderBlob)
 	KEYH_REFLECT_DEFINE_BODY(ShaderCache)
 
+
 	const ShaderBlob* ShaderCache::findShaderBlob(EShaderStage shaderStage) const
 	{
 		HashMap<EShaderStage, ShaderBlob>::ConstFindResult findResult = _shaderBlobs.find(shaderStage);

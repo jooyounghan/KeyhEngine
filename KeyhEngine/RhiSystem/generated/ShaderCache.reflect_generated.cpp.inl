@@ -28,6 +28,14 @@ namespace keyh
 			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._rootSignatureBlob; }
 		);
 
+		metaObject.addReflectProperty<ShaderBlob, RhiShaderReflectLayout>(
+			FlyweightStringA("_shaderReflectLayout"),
+			FlyweightStringA::Empty,
+			[](const RhiShaderReflectLayout& value) -> bool { return ReflectPropertyPolicy<RhiShaderReflectLayout>::isDefault(value); },
+			[](ShaderBlob& obj) -> RhiShaderReflectLayout& { return obj._shaderReflectLayout; },
+			[](const ShaderBlob& obj) -> const RhiShaderReflectLayout& { return obj._shaderReflectLayout; }
+		);
+
 		return metaObject;
 	}
 }

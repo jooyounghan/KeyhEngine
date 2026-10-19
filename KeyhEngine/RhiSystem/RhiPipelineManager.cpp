@@ -6,6 +6,7 @@
 #include "ShaderCache.h"
 #include "IRhiDevice.h"
 #include "IRhiPipelineObject.h"
+#include "RhiShaderReflectLayout.h"
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
 #include "ShaderCompiler.h"
@@ -247,13 +248,21 @@ namespace keyh
 #endif
 
 					ShaderCache shaderCache;
-					if (isShaderCacheBinaryLatest)
+					if (isShaderCacheBinaryLatest && isCurrentBackend)
 					{
-						if (isCurrentBackend)
-							ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
+						ReflectSerializer::deserializeFromBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
+						for (const ShaderEntry& shaderEntry : pipelineTemplate->getShaderEntryList())
+						{
+							const ShaderBlob* shaderBlob = shaderCache.findShaderBlob(shaderEntry.getStage());
+							if (shaderBlob == nullptr)
+							{
+								isShaderCacheBinaryLatest = false;
+								break;
+							}
+						}
 					}
 #if defined KEYH_SHADER_COMPILER_ENABLED
-					else
+					if (isShaderCacheBinaryLatest == false)
 					{
 						bool isShaderCompileSuccessful = true;
 						KEYH_ASSERT(_shaderCompiler != nullptr, "ShaderCompiler must be provided to rebuild a shader cache.");
@@ -298,9 +307,11 @@ namespace keyh
 								memcpy(shaderBlob._rootSignatureBlob.getBuffer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferPointer(), shaderBinaryData._rootSignatureCacheBlob->GetBufferSize());
 
 							}
-
+							shaderBlob._shaderReflectLayout = shaderBinaryData._shaderReflectLayout;
 							shaderCache._shaderBlobs.insert(shaderStage, keyh::move(shaderBlob));
 						}
+						if (isShaderCompileSuccessful == false)
+							continue;
 
 						ReflectSerializer::serializeToBinary(shaderCacheBinaryPath.c_str(), &shaderCache);
 					}

@@ -117,6 +117,9 @@
     <ClInclude Include="RhiResourceBarrier.h">
       <Filter>헤더 파일\Enum</Filter>
     </ClInclude>
+    <ClInclude Include="RhiShaderReflectLayout.h">
+      <Filter>헤더 파일\Pipeline</Filter>
+    </ClInclude>
     <ClInclude Include="D3D12RhiEnum.h">
       <Filter>헤더 파일\Enum\D3D12</Filter>
     </ClInclude>
@@ -253,6 +256,9 @@
     </ClCompile>
     <ClCompile Include="RhiEnum.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiShaderReflectLayout.cpp">
+      <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="IRhiDevice.cpp">
       <Filter>소스 파일\Device</Filter>

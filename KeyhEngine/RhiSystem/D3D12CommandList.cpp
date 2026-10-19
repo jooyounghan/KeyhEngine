@@ -38,6 +38,7 @@ namespace keyh
 
 	void D3D12CommandList::begin()
 	{
+		_boundPipeline = nullptr;
 		if (_commandList == nullptr || _allocator == nullptr)
 			return;
 
@@ -133,6 +134,11 @@ namespace keyh
 
 		if (_commandList == nullptr)
 			return;
+		if (_boundPipeline == nullptr || _boundPipeline->getShaderReflectLayout().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
+		{
+			KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
+			return;
+		}
 
 		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler);
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
@@ -248,11 +254,13 @@ namespace keyh
 		{
 			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
 			_commandList->SetGraphicsRootSignature(d3d12Pipeline->getNativeRootSignature());
+			_boundPipeline = pipeline;
 		}
 		else if (d3d12Pipeline->getType() == ERhiPipelineType::Compute && (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
 		{
 			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
 			_commandList->SetComputeRootSignature(d3d12Pipeline->getNativeRootSignature());
+			_boundPipeline = pipeline;
 		}
 		else
 			KEYH_ASSERT(false, "Pipeline type is not supported by this command list queue.");

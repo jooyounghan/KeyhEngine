@@ -4,6 +4,7 @@
 namespace keyh
 {
 	IRhiSampler::IRhiSampler(const RhiStaticSamplerDesc& desc)
+		: _desc(desc)
 	{
 		FNV1aHash<RhiStaticSamplerDesc> hasher;
 		_hashValue = hasher(desc);

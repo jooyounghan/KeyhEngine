@@ -53,5 +53,6 @@ namespace keyh
 
 	protected:
 		ECommandQueueType _queueType;
+		const IRhiPipelineObject* _boundPipeline = nullptr;
 	};
 }

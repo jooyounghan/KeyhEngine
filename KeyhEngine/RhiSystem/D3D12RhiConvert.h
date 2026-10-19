@@ -13,6 +13,43 @@
 
 namespace keyh
 {
+	inline bool toRhiDescriptorType(const D3D12_SHADER_INPUT_BIND_DESC& bindingDesc, EDescriptorType* descriptorType)
+	{
+		KEYH_ASSERT_DEV(descriptorType != nullptr, "Descriptor type output is required when mapping D3D12 shader reflection.");
+		if (descriptorType == nullptr)
+			return false;
+
+		switch (bindingDesc.Type)
+		{
+		case D3D_SIT_CBUFFER:
+		case D3D_SIT_TBUFFER:
+			*descriptorType = EDescriptorType::UniformBuffer;
+			return true;
+		case D3D_SIT_TEXTURE:
+			*descriptorType = bindingDesc.Dimension == D3D_SRV_DIMENSION_BUFFER ? EDescriptorType::StorageBufferReadOnly : EDescriptorType::SampledImage;
+			return true;
+		case D3D_SIT_SAMPLER:
+			*descriptorType = EDescriptorType::Sampler;
+			return true;
+		case D3D_SIT_UAV_RWTYPED:
+			*descriptorType = bindingDesc.Dimension == D3D_SRV_DIMENSION_BUFFER ? EDescriptorType::StorageBufferReadWrite : EDescriptorType::StorageImage;
+			return true;
+		case D3D_SIT_STRUCTURED:
+		case D3D_SIT_BYTEADDRESS:
+			*descriptorType = EDescriptorType::StorageBufferReadOnly;
+			return true;
+		case D3D_SIT_UAV_RWSTRUCTURED:
+		case D3D_SIT_UAV_RWBYTEADDRESS:
+		case D3D_SIT_UAV_APPEND_STRUCTURED:
+		case D3D_SIT_UAV_CONSUME_STRUCTURED:
+		case D3D_SIT_UAV_RWSTRUCTURED_WITH_COUNTER:
+			*descriptorType = EDescriptorType::StorageBufferReadWrite;
+			return true;
+		default:
+			return false;
+		}
+	}
+
 	inline D3D12_SHADER_BYTECODE toD3D12ShaderBytecode(const DynamicDataBuffer<byte>& shaderBlob)
 	{
 		D3D12_SHADER_BYTECODE shaderBytecode = {};
