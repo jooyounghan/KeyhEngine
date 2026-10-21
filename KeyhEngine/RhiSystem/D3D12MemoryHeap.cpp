@@ -55,13 +55,13 @@ namespace keyh
 		uint32 allocationSize = 0;
 		if (!getAllocationRange(_device, resourceDesc, offset, _desc._size, alignedOffset, allocationSize)) return {};
 		Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-		const HRESULT hr = _device->getNativeDevice()->CreatePlacedResource(_heap.Get(), alignedOffset, &resourceDesc, toD3D12ResourceStates(desc), nullptr, IID_PPV_ARGS(&resource));
+		const HRESULT hr = _device->getNativeDevice()->CreatePlacedResource(_heap.Get(), alignedOffset, &resourceDesc, toD3D12InitialBufferState(desc, _desc._heapType), nullptr, IID_PPV_ARGS(&resource));
 		if (FAILED(hr))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create placed buffer resource. HRESULT: 0x%X", hr);
 			return {};
 		}
-		return makePtr<IRhiBuffer, D3D12Buffer>(desc, keyh::move(resource));
+		return makePtr<IRhiBuffer, D3D12Buffer>(desc, keyh::move(resource), _desc._heapType);
 	}
 
 	Ptr<IRhiTexture> D3D12MemoryHeap::createTexture(const RhiTextureDesc& desc)

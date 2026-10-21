@@ -145,8 +145,12 @@ namespace keyh
 		return states;
 	}
 
-	inline D3D12_RESOURCE_STATES toD3D12ResourceStates(const RhiBufferDesc& desc)
+	inline D3D12_RESOURCE_STATES toD3D12InitialBufferState(const RhiBufferDesc& desc, EHeapType heapType)
 	{
+		if (heapType == EHeapType::Upload)
+			return D3D12_RESOURCE_STATE_GENERIC_READ;
+		if (heapType == EHeapType::Readback)
+			return D3D12_RESOURCE_STATE_COPY_DEST;
 		return toD3D12ResourceStates(desc._resourceStateFlags);
 	}
 

@@ -211,9 +211,14 @@ namespace keyh
 		return swapChain;
 	}
 	
-	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc)
+	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 	{
-		return makePtr<D3D12Buffer>(this, desc);
+		if (static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
+		{
+			KEYH_ASSERT(false, "Buffer creation requires a valid heap type.");
+			return {};
+		}
+		return makePtr<D3D12Buffer>(this, desc, heapType);
 	}
 
 	Ptr<IRhiBufferView> D3D12Device::createUniformBufferView(IRhiBuffer* buffer)
@@ -229,6 +234,11 @@ namespace keyh
 		if (resource == nullptr || resource->GetDesc().Dimension != D3D12_RESOURCE_DIMENSION_BUFFER)
 		{
 			KEYH_ASSERT(false, "A valid buffer resource is required to create a uniform buffer view.");
+			return {};
+		}
+		if (d3d12Buffer->getHeapType() == EHeapType::Readback)
+		{
+			KEYH_ASSERT(false, "Readback heap buffers cannot be used as uniform buffer views.");
 			return {};
 		}
 

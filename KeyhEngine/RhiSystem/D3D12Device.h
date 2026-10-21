@@ -39,7 +39,7 @@ namespace keyh
 		virtual Ptr<IRhiCommandQueue>		createCommandQueue(ECommandQueueType commandQueueType) override;
 		virtual Ptr<IRhiCommandPool>		createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) override;
 		virtual Ptr<IRhiSwapChain>			createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) override;
-		virtual Ptr<IRhiBuffer>				createBuffer(const RhiBufferDesc& desc) override;
+		virtual Ptr<IRhiBuffer>				createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) override;
 		virtual Ptr<IRhiBufferView>			createUniformBufferView(IRhiBuffer* buffer) override;
 		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;

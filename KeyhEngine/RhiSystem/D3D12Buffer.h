@@ -8,8 +8,8 @@ namespace keyh
 	class D3D12Buffer : public IRhiBuffer
 	{
 	public:
-		D3D12Buffer(D3D12Device* device, const RhiBufferDesc& desc);
-		D3D12Buffer(const RhiBufferDesc& desc, Microsoft::WRL::ComPtr<ID3D12Resource> resource);
+		D3D12Buffer(D3D12Device* device, const RhiBufferDesc& desc, EHeapType heapType);
+		D3D12Buffer(const RhiBufferDesc& desc, Microsoft::WRL::ComPtr<ID3D12Resource> resource, EHeapType heapType);
 		virtual ~D3D12Buffer() override = default;
 
 	public:
@@ -21,8 +21,10 @@ namespace keyh
 		{
 			return _resource.Get();
 		}
+		inline EHeapType getHeapType() const { return _heapType; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> _resource;
+		EHeapType _heapType = EHeapType::Default;
 	};
 }
