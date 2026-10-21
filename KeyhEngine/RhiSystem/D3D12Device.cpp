@@ -141,7 +141,17 @@ namespace keyh
 	{
 		if (!_factory)
 		{
-			_adapter->GetParent(IID_PPV_ARGS(&_factory));
+			if (_adapter == nullptr)
+			{
+				KEYH_ASSERT(false, "A valid DXGI adapter is required to retrieve its factory.");
+				return nullptr;
+			}
+			const HRESULT result = _adapter->GetParent(IID_PPV_ARGS(&_factory));
+			if (FAILED(result))
+			{
+				KEYH_ASSERT_ARGS(false, "Failed to retrieve DXGI factory from adapter. HRESULT: 0x%X", result);
+				return nullptr;
+			}
 		}
 		return _factory.Get();
 	}
@@ -173,6 +183,9 @@ namespace keyh
 
 		_cbvSrvUavHeap = makePtr<D3D12GlobalResourceHeap>(this, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 		_samplerHeap = makePtr<D3D12GlobalResourceHeap>(this, D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 256);
+		if (_cbvSrvUavHeap == nullptr || _samplerHeap == nullptr
+			|| _cbvSrvUavHeap->isValid() == false || _samplerHeap->isValid() == false)
+			return false;
 		
 		return true;
 	}
@@ -188,37 +201,55 @@ namespace keyh
 	{}
 	Ptr<IRhiCommandQueue> D3D12Device::createCommandQueue(ECommandQueueType commandQueueType)
 	{
-		return makePtr<D3D12CommandQueue>(this, commandQueueType);
+		if (_device == nullptr || static_cast<uint8>(commandQueueType) >= static_cast<uint8>(ECommandQueueType::Count))
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device and valid command queue type are required.");
+			return {};
+		}
+		Ptr<IRhiCommandQueue> commandQueue = makePtr<IRhiCommandQueue, D3D12CommandQueue>(this, commandQueueType);
+		D3D12CommandQueue* d3d12CommandQueue = static_cast<D3D12CommandQueue*>(commandQueue.get());
+		if (d3d12CommandQueue == nullptr || d3d12CommandQueue->isValid() == false)
+			return {};
+		return commandQueue;
 	}
 
 	Ptr<IRhiCommandPool> D3D12Device::createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount)
 	{
-		if (_device == nullptr || commandListCount == 0)
+		if (_device == nullptr || commandListCount == 0
+			|| static_cast<uint8>(commandQueueType) >= static_cast<uint8>(ECommandQueueType::Count))
 		{
-			KEYH_ASSERT(false, "D3D12 device must be initialized and command list count must be nonzero before creating a command pool.");
+			KEYH_ASSERT(false, "D3D12 device must be initialized, command queue type valid, and command list count nonzero before creating a command pool.");
 			return {};
 		}
 
-		return makePtr<D3D12CommandPool>(this, commandQueueType, commandListCount);
+		Ptr<IRhiCommandPool> commandPool = makePtr<IRhiCommandPool, D3D12CommandPool>(this, commandQueueType, commandListCount);
+		D3D12CommandPool* d3d12CommandPool = static_cast<D3D12CommandPool*>(commandPool.get());
+		if (d3d12CommandPool == nullptr || d3d12CommandPool->isValid() == false)
+			return {};
+		return commandPool;
 	}
 	
 	Ptr<IRhiSwapChain> D3D12Device::createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue)
 	{
 		Ptr<IRhiSwapChain> swapChain = makePtr<IRhiSwapChain, D3D12SwapChain>(desc, this, presentQueue);
 		D3D12SwapChain* d3d12SwapChain = static_cast<D3D12SwapChain*>(swapChain.get());
-		if (d3d12SwapChain->isValid() == false)
+		if (d3d12SwapChain == nullptr || d3d12SwapChain->isValid() == false)
 			return {};
 		return swapChain;
 	}
 	
 	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 	{
-		if (static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
+		if (_device == nullptr || static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
 		{
-			KEYH_ASSERT(false, "Buffer creation requires a valid heap type.");
+			KEYH_ASSERT(false, "Buffer creation requires an initialized D3D12 device and valid heap type.");
 			return {};
 		}
-		return makePtr<D3D12Buffer>(this, desc, heapType);
+		Ptr<IRhiBuffer> buffer = makePtr<IRhiBuffer, D3D12Buffer>(this, desc, heapType);
+		D3D12Buffer* d3d12Buffer = static_cast<D3D12Buffer*>(buffer.get());
+		if (d3d12Buffer == nullptr || d3d12Buffer->isValid() == false)
+			return {};
+		return buffer;
 	}
 
 	Ptr<IRhiBufferView> D3D12Device::createUniformBufferView(IRhiBuffer* buffer)
@@ -272,17 +303,34 @@ namespace keyh
 	
 	Ptr<IRhiTexture> D3D12Device::createTexture(const RhiTextureDesc& desc)
 	{
-		return makePtr<D3D12Texture>(this, desc);
+		if (_device == nullptr)
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a texture.");
+			return {};
+		}
+		Ptr<IRhiTexture> texture = makePtr<IRhiTexture, D3D12Texture>(this, desc);
+		D3D12Texture* d3d12Texture = static_cast<D3D12Texture*>(texture.get());
+		if (d3d12Texture == nullptr || d3d12Texture->isValid() == false)
+			return {};
+		return texture;
 	}
 	
 	Ptr<IRhiSampler> D3D12Device::createSampler(const RhiStaticSamplerDesc& desc)
 	{
-		return makePtr<D3D12Sampler>(this, desc);
+		Ptr<IRhiSampler> sampler = makePtr<IRhiSampler, D3D12Sampler>(this, desc);
+		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler.get());
+		if (d3d12Sampler == nullptr || d3d12Sampler->isValid() == false)
+			return {};
+		return sampler;
 	}
 	
 	Ptr<IRhiFence> D3D12Device::createFence(const RhiFenceDesc& desc)
 	{
-		return makePtr<D3D12Fence>(this, desc);
+		Ptr<IRhiFence> fence = makePtr<IRhiFence, D3D12Fence>(this, desc);
+		D3D12Fence* d3d12Fence = static_cast<D3D12Fence*>(fence.get());
+		if (d3d12Fence == nullptr || d3d12Fence->isValid() == false)
+			return {};
+		return fence;
 	}
 	
 	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(

@@ -27,8 +27,18 @@ namespace keyh
 		}
 
 		Microsoft::WRL::ComPtr<IDXGIAdapter1> adapter;
-		for (UINT i = 0; _factory->EnumAdapters1(i, &adapter) != DXGI_ERROR_NOT_FOUND; ++i)
+		UINT adapterIndex = 0;
+		while (true)
 		{
+			const HRESULT enumerateResult = _factory->EnumAdapters1(adapterIndex, &adapter);
+			if (enumerateResult == DXGI_ERROR_NOT_FOUND)
+				break;
+			if (FAILED(enumerateResult))
+			{
+				KEYH_ASSERT_ARGS(false, "Failed to enumerate DXGI adapters. HRESULT: 0x%X", enumerateResult);
+				return false;
+			}
+
 			Microsoft::WRL::ComPtr<IDXGIAdapter4> adapter4;
 			if (SUCCEEDED(adapter.As(&adapter4)))
 			{
@@ -36,6 +46,7 @@ namespace keyh
 				if (FAILED(adapter4->GetDesc1(&desc)))
 				{
 					adapter.Reset();
+					++adapterIndex;
 					continue;
 				}
 
@@ -51,6 +62,7 @@ namespace keyh
 				_adapterInfos.push_back(info);
 			}
 			adapter.Reset();
+			++adapterIndex;
 		}
 
 		return true;
@@ -77,7 +89,7 @@ namespace keyh
 		}
 
 		Ptr<IRhiDevice> device = makePtr<IRhiDevice, D3D12Device>(_adapters[adapterIndex]);
-		if (device->initialize() == false)
+		if (device == nullptr || device->initialize() == false)
 			return {};
 		return device;
 	}

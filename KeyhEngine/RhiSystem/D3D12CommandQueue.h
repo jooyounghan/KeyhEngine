@@ -14,6 +14,7 @@ namespace keyh
 	public:
 		virtual void executeCommandLists(const IRhiCommandList* const* commandLists, uint32 commandListCount, IRhiFence* signalFence, uint64 signalValue) override;
 		ID3D12CommandQueue* getNativeCommandQueue() const { return _commandQueue.Get(); }
+		bool isValid() const { return _commandQueue != nullptr; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12CommandQueue> _commandQueue;

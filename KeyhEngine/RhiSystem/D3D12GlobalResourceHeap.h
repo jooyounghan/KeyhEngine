@@ -20,6 +20,7 @@ namespace keyh
 	public:
 		inline ID3D12DescriptorHeap*	getNativeHeap() const { return _heap.Get(); }
 		inline uint32					getDescriptorSize() const { return _descriptorSize; }
+		inline bool					isValid() const { return _heap != nullptr && _descriptorSize != 0 && _capacity != 0; }
 
 
 	private:

@@ -23,7 +23,8 @@ namespace keyh
 			nullptr,
 			IID_PPV_ARGS(&_resource)
 		);
-		KEYH_ASSERT_ARGS(SUCCEEDED(hr), "Failed to create committed buffer resource. HRESULT: 0x%X", hr);
+		if (FAILED(hr))
+			KEYH_ASSERT_ARGS(false, "Failed to create committed buffer resource. HRESULT: 0x%X", hr);
 	}
 
 	D3D12Buffer::D3D12Buffer(const RhiBufferDesc& desc, Microsoft::WRL::ComPtr<ID3D12Resource> resource, EHeapType heapType)

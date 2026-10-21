@@ -17,4 +17,15 @@ namespace keyh
 		for (uint32 commandListIndex = 0; commandListIndex < commandListCount; ++commandListIndex)
 			_commandLists[commandListIndex] = makePtr<IRhiCommandList, D3D12CommandList>(device, _queueType);
 	}
+
+	bool D3D12CommandPool::isValid() const
+	{
+		for (const Ptr<IRhiCommandList>& commandList : _commandLists)
+		{
+			const D3D12CommandList* d3d12CommandList = static_cast<const D3D12CommandList*>(commandList.get());
+			if (d3d12CommandList == nullptr || d3d12CommandList->isValid() == false)
+				return false;
+		}
+		return _commandLists.empty() == false;
+	}
 }

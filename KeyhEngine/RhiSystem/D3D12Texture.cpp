@@ -27,6 +27,7 @@ namespace keyh
 			nullptr,
 			IID_PPV_ARGS(&_resource)
 		);
-		KEYH_ASSERT_ARGS(SUCCEEDED(hr), "Failed to create committed texture resource. HRESULT: 0x%X", hr);
+		if (FAILED(hr))
+			KEYH_ASSERT_ARGS(false, "Failed to create committed texture resource. HRESULT: 0x%X", hr);
 	}
 }

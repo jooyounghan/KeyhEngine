@@ -17,6 +17,7 @@ namespace keyh
 		{
 			return _resource.Get();
 		}
+		inline bool isValid() const { return _resource != nullptr; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> _resource;

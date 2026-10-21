@@ -47,6 +47,7 @@ namespace keyh
 
 	public:
 		inline ID3D12GraphicsCommandList* getNativeCommandList() const { return _commandList.Get(); }
+		bool isValid() const { return _allocator != nullptr && _commandList != nullptr; }
 
 	private:
 		D3D12Device* _device = nullptr;

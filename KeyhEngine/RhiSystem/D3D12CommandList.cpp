@@ -37,7 +37,10 @@ namespace keyh
 
 		const HRESULT closeResult = _commandList->Close();
 		if (FAILED(closeResult))
+		{
 			KEYH_ASSERT_ARGS(false, "Failed to close newly created D3D12 command list. HRESULT: 0x%X", closeResult);
+			_commandList.Reset();
+		}
 	}
 
 	void D3D12CommandList::begin()

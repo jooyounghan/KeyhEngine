@@ -11,9 +11,18 @@ namespace keyh
 		: _device(device)
 		, IRhiMemoryHeap(desc)
 	{
+		if (_device == nullptr || _device->getNativeDevice() == nullptr || desc._size == 0
+			|| static_cast<uint8>(desc._heapType) >= static_cast<uint8>(EHeapType::Count))
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device, valid heap type, and nonzero memory heap size are required.");
+			return;
+		}
+
 		ID3D12Device* d3d12Device = _device->getNativeDevice();
         D3D12_HEAP_DESC heapDesc = toD3D12HeapDesc(desc); 
-        d3d12Device->CreateHeap(&heapDesc, IID_PPV_ARGS(&_heap));
+		const HRESULT result = d3d12Device->CreateHeap(&heapDesc, IID_PPV_ARGS(&_heap));
+		if (FAILED(result))
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 memory heap. HRESULT: 0x%X", result);
 	}
 
 	static bool getAllocationRange(D3D12Device* device, const D3D12_RESOURCE_DESC& resourceDesc, uint32 offset, uint32 heapSize, uint32& alignedOffset, uint32& allocationSize)
@@ -39,6 +48,9 @@ namespace keyh
 
 	Ptr<IRhiBuffer> D3D12MemoryHeap::createBuffer(const RhiBufferDesc& desc)
 	{
+		if (_heap == nullptr || _device == nullptr)
+			return {};
+
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
 		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
@@ -50,6 +62,9 @@ namespace keyh
 
 	Ptr<IRhiBuffer> D3D12MemoryHeap::createPlacedBuffer(const RhiBufferDesc& desc, uint32 offset)
 	{
+		if (_heap == nullptr || _device == nullptr)
+			return {};
+
 		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
@@ -66,6 +81,9 @@ namespace keyh
 
 	Ptr<IRhiTexture> D3D12MemoryHeap::createTexture(const RhiTextureDesc& desc)
 	{
+		if (_heap == nullptr || _device == nullptr)
+			return {};
+
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
 		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
@@ -77,6 +95,9 @@ namespace keyh
 
 	Ptr<IRhiTexture> D3D12MemoryHeap::createPlacedTexture(const RhiTextureDesc& desc, uint32 offset)
 	{
+		if (_heap == nullptr || _device == nullptr)
+			return {};
+
 		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;

@@ -25,6 +25,11 @@ namespace keyh
 		DXGI_SWAP_CHAIN_DESC1 swapChainDesc = toDXGISwapChainDesc1(_desc);
 
 		IDXGIFactory7* factory = device->getDxgiFactory();
+		if (factory == nullptr)
+		{
+			KEYH_ASSERT(false, "A valid DXGI factory is required to create a swap chain.");
+			return false;
+		}
 		Microsoft::WRL::ComPtr<IDXGISwapChain1> swapChain1;
 		D3D12CommandQueue* d3d12PresentQueue = static_cast<D3D12CommandQueue*>(presentQueue);
 		if (d3d12PresentQueue == nullptr || d3d12PresentQueue->getNativeCommandQueue() == nullptr)
@@ -71,7 +76,11 @@ namespace keyh
 		{
 			Microsoft::WRL::ComPtr<ID3D12Resource> backBufferResource;
 			hr = _swapChain->GetBuffer(i, IID_PPV_ARGS(&backBufferResource));
-			KEYH_ASSERT_ARGS(SUCCEEDED(hr), "Failed to get swap chain back buffer %u. HRESULT: 0x%X", i, hr);
+			if (FAILED(hr) || backBufferResource == nullptr)
+			{
+				KEYH_ASSERT_ARGS(false, "Failed to get swap chain back buffer %u. HRESULT: 0x%X", i, hr);
+				return false;
+			}
 
 			_backBuffers.emplace_back<D3D12Texture>(toRhiTextureDesc(_desc), keyh::move(backBufferResource));
 			_device->CreateRenderTargetView(
@@ -98,7 +107,11 @@ namespace keyh
 
 		const D3D12ResourceFormatInfo& formatInfo = D3D12ResourceFormatInfo::getInfo(_desc._format);
 		HRESULT hr = _swapChain->ResizeBuffers(_desc._bufferCount, width, height, formatInfo._format, 0);
-		KEYH_ASSERT_ARGS(SUCCEEDED(hr), "SwapChain ResizeBuffers failed. HRESULT: 0x%X", hr);
+		if (FAILED(hr))
+		{
+			KEYH_ASSERT_ARGS(false, "SwapChain ResizeBuffers failed. HRESULT: 0x%X", hr);
+			return;
+		}
 
 		_backBuffers.reserve(_desc._bufferCount);
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = _rtvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -106,7 +119,11 @@ namespace keyh
 		{
 			Microsoft::WRL::ComPtr<ID3D12Resource> backBufferResource;
 			hr = _swapChain->GetBuffer(i, IID_PPV_ARGS(&backBufferResource));
-			KEYH_ASSERT_ARGS(SUCCEEDED(hr), "Failed to get swap chain back buffer %u after resize. HRESULT: 0x%X", i, hr);
+			if (FAILED(hr) || backBufferResource == nullptr)
+			{
+				KEYH_ASSERT_ARGS(false, "Failed to get swap chain back buffer %u after resize. HRESULT: 0x%X", i, hr);
+				return;
+			}
 
 			_backBuffers.emplace_back<D3D12Texture>(toRhiTextureDesc(_desc), keyh::move(backBufferResource));
 			_device->CreateRenderTargetView(

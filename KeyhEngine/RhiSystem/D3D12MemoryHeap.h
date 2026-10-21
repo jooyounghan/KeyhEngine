@@ -13,6 +13,7 @@ namespace keyh
 
 	public:
 		inline ID3D12Heap* getNativeHeap() const { return _heap.Get(); }
+		inline bool isValid() const { return _heap != nullptr; }
 
 	private:
 		D3D12Device* _device;

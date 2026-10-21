@@ -22,6 +22,7 @@ namespace keyh
 			return _resource.Get();
 		}
 		inline EHeapType getHeapType() const { return _heapType; }
+		inline bool isValid() const { return _resource != nullptr; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> _resource;

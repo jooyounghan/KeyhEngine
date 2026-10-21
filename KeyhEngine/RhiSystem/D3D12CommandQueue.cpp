@@ -8,6 +8,12 @@ namespace keyh
 {
 	D3D12CommandQueue::D3D12CommandQueue(D3D12Device* device, ECommandQueueType commandQueueType)
 	{
+		if (device == nullptr || device->getNativeDevice() == nullptr)
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a command queue.");
+			return;
+		}
+
 		ID3D12Device* d3d12Device = device->getNativeDevice();
 
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(commandQueueType);
@@ -17,7 +23,9 @@ namespace keyh
 		queueDesc.Priority = D3D12_COMMAND_QUEUE_PRIORITY_NORMAL;
 		queueDesc.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE;
 
-		d3d12Device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&_commandQueue));
+		const HRESULT result = d3d12Device->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&_commandQueue));
+		if (FAILED(result))
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command queue. HRESULT: 0x%X", result);
 	}
 
 	void D3D12CommandQueue::executeCommandLists(const IRhiCommandList* const* commandLists, uint32 commandListCount, IRhiFence* signalFence, uint64 signalValue)
@@ -57,7 +65,11 @@ namespace keyh
 			}
 
 			const D3D12CommandList* d3d12CommandList = static_cast<const D3D12CommandList*>(commandLists[commandListIndex]);
-
+			if (d3d12CommandList == nullptr || d3d12CommandList->getNativeCommandList() == nullptr)
+			{
+				KEYH_ASSERT(false, "Submitted command lists must contain a valid D3D12 command list.");
+				return;
+			}
 			nativeCommandLists[commandListIndex] = d3d12CommandList->getNativeCommandList();
 		}
 

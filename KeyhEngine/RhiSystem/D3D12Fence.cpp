@@ -8,11 +8,25 @@ namespace keyh
 		: IRhiFence(desc)
 		, _targetValue(desc._initialValue)
 	{
+		if (device == nullptr || device->getNativeDevice() == nullptr)
+		{
+			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a fence.");
+			return;
+		}
+
 		const HRESULT hr = device->getNativeDevice()->CreateFence(desc._initialValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&_fence));
-		KEYH_ASSERT_ARGS(SUCCEEDED(hr), "Failed to create D3D12 fence. HRESULT: 0x%X", hr);
+		if (FAILED(hr))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 fence. HRESULT: 0x%X", hr);
+			return;
+		}
 
 		_event = ::CreateEvent(nullptr, FALSE, FALSE, nullptr);
-		KEYH_ASSERT(_event != nullptr, "Failed to create D3D12 fence event.");
+		if (_event == nullptr)
+		{
+			KEYH_ASSERT(false, "Failed to create D3D12 fence event.");
+			_fence.Reset();
+		}
 	}
 
 	D3D12Fence::~D3D12Fence()

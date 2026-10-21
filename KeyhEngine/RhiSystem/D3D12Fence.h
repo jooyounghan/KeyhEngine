@@ -22,6 +22,7 @@ namespace keyh
 		{
 			return _fence.Get();
 		}
+		bool isValid() const { return _fence != nullptr && _event != nullptr; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Fence> _fence;

@@ -10,5 +10,6 @@ namespace keyh
 	public:
 		D3D12CommandPool(D3D12Device* device, ECommandQueueType queueType, uint32 commandListCount);
 		virtual ~D3D12CommandPool() override = default;
+		bool isValid() const;
 	};
 }
