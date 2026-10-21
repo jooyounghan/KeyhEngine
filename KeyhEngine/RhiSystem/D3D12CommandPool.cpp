@@ -14,8 +14,7 @@ namespace keyh
 			return;
 		}
 
-		ID3D12Device* nativeDevice = device->getNativeDevice();
 		for (uint32 commandListIndex = 0; commandListIndex < commandListCount; ++commandListIndex)
-			_commandLists[commandListIndex] = makePtr<IRhiCommandList, D3D12CommandList>(nativeDevice, _queueType);
+			_commandLists[commandListIndex] = makePtr<IRhiCommandList, D3D12CommandList>(device, _queueType);
 	}
 }

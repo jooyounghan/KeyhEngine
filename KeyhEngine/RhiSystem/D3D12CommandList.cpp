@@ -1,5 +1,7 @@
 #include "RhiSystemPch.h"
 #include "D3D12CommandList.h"
+#include "D3D12Device.h"
+#include "D3D12GlobalResourceHeap.h"
 #include "D3D12Sampler.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12RhiEnum.h"
@@ -7,24 +9,26 @@
 
 namespace keyh
 {
-	D3D12CommandList::D3D12CommandList(ID3D12Device* device, ECommandQueueType queueType)
+	D3D12CommandList::D3D12CommandList(D3D12Device* device, ECommandQueueType queueType)
 		: IRhiCommandList(queueType)
+		, _device(device)
 	{
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		if (device == nullptr)
+		if (_device == nullptr || _device->getNativeDevice() == nullptr)
 		{
-			KEYH_ASSERT(false, "D3D12 device must be valid before command list creation.");
+			KEYH_ASSERT(false, "An initialized D3D12 device is required before command list creation.");
 			return;
 		}
+		ID3D12Device* nativeDevice = _device->getNativeDevice();
 
-		HRESULT result = device->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
+		HRESULT result = nativeDevice->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command allocator. HRESULT: 0x%X", result);
 			return;
 		}
 
-		result = device->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
+		result = nativeDevice->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command list. HRESULT: 0x%X", result);
@@ -51,7 +55,28 @@ namespace keyh
 
 		const HRESULT result = _commandList->Reset(_allocator.Get(), nullptr);
 		if (FAILED(result))
+		{
 			KEYH_ASSERT_ARGS(false, "Failed to begin D3D12 command list recording. HRESULT: 0x%X", result);
+			return;
+		}
+
+		if (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
+		{
+			D3D12GlobalResourceHeap* cbvSrvUavHeap = _device->getCbvSrvUavHeap();
+			D3D12GlobalResourceHeap* samplerHeap = _device->getSamplerHeap();
+			if (cbvSrvUavHeap == nullptr || samplerHeap == nullptr
+				|| cbvSrvUavHeap->getNativeHeap() == nullptr || samplerHeap->getNativeHeap() == nullptr)
+			{
+				KEYH_ASSERT(false, "Shader-visible D3D12 descriptor heaps must be initialized before command list recording.");
+				return;
+			}
+
+			ID3D12DescriptorHeap* descriptorHeaps[] = {
+				cbvSrvUavHeap->getNativeHeap(),
+				samplerHeap->getNativeHeap()
+			};
+			_commandList->SetDescriptorHeaps(static_cast<UINT>(_countof(descriptorHeaps)), descriptorHeaps);
+		}
 	}
 
 	void D3D12CommandList::end()
@@ -202,8 +227,12 @@ namespace keyh
 			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
 			return;
 		}
-		if (_commandList != nullptr)
-			_commandList->DrawInstanced(vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
+		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
+		{
+			KEYH_ASSERT(false, "Draw commands require a bound graphics pipeline and a valid command list.");
+			return;
+		}
+		_commandList->DrawInstanced(vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation)
@@ -213,8 +242,12 @@ namespace keyh
 			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
 			return;
 		}
-		if (_commandList != nullptr)
-			_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
+		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
+		{
+			KEYH_ASSERT(false, "Indexed draw commands require a bound graphics pipeline and a valid command list.");
+			return;
+		}
+		_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
@@ -224,8 +257,12 @@ namespace keyh
 			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
 			return;
 		}
-		if (_commandList != nullptr)
-			_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
+		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Dispatch commands require a bound compute pipeline and a valid command list.");
+			return;
+		}
+		_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
 	}
 
 	void D3D12CommandList::setPrimitiveTopology(EPrimitiveTopologyType topology)

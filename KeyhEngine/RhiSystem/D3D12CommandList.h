@@ -3,10 +3,12 @@
 
 namespace keyh
 {
+	class D3D12Device;
+
 	class D3D12CommandList : public IRhiCommandList
 	{
 	public:
-		D3D12CommandList(ID3D12Device* device, ECommandQueueType queueType);
+		D3D12CommandList(D3D12Device* device, ECommandQueueType queueType);
 		~D3D12CommandList() override = default;
 
 	public:
@@ -46,6 +48,7 @@ namespace keyh
 		inline ID3D12GraphicsCommandList* getNativeCommandList() const { return _commandList.Get(); }
 
 	private:
+		D3D12Device* _device = nullptr;
 		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> _allocator;
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList>	_commandList;
 	};
