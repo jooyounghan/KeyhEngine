@@ -156,6 +156,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="D3D12Buffer.h" />
+    <ClInclude Include="D3D12BufferView.h" />
     <ClInclude Include="D3D12CommandList.h" />
     <ClInclude Include="D3D12CommandPool.h" />
     <ClInclude Include="D3D12CommandQueue.h" />
@@ -171,6 +172,7 @@
     <ClInclude Include="D3D12RhiConvert.h" />
     <ClInclude Include="D3D12RhiEnum.h" />
     <ClInclude Include="IRhiBuffer.h" />
+    <ClInclude Include="IRhiBufferView.h" />
     <ClInclude Include="IRhiCommandList.h" />
     <ClInclude Include="IRhiCommandPool.h" />
     <ClInclude Include="IRhiCommandQueue.h" />
@@ -204,6 +206,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="D3D12PipelineObject.cpp" />    <ClCompile Include="D3D12Buffer.cpp" />
+    <ClCompile Include="D3D12BufferView.cpp" />
     <ClCompile Include="D3D12CommandList.cpp" />
     <ClCompile Include="D3D12CommandPool.cpp" />
     <ClCompile Include="D3D12CommandQueue.cpp" />
