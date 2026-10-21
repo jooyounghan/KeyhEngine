@@ -3,7 +3,7 @@
 //
 // Automatically included at the end of the matching source file
 // by reflect_codegen.py; do not edit this generated file.
-//   RhiShaderReflectLayout.h
+//   RhiShaderReflection.h
 
 namespace keyh
 {
@@ -12,5 +12,5 @@ namespace keyh
 
 namespace keyh
 {
-	template<> ReflectMetaObject ReflectObject<RhiShaderReflectLayout>::initializeMetaObject();
+	template<> ReflectMetaObject ReflectObject<RhiShaderReflection>::initializeMetaObject();
 }

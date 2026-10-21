@@ -9,9 +9,114 @@
 #include "D3D12Fence.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12GlobalResourceHeap.h"
+#include "RhiPipelineResourceLayout.h"
 
 namespace keyh
 {
+	bool D3D12Device::createRootSignature(
+		const RhiPipelineResourceLayout& layout,
+		Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature)
+	{
+		Vector<D3D12_DESCRIPTOR_RANGE1> resourceRanges;
+		Vector<D3D12_DESCRIPTOR_RANGE1> samplerRanges;
+		for (const RhiPipelineResourceBinding& binding : layout.getBindings())
+		{
+			D3D12_DESCRIPTOR_RANGE_TYPE rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+			if (toD3D12DescriptorRangeType(binding._descriptorType, &rangeType) == false || binding._bindCount == 0)
+			{
+				KEYH_ASSERT(false, "Shader resource layout contains an unsupported descriptor type or zero descriptor count.");
+				return false;
+			}
+
+			Vector<D3D12_DESCRIPTOR_RANGE1>& ranges = rangeType == D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER
+				? samplerRanges : resourceRanges;
+			bool isDuplicate = false;
+			for (const D3D12_DESCRIPTOR_RANGE1& existingRange : ranges)
+			{
+				if (existingRange.RangeType == rangeType
+					&& existingRange.BaseShaderRegister == binding._shaderRegister
+					&& existingRange.RegisterSpace == binding._registerSpace)
+				{
+					if (existingRange.NumDescriptors != binding._bindCount)
+					{
+						KEYH_ASSERT(false, "Duplicate shader bindings must use the same descriptor count.");
+						return false;
+					}
+					isDuplicate = true;
+					break;
+				}
+			}
+			if (isDuplicate)
+				continue;
+
+			D3D12_DESCRIPTOR_RANGE1 range = {};
+			range.RangeType = rangeType;
+			range.NumDescriptors = binding._bindCount;
+			range.BaseShaderRegister = binding._shaderRegister;
+			range.RegisterSpace = binding._registerSpace;
+			range.Flags = D3D12_DESCRIPTOR_RANGE_FLAG_NONE;
+			range.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+			ranges.push_back(range);
+		}
+
+		D3D12_ROOT_PARAMETER1 rootParameters[2] = {};
+		uint32 rootParameterCount = 0;
+		if (resourceRanges.empty() == false)
+		{
+			D3D12_ROOT_PARAMETER1& parameter = rootParameters[rootParameterCount++];
+			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(resourceRanges.size());
+			parameter.DescriptorTable.pDescriptorRanges = resourceRanges.data();
+			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+		}
+		if (samplerRanges.empty() == false)
+		{
+			D3D12_ROOT_PARAMETER1& parameter = rootParameters[rootParameterCount++];
+			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(samplerRanges.size());
+			parameter.DescriptorTable.pDescriptorRanges = samplerRanges.data();
+			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+		}
+
+		D3D12_VERSIONED_ROOT_SIGNATURE_DESC rootSignatureDesc = {};
+		rootSignatureDesc.Version = D3D_ROOT_SIGNATURE_VERSION_1_1;
+		rootSignatureDesc.Desc_1_1.NumParameters = rootParameterCount;
+		rootSignatureDesc.Desc_1_1.pParameters = rootParameterCount > 0 ? rootParameters : nullptr;
+		rootSignatureDesc.Desc_1_1.NumStaticSamplers = 0;
+		rootSignatureDesc.Desc_1_1.pStaticSamplers = nullptr;
+		rootSignatureDesc.Desc_1_1.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT
+			| D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED
+			| D3D12_ROOT_SIGNATURE_FLAG_SAMPLER_HEAP_DIRECTLY_INDEXED;
+
+		Microsoft::WRL::ComPtr<ID3DBlob> serializedRootSignature;
+		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
+		HRESULT result = D3D12SerializeVersionedRootSignature(&rootSignatureDesc, &serializedRootSignature, &errorBlob);
+		if (FAILED(result) || serializedRootSignature == nullptr)
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to serialize D3D12 root signature. HRESULT: 0x%X", result);
+			return false;
+		}
+
+		result = _device->CreateRootSignature(0, serializedRootSignature->GetBufferPointer(),
+			serializedRootSignature->GetBufferSize(), IID_PPV_ARGS(rootSignature.GetAddressOf()));
+		if (FAILED(result) || rootSignature == nullptr)
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 root signature. HRESULT: 0x%X", result);
+			return false;
+		}
+		return true;
+	}
+
+	bool D3D12Device::getOrCreateCommonRootSignature(
+		const RhiPipelineResourceLayout& layout,
+		Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature)
+	{
+		if (_commonRootSignature == nullptr && createRootSignature(layout, _commonRootSignature) == false)
+			return false;
+		rootSignature = _commonRootSignature;
+		return rootSignature != nullptr;
+	}
+
 	IDXGIFactory7* D3D12Device::getDxgiFactory() const
 	{
 		if (!_factory)
@@ -106,13 +211,17 @@ namespace keyh
 		return makePtr<D3D12Fence>(this, desc);
 	}
 	
-	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache)
+	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(
+		const PipelineTemplate* pipelineTemplate,
+		const ShaderCache* shaderCache,
+		const RhiPipelineResourceLayout* commonPipelineResourceLayout)
 	{
 		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a pipeline object.");
 		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a pipeline object.");
 		if (pipelineTemplate == nullptr || shaderCache == nullptr)
 			return {};
-		Ptr<IRhiPipelineObject> pipeline = makePtr<IRhiPipelineObject, D3D12PipelineObject>(this, pipelineTemplate, shaderCache);
+		Ptr<IRhiPipelineObject> pipeline = makePtr<IRhiPipelineObject, D3D12PipelineObject>(
+			this, pipelineTemplate, shaderCache, commonPipelineResourceLayout);
 		if (pipeline->isValid() == false)
 			return {};
 		return pipeline;

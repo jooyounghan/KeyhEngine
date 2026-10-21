@@ -4,6 +4,7 @@
 namespace keyh
 {
 	class D3D12GlobalResourceHeap;
+	class RhiPipelineResourceLayout;
 
 	class D3D12Device : public IRhiDevice
 	{
@@ -11,14 +12,18 @@ namespace keyh
 		D3D12Device(Microsoft::WRL::ComPtr<IDXGIAdapter4> adapter);
 		virtual ~D3D12Device() = default;
 
-	protected:
+	private:
 		Microsoft::WRL::ComPtr<IDXGIAdapter4>			_adapter;
 		Microsoft::WRL::ComPtr<ID3D12Device>			_device;
 		mutable Microsoft::WRL::ComPtr<IDXGIFactory7>	_factory;
 
-	protected:
+	private:
 		Ptr<D3D12GlobalResourceHeap>		_cbvSrvUavHeap;
 		Ptr<D3D12GlobalResourceHeap>		_samplerHeap;
+
+	private:
+		Microsoft::WRL::ComPtr<ID3D12RootSignature> _commonRootSignature;
+		bool createRootSignature(const RhiPipelineResourceLayout& layout, Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature);
 
 	public:
 		IDXGIFactory7*					getDxgiFactory() const;
@@ -38,7 +43,11 @@ namespace keyh
 		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence>				createFence(const RhiFenceDesc& desc) override;
-		virtual Ptr<IRhiPipelineObject>		createPipeline(const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache) override;
+		virtual Ptr<IRhiPipelineObject>		createPipeline(
+			const PipelineTemplate* pipelineTemplate,
+			const ShaderCache* shaderCache,
+			const RhiPipelineResourceLayout* commonPipelineResourceLayout) override;
+		bool getOrCreateCommonRootSignature(const RhiPipelineResourceLayout& layout, Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature);
 
 	public:
 		virtual void allocateMemoryHeap() override;

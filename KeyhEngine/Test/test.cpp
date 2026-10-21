@@ -6,6 +6,7 @@
 #include "IRhiSwapChain.h"
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
+#include "RhiPipelineResourceLayout.h"
 
 using namespace keyh;
 
@@ -73,6 +74,15 @@ int main(int argc, char* argv[])
         , &shaderCompiler
 #endif
     );
+	RhiPipelineResourceLayout commonPipelineResourceLayout;
+	RhiPipelineResourceBinding commonUniformBinding;
+	commonUniformBinding._descriptorType = EDescriptorType::UniformBuffer;
+	commonUniformBinding._shaderStage = EShaderStage::Vertex;
+	commonUniformBinding._shaderRegister = 0;
+	commonUniformBinding._registerSpace = 0;
+	commonUniformBinding._bindCount = 1;
+	commonPipelineResourceLayout.addBinding(commonUniformBinding);
+	rhiPipelineManager.setPipelineResourceLayout(&commonPipelineResourceLayout);
 
 	rhiPipelineManager.initialize();
 

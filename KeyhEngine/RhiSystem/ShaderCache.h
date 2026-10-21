@@ -1,5 +1,5 @@
 #pragma once
-#include "RhiShaderReflectLayout.h"
+#include "RhiShaderReflection.h"
 
 namespace keyh
 {
@@ -20,12 +20,12 @@ namespace keyh
 			DynamicDataBuffer<byte> _rootSignatureBlob;
 
 		KEYH_REFLECT_PROPERTY()
-			RhiShaderReflectLayout _shaderReflectLayout;
+			RhiShaderReflection _shaderReflection;
 
 	public:
 		const DynamicDataBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
 		const DynamicDataBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
-		const RhiShaderReflectLayout& getShaderReflectLayout() const { return _shaderReflectLayout; }
+		const RhiShaderReflection& getShaderReflection() const { return _shaderReflection; }
 	};
 
 	class REFLECTIVE(ShaderCache)

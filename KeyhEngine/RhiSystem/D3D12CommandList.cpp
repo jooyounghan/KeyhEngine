@@ -134,7 +134,7 @@ namespace keyh
 
 		if (_commandList == nullptr)
 			return;
-		if (_boundPipeline == nullptr || _boundPipeline->getShaderReflectLayout().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
+		if (_boundPipeline == nullptr || _boundPipeline->getShaderReflection().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
 		{
 			KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
 			return;

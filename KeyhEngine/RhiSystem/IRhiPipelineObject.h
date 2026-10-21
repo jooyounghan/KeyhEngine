@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "RhiShaderReflectLayout.h"
+#include "RhiShaderReflection.h"
 
 namespace keyh
 {
@@ -15,10 +15,10 @@ namespace keyh
 		virtual ~IRhiPipelineObject() = default;
 		virtual ERhiPipelineType getType() const = 0;
 		virtual bool isValid() const = 0;
-		const RhiShaderReflectLayout& getShaderReflectLayout() const { return _shaderReflectLayout; }
+		const RhiShaderReflection& getShaderReflection() const { return _shaderReflection; }
 
 	protected:
-		RhiShaderReflectLayout _shaderReflectLayout;
+		RhiShaderReflection _shaderReflection;
 	};
 }
 

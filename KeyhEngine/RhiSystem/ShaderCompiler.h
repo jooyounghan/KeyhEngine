@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "RhiShaderReflectLayout.h"
+#include "RhiShaderReflection.h"
 namespace keyh
 {
 	class ShaderCache;
@@ -12,9 +12,9 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 	struct ShaderBinaryData
 	{
-		Microsoft::WRL::ComPtr<IDxcBlob> _shaderCacheBlob;
-		Microsoft::WRL::ComPtr<IDxcBlob> _rootSignatureCacheBlob;
-		RhiShaderReflectLayout _shaderReflectLayout;
+		Microsoft::WRL::ComPtr<IDxcBlob>	_shaderCacheBlob;
+		Microsoft::WRL::ComPtr<IDxcBlob>	_rootSignatureCacheBlob;
+		RhiShaderReflection					_shaderReflection;
 	};
 
 	class ShaderCompiler

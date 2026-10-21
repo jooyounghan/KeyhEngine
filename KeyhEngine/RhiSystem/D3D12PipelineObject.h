@@ -6,11 +6,16 @@ namespace keyh
 	class D3D12Device;
 	class PipelineTemplate;
 	class ShaderCache;
+	class RhiPipelineResourceLayout;
 
 	class D3D12PipelineObject : public IRhiPipelineObject
 	{
 	public:
-		D3D12PipelineObject(D3D12Device* device, const PipelineTemplate* pipelineTemplate, const ShaderCache* shaderCache);
+		D3D12PipelineObject(
+			D3D12Device* device,
+			const PipelineTemplate* pipelineTemplate,
+			const ShaderCache* shaderCache,
+			const RhiPipelineResourceLayout* commonPipelineResourceLayout);
 		~D3D12PipelineObject() override = default;
 
 		ERhiPipelineType getType() const override { return _type; }

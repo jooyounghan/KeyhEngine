@@ -188,7 +188,8 @@
     <ClInclude Include="RhiSystemPch.h" />
     <ClInclude Include="RhiEnum.h" />
     <ClInclude Include="RhiResourceBarrier.h" />
-    <ClInclude Include="RhiShaderReflectLayout.h" />
+    <ClInclude Include="RhiShaderReflection.h" />
+    <ClInclude Include="RhiPipelineResourceLayout.h" />
     <ClInclude Include="ShaderCache.h" />
     <ClInclude Include="ShaderCompiler.h" />
     <ClInclude Include="MaterialDefinition.h" />
@@ -236,7 +237,8 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="RhiEnum.cpp" />
-    <ClCompile Include="RhiShaderReflectLayout.cpp" />
+    <ClCompile Include="RhiShaderReflection.cpp" />
+    <ClCompile Include="RhiPipelineResourceLayout.cpp" />
     <ClCompile Include="ShaderCache.cpp" />
     <ClCompile Include="ShaderCompiler.cpp" />
     <ClCompile Include="MaterialDefinition.cpp" />

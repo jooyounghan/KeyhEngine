@@ -1,17 +1,17 @@
 #include "RhiSystemPch.h"
-#include "RhiShaderReflectLayout.h"
+#include "RhiShaderReflection.h"
 
 namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(RhiShaderResourceBinding)
-	KEYH_REFLECT_DEFINE_BODY(RhiShaderReflectLayout)
+	KEYH_REFLECT_DEFINE_BODY(RhiShaderReflection)
 
-	void RhiShaderReflectLayout::addBinding(const RhiShaderResourceBinding& binding)
+	void RhiShaderReflection::addBinding(const RhiShaderResourceBinding& binding)
 	{
 		_bindings.push_back(binding);
 	}
 
-	bool RhiShaderReflectLayout::containsBinding(EDescriptorType descriptorType, uint32 shaderRegister, uint32 registerSpace) const
+	bool RhiShaderReflection::containsBinding(EDescriptorType descriptorType, uint32 shaderRegister, uint32 registerSpace) const
 	{
 		for (const RhiShaderResourceBinding& binding : _bindings)
 		{
@@ -26,4 +26,4 @@ namespace keyh
 
 }
 
-#include "generated/RhiShaderReflectLayout.reflect_generated.cpp.inl"
+#include "generated/RhiShaderReflection.reflect_generated.cpp.inl"

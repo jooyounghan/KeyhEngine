@@ -12,6 +12,7 @@ namespace keyh
 	class IRhiPipelineObject;
 	class PipelineTemplate;
 	class ShaderCache;
+	class RhiPipelineResourceLayout;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
 	class REFLECTIVE(PipelineTemplateRegistry)
@@ -64,9 +65,11 @@ namespace keyh
 	private:
 		PipelineTemplateRegistry	_pipelineTemplateRegistry;
 		PipelineObjectMap			_pipelineObjects;
+		const RhiPipelineResourceLayout* _pipelineResourceLayout = nullptr;
 
 	public:
 		virtual void initialize() override;
+		void setPipelineResourceLayout(const RhiPipelineResourceLayout* layout) { _pipelineResourceLayout = layout; }
 
 	private:
 		virtual void prepareResourceDirectoryPaths() override;

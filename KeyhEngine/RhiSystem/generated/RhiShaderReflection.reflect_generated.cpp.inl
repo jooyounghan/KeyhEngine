@@ -3,7 +3,7 @@
 //
 // Automatically included at the end of the matching source file
 // by reflect_codegen.py; do not edit this generated file.
-//   RhiShaderReflectLayout.h
+//   RhiShaderReflection.h
 
 namespace keyh
 {
@@ -59,16 +59,16 @@ namespace keyh
 namespace keyh
 {
 	template<>
-	ReflectMetaObject ReflectObject<RhiShaderReflectLayout>::initializeMetaObject()
+	ReflectMetaObject ReflectObject<RhiShaderReflection>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<RhiShaderReflectLayout, Vector<RhiShaderResourceBinding>>(
+		metaObject.addReflectProperty<RhiShaderReflection, Vector<RhiShaderResourceBinding>>(
 			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
 			[](const Vector<RhiShaderResourceBinding>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiShaderResourceBinding>>::isDefault(value); },
-			[](RhiShaderReflectLayout& obj) -> Vector<RhiShaderResourceBinding>& { return obj._bindings; },
-			[](const RhiShaderReflectLayout& obj) -> const Vector<RhiShaderResourceBinding>& { return obj._bindings; }
+			[](RhiShaderReflection& obj) -> Vector<RhiShaderResourceBinding>& { return obj._bindings; },
+			[](const RhiShaderReflection& obj) -> const Vector<RhiShaderResourceBinding>& { return obj._bindings; }
 		);
 
 		return metaObject;

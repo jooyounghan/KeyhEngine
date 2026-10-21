@@ -24,8 +24,8 @@ namespace keyh
 				KEYH_ASSERT(false, "Pipeline shader cache must contain valid reflected shader layout data for every declared stage.");
 				return;
 			}
-			for (const RhiShaderResourceBinding& binding : shaderBlob->getShaderReflectLayout().getBindings())
-				_shaderReflectLayout.addBinding(binding);
+			for (const RhiShaderResourceBinding& binding : shaderBlob->getShaderReflection().getBindings())
+				_shaderReflection.addBinding(binding);
 		}
 	}
 }

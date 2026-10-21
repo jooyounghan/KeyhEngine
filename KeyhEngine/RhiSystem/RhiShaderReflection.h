@@ -18,9 +18,9 @@ namespace keyh
 		uint32 _bindCount = 0;
 	};
 
-	class REFLECTIVE(RhiShaderReflectLayout)
+	class REFLECTIVE(RhiShaderReflection)
 	{
-		KEYH_REFLECT_DECLARE_BODY(RhiShaderReflectLayout)
+		KEYH_REFLECT_DECLARE_BODY(RhiShaderReflection)
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Bindings")
 		Vector<RhiShaderResourceBinding> _bindings;
@@ -34,4 +34,4 @@ namespace keyh
 	};
 }
 
-#include "generated/RhiShaderReflectLayout.reflect_generated.inl"
+#include "generated/RhiShaderReflection.reflect_generated.inl"

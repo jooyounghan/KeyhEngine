@@ -13,6 +13,52 @@
 
 namespace keyh
 {
+	inline bool toD3D12DescriptorRangeType(EDescriptorType descriptorType, D3D12_DESCRIPTOR_RANGE_TYPE* rangeType)
+	{
+		KEYH_ASSERT_DEV(rangeType != nullptr, "Descriptor range type output is required when mapping an RHI descriptor type.");
+		if (rangeType == nullptr)
+			return false;
+
+		switch (descriptorType)
+		{
+		case EDescriptorType::UniformBuffer: *rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV; return true;
+		case EDescriptorType::StorageBufferReadOnly:
+		case EDescriptorType::SampledImage: *rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; return true;
+		case EDescriptorType::StorageBufferReadWrite:
+		case EDescriptorType::StorageImage: *rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV; return true;
+		case EDescriptorType::Sampler: *rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER; return true;
+		default: return false;
+		}
+	}
+
+	inline D3D12_HEAP_FLAGS toD3D12HeapFlags(const RhiHeapDesc& desc)
+	{
+		D3D12_HEAP_FLAGS flags = D3D12_HEAP_FLAG_NONE;
+		InfoList infoList = D3D12HeapFlagInfo::getInfoList(desc._heapFlags);
+		for (uint32 idx = 0; idx < infoList._count; ++idx)
+		{
+			const D3D12HeapFlagInfo* heapFlagInfo = infoList._items[idx];
+			if (heapFlagInfo != nullptr)
+				flags |= heapFlagInfo->_flag;
+		}
+		return flags;
+	}
+
+	inline D3D12_HEAP_DESC toD3D12HeapDesc(const RhiHeapDesc& desc)
+	{
+		D3D12_HEAP_DESC d3dDesc = {};
+		const D3D12HeapTypeInfo& typeInfo = D3D12HeapTypeInfo::getInfo(desc._heapType);
+		d3dDesc.SizeInBytes = desc._size;
+		d3dDesc.Alignment = 0;
+		d3dDesc.Properties.Type = typeInfo._heapType;
+		d3dDesc.Properties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
+		d3dDesc.Properties.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
+		d3dDesc.Properties.CreationNodeMask = 1;
+		d3dDesc.Properties.VisibleNodeMask = 1;
+		d3dDesc.Flags = toD3D12HeapFlags(desc);
+		return d3dDesc;
+	}
+
 	inline bool toRhiDescriptorType(const D3D12_SHADER_INPUT_BIND_DESC& bindingDesc, EDescriptorType* descriptorType)
 	{
 		KEYH_ASSERT_DEV(descriptorType != nullptr, "Descriptor type output is required when mapping D3D12 shader reflection.");
