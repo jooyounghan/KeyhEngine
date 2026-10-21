@@ -24,6 +24,7 @@ namespace keyh
 
 	public:
 		virtual void setPipeline(IRhiPipelineObject* pipeline) override;
+		virtual void setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes) override;
 
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) override;

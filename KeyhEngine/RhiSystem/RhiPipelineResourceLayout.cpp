@@ -7,4 +7,9 @@ namespace keyh
 	{
 		_bindings.push_back(binding);
 	}
+
+	void RhiPipelineResourceLayout::addPushConstantRange(const RhiPushConstantRange& range)
+	{
+		_pushConstantRanges.push_back(range);
+	}
 }

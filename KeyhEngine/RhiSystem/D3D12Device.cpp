@@ -10,6 +10,7 @@
 #include "D3D12Fence.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12GlobalResourceHeap.h"
+#include "D3D12RhiEnum.h"
 #include "RhiPipelineResourceLayout.h"
 
 namespace keyh
@@ -60,29 +61,47 @@ namespace keyh
 			ranges.push_back(range);
 		}
 
-		D3D12_ROOT_PARAMETER1 rootParameters[2] = {};
-		uint32 rootParameterCount = 0;
+		Vector<D3D12_ROOT_PARAMETER1> rootParameters;
+		rootParameters.reserve(2 + layout.getPushConstantRanges().size());
 		if (resourceRanges.empty() == false)
 		{
-			D3D12_ROOT_PARAMETER1& parameter = rootParameters[rootParameterCount++];
+			D3D12_ROOT_PARAMETER1 parameter = {};
 			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(resourceRanges.size());
 			parameter.DescriptorTable.pDescriptorRanges = resourceRanges.data();
 			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+			rootParameters.push_back(parameter);
 		}
 		if (samplerRanges.empty() == false)
 		{
-			D3D12_ROOT_PARAMETER1& parameter = rootParameters[rootParameterCount++];
+			D3D12_ROOT_PARAMETER1 parameter = {};
 			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
 			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(samplerRanges.size());
 			parameter.DescriptorTable.pDescriptorRanges = samplerRanges.data();
 			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+			rootParameters.push_back(parameter);
+		}
+		for (const RhiPushConstantRange& range : layout.getPushConstantRanges())
+		{
+			if (range._valueCount == 0 || range._shaderStage == EShaderStage::Count)
+			{
+				KEYH_ASSERT(false, "Push constant ranges require a shader stage and at least one 32-bit value.");
+				return false;
+			}
+
+			D3D12_ROOT_PARAMETER1 parameter = {};
+			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+			parameter.Constants.ShaderRegister = range._shaderRegister;
+			parameter.Constants.RegisterSpace = range._registerSpace;
+			parameter.Constants.Num32BitValues = range._valueCount;
+			parameter.ShaderVisibility = D3D12ShaderStageInfo::getInfo(range._shaderStage)._visibility;
+			rootParameters.push_back(parameter);
 		}
 
 		D3D12_VERSIONED_ROOT_SIGNATURE_DESC rootSignatureDesc = {};
 		rootSignatureDesc.Version = D3D_ROOT_SIGNATURE_VERSION_1_1;
-		rootSignatureDesc.Desc_1_1.NumParameters = rootParameterCount;
-		rootSignatureDesc.Desc_1_1.pParameters = rootParameterCount > 0 ? rootParameters : nullptr;
+		rootSignatureDesc.Desc_1_1.NumParameters = static_cast<UINT>(rootParameters.size());
+		rootSignatureDesc.Desc_1_1.pParameters = rootParameters.empty() == false ? rootParameters.data() : nullptr;
 		rootSignatureDesc.Desc_1_1.NumStaticSamplers = 0;
 		rootSignatureDesc.Desc_1_1.pStaticSamplers = nullptr;
 		rootSignatureDesc.Desc_1_1.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT

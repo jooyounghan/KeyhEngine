@@ -303,6 +303,27 @@ namespace keyh
 			KEYH_ASSERT(false, "Pipeline type is not supported by this command list queue.");
 	}
 
+	void D3D12CommandList::setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes)
+	{
+		if (_commandList == nullptr || data == nullptr || sizeInBytes == 0 || sizeInBytes % sizeof(uint32) != 0)
+		{
+			KEYH_ASSERT(false, "Push constant data must be non-empty and contain whole 32-bit values.");
+			return;
+		}
+		if (_boundPipeline == nullptr)
+		{
+			KEYH_ASSERT(false, "A pipeline must be bound before setting push constants.");
+			return;
+		}
+		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+			_commandList->SetGraphicsRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
+		else if (_boundPipeline->getType() == ERhiPipelineType::Compute
+			&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
+			_commandList->SetComputeRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
+		else
+			KEYH_ASSERT(false, "Push constants are not supported for the bound pipeline and command queue combination.");
+	}
+
 	void D3D12CommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
 	{
 		if (count == 0)
