@@ -426,12 +426,14 @@ namespace keyh
 	inline D3D12_GRAPHICS_PIPELINE_STATE_DESC toD3D12GraphicsPipelineStateDesc(
 		const PipelineTemplate* pipelineTemplate,
 		const ShaderCache* shaderCache,
+		ID3D12RootSignature* rootSignature,
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
 		const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
 
 		D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
+		psoDesc.pRootSignature = rootSignature;
 		for (const ShaderEntry& shaderEntry : shaderEntryList)
 		{
 			const ShaderBlob* shaderBlob = shaderCache->findShaderBlob(shaderEntry.getStage());
@@ -477,6 +479,33 @@ namespace keyh
 		psoDesc.CachedPSO          = {};
 		psoDesc.Flags              = D3D12_PIPELINE_STATE_FLAG_NONE;
 
+		return psoDesc;
+	}
+
+	inline D3D12_COMPUTE_PIPELINE_STATE_DESC toD3D12ComputePipelineStateDesc(
+		const PipelineTemplate* pipelineTemplate,
+		const ShaderCache* shaderCache,
+		ID3D12RootSignature* rootSignature)
+	{
+		D3D12_COMPUTE_PIPELINE_STATE_DESC psoDesc = {};
+		psoDesc.pRootSignature = rootSignature;
+
+		const Vector<ShaderEntry>& shaderEntryList = pipelineTemplate->getShaderEntryList();
+		for (const ShaderEntry& shaderEntry : shaderEntryList)
+		{
+			if (shaderEntry.getStage() != EShaderStage::Compute)
+				continue;
+
+			const ShaderBlob* shaderBlob = shaderCache->findShaderBlob(shaderEntry.getStage());
+			KEYH_ASSERT(shaderBlob != nullptr && shaderBlob->getShaderBlob().size() > 0, "Compute pipeline template must have a non-empty compute shader blob in the shader cache.");
+			if (shaderBlob != nullptr)
+				psoDesc.CS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob());
+			break;
+		}
+
+		psoDesc.NodeMask = 0;
+		psoDesc.CachedPSO = {};
+		psoDesc.Flags = D3D12_PIPELINE_STATE_FLAG_NONE;
 		return psoDesc;
 	}
 }

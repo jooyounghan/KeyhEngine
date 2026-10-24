@@ -75,25 +75,23 @@ namespace keyh
 		{
 			KEYH_ASSERT(pipelineTemplate->getRenderTargetFormats().size() <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Render target count exceeds D3D12 maximum.");
 			D3D12_INPUT_ELEMENT_DESC inputElements[D3D12_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT] = {};
-			D3D12_GRAPHICS_PIPELINE_STATE_DESC stateDesc = toD3D12GraphicsPipelineStateDesc(pipelineTemplate, shaderCache, inputElements, static_cast<uint32>(_countof(inputElements)));
-			stateDesc.pRootSignature = _rootSignature.Get();
+			D3D12_GRAPHICS_PIPELINE_STATE_DESC stateDesc = toD3D12GraphicsPipelineStateDesc(
+				pipelineTemplate
+				, shaderCache
+				, _rootSignature.Get()
+				, inputElements
+				, D3D12_IA_VERTEX_INPUT_STRUCTURE_ELEMENT_COUNT
+			);
 			pipelineResult = device->getNativeDevice()->CreateGraphicsPipelineState(&stateDesc, IID_PPV_ARGS(_pipelineState.GetAddressOf()));
 			break;
 		}
 		case ERhiPipelineType::Compute:
 		{
-			D3D12_COMPUTE_PIPELINE_STATE_DESC stateDesc = {};
-			stateDesc.pRootSignature = _rootSignature.Get();
-			const ShaderBlob* computeShaderBlob = shaderCache->findShaderBlob(EShaderStage::Compute);
-			if (computeShaderBlob == nullptr || computeShaderBlob->getShaderBlob().size() == 0)
-			{
-				KEYH_ASSERT(false, "D3D12 compute pipeline requires a non-empty compute shader blob.");
-				return;
-			}
-			stateDesc.CS = toD3D12ShaderBytecode(computeShaderBlob->getShaderBlob());
-			stateDesc.NodeMask = 0;
-			stateDesc.CachedPSO = {};
-			stateDesc.Flags = D3D12_PIPELINE_STATE_FLAG_NONE;
+			D3D12_COMPUTE_PIPELINE_STATE_DESC stateDesc = toD3D12ComputePipelineStateDesc(
+				pipelineTemplate
+				, shaderCache
+				, _rootSignature.Get()
+			);
 			pipelineResult = device->getNativeDevice()->CreateComputePipelineState(&stateDesc, IID_PPV_ARGS(_pipelineState.GetAddressOf()));
 			break;
 		}
