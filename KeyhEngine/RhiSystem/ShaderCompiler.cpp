@@ -161,11 +161,11 @@ namespace keyh
 
 			ShaderBlob shaderBlob;
 			shaderBlob._shaderBlob.allocate(binaryData._shaderCacheBlob->GetBufferSize());
-			memcpy(shaderBlob._shaderBlob.getBuffer(), binaryData._shaderCacheBlob->GetBufferPointer(), binaryData._shaderCacheBlob->GetBufferSize());
+			shaderBlob._shaderBlob.writeBytes(binaryData._shaderCacheBlob->GetBufferPointer(), binaryData._shaderCacheBlob->GetBufferSize());
 			if (binaryData._rootSignatureCacheBlob != nullptr)
 			{
 				shaderBlob._rootSignatureBlob.allocate(binaryData._rootSignatureCacheBlob->GetBufferSize());
-				memcpy(shaderBlob._rootSignatureBlob.getBuffer(), binaryData._rootSignatureCacheBlob->GetBufferPointer(), binaryData._rootSignatureCacheBlob->GetBufferSize());
+				shaderBlob._rootSignatureBlob.writeBytes(binaryData._rootSignatureCacheBlob->GetBufferPointer(), binaryData._rootSignatureCacheBlob->GetBufferSize());
 			}
 			shaderBlob._shaderReflection = binaryData._shaderReflection;
 			shaderCache._shaderBlobs.insert(shaderEntry.getStage(), keyh::move(shaderBlob));

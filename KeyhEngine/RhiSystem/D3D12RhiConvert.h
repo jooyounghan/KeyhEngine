@@ -319,8 +319,6 @@ namespace keyh
 		KEYH_ASSERT(desc._attributes.size() <= maxInputElementCount, "Input attribute count exceeds the provided D3D12 input element capacity.");
 		KEYH_ASSERT(desc._attributes.empty() || outInputElements != nullptr, "D3D12 input element storage must be provided when input attributes are present.");
 
-		static constexpr const char* kD3D12InputSemanticName = "ATTRIBUTE";
-
 		for (uint32 idx = 0; idx < desc._bindings.size(); ++idx)
 		{
 			const RhiInputBindingDesc& inputBinding = desc._bindings[idx];
@@ -333,12 +331,13 @@ namespace keyh
 			const RhiInputBindingDesc* inputBinding = findRhiInputBindingDesc(desc, inputAttribute._binding);
 
 			KEYH_ASSERT(inputBinding != nullptr, "Each input attribute must reference a valid input binding.");
+			KEYH_ASSERT(inputAttribute._semanticName.empty() == false, "Each D3D12 input attribute must specify the matching HLSL semantic name.");
 			KEYH_ASSERT(inputAttribute._format != EResourceFormat::Unknown, "Input attributes must use a concrete resource format.");
 			KEYH_ASSERT(inputBinding->_inputRate != EVertexInputRate::PerInstance || inputBinding->_instanceStepRate > 0, "Per-instance input bindings must specify a non-zero step rate.");
 
 			D3D12_INPUT_ELEMENT_DESC& inputElement = outInputElements[idx];
-			inputElement.SemanticName         = kD3D12InputSemanticName;
-			inputElement.SemanticIndex        = inputAttribute._location;
+			inputElement.SemanticName         = inputAttribute._semanticName.c_str();
+			inputElement.SemanticIndex        = inputAttribute._semanticIndex;
 			inputElement.Format               = D3D12ResourceFormatInfo::getInfo(inputAttribute._format)._format;
 			inputElement.InputSlot            = inputAttribute._binding;
 			inputElement.AlignedByteOffset    = inputAttribute._offsetInBytes;

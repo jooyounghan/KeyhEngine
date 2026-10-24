@@ -350,6 +350,22 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
+		metaObject.addReflectProperty<RhiInputAttributeDesc, FlyweightStringA>(
+			FlyweightStringA("SemanticName"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](RhiInputAttributeDesc& obj) -> FlyweightStringA& { return obj._semanticName; },
+			[](const RhiInputAttributeDesc& obj) -> const FlyweightStringA& { return obj._semanticName; }
+		);
+
+		metaObject.addReflectProperty<RhiInputAttributeDesc, uint32>(
+			FlyweightStringA("SemanticIndex"),
+			FlyweightStringA::Empty,
+			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](RhiInputAttributeDesc& obj) -> uint32& { return obj._semanticIndex; },
+			[](const RhiInputAttributeDesc& obj) -> const uint32& { return obj._semanticIndex; }
+		);
+
 		metaObject.addReflectProperty<RhiInputAttributeDesc, uint32>(
 			FlyweightStringA("Location"),
 			FlyweightStringA::Empty,

@@ -114,6 +114,10 @@ namespace keyh
 	struct REFLECTIVE(RhiInputAttributeDesc)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiInputAttributeDesc)
+		KEYH_REFLECT_PROPERTY(PropertyName = "SemanticName")
+		FlyweightStringA _semanticName = FlyweightStringA::Empty;
+		KEYH_REFLECT_PROPERTY(PropertyName = "SemanticIndex")
+		uint32          _semanticIndex  = 0;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Location")
 		uint32          _location       = 0;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Binding")

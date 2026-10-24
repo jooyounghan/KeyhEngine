@@ -36,20 +36,31 @@
         "InputLayout": {
           "Bindings": [
             {
-              "StrideInBytes": 24,
+              "StrideInBytes": 32,
               "InstanceStepRate": 1
             }
           ],
           "Attributes": [
             {
+              "SemanticName": "POSITION",
+              "SemanticIndex": 0,
               "Location": 0,
               "Format": "R32G32B32_Float",
               "OffsetInBytes": 0
             },
             {
+              "SemanticName": "NORMAL",
+              "SemanticIndex": 0,
               "Location": 1,
               "Format": "R32G32B32_Float",
               "OffsetInBytes": 12
+            },
+            {
+              "SemanticName": "TEXCOORD",
+              "SemanticIndex": 0,
+              "Location": 2,
+              "Format": "R32G32_Float",
+              "OffsetInBytes": 24
             }
           ]
         },
