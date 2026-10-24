@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "IRhiBufferView.h"
 #include "D3D12GlobalResourceHeap.h"
@@ -9,17 +9,18 @@ namespace keyh
 	{
 	public:
 		D3D12BufferView(
-			Ptr<D3D12GlobalResourceHeap> descriptorHeap,
-			Microsoft::WRL::ComPtr<ID3D12Resource> resource,
-			uint32 descriptorIndex);
+			D3D12GlobalResourceHeap* descriptorHeap
+			, Microsoft::WRL::ComPtr<ID3D12Resource> resource
+			, uint32 descriptorIndex
+		);
 		virtual ~D3D12BufferView() override;
 
 	public:
 		virtual uint32 getBindlessDescriptorIndex() const override { return _descriptorIndex; }
 
 	private:
-		Ptr<D3D12GlobalResourceHeap> _descriptorHeap;
-		Microsoft::WRL::ComPtr<ID3D12Resource> _resource;
-		uint32 _descriptorIndex = kInvalidUint32;
+		D3D12GlobalResourceHeap*				_descriptorHeap;
+		Microsoft::WRL::ComPtr<ID3D12Resource>	_resource;
+		uint32									_descriptorIndex = kInvalidUint32;
 	};
 }

@@ -295,7 +295,7 @@ namespace keyh
 
 		Microsoft::WRL::ComPtr<ID3D12Resource> retainedResource = resource;
 		Ptr<IRhiBufferView> bufferView = makePtr<IRhiBufferView, D3D12BufferView>(
-			_cbvSrvUavHeap, keyh::move(retainedResource), descriptorIndex);
+			_cbvSrvUavHeap.get(), keyh::move(retainedResource), descriptorIndex);
 		if (bufferView == nullptr)
 			_cbvSrvUavHeap->free(descriptorIndex);
 		return bufferView;

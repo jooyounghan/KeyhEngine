@@ -46,7 +46,7 @@
     <Filter Include="헤더 파일\Enum\D3D12">
       <UniqueIdentifier>{e9a6839b-a922-448a-9728-aff5697ebfb6}</UniqueIdentifier>
     </Filter>
-<Filter Include="헤더 파일\Memory\D3D12">
+    <Filter Include="헤더 파일\Memory\D3D12">
       <UniqueIdentifier>{e272edfd-0fdb-44b4-a3f5-d3dae3610b4a}</UniqueIdentifier>
     </Filter>
     <Filter Include="헤더 파일\Device\D3D12">
@@ -78,6 +78,9 @@
     </Filter>
     <Filter Include="소스 파일\Material">
       <UniqueIdentifier>{68069457-6f1e-4481-9b6b-3a488918e740}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Memory\D3D12">
+      <UniqueIdentifier>{fdb19936-58c7-4421-9e4c-59d8e6bac06f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -219,6 +222,12 @@
     <ClInclude Include="MaterialParameterView.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
+    <ClInclude Include="IRhiBufferView.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="D3D12BufferView.h">
+      <Filter>헤더 파일\Memory\D3D12</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
@@ -274,12 +283,6 @@
     </ClCompile>
     <ClCompile Include="IRhiPipelineObject.cpp">
       <Filter>소스 파일\Pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12Buffer.cpp">
-      <Filter>소스 파일\Memory</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12MemoryHeap.cpp">
-      <Filter>소스 파일\Memory</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Texture.cpp">
       <Filter>소스 파일\Common</Filter>
@@ -347,6 +350,15 @@
     <ClCompile Include="MaterialParameterView.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
+    <ClCompile Include="D3D12BufferView.cpp">
+      <Filter>소스 파일\Memory\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Buffer.cpp">
+      <Filter>소스 파일\Memory\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12MemoryHeap.cpp">
+      <Filter>소스 파일\Memory\D3D12</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
@@ -355,6 +367,6 @@
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>
-

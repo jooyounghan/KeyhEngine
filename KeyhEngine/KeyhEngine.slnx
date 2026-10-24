@@ -11,6 +11,9 @@
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>
   </Folder>
+  <Folder Name="/EngineCore/">
+    <Project Path="EngineCore/EngineCore.vcxproj" Id="7bf21ec0-e15c-4d72-8a4c-55e2e4ed3d91" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
