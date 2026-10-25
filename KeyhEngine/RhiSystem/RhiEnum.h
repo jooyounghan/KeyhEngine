@@ -33,6 +33,18 @@ namespace keyh
         return index;
     }
 
+    template<typename EnumType>
+    constexpr uint32 getFlagIndex(EnumType value)
+    {
+        uint32 v = static_cast<uint32>(value);
+        uint32 index = 0;
+
+        while ((v >>= 1) != 0)
+            ++index;
+
+        return index;
+    }
+
 	template<typename Derived, uint32 Count>
     struct InfoList
     {
@@ -110,7 +122,7 @@ namespace keyh
     protected:
         static void registerEntry(EnumType type, Derived info)
         {
-            getRawTableXXX()[getIndex(type)] = keyh::move(info);
+			getRawTableXXX()[getFlagIndex(type)] = keyh::move(info);
         }
 
 	private:
