@@ -293,7 +293,7 @@ namespace keyh
 		Geometry,
 		Amplification,
 		Mesh,
-        All = Compute,
+        All,
         Count
 	};
 #pragma endregion

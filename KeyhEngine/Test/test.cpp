@@ -7,7 +7,7 @@
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
 #include "RhiPipelineResourceLayout.h"
-
+#include "Material.h"
 using namespace keyh;
 
 static const wchar_t* kTestWindowClassName = L"KeyhRhiPipelineTestWindow";
@@ -75,24 +75,76 @@ int main(int argc, char* argv[])
 #endif
     );
 	RhiPipelineResourceLayout commonPipelineResourceLayout;
-	RhiPipelineResourceBinding commonUniformBinding;
-	commonUniformBinding._descriptorType = EDescriptorType::UniformBuffer;
-	commonUniformBinding._shaderStage = EShaderStage::Vertex;
-	commonUniformBinding._shaderRegister = 0;
-	commonUniformBinding._registerSpace = 0;
-	commonUniformBinding._bindCount = 1;
-	commonPipelineResourceLayout.addBinding(commonUniformBinding);
+	RhiPushConstantRange materialIndexPushConstantRange;
+	materialIndexPushConstantRange._shaderStage = EShaderStage::All;
+	materialIndexPushConstantRange._shaderRegister = 0;
+	materialIndexPushConstantRange._registerSpace = 0;
+	materialIndexPushConstantRange._valueCount = 1;
+	commonPipelineResourceLayout.addPushConstantRange(materialIndexPushConstantRange);
 	rhiPipelineManager.setPipelineResourceLayout(&commonPipelineResourceLayout);
 
 	rhiPipelineManager.initialize();
 
     const FlyweightStringA pipelineName("TestPipeline");
-    const FlyweightStringA variantName("TestMaterial_1");
-    IRhiPipelineObject* pipelineObject = rhiPipelineManager.getPipelineObject(pipelineName, variantName);
-    if (pipelineObject == nullptr || pipelineObject->isValid() == false)
+    const FlyweightStringA variantName1("TestMaterial_1");
+    const FlyweightStringA variantName2("TestMaterial_2");
+    IRhiPipelineObject* pipelineObject1 = rhiPipelineManager.getPipelineObject(pipelineName, variantName1);
+    IRhiPipelineObject* pipelineObject2 = rhiPipelineManager.getPipelineObject(pipelineName, variantName2);
+    if (pipelineObject1 == nullptr || pipelineObject1->isValid() == false
+        || pipelineObject2 == nullptr || pipelineObject2->isValid() == false)
         return 1;
 
-    Ptr<Material> material = materialManager.createMaterial(variantName);
+    Ptr<Material> material1 = materialManager.createMaterial(variantName1);
+    Ptr<Material> material2 = materialManager.createMaterial(variantName2);
+    if (material1 == nullptr || material2 == nullptr)
+        return 1;
+
+    struct Vertex
+    {
+        float _position[3];
+        float _normal[3];
+        float _texCoord[2];
+    };
+
+    const Vertex vertices[] =
+    {
+        { {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.5f, 0.0f } },
+        { {  0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 1.0f } },
+        { { -0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f } }
+    };
+    const uint16 indices[] = { 0, 1, 2 };
+
+    RhiBufferDesc vertexBufferDesc;
+    vertexBufferDesc._width = static_cast<uint32>(sizeof(vertices));
+    Ptr<IRhiBuffer> vertexBuffer = rhiDevice->createBuffer(vertexBufferDesc, EHeapType::Upload);
+    if (vertexBuffer == nullptr)
+        return 1;
+    void* vertexBufferData = vertexBuffer->map();
+    if (vertexBufferData == nullptr)
+        return 1;
+    memcpy(vertexBufferData, vertices, sizeof(vertices));
+    vertexBuffer->unmap();
+
+    RhiBufferDesc indexBufferDesc;
+    indexBufferDesc._width = static_cast<uint32>(sizeof(indices));
+    Ptr<IRhiBuffer> indexBuffer = rhiDevice->createBuffer(indexBufferDesc, EHeapType::Upload);
+    if (indexBuffer == nullptr)
+        return 1;
+    void* indexBufferData = indexBuffer->map();
+    if (indexBufferData == nullptr)
+        return 1;
+    memcpy(indexBufferData, indices, sizeof(indices));
+    indexBuffer->unmap();
+
+    RhiVertexBufferView vertexBufferView;
+    vertexBufferView._buffer = vertexBuffer.get();
+    vertexBufferView._sizeInBytes = static_cast<uint32>(sizeof(vertices));
+    vertexBufferView._strideInBytes = sizeof(Vertex);
+
+    RhiIndexBufferView indexBufferView;
+    indexBufferView._buffer = indexBuffer.get();
+    indexBufferView._sizeInBytes = static_cast<uint32>(sizeof(indices));
+    indexBufferView._format = EIndexFormat::UInt16;
 
     HWND window = createTestWindow();
     if (window == nullptr)
@@ -144,7 +196,20 @@ int main(int argc, char* argv[])
             break;
 
         commandList->begin();
-        commandList->setPipeline(pipelineObject);
+        commandList->setPipeline(pipelineObject1);
+        RhiViewport viewport;
+        viewport.width = static_cast<float>(swapChainDesc._width);
+        viewport.height = static_cast<float>(swapChainDesc._height);
+        commandList->setViewports(&viewport, 1);
+        RhiRect scissorRect;
+        scissorRect.right = static_cast<int32>(swapChainDesc._width);
+        scissorRect.bottom = static_cast<int32>(swapChainDesc._height);
+        commandList->setScissorRects(&scissorRect, 1);
+        commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
+        commandList->setVertexBuffers(&vertexBufferView, 0, 1);
+        commandList->setIndexBuffer(&indexBufferView);
+        const uint32 materialIndex = material1->getMaterialIndex();
+        commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
         RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
@@ -154,6 +219,11 @@ int main(int argc, char* argv[])
         const float clearColor[4] = { 0.08f, 0.12f, 0.2f, 1.0f };
         commandList->setRenderTargets(&renderTargetView, {}, 1);
         commandList->clearRenderTargetView(renderTargetView, clearColor);
+        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
+        commandList->setPipeline(pipelineObject2);
+        const uint32 materialIndex2 = material2->getMaterialIndex();
+        commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
+        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
         RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
             backBuffer, EResourceState::RenderTarget, EResourceState::Common);
         commandList->resourceBarrier(&endRenderBarrier, 1);

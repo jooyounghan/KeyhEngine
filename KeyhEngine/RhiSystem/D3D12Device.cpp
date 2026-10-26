@@ -83,7 +83,7 @@ namespace keyh
 		}
 		for (const RhiPushConstantRange& range : layout.getPushConstantRanges())
 		{
-			if (range._valueCount == 0 || range._shaderStage == EShaderStage::Count)
+			if (range._valueCount == 0)
 			{
 				KEYH_ASSERT(false, "Push constant ranges require a shader stage and at least one 32-bit value.");
 				return false;
