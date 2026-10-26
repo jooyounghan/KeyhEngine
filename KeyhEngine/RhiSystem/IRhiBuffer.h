@@ -5,8 +5,8 @@ namespace keyh
 {
 	struct RhiBufferDesc
 	{
-		uint32 _width = 0;
-		uint32 _height = 0;
+		uint32 _width = 1;
+		uint32 _height = 1;
 		uint32 _depth = 1;
 		EResourceFormat _format = EResourceFormat::Unknown;
 		EResourceDimension _dimension = EResourceDimension::Buffer;

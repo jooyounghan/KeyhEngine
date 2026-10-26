@@ -9,6 +9,8 @@
 #include "MaterialDefinition.h"
 #endif
 
+#include "Material.h"
+
 namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(MaterialLayoutRegistry);
@@ -49,8 +51,9 @@ namespace keyh
 		materialLayoutRegistry._materialGroupTables.clear();
 	}
 
-	MaterialManager::MaterialManager(RhiBackendManager* rhiBackendManager)
+	MaterialManager::MaterialManager(IRhiDevice* rhiDevice, RhiBackendManager* rhiBackendManager)
 		: BaseDataManager("ForceRebuildMaterialLayout", "MaterialLayoutRegistry")
+		, _rhiDevice(rhiDevice)	
 		, _rhiBackendManager(rhiBackendManager)
 	{
 
@@ -182,6 +185,25 @@ namespace keyh
 
 		return StaticStringA::Empty;
 	}
-#endif
+
+	Ptr<Material> MaterialManager::createMaterial(const FlyweightStringA& materialName)
+	{
+		MaterialLayoutMap::FindResult findResult = _materialLayouts.find(materialName);
+		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "MaterialLayout not found[%s]", materialName.c_str());
+			return nullptr;
+		}
+
+		const Ptr<MaterialLayout>& materialLayout = *findResult.value();
+		if (materialLayout.get() == nullptr)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "MaterialLayout is null[%s]", materialName.c_str());
+			return nullptr;
+		}
+
+		return makePtr<Material>(_rhiDevice, materialLayout.get());
+	}
+	#endif
 }
 #include "generated/MaterialManager.reflect_generated.cpp.inl"

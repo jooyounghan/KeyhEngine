@@ -66,7 +66,7 @@ int main(int argc, char* argv[])
     shaderCompiler.initialize();
 #endif
 
-    MaterialManager materialManager(&rhiBackendManager);
+    MaterialManager materialManager(rhiDevice.get(), &rhiBackendManager);
     materialManager.initialize();
 
     RhiPipelineManager rhiPipelineManager(&rhiBackendManager, &materialManager, rhiDevice.get()
@@ -91,6 +91,8 @@ int main(int argc, char* argv[])
     IRhiPipelineObject* pipelineObject = rhiPipelineManager.getPipelineObject(pipelineName, variantName);
     if (pipelineObject == nullptr || pipelineObject->isValid() == false)
         return 1;
+
+    Ptr<Material> material = materialManager.createMaterial(variantName);
 
     HWND window = createTestWindow();
     if (window == nullptr)

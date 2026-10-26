@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "MaterialLayout.h"
 
 namespace keyh
@@ -19,13 +19,13 @@ namespace keyh
 		const uint32 byteIndex = bitOffset / 8;
 		const byte bitMask = static_cast<byte>(1 << (bitOffset % 8));
 
-		if (byteIndex >= _gpuMaterialMemoryBlock.size())
+		if (byteIndex >= _templateMemoryBlock.size())
 		{
 			KEYH_ASSERT_DEV(false, "Bit offset out of range");
 			return;
 		}
 
-		byte* gpuBuffer = _gpuMaterialMemoryBlock.getBuffer();
+		byte* gpuBuffer = _templateMemoryBlock.getBuffer();
 		if (value)
 			gpuBuffer[byteIndex] |= bitMask;
 		else
@@ -49,7 +49,7 @@ namespace keyh
 			return;
 		}
 
-		byte* gpuBuffer = _gpuMaterialMemoryBlock.getBuffer();
+		byte* gpuBuffer = _templateMemoryBlock.getBuffer();
 
 		const uint32 offset = materialParameterView.getOffset();
 		memcpy(&gpuBuffer[offset], updateDesc.getData(), getParamTypeGpuMemorySize(materialParameterType));

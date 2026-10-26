@@ -1,10 +1,12 @@
 ﻿#pragma once
 namespace keyh
 {
+	class IRhiDevice;
 	class RhiBackendManager;
 	class BaseDataManager;
 	class MaterialLayout;
 	class MaterialIncludeHandler;
+	class Material;
 
 	using MaterialGroupTable = HashMap<FlyweightStringA, Vector<FlyweightStringA>>;
 	class REFLECTIVE(MaterialLayoutRegistry)
@@ -25,10 +27,11 @@ namespace keyh
 	class MaterialManager : public BaseDataManager
 	{
 	public:
-		MaterialManager(RhiBackendManager* rhiBackendManager);
+		MaterialManager(IRhiDevice* rhiDevice, RhiBackendManager* rhiBackendManager);
 		~MaterialManager();
 
 	private:
+		IRhiDevice* _rhiDevice = nullptr;
 		RhiBackendManager* _rhiBackendManager = nullptr;
 
 	public:
@@ -71,6 +74,9 @@ namespace keyh
 	public:
 		const StaticStringA&			getMaterialHlslFilePath(const FlyweightStringA& materialName);
 #endif
+
+	public:
+		Ptr<Material> createMaterial(const FlyweightStringA& materialName);
 	};
 }
 

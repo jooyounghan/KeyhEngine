@@ -13,7 +13,7 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<MaterialLayout, MaterialBitFlagViews>(
-			FlyweightStringA("MaterialBitFlagViews"),
+			FlyweightStringA("_materialBitFlagViews"),
 			FlyweightStringA::Empty,
 			[](const MaterialBitFlagViews& value) -> bool { return ReflectPropertyPolicy<MaterialBitFlagViews>::isDefault(value); },
 			[](MaterialLayout& obj) -> MaterialBitFlagViews& { return obj._materialBitFlagViews; },
@@ -21,7 +21,7 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<MaterialLayout, MaterialParameterViews>(
-			FlyweightStringA("MaterialParameterViews"),
+			FlyweightStringA("_materialParameterViews"),
 			FlyweightStringA::Empty,
 			[](const MaterialParameterViews& value) -> bool { return ReflectPropertyPolicy<MaterialParameterViews>::isDefault(value); },
 			[](MaterialLayout& obj) -> MaterialParameterViews& { return obj._materialParameterViews; },
@@ -29,11 +29,11 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<MaterialLayout, DynamicDataBuffer<byte>>(
-			FlyweightStringA("MaterialMemorySize"),
+			FlyweightStringA("_templateMemoryBlock"),
 			FlyweightStringA::Empty,
 			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
-			[](MaterialLayout& obj) -> DynamicDataBuffer<byte>& { return obj._gpuMaterialMemoryBlock; },
-			[](const MaterialLayout& obj) -> const DynamicDataBuffer<byte>& { return obj._gpuMaterialMemoryBlock; }
+			[](MaterialLayout& obj) -> DynamicDataBuffer<byte>& { return obj._templateMemoryBlock; },
+			[](const MaterialLayout& obj) -> const DynamicDataBuffer<byte>& { return obj._templateMemoryBlock; }
 		);
 
 		return metaObject;

@@ -179,6 +179,7 @@
     <ClInclude Include="IRhiDevice.h" />
     <ClInclude Include="IRhiFence.h" />
     <ClInclude Include="IRhiPipelineObject.h" />
+    <ClInclude Include="Material.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
@@ -205,7 +206,8 @@
     <ClInclude Include="BaseDataManager.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="D3D12PipelineObject.cpp" />    <ClCompile Include="D3D12Buffer.cpp" />
+    <ClCompile Include="D3D12PipelineObject.cpp" />
+    <ClCompile Include="D3D12Buffer.cpp" />
     <ClCompile Include="D3D12BufferView.cpp" />
     <ClCompile Include="D3D12CommandList.cpp" />
     <ClCompile Include="D3D12CommandPool.cpp" />
@@ -226,6 +228,7 @@
     <ClCompile Include="D3D12Instance.cpp" />
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
+    <ClCompile Include="Material.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
@@ -260,4 +263,3 @@
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
-

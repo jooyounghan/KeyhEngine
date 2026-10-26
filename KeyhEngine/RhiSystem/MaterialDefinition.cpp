@@ -131,7 +131,7 @@ namespace keyh
 			materialParameterView._offset = paramViewDesc._offset;
 			materialParameterView._parameterType = paramViewDesc._parameterType;
 		}
-		materialLayout->_gpuMaterialMemoryBlock = _gpuDefaultMemoryBlock;
+		materialLayout->_templateMemoryBlock = _gpuDefaultMemoryBlock;
 	}
 }
 #include "generated/MaterialDefinition.reflect_generated.cpp.inl"

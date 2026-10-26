@@ -15,14 +15,17 @@ namespace keyh
 #endif
 
 	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialBitFlagViews")
+		KEYH_REFLECT_PROPERTY()
 		MaterialBitFlagViews _materialBitFlagViews;
 
-		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialParameterViews")
+		KEYH_REFLECT_PROPERTY()
 		MaterialParameterViews _materialParameterViews;
 	
-		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialMemorySize")
-		DynamicDataBuffer<byte> _gpuMaterialMemoryBlock;
+		KEYH_REFLECT_PROPERTY()
+		DynamicDataBuffer<byte> _templateMemoryBlock;
+
+	public:
+		inline const DynamicDataBuffer<byte>& getTemplateMemoryBlock() const { return _templateMemoryBlock; }
 
 	public:
 		void updateMaterialBitFlag(const FlyweightStringA & bitFlagName, bool value);

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // Internal D3D12 conversion helpers, not part of the public RHI interface.
 // Include only from D3D12 implementation .cpp files.
 #include "IRhiBuffer.h"
@@ -125,6 +125,7 @@ namespace keyh
 		resourceDesc.MipLevels = 1;
 		resourceDesc.Format = D3D12ResourceFormatInfo::getInfo(desc._format)._format;
 		resourceDesc.SampleDesc.Count = 1;
+		resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 		resourceDesc.Flags = flags;
 
 		return resourceDesc;
