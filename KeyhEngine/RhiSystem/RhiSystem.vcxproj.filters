@@ -82,6 +82,9 @@
     <Filter Include="소스 파일\Memory\D3D12">
       <UniqueIdentifier>{fdb19936-58c7-4421-9e4c-59d8e6bac06f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\Common\D3D12">
+      <UniqueIdentifier>{d4a0b70d-92fb-4255-8cac-d23cd30a8042}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -165,12 +168,6 @@
     <ClInclude Include="IRhiFence.h">
       <Filter>헤더 파일\Common</Filter>
     </ClInclude>
-    <ClInclude Include="IRhiTexture.h">
-      <Filter>헤더 파일\Common</Filter>
-    </ClInclude>
-    <ClInclude Include="D3D12Texture.h">
-      <Filter>헤더 파일\Common\D3D12</Filter>
-    </ClInclude>
     <ClInclude Include="D3D12Fence.h">
       <Filter>헤더 파일\Common\D3D12</Filter>
     </ClInclude>
@@ -231,14 +228,26 @@
     <ClInclude Include="IRhiBufferView.h">
       <Filter>헤더 파일\Memory</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayoutManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
     <ClInclude Include="IReflectObjectManager.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="IReflectObjectManager.hpp">
       <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialGroupManager.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="IRhiTexture.h">
+      <Filter>헤더 파일\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="D3D12Texture.h">
+      <Filter>헤더 파일\Memory\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialLayoutManager.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialConstant.h">
+      <Filter>헤더 파일\Material</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -284,26 +293,8 @@
     <ClCompile Include="D3D12GlobalResourceHeap.cpp">
       <Filter>소스 파일\Device</Filter>
     </ClCompile>
-    <ClCompile Include="IRhiSampler.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="IRhiFence.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="IRhiTexture.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiPipelineObject.cpp">
       <Filter>소스 파일\Pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12Texture.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12Fence.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12Sampler.cpp">
-      <Filter>소스 파일\Common</Filter>
     </ClCompile>
     <ClCompile Include="D3D12SwapChain.cpp">
       <Filter>소스 파일\Device</Filter>
@@ -374,11 +365,32 @@
     <ClCompile Include="Material.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialLayoutManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="IReflectObjectManager.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialGroupManager.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="IRhiTexture.cpp">
+      <Filter>소스 파일\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Texture.cpp">
+      <Filter>소스 파일\Memory\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Fence.cpp">
+      <Filter>소스 파일\Common\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Sampler.cpp">
+      <Filter>소스 파일\Common\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="IRhiFence.cpp">
+      <Filter>소스 파일\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="IRhiSampler.cpp">
+      <Filter>소스 파일\Common</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialLayoutManager.cpp">
+      <Filter>소스 파일\Material</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

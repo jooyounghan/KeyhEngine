@@ -1,5 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "MaterialGroupManager.h"
+#include "MaterialConstant.h"
 
 namespace keyh
 {
@@ -43,12 +44,45 @@ namespace keyh
 	MaterialGroupManager::MaterialGroupManager(const Vector<StaticStringA>& materialDirectories)
 		: IReflectObjectManager(materialDirectories, kForceRebuildMaterialFlag)
 	{
-		importReflectObjectFile<MaterialGroupRegistry>(kMaterialGroupRegistryFileName, kJsonExtension, kBinaryExtension);
+		importReflectObjectFiles<MaterialGroupRegistry>(
+			kMaterialGroupRegistryFileName
+			, kJsonExtension
+			, kBinaryExtension
+		);
 	}
 
-	void MaterialGroupManager::processImportedReflectObject(IReflectObject* reflectObject)
+	const Vector<FlyweightStringA>& MaterialGroupManager::getMaterialNames(const FlyweightStringA& groupName) const
 	{
+		MaterialGroupTable::ConstFindResult findResult = _materialGroupTable.find(groupName);
+		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Material group not found[%s]", groupName.c_str());
+			static const Vector<FlyweightStringA> emptyVector;
+			return emptyVector;
+		}
+		return *findResult.value();
+	}
+
+	const StringViewA& MaterialGroupManager::getMaterialDirectory(const FlyweightStringA& materialName) const
+	{
+		MaterialDirectoryMap::ConstFindResult findResult = _materialDirectories.find(materialName);
+		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Material directory not found[%s]", materialName.c_str());
+			static const StringViewA emptyStringView;
+			return emptyStringView;
+		}
+		return *findResult.value();
+	}
+
+	void MaterialGroupManager::processImportedReflectObject(
+		const StaticStringA& directoryPath
+		, const FlyweightStringA& reflectObjectName
+		, IReflectObject* reflectObject
+	)
+	{
+		_materialDirectories.insert(reflectObjectName, StringViewA(directoryPath.c_str(), directoryPath.length()));
 		return static_cast<MaterialGroupRegistry*>(reflectObject)->mergeToMaterialGroupTable(_materialGroupTable);
 	}
 }
-#include "generated/MaterialLayoutManager.reflect_generated.cpp.inl"
+#include "generated/MaterialGroupManager.reflect_generated.cpp.inl"

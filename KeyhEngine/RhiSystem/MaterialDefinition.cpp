@@ -48,7 +48,7 @@ namespace keyh
 		}
 	}
 
-	void MaterialDefinition::initialize()
+	void MaterialDefinition::postDeserialize()
 	{
 		uint32 totalSize = static_cast<uint32>(_materialBitFlagDefinitions.size() * sizeof(uint32));
 
@@ -83,10 +83,10 @@ namespace keyh
 		}
 		totalSize = MemoryUtil::align(totalSize, 16);
 
-		// Set gpuDefaultMemoryBlock with Default Values
-		_gpuDefaultMemoryBlock.allocate(totalSize);
-		byte* gpuDefaultMemoryBlockBuffer = _gpuDefaultMemoryBlock.getBuffer();
-		_gpuDefaultMemoryBlock.write(gpuDefaultMemoryBlockBuffer, totalSize);
+		// Set templateMemoryBlock with Default Values
+		_templateMemoryBlock.allocate(totalSize);
+		byte* templateMemoryBlockBuffer = _templateMemoryBlock.getBuffer();
+		_templateMemoryBlock.write(templateMemoryBlockBuffer, totalSize);
 
 		for (uint32 groupIndex = 0; groupIndex < _materialBitFlagDefinitions.size(); ++groupIndex)
 		{
@@ -95,7 +95,7 @@ namespace keyh
 			{
 				const uint32 byteIndex = groupIndex * sizeof(uint32) + materialBitFlagDef->_bitIndex / 8;
 				const byte bitMask = static_cast<byte>(materialBitFlagDef->_defaultValue) << (materialBitFlagDef->_bitIndex % 8);
-				gpuDefaultMemoryBlockBuffer[byteIndex] |= bitMask;
+				templateMemoryBlockBuffer[byteIndex] |= bitMask;
 			}
 		}
 
@@ -107,31 +107,9 @@ namespace keyh
 			const MaterialParameterDefinition* materialParameterDef = _materialParameterDefinitions[idx];
 			const MaterialParameterViewDesc& paramViewDesc = _materialParameterViewDescs[idx];
 
-			void* dest = gpuDefaultMemoryBlockBuffer + paramViewDesc._offset;
+			void* dest = templateMemoryBlockBuffer + paramViewDesc._offset;
 			deserializeMaterialParameterValue(materialParameterDef, static_cast<byte*>(dest));
 		}
-	}
-
-	void MaterialDefinition::initializeMaterialLayout(MaterialLayout* materialLayout) const
-	{
-		if (materialLayout == nullptr)
-		{
-			KEYH_ASSERT_DEV(false, "MaterialLayout is null");
-			return;
-		}
-
-		for (const MaterialBitFlagViewDesc& bitFlagViewDesc : _materialBitFlagViewDescs)
-		{
-			materialLayout->_materialBitFlagViews.insert(bitFlagViewDesc._materialBitFlagName, bitFlagViewDesc._bitOffset);
-		}
-		for (const MaterialParameterViewDesc& paramViewDesc : _materialParameterViewDescs)
-		{
-			MaterialParameterViews::InsertResult insertResult = materialLayout->_materialParameterViews.insert(paramViewDesc._materialParameterName, MaterialParameterView());
-			MaterialParameterView& materialParameterView = insertResult.value();
-			materialParameterView._offset = paramViewDesc._offset;
-			materialParameterView._parameterType = paramViewDesc._parameterType;
-		}
-		materialLayout->_templateMemoryBlock = _gpuDefaultMemoryBlock;
 	}
 }
 #include "generated/MaterialDefinition.reflect_generated.cpp.inl"

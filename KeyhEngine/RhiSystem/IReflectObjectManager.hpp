@@ -1,7 +1,7 @@
 ﻿#include "IReflectObjectManager.h"
 namespace keyh
 {
-	template<typename ReflectObjectType>
+	template<typename RawType, typename BinaryType>
 	void IReflectObjectManager::importReflectObjectFile(
 		const StaticStringA& directoryPath
 		, const utf8* fileName
@@ -14,8 +14,7 @@ namespace keyh
 		const StaticStringA binaryFilePath = getBinaryFilePath(directoryPath, fileName, binaryExtension);
 		bool isBinaryFileExist = FileUtil::isFileExist(binaryFilePath.c_str());
 
-		ReflectObjectType reflectObject;
-
+		BinaryType binaryReflectObject;
 #if defined KEYH_DEV
 		const StaticStringA rawFilePath = getRawFilePath(reflectObjectDirectory, fileName, rawExtenstion);
 		const bool isRawFileExist = FileUtil::isFileExist(rawFilePath.c_str());
@@ -29,22 +28,45 @@ namespace keyh
 
 		if (needImportRawFile)
 		{
-			ReflectSerializer::deserializeFromJson(rawFilePath.c_str(), &reflectObject);
-			ReflectSerializer::serializeToBinary(binaryFilePath.c_str(), &reflectObject);
-			isBinaryFileExist = true;
+			if constexpr (IsSame_v<RawType, BinaryType> == false)
+			{
+				RawType rawReflectObject;
+				ReflectSerializer::deserializeFromJson(rawFilePath.c_str(), &rawReflectObject);
+				rawReflectObject.postDeserialize();
+				RuntimeBuilder::build<RawType, BinaryType>(rawReflectObject, binaryReflectObject);
+			}
+			else
+			{
+				ReflectSerializer::deserializeFromJson(rawFilePath.c_str(), &binaryReflectObject);
+			}
+
+			ReflectSerializer::serializeToBinary(binaryFilePath.c_str(), &binaryReflectObject);
 		}
 		else
 #endif
 		{
 			KEYH_ASSERT_DEV_ARGS(isBinaryFileExist, "Binary file does not exist: %s", binaryFilePath.c_str());
-			ReflectSerializer::deserializeFromBinary(binaryFilePath.c_str(), &reflectObject);
+			ReflectSerializer::deserializeFromBinary(binaryFilePath.c_str(), &binaryReflectObject);
 		}
 
-		processImportedReflectObject(&reflectObject);
+		binaryReflectObject.postDeserialize();
+		const FlyweightStringA reflectObjectName(fileName);
+		processImportedReflectObject(directoryPath, reflectObjectName, &binaryReflectObject);
 	}
 
 	template<typename ReflectObjectType>
-	void IReflectObjectManager::importReflectObjectFile<ReflectObjectType>(
+	void IReflectObjectManager::importReflectObjectFile(
+		const StaticStringA& directoryPath
+		, const utf8* fileName
+		, const utf8* rawExtenstion
+		, const utf8* binaryExtension
+	)
+	{
+		return importReflectObjectFiles<ReflectObjectType, ReflectObjectType>(directoryPath, fileName, rawExtenstion, binaryExtension);
+	}
+
+	template<typename RawType, typename BinaryType>
+	void IReflectObjectManager::importReflectObjectFiles(
 		const utf8* fileName
 		, const utf8* rawExtenstion
 		, const utf8* binaryExtension
@@ -52,11 +74,11 @@ namespace keyh
 	{
 		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
 		{
-			importReflectObjectFile<ReflectObjectType>(reflectObjectDirectory, fileName, rawExtenstion, binaryExtension);
+			importReflectObjectFile<RawType, BinaryType>(reflectObjectDirectory, fileName, rawExtenstion, binaryExtension);
 		}
 	}
 
-	template<typename ReflectObjectType>
+	template<typename RawType, typename BinaryType>
 	void IReflectObjectManager::importReflectObjectFiles(const utf8* rawExtenstion, const utf8* binaryExtension)
 	{
 		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
@@ -70,8 +92,20 @@ namespace keyh
 
 			for (const FileEntry& fileEntry : fileEntries)
 			{
-				importReflectObjectFile<ReflectObjectType>(reflectObjectDirectory, fileEntry._fileStem.c_str(), rawExtenstion, binaryExtension);
+				importReflectObjectFile<RawType, BinaryType>(reflectObjectDirectory, fileEntry._fileStem.c_str(), rawExtenstion, binaryExtension);
 			}
 		}
+	}
+
+	template<typename ReflectObjectType>
+	void IReflectObjectManager::importReflectObjectFiles(const utf8* fileName, const utf8* rawExtenstion, const utf8* binaryExtension)
+	{
+		return importReflectObjectFiles<ReflectObjectType, ReflectObjectType>(fileName, rawExtenstion, binaryExtension);
+	}
+
+	template<typename ReflectObjectType>
+	void keyh::IReflectObjectManager::importReflectObjectFiles(const utf8* rawExtenstion, const utf8* binaryExtension)
+	{
+		return importReflectObjectFiles<ReflectObjectType, ReflectObjectType>(rawExtenstion, binaryExtension);
 	}
 }

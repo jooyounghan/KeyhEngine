@@ -1,10 +1,11 @@
 ﻿#pragma once
-#include "MaterialConstant.h"
 #include "IReflectObjectManager.h"
 
 namespace keyh
 {
 	using MaterialGroupTable = HashMap<FlyweightStringA, Vector<FlyweightStringA>>;
+	using MaterialDirectoryMap = HashMap<FlyweightStringA, StringViewA>;
+
 	class REFLECTIVE(MaterialGroupRegistry)
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialGroupRegistry)
@@ -27,14 +28,20 @@ namespace keyh
 		~MaterialGroupManager() override = default;
 
 	public:
-		inline MaterialGroupTable& getMaterialGroupTable() { return _materialGroupTable; }
+		const Vector<FlyweightStringA>& getMaterialNames(const FlyweightStringA& groupName) const;
+		const StringViewA&				getMaterialDirectory(const FlyweightStringA& materialName) const;
 
 	private:
-		virtual void processImportedReflectObject(IReflectObject* reflectObject) override;
+		virtual void processImportedReflectObject(
+			const StaticStringA& directoryPath
+			, const FlyweightStringA& reflectObjectName
+			, IReflectObject* reflectObject
+		) override;
 
 	private:
-		MaterialGroupTable							_materialGroupTable;
+		MaterialGroupTable		_materialGroupTable;
+		MaterialDirectoryMap	_materialDirectories;
 	};
 }
 
-#include "generated/MaterialLayoutManager.reflect_generated.inl"
+#include "generated/MaterialGroupManager.reflect_generated.inl"

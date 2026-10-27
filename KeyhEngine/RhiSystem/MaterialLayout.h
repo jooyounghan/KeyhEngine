@@ -10,10 +10,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialLayout)
 
-#ifdef KEYH_DEV
-		friend class MaterialDefinition;
-#endif
-
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
 		MaterialBitFlagViews _materialBitFlagViews;
@@ -32,5 +28,4 @@ namespace keyh
 		void updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc);
 	};
 }
-
 #include "generated/MaterialLayout.reflect_generated.inl"

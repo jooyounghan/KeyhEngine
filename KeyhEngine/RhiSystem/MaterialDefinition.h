@@ -25,10 +25,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialDefinition)
 
-#ifdef KEYH_DEV
-			friend class MaterialManager;
-#endif
-
 	public:
 		~MaterialDefinition();
 
@@ -45,15 +41,14 @@ namespace keyh
 	private:
 		Vector<MaterialBitFlagViewDesc>		_materialBitFlagViewDescs;
 		Vector<MaterialParameterViewDesc>	_materialParameterViewDescs;
-		DynamicDataBuffer<byte>				_gpuDefaultMemoryBlock;
+		DynamicDataBuffer<byte>				_templateMemoryBlock;
 
 	public:
 		inline const Vector<MaterialBitFlagViewDesc>&		getMaterialBitFlagViewDescs() const { return _materialBitFlagViewDescs; }
 		inline const Vector< MaterialParameterViewDesc>&	getMaterialParameterViewDescs() const { return _materialParameterViewDescs; }
 
 	public:
-		void initialize();
-		void initializeMaterialLayout(MaterialLayout* materialLayout) const;
+		virtual void postDeserialize() override;
 	};
 }
 

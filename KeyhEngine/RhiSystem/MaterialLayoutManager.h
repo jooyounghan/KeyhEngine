@@ -1,9 +1,9 @@
 ﻿#pragma once
-#include "MaterialConstant.h"
 #include "IReflectObjectManager.h"
 
 namespace keyh
 {
+	class MaterialDefinition;
 	class MaterialLayout;
 	
 	using MaterialLayoutMap = HashMap<FlyweightStringA, Ptr<MaterialLayout>>;
@@ -13,15 +13,25 @@ namespace keyh
 		MaterialLayoutManager(const Vector<StaticStringA>& materialDirectories);
 		~MaterialLayoutManager() override = default;
 
+	private:
+		virtual void processImportedReflectObject(
+			const StaticStringA& directoryPath
+			, const FlyweightStringA& reflectObjectName
+			, IReflectObject* reflectObject
+		) override;
+
 	public:
-		inline MaterialLayoutMap& getMaterialLayouts() { return _materialLayouts; }
+		const MaterialLayout* getMaterialLayout(const FlyweightStringA& layoutName) const;
 
 	private:
-		virtual void processImportedReflectObject(IReflectObject* reflectObject) override;
-
-	private:
-		MaterialLayoutMap _materialLayouts;	
+		MaterialLayoutMap _materialLayouts;
 	};
-
 }
 
+#pragma region RuntimeBuilder
+namespace keyh
+{
+	template<>
+	void RuntimeBuilder::build<MaterialDefinition, MaterialLayout>(const MaterialDefinition& rawData, MaterialLayout& binaryData);
+}
+#pragma endregion

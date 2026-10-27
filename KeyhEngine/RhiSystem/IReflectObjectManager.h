@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RuntimeBuilder.h"
 
 namespace keyh
 {
@@ -21,6 +22,14 @@ namespace keyh
 		void prepareForceRebuildFlag(const utf8* forceRebuildCommandLineName);
 
 	private:
+		template<typename RawType, typename BinaryType>
+		void importReflectObjectFile(
+			const StaticStringA& directoryPath
+			, const utf8* fileName
+			, const utf8* rawExtenstion
+			, const utf8* binaryExtension
+		);
+
 		template<typename ReflectObjectType>
 		void importReflectObjectFile(
 			const StaticStringA& directoryPath
@@ -30,8 +39,22 @@ namespace keyh
 		);
 
 	protected:
+		template<typename RawType, typename BinaryType>
+		void importReflectObjectFiles(
+			const utf8* fileName
+			, const utf8* rawExtenstion
+			, const utf8* binaryExtension
+		);
+
+		template<typename RawType, typename BinaryType>
+		void importReflectObjectFiles(
+			const utf8* rawExtenstion
+			, const utf8* binaryExtension
+		);
+
+	protected:
 		template<typename ReflectObjectType>
-		void importReflectObjectFile(
+		inline void importReflectObjectFiles(
 			const utf8* fileName
 			, const utf8* rawExtenstion
 			, const utf8* binaryExtension
@@ -42,9 +65,12 @@ namespace keyh
 			const utf8* rawExtenstion
 			, const utf8* binaryExtension
 		);
-
 	private:
-		virtual void processImportedReflectObject(IReflectObject* reflectObject) = 0;
+		virtual void processImportedReflectObject(
+			const StaticStringA& directoryPath
+			, const FlyweightStringA& reflectObjectName
+			, IReflectObject* reflectObject
+		) = 0;
 
 	protected:
 		bool					_forceRebuildEnabled = false;

@@ -8,8 +8,6 @@ namespace keyh
 	class MaterialIncludeHandler;
 	class Material;
 
-
-
 	class MaterialManager : public BaseDataManager
 	{
 	public:
