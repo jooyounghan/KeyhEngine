@@ -15,38 +15,6 @@ namespace keyh
 		prepareResourceDirectoryPaths();
 	}
 
-	void BaseDataManager::prepareResourceDirectoryPaths()
-	{
-		collectResourceDirectoryPaths(_resourceDirectoryPaths);
-		for (const StaticStringA& directoryPath : _resourceDirectoryPaths)
-		{
-			FileUtil::createDirectory(directoryPath.c_str());
-			const StaticStringA binaryDirectoryPath = getBinaryDirectoryPath(directoryPath);
-			FileUtil::createDirectory(binaryDirectoryPath.c_str());
-		}
-	}
-
-	void BaseDataManager::prepareForceBuildFlag()
-	{
-		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-		if (commandLineManager.isCommandLinesRegistered() == false)
-		{
-			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before updating force rebuild flag.");
-			return;
-		}
-		_forceRebuildEnabled = commandLineManager.isCommandLinePresent(_forceRebuildCommandLineName);
-	}
-
-	const Vector<StaticStringA>& BaseDataManager::getResourceDirectoryPaths() const { return _resourceDirectoryPaths; }
-	bool BaseDataManager::isForceRebuildEnabled() const { return _forceRebuildEnabled; }
-
-	StaticStringA BaseDataManager::getBinaryDirectoryPath(const StaticStringA& directoryPath)
-	{
-		StaticBufferA<kMaxPathLength> binaryDirectoryPath;
-		binaryDirectoryPath.format("%s\\Binary", directoryPath.c_str());
-		return StaticStringA(binaryDirectoryPath.getBuffer(), binaryDirectoryPath.size());
-	}
-
 	StaticStringA BaseDataManager::getRegistryBinaryPath(const StaticStringA& directoryPath, const utf8* binaryExtension)
 	{
 		StaticBufferA<kMaxPathLength> binaryPath;

@@ -3,6 +3,28 @@
   "Id": "2d3d8405-cd5e-49ff-b93d-d1db42496407",
   "Items": [
     {
+      "Id": "0f4769aa-5043-452d-97cf-3571c94fa434",
+      "Command": "ResourcePath",
+      "Items": [
+        {
+          "Id": "ea914695-fe60-4ccf-908d-3ace5bc9ee21",
+          "Command": "EngineResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\EngineResource"
+        },
+        {
+          "Id": "62534569-fecf-4b15-b649-ec835aaf3a4d",
+          "Command": "CommonResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Common"
+        },
+        {
+          "Id": "529fe8c6-47df-4d50-a763-5a35fbf19a95",
+          "Command": "MainResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main"
+        },
+        {
+          "Id": "c8d95f8d-9b2f-423c-afad-fc02534c187f",
+          "Command": "ResourcePathConfig=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\ResourcePathConfig.json"
+        }
+      ]
+    },
+    {
       "Id": "f5910cd8-0d9e-4338-8813-de443c648271",
       "Command": "ForceRebuild",
       "Items": [
@@ -15,22 +37,6 @@
           "Command": "ForceRebuildPipelineCache"
         }
       ]
-    },
-    {
-      "Id": "c8d95f8d-9b2f-423c-afad-fc02534c187f",
-      "Command": "ResourcePathConfig=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\ResourcePathConfig.json"
-    },
-    {
-      "Id": "ea914695-fe60-4ccf-908d-3ace5bc9ee21",
-      "Command": "EngineResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\EngineResource"
-    },
-    {
-      "Id": "62534569-fecf-4b15-b649-ec835aaf3a4d",
-      "Command": "CommonResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Common"
-    },
-    {
-      "Id": "529fe8c6-47df-4d50-a763-5a35fbf19a95",
-      "Command": "MainResourcePath=C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main"
     }
   ]
 }

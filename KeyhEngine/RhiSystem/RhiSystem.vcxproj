@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="IReflectObjectManager.h" />
     <ClInclude Include="D3D12Buffer.h" />
     <ClInclude Include="D3D12BufferView.h" />
     <ClInclude Include="D3D12CommandList.h" />
@@ -171,6 +172,7 @@
     <ClInclude Include="D3D12Texture.h" />
     <ClInclude Include="D3D12RhiConvert.h" />
     <ClInclude Include="D3D12RhiEnum.h" />
+    <ClInclude Include="IReflectObjectManager.hpp" />
     <ClInclude Include="IRhiBuffer.h" />
     <ClInclude Include="IRhiBufferView.h" />
     <ClInclude Include="IRhiCommandList.h" />
@@ -180,6 +182,7 @@
     <ClInclude Include="IRhiFence.h" />
     <ClInclude Include="IRhiPipelineObject.h" />
     <ClInclude Include="Material.h" />
+    <ClInclude Include="MaterialLayoutManager.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
@@ -206,6 +209,7 @@
     <ClInclude Include="BaseDataManager.hpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="IReflectObjectManager.cpp" />
     <ClCompile Include="D3D12PipelineObject.cpp" />
     <ClCompile Include="D3D12Buffer.cpp" />
     <ClCompile Include="D3D12BufferView.cpp" />
@@ -229,6 +233,7 @@
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
     <ClCompile Include="Material.cpp" />
+    <ClCompile Include="MaterialLayoutManager.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />

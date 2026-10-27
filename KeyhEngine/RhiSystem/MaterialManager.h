@@ -8,21 +8,7 @@ namespace keyh
 	class MaterialIncludeHandler;
 	class Material;
 
-	using MaterialGroupTable = HashMap<FlyweightStringA, Vector<FlyweightStringA>>;
-	class REFLECTIVE(MaterialLayoutRegistry)
-	{
-		KEYH_REFLECT_DECLARE_BODY(MaterialLayoutRegistry)
 
-	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialGroupTables")
-		MaterialGroupTable _materialGroupTables;
-
-	public:
-		inline const MaterialGroupTable& getMaterialGroupTables() const { return _materialGroupTables; }
-
-	public:
-		void mergeMaterialLayoutRegistry(MaterialLayoutRegistry& materialLayoutRegistry);
-	};
 
 	class MaterialManager : public BaseDataManager
 	{

@@ -13,44 +13,6 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_DEFINE_BODY(MaterialLayoutRegistry);
-
-	void MaterialLayoutRegistry::mergeMaterialLayoutRegistry(MaterialLayoutRegistry& materialLayoutRegistry)
-	{		
-		for (const HashBucket<FlyweightStringA, Vector<FlyweightStringA>>& bucket : materialLayoutRegistry._materialGroupTables)
-		{
-			const FlyweightStringA& groupName = bucket.key();
-			const Vector<FlyweightStringA>& materialNames = bucket.value();
-
-			MaterialGroupTable::FindResult findResult = _materialGroupTables.find(groupName);
-			if (findResult.isFound() == true)
-			{
-				Vector<FlyweightStringA>& existingMaterialNames = *findResult.value();
-				for (const FlyweightStringA& materialName : materialNames)
-				{
-					bool isDuplicate = false;
-					for (const FlyweightStringA& existingMaterialName : existingMaterialNames)
-					{
-						if (existingMaterialName == materialName)
-						{
-							KEYH_ASSERT_DEV_ARGS(false, "Duplicate material name '%s' found in group '%s'.", materialName.c_str(), groupName.c_str());
-							isDuplicate = true;
-							break;
-						}
-					}
-
-					if (isDuplicate == false)
-						existingMaterialNames.push_back(materialName);
-				}
-			}
-			else
-			{
-				_materialGroupTables.insert(groupName, materialNames);
-			}
-		}
-		materialLayoutRegistry._materialGroupTables.clear();
-	}
-
 	MaterialManager::MaterialManager(IRhiDevice* rhiDevice, RhiBackendManager* rhiBackendManager)
 		: BaseDataManager("ForceRebuildMaterialLayout", "MaterialLayoutRegistry")
 		, _rhiDevice(rhiDevice)	

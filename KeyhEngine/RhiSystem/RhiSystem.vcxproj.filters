@@ -231,6 +231,15 @@
     <ClInclude Include="IRhiBufferView.h">
       <Filter>헤더 파일\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="MaterialLayoutManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectManager.hpp">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
@@ -365,11 +374,18 @@
     <ClCompile Include="Material.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
+    <ClCompile Include="MaterialLayoutManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="IReflectObjectManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
