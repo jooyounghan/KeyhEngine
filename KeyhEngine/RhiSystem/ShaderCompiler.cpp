@@ -7,89 +7,6 @@
 
 namespace keyh
 {
-#if defined(KEYH_SHADER_COMPILER_ENABLED)
-	struct ShaderResourceBindingData
-	{
-		EDescriptorType _descriptorType = EDescriptorType::Count;
-		uint32 _shaderRegister = 0;
-		uint32 _registerSpace = 0;
-		uint32 _bindCount = 0;
-	};
-
-	static void appendShaderResourceBinding(
-		RhiShaderReflection& shaderReflection,
-		EShaderStage shaderStage,
-		const ShaderResourceBindingData& bindingData)
-	{
-		RhiShaderResourceBinding reflectedBinding;
-		reflectedBinding._descriptorType = bindingData._descriptorType;
-		reflectedBinding._shaderStage = shaderStage;
-		reflectedBinding._shaderRegister = bindingData._shaderRegister;
-		reflectedBinding._registerSpace = bindingData._registerSpace;
-		reflectedBinding._bindCount = bindingData._bindCount;
-		shaderReflection.addBinding(reflectedBinding);
-	}
-
-	static bool reflectDxilShaderResources(
-		IDxcResult* compileResult,
-		IDxcUtils* dxcUtils,
-		EShaderStage shaderStage,
-		RhiShaderReflection& shaderReflection)
-	{
-		KEYH_ASSERT_DEV(compileResult != nullptr, "DXIL reflection requires a completed DXC result.");
-		KEYH_ASSERT_DEV(dxcUtils != nullptr, "DXIL reflection requires initialized DXC utilities.");
-		if (compileResult == nullptr || dxcUtils == nullptr)
-			return false;
-
-		Microsoft::WRL::ComPtr<IDxcBlob> reflectionBlob;
-		const HRESULT reflectionOutputResult = compileResult->GetOutput(DXC_OUT_REFLECTION, IID_PPV_ARGS(&reflectionBlob), nullptr);
-		if (FAILED(reflectionOutputResult) || reflectionBlob == nullptr)
-		{
-			KEYH_ASSERT_ARGS(false, "DXC did not provide DXIL reflection output. HRESULT: 0x%X", reflectionOutputResult);
-			return false;
-		}
-
-		DxcBuffer reflectionBuffer = {};
-		reflectionBuffer.Ptr = reflectionBlob->GetBufferPointer();
-		reflectionBuffer.Size = reflectionBlob->GetBufferSize();
-		Microsoft::WRL::ComPtr<ID3D12ShaderReflection> dxilShaderReflection;
-		const HRESULT createReflectionResult = dxcUtils->CreateReflection(&reflectionBuffer, IID_PPV_ARGS(&dxilShaderReflection));
-		if (FAILED(createReflectionResult) || dxilShaderReflection == nullptr)
-		{
-			KEYH_ASSERT_ARGS(false, "Failed to create DXIL shader reflection. HRESULT: 0x%X", createReflectionResult);
-			return false;
-		}
-
-		D3D12_SHADER_DESC shaderDesc = {};
-		const HRESULT shaderDescResult = dxilShaderReflection->GetDesc(&shaderDesc);
-		if (FAILED(shaderDescResult))
-		{
-			KEYH_ASSERT_ARGS(false, "Failed to read DXIL shader reflection description. HRESULT: 0x%X", shaderDescResult);
-			return false;
-		}
-
-		for (uint32 bindingIndex = 0; bindingIndex < shaderDesc.BoundResources; ++bindingIndex)
-		{
-			D3D12_SHADER_INPUT_BIND_DESC bindingDesc = {};
-			const HRESULT bindingDescResult = dxilShaderReflection->GetResourceBindingDesc(bindingIndex, &bindingDesc);
-			EDescriptorType descriptorType = EDescriptorType::Count;
-			if (FAILED(bindingDescResult) || toRhiDescriptorType(bindingDesc, &descriptorType) == false)
-			{
-				KEYH_ASSERT_ARGS(false, "DXIL reflected a shader binding type that is not supported by RHI layout. Binding index: %u", bindingIndex);
-				return false;
-			}
-
-			ShaderResourceBindingData bindingData;
-			bindingData._descriptorType = descriptorType;
-			bindingData._shaderRegister = bindingDesc.BindPoint;
-			bindingData._registerSpace = bindingDesc.Space;
-			bindingData._bindCount = bindingDesc.BindCount;
-			appendShaderResourceBinding(shaderReflection, shaderStage, bindingData);
-		}
-		return true;
-	}
-#endif
-
 	ShaderCompiler::ShaderCompiler()
 	{
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -146,6 +63,64 @@ namespace keyh
 		KEYH_ASSERT_DEV(isSuccess, "Shader compilation failed!");
 		return isSuccess;
     }
+
+	static bool reflectDxilShaderResources(
+		IDxcResult* compileResult,
+		IDxcUtils* dxcUtils,
+		RhiShaderReflection& shaderReflection)
+	{
+		KEYH_ASSERT_DEV(compileResult != nullptr, "DXIL reflection requires a completed DXC result.");
+		KEYH_ASSERT_DEV(dxcUtils != nullptr, "DXIL reflection requires initialized DXC utilities.");
+		if (compileResult == nullptr || dxcUtils == nullptr)
+			return false;
+
+		Microsoft::WRL::ComPtr<IDxcBlob> reflectionBlob;
+		const HRESULT reflectionOutputResult = compileResult->GetOutput(DXC_OUT_REFLECTION, IID_PPV_ARGS(&reflectionBlob), nullptr);
+		if (FAILED(reflectionOutputResult) || reflectionBlob == nullptr)
+		{
+			KEYH_ASSERT_ARGS(false, "DXC did not provide DXIL reflection output. HRESULT: 0x%X", reflectionOutputResult);
+			return false;
+		}
+
+		DxcBuffer reflectionBuffer = {};
+		reflectionBuffer.Ptr = reflectionBlob->GetBufferPointer();
+		reflectionBuffer.Size = reflectionBlob->GetBufferSize();
+		Microsoft::WRL::ComPtr<ID3D12ShaderReflection> dxilShaderReflection;
+		const HRESULT createReflectionResult = dxcUtils->CreateReflection(&reflectionBuffer, IID_PPV_ARGS(&dxilShaderReflection));
+		if (FAILED(createReflectionResult) || dxilShaderReflection == nullptr)
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create DXIL shader reflection. HRESULT: 0x%X", createReflectionResult);
+			return false;
+		}
+
+		D3D12_SHADER_DESC shaderDesc = {};
+		const HRESULT shaderDescResult = dxilShaderReflection->GetDesc(&shaderDesc);
+		if (FAILED(shaderDescResult))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to read DXIL shader reflection description. HRESULT: 0x%X", shaderDescResult);
+			return false;
+		}
+
+		for (uint32 bindingIndex = 0; bindingIndex < shaderDesc.BoundResources; ++bindingIndex)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bindingDesc = {};
+			const HRESULT bindingDescResult = dxilShaderReflection->GetResourceBindingDesc(bindingIndex, &bindingDesc);
+			EDescriptorType descriptorType = EDescriptorType::Count;
+			if (FAILED(bindingDescResult) || toRhiDescriptorType(bindingDesc, &descriptorType) == false)
+			{
+				KEYH_ASSERT_ARGS(false, "DXIL reflected a shader binding type that is not supported by RHI layout. Binding index: %u", bindingIndex);
+				return false;
+			}
+
+			RhiShaderResourceBinding resourceBinding;
+			resourceBinding._descriptorType = descriptorType;
+			resourceBinding._shaderRegister = bindingDesc.BindPoint;
+			resourceBinding._registerSpace = bindingDesc.Space;
+			resourceBinding._bindCount = bindingDesc.BindCount;
+			shaderReflection.addBinding(resourceBinding);
+		}
+		return true;
+	}
 
     bool ShaderCompiler::compileShader(
 		const StringViewA& shaderFilePath
@@ -209,18 +184,28 @@ namespace keyh
 		if (handleShaderCompileResult(hr, pResult.Get()) == false)
 			return false;
 
-        pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderBinaryData._shaderCacheBlob), nullptr);
-		if (shaderBinaryData._shaderCacheBlob == nullptr)
-			return shaderBinaryData;
+		Microsoft::WRL::ComPtr<IDxcBlob> shaderObjectBlob;
+		const HRESULT shaderObjectResult = pResult->GetOutput(DXC_OUT_OBJECT, IID_PPV_ARGS(&shaderObjectBlob), nullptr);
+		if (FAILED(shaderObjectResult) || shaderObjectBlob == nullptr)
+			return false;
 
-		if (reflectDxilShaderResources(pResult.Get(), _utils.Get(), shaderStage, shaderBinaryData._shaderReflection) == false)
-			return shaderBinaryData;
+		shaderBlobOut._shaderBlob.allocate(shaderObjectBlob->GetBufferSize());
+		shaderBlobOut._shaderBlob.writeBytes(shaderObjectBlob->GetBufferPointer(), shaderObjectBlob->GetBufferSize());
+
+		if (reflectDxilShaderResources(pResult.Get(), _utils.Get(), shaderBlobOut._shaderReflection) == false)
+			return false;
 
 		if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
-        {
-            pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&shaderBinaryData._rootSignatureCacheBlob), nullptr);
-        }
-        return shaderBinaryData;
-    }
+		{
+			Microsoft::WRL::ComPtr<IDxcBlob> rootSignatureBlob;
+			const HRESULT rootSignatureResult = pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&rootSignatureBlob), nullptr);
+			if (FAILED(rootSignatureResult) || rootSignatureBlob == nullptr)
+				return false;
+
+			shaderBlobOut._rootSignatureBlob.allocate(rootSignatureBlob->GetBufferSize());
+			shaderBlobOut._rootSignatureBlob.writeBytes(rootSignatureBlob->GetBufferPointer(), rootSignatureBlob->GetBufferSize());
+		}
+		return true;
+	}
 #endif
 }

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 
 namespace keyh
@@ -6,10 +6,9 @@ namespace keyh
 	struct REFLECTIVE(RhiShaderResourceBinding)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiShaderResourceBinding)
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "DescriptorType")
 		EDescriptorType _descriptorType = EDescriptorType::Count;
-		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderStage")
-		EShaderStage _shaderStage = EShaderStage::Count;
 		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderRegister")
 		uint32 _shaderRegister = 0;
 		KEYH_REFLECT_PROPERTY(PropertyName = "RegisterSpace")
@@ -21,6 +20,7 @@ namespace keyh
 	class REFLECTIVE(RhiShaderReflection)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiShaderReflection)
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Bindings")
 		Vector<RhiShaderResourceBinding> _bindings;
