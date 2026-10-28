@@ -15,10 +15,12 @@ namespace keyh
 		EBackendType _backendType = EBackendType::D3D12;
 
 	public:
-		EBackendType getBackendType() const { return _backendType; }
-		const StaticStringA& getBackendTypeName(EBackendType backendType) const;
-		StaticStringA getBackendBinaryDirectoryPath(const StaticStringA& directoryPath, EBackendType backendType) const;
-		StaticStringA getBackendBinaryFilePath(const StaticStringA& directoryPath, const utf8* fileName, const utf8* fileExtension, EBackendType backendType) const;
+		inline EBackendType		getBackendType() const { return _backendType; }
+
+	public:
+		static const StaticStringA&		getBackendTypeName(EBackendType backendType);
+
+	public:
 		Ptr<IRhiInstance> createInstance() const;
 	};
 }

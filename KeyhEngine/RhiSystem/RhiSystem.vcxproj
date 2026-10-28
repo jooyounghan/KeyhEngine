@@ -199,6 +199,7 @@
     <ClInclude Include="RhiShaderReflection.h" />
     <ClInclude Include="RhiPipelineResourceLayout.h" />
     <ClInclude Include="ShaderCache.h" />
+    <ClInclude Include="ShaderRegistryManager.h" />
     <ClInclude Include="ShaderCompiler.h" />
     <ClInclude Include="MaterialDefinition.h" />
     <ClInclude Include="MaterialEnum.h" />
@@ -254,6 +255,7 @@
     <ClCompile Include="RhiShaderReflection.cpp" />
     <ClCompile Include="RhiPipelineResourceLayout.cpp" />
     <ClCompile Include="ShaderCache.cpp" />
+    <ClCompile Include="ShaderRegistryManager.cpp" />
     <ClCompile Include="ShaderCompiler.cpp" />
     <ClCompile Include="MaterialDefinition.cpp" />
     <ClCompile Include="MaterialEnum.cpp" />

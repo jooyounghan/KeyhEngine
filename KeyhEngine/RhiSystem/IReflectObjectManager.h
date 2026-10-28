@@ -1,8 +1,9 @@
 ﻿#pragma once
-#include "RuntimeBuilder.h"
 
 namespace keyh
 {
+	enum class EBackendType : uint8;
+
 	class IReflectObjectManager
 	{
 	protected:
@@ -13,9 +14,30 @@ namespace keyh
 		virtual ~IReflectObjectManager() = default;
 
 	protected:
-		static StaticStringA getBinaryDirectoryPath(const StaticStringA& directoryPath);
-		static StaticStringA getBinaryFilePath(const StaticStringA& directoryPath, const utf8* fileName, const utf8* binaryExtension);
-		static StaticStringA getRawFilePath(const StaticStringA& directoryPath, const utf8* fileName, const utf8* rawExtension);
+		static StaticStringA getBinaryDirectoryPath(const utf8* directoryPath);
+		static StaticStringA getBinaryFilePath(const utf8* directoryPath, const utf8* fileName, const utf8* binaryExtension);
+
+	protected:
+		static StaticStringA getBackendBinaryDirectoryPath(
+			const StaticStringA& directoryPath
+			, EBackendType backendType
+		);
+		static StaticStringA getBackendBinaryFilePath(
+			const StaticStringA& directoryPath
+			, const utf8* fileName
+			, const utf8* fileExtension
+			, EBackendType backendType
+		);
+
+	protected:
+		static StaticStringA getRawFilePath(const utf8* directoryPath, const utf8* fileName, const utf8* rawExtension);
+
+	protected:
+		static bool isRawFileImportRequired(
+			const utf8* binaryFilePath
+			, const utf8* rawFilePath
+			, const bool isForceRebuildEnabled
+		);
 
 	private:
 		void prepareReflectObjectDirectories();

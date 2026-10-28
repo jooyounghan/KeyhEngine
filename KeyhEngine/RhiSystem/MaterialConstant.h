@@ -14,4 +14,7 @@ namespace keyh
 	constexpr const utf8 kMaterialLayoutRawExtension[] = ".material";
 	constexpr const utf8 kMaterialLayoutBinaryExtension[] = ".kem";
 
+	constexpr const utf8 kShaderExtension[] = ".hlsl";
+	constexpr const utf8 kShaderCacheExtension[] = ".keshader";
+
 }

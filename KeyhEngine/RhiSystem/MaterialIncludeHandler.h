@@ -12,7 +12,6 @@ namespace keyh
 	class MaterialIncludeHandler : public DxcIncludeHandlerBase
 	{
 	public:
-		MaterialIncludeHandler() = delete;
 		explicit MaterialIncludeHandler(Microsoft::WRL::ComPtr<IDxcBlob> materialBlob);
 
 	public:

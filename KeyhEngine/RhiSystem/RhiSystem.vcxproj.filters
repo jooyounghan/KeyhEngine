@@ -85,6 +85,18 @@
     <Filter Include="소스 파일\Common\D3D12">
       <UniqueIdentifier>{d4a0b70d-92fb-4255-8cac-d23cd30a8042}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\Material\MaterialParameter">
+      <UniqueIdentifier>{2be67a13-e572-4d61-ad3a-0f64435c3b86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Material\Manager">
+      <UniqueIdentifier>{b4999575-ec2b-4dae-836e-3f7159d0d4f5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Material\Manager">
+      <UniqueIdentifier>{b36cea2e-52ec-4d80-b7be-0fe7d8f2e939}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Material\Parameter">
+      <UniqueIdentifier>{a6624a2e-89cc-46eb-80cc-13468f0c9084}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -204,19 +216,7 @@
     <ClInclude Include="MaterialEnum.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialIncludeHandler.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="MaterialLayout.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
-    <ClInclude Include="MaterialManager.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
-    <ClInclude Include="MaterialParameterDefinition.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
-    <ClInclude Include="MaterialParameterView.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
     <ClInclude Include="D3D12BufferView.h">
@@ -234,20 +234,35 @@
     <ClInclude Include="IReflectObjectManager.hpp">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialGroupManager.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="IRhiTexture.h">
       <Filter>헤더 파일\Memory</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Texture.h">
       <Filter>헤더 파일\Memory\D3D12</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayoutManager.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="MaterialConstant.h">
       <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialParameterDefinition.h">
+      <Filter>헤더 파일\Material\MaterialParameter</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialParameterView.h">
+      <Filter>헤더 파일\Material\MaterialParameter</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialLayoutManager.h">
+      <Filter>헤더 파일\Material\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialGroupManager.h">
+      <Filter>헤더 파일\Material\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialManager.h">
+      <Filter>헤더 파일\Material\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialIncludeHandler.h">
+      <Filter>헤더 파일\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="ShaderRegistryManager.h">
+      <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -338,19 +353,7 @@
     <ClCompile Include="MaterialEnum.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialIncludeHandler.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
     <ClCompile Include="MaterialLayout.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialManager.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialParameterDefinition.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialParameterView.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
     <ClCompile Include="D3D12BufferView.cpp">
@@ -367,9 +370,6 @@
     </ClCompile>
     <ClCompile Include="IReflectObjectManager.cpp">
       <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialGroupManager.cpp">
-      <Filter>소스 파일\Material</Filter>
     </ClCompile>
     <ClCompile Include="IRhiTexture.cpp">
       <Filter>소스 파일\Memory</Filter>
@@ -389,8 +389,26 @@
     <ClCompile Include="IRhiSampler.cpp">
       <Filter>소스 파일\Common</Filter>
     </ClCompile>
+    <ClCompile Include="MaterialParameterDefinition.cpp">
+      <Filter>소스 파일\Material\Parameter</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialParameterView.cpp">
+      <Filter>소스 파일\Material\Parameter</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialGroupManager.cpp">
+      <Filter>소스 파일\Material\Manager</Filter>
+    </ClCompile>
     <ClCompile Include="MaterialLayoutManager.cpp">
-      <Filter>소스 파일\Material</Filter>
+      <Filter>소스 파일\Material\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialManager.cpp">
+      <Filter>소스 파일\Material\Manager</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialIncludeHandler.cpp">
+      <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="ShaderRegistryManager.cpp">
+      <Filter>소스 파일\Shader</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

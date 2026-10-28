@@ -9,22 +9,18 @@ namespace keyh
 		, const utf8* binaryExtension
 	)
 	{
-		const bool isForceRebuildEnabled = _forceRebuildEnabled;
-
-		const StaticStringA binaryFilePath = getBinaryFilePath(directoryPath, fileName, binaryExtension);
-		bool isBinaryFileExist = FileUtil::isFileExist(binaryFilePath.c_str());
-
 		BinaryType binaryReflectObject;
-#if defined KEYH_DEV
-		const StaticStringA rawFilePath = getRawFilePath(reflectObjectDirectory, fileName, rawExtenstion);
-		const bool isRawFileExist = FileUtil::isFileExist(rawFilePath.c_str());
 
-		bool needImportRawFile = (isForceRebuildEnabled == true || isBinaryFileExist == false);
-		if (needImportRawFile == false)
-		{
-			// Check if the raw file is newer than the binary file
-			needImportRawFile = isRawFileExist && FileUtil::getFileTimeStamp(binaryFilePath.c_str()) < FileUtil::getFileTimeStamp(rawFilePath.c_str());
-		}
+		const StaticStringA binaryFilePath = getBinaryFilePath(directoryPath.c_str(), fileName, binaryExtension);
+
+#if defined KEYH_DEV
+		const StaticStringA rawFilePath = getRawFilePath(directoryPath.c_str(), fileName, rawExtenstion);
+
+		const bool needImportRawFile = isRawFileImportRequired(
+			binaryFilePath.c_str()
+			, rawFilePath.c_str()
+			, _forceRebuildEnabled
+		);
 
 		if (needImportRawFile)
 		{
@@ -45,7 +41,6 @@ namespace keyh
 		else
 #endif
 		{
-			KEYH_ASSERT_DEV_ARGS(isBinaryFileExist, "Binary file does not exist: %s", binaryFilePath.c_str());
 			ReflectSerializer::deserializeFromBinary(binaryFilePath.c_str(), &binaryReflectObject);
 		}
 

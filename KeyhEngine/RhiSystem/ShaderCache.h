@@ -3,7 +3,6 @@
 
 namespace keyh
 {
-
 	class REFLECTIVE(ShaderBlob)
 	{
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -14,13 +13,13 @@ namespace keyh
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
-			DynamicDataBuffer<byte> _shaderBlob;
+		DynamicDataBuffer<byte> _shaderBlob;
 
 		KEYH_REFLECT_PROPERTY()
-			DynamicDataBuffer<byte> _rootSignatureBlob;
+		DynamicDataBuffer<byte> _rootSignatureBlob;
 
 		KEYH_REFLECT_PROPERTY()
-			RhiShaderReflection _shaderReflection;
+		RhiShaderReflection _shaderReflection;
 
 	public:
 		const DynamicDataBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
@@ -31,21 +30,17 @@ namespace keyh
 	class REFLECTIVE(ShaderCache)
 	{
 #if defined KEYH_SHADER_COMPILER_ENABLED
-		friend class ShaderCompiler;
+		friend class ShaderRegistryManager;
 #endif
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderCache)
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
-			HashMap<EShaderStage, ShaderBlob> _shaderBlobs;
+		HashMap<EShaderStage, ShaderBlob> _shaderBlobs;
 
 	public:
-		inline const HashMap<EShaderStage, ShaderBlob>& getShaderBlobs() const { return _shaderBlobs; }
-		static bool loadFromBinary(const StaticStringA& binaryFilePath, ShaderCache& shaderCache);
-
-	public:
-		const ShaderBlob* findShaderBlob(EShaderStage shaderStage) const;
+		const ShaderBlob* getShaderBlob(EShaderStage shaderStage) const;
 	};
 }
 
