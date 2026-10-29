@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RhiEnum.h"
 #include "IReflectObjectManager.h"
 
 namespace keyh

@@ -258,7 +258,7 @@ namespace keyh
 		return blendDesc;
 	}
 
-	inline D3D12_DEPTH_STENCILOP_DESC toD3D12DepthStencilOpDesc(const RhiDepthStencilOpDesc& desc)
+	inline D3D12_DEPTH_STENCILOP_DESC toD3D12DepthStencilOpDesc(const RhiDepthStencilOpState& desc)
 	{
 		D3D12_DEPTH_STENCILOP_DESC opDesc = {};
 		opDesc.StencilFailOp      = D3D12StencilOpInfo::getInfo(desc._stencilFailOp)._stencilOp;
@@ -268,7 +268,7 @@ namespace keyh
 		return opDesc;
 	}
 
-	inline D3D12_DEPTH_STENCIL_DESC toD3D12DepthStencilDesc(const RhiDepthStencilDesc& desc)
+	inline D3D12_DEPTH_STENCIL_DESC toD3D12DepthStencilDesc(const RhiDepthStencilState& desc)
 	{
 		D3D12_DEPTH_STENCIL_DESC depthStencilDesc = {};
 		depthStencilDesc.DepthEnable      = desc._depthEnable ? TRUE : FALSE;
@@ -296,11 +296,11 @@ namespace keyh
 		}
 	}
 
-	inline const RhiInputBindingDesc* findRhiInputBindingDesc(const RhiInputLayoutDesc& desc, uint32 binding)
+	inline const RhiInputBinding* findRhiInputBinding(const RhiInputLayoutState& desc, uint32 binding)
 	{
 		for (uint32 idx = 0; idx < desc._bindings.size(); ++idx)
 		{
-			const RhiInputBindingDesc& inputBinding = desc._bindings[idx];
+			const RhiInputBinding& inputBinding = desc._bindings[idx];
 			KEYH_ASSERT(inputBinding._binding < D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, "Input binding index exceeds D3D12 maximum.");
 			if (inputBinding._binding == binding)
 			{
@@ -312,7 +312,7 @@ namespace keyh
 	}
 
 	inline D3D12_INPUT_LAYOUT_DESC toD3D12InputLayoutDesc(
-		const RhiInputLayoutDesc& desc,
+		const RhiInputLayoutState& desc,
 		D3D12_INPUT_ELEMENT_DESC* outInputElements,
 		uint32 maxInputElementCount)
 	{
@@ -322,14 +322,14 @@ namespace keyh
 
 		for (uint32 idx = 0; idx < desc._bindings.size(); ++idx)
 		{
-			const RhiInputBindingDesc& inputBinding = desc._bindings[idx];
+			const RhiInputBinding& inputBinding = desc._bindings[idx];
 			KEYH_ASSERT(inputBinding._strideInBytes > 0, "Input bindings must specify a non-zero stride.");
 		}
 
 		for (uint32 idx = 0; idx < desc._attributes.size(); ++idx)
 		{
-			const RhiInputAttributeDesc& inputAttribute = desc._attributes[idx];
-			const RhiInputBindingDesc* inputBinding = findRhiInputBindingDesc(desc, inputAttribute._binding);
+			const RhiInputAttribute& inputAttribute = desc._attributes[idx];
+			const RhiInputBinding* inputBinding = findRhiInputBinding(desc, inputAttribute._binding);
 
 			KEYH_ASSERT(inputBinding != nullptr, "Each input attribute must reference a valid input binding.");
 			KEYH_ASSERT(inputAttribute._semanticName.empty() == false, "Each D3D12 input attribute must specify the matching HLSL semantic name.");

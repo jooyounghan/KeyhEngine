@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -194,7 +194,7 @@
     <ClInclude Include="RhiBackendManager.h" />
     <ClInclude Include="RhiBlendStateManager.h" />
     <ClInclude Include="RhiDepthStencilStateManager.h" />
-    <ClInclude Include="RhiInputStateManager.h" />
+    <ClInclude Include="RhiInputLayoutStateManager.h" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="RhiRasterizerStateManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
@@ -247,7 +247,7 @@
     <ClCompile Include="RhiBackendManager.cpp" />
     <ClCompile Include="RhiBlendStateManager.cpp" />
     <ClCompile Include="RhiDepthStencilStateManager.cpp" />
-    <ClCompile Include="RhiInputStateManager.cpp" />
+    <ClCompile Include="RhiInputLayoutStateManager.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="RhiRasterizerStateManager.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
