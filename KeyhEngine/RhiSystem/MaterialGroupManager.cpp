@@ -1,6 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "MaterialGroupManager.h"
-#include "MaterialConstant.h"
+#include "ShaderBuildConstants.h"
 
 namespace keyh
 {
@@ -42,7 +42,7 @@ namespace keyh
 	}
 
 	MaterialGroupManager::MaterialGroupManager(const Vector<StaticStringA>& materialDirectories)
-		: IReflectObjectManager(materialDirectories, kForceRebuildMaterialFlag)
+		: IReflectObjectManager(materialDirectories, kForceRebuildMaterial)
 	{
 		importReflectObjectFiles<MaterialGroupRegistry>(
 			kMaterialGroupRegistryFileName

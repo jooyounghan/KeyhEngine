@@ -10,7 +10,7 @@ namespace keyh
 	class MaterialLayoutManager : public IReflectObjectManager
 	{
 	public:
-		MaterialLayoutManager(const Vector<StaticStringA>& materialDirectories);
+		explicit MaterialLayoutManager(const Vector<StaticStringA>& materialDirectories);
 		~MaterialLayoutManager() override = default;
 
 	private:

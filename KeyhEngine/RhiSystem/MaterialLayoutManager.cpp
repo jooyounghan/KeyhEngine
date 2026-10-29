@@ -1,6 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "MaterialLayoutManager.h"
-#include "MaterialConstant.h"
+#include "ShaderBuildConstants.h"
 
 #include "MaterialLayout.h"
 #include "MaterialDefinition.h"
@@ -8,7 +8,7 @@
 namespace keyh
 {
 	MaterialLayoutManager::MaterialLayoutManager(const Vector<StaticStringA>& materialDirectories)
-		: IReflectObjectManager(materialDirectories, kForceRebuildMaterialFlag)
+		: IReflectObjectManager(materialDirectories, kForceRebuildMaterial)
 	{
 		importReflectObjectFiles<MaterialDefinition, MaterialLayout>(
 			kMaterialLayoutRawExtension

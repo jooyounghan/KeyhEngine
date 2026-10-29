@@ -3,21 +3,6 @@
 
 namespace keyh
 {
-	struct REFLECTIVE(RhiRasterizerDesc)
-	{
-		KEYH_REFLECT_DECLARE_BODY(RhiRasterizerDesc)
-		KEYH_REFLECT_PROPERTY(PropertyName = "FillMode")
-		EFillMode _fillMode                     = EFillMode::Solid;
-		KEYH_REFLECT_PROPERTY(PropertyName = "CullMode")
-		ECullMode _cullMode                     = ECullMode::Back;
-		KEYH_REFLECT_PROPERTY(PropertyName = "FrontCounterClockwise")
-		bool      _frontCounterClockwise        = false;
-		KEYH_REFLECT_PROPERTY(PropertyName = "DepthBias")
-		int32     _depthBias                    = 0;
-		KEYH_REFLECT_PROPERTY(PropertyName = "SlopeScaledDepthBias")
-		float     _slopeScaledDepthBias         = 0.f;
-	};
-
 	struct REFLECTIVE(RhiRenderTargetBlendDesc)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiRenderTargetBlendDesc)

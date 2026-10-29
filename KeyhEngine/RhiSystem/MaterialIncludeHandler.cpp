@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "MaterialIncludeHandler.h"
 #include "ShaderCompiler.h"
 

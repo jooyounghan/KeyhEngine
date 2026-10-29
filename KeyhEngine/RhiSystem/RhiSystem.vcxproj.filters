@@ -13,60 +13,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="헤더 파일\Command">
-      <UniqueIdentifier>{03d491bd-29fb-4fa7-a5b0-a570ae6b642a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Device">
-      <UniqueIdentifier>{c5b4e187-e2a4-4571-85aa-ff9c9caaf042}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Device">
-      <UniqueIdentifier>{ceef12a3-53ab-4b8d-bd37-b74ff5894b81}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Command">
-      <UniqueIdentifier>{33087fec-f071-4c16-8030-4c5cb4b9cefc}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Memory">
-      <UniqueIdentifier>{1790a63f-aabd-4359-a881-061ab78bf1ca}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Memory">
-      <UniqueIdentifier>{afdbe222-a389-423f-9842-088dbaa3eb59}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Pipeline">
-      <UniqueIdentifier>{e54969aa-e5b3-4435-874f-205519d40166}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Pipeline">
-      <UniqueIdentifier>{8cfed0c9-6852-4719-b370-feb92daf2a23}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Pipeline\D3D12">
-      <UniqueIdentifier>{b1e4e2f7-3a7c-4d5b-9f2e-8c1a6d0e5f3a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Enum">
-      <UniqueIdentifier>{f126ff0f-8d78-4ecd-aa32-3ebe6c035c28}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Enum\D3D12">
-      <UniqueIdentifier>{e9a6839b-a922-448a-9728-aff5697ebfb6}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Memory\D3D12">
-      <UniqueIdentifier>{e272edfd-0fdb-44b4-a3f5-d3dae3610b4a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Device\D3D12">
-      <UniqueIdentifier>{767812a6-c384-43a9-92c5-c313112dc32c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Command\D3D12">
-      <UniqueIdentifier>{f514a5f0-c35c-4873-9ec9-a03fa3a28fdc}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Pipeline\D3D12">
-      <UniqueIdentifier>{a9db56bb-8f5f-420b-9275-2c9bf4169307}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Common">
-      <UniqueIdentifier>{0e6ecc64-dc0c-43d7-bfc1-c0b24b7774d1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Common">
-      <UniqueIdentifier>{d8976331-7a6a-4604-af64-024d9cd38e58}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Common\D3D12">
-      <UniqueIdentifier>{89568330-43c1-4b86-93ff-41a9560aabc3}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\Shader">
       <UniqueIdentifier>{08b8feba-25ff-4bb0-8ac1-2f2086a115a3}</UniqueIdentifier>
     </Filter>
@@ -79,23 +25,98 @@
     <Filter Include="소스 파일\Material">
       <UniqueIdentifier>{68069457-6f1e-4481-9b6b-3a488918e740}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\Memory\D3D12">
-      <UniqueIdentifier>{fdb19936-58c7-4421-9e4c-59d8e6bac06f}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Common\D3D12">
-      <UniqueIdentifier>{d4a0b70d-92fb-4255-8cac-d23cd30a8042}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Material\MaterialParameter">
-      <UniqueIdentifier>{2be67a13-e572-4d61-ad3a-0f64435c3b86}</UniqueIdentifier>
-    </Filter>
     <Filter Include="헤더 파일\Material\Manager">
       <UniqueIdentifier>{b4999575-ec2b-4dae-836e-3f7159d0d4f5}</UniqueIdentifier>
     </Filter>
     <Filter Include="소스 파일\Material\Manager">
       <UniqueIdentifier>{b36cea2e-52ec-4d80-b7be-0fe7d8f2e939}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\Material\Parameter">
-      <UniqueIdentifier>{a6624a2e-89cc-46eb-80cc-13468f0c9084}</UniqueIdentifier>
+    <Filter Include="소스 파일\Material\Layout">
+      <UniqueIdentifier>{b18a3ee2-fb5a-4f8c-bd28-999b940f1138}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Material\Layout">
+      <UniqueIdentifier>{2be67a13-e572-4d61-ad3a-0f64435c3b86}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\PipelineTemplate">
+      <UniqueIdentifier>{f1c6f3e1-a550-4c49-a74e-02fc85f489b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\PipelineTemplate">
+      <UniqueIdentifier>{b6f034b2-353e-4f77-804e-5eabe6bb0485}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\ReflectObjectManager">
+      <UniqueIdentifier>{b1b993a9-1815-48ae-a7d3-f36f145b0cef}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\ReflectObjectManager">
+      <UniqueIdentifier>{f27be107-c1bb-4887-9967-794b55f7304c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject">
+      <UniqueIdentifier>{427f4b45-07aa-417e-8c31-7694810ba23a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Common">
+      <UniqueIdentifier>{0e6ecc64-dc0c-43d7-bfc1-c0b24b7774d1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Common\D3D12">
+      <UniqueIdentifier>{d4a0b70d-92fb-4255-8cac-d23cd30a8042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Device">
+      <UniqueIdentifier>{ceef12a3-53ab-4b8d-bd37-b74ff5894b81}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Memory">
+      <UniqueIdentifier>{afdbe222-a389-423f-9842-088dbaa3eb59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Memory\D3D12">
+      <UniqueIdentifier>{fdb19936-58c7-4421-9e4c-59d8e6bac06f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Pipeline">
+      <UniqueIdentifier>{8cfed0c9-6852-4719-b370-feb92daf2a23}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Pipeline\D3D12">
+      <UniqueIdentifier>{b1e4e2f7-3a7c-4d5b-9f2e-8c1a6d0e5f3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Enum">
+      <UniqueIdentifier>{5188077a-33b1-4fa2-985f-ef6de176a43f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Command">
+      <UniqueIdentifier>{33087fec-f071-4c16-8030-4c5cb4b9cefc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject">
+      <UniqueIdentifier>{7b1c38e4-91cd-43b5-893d-cf169ffea1e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Pipeline">
+      <UniqueIdentifier>{e54969aa-e5b3-4435-874f-205519d40166}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Pipeline\D3D12">
+      <UniqueIdentifier>{a9db56bb-8f5f-420b-9275-2c9bf4169307}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Memory">
+      <UniqueIdentifier>{1790a63f-aabd-4359-a881-061ab78bf1ca}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Memory\D3D12">
+      <UniqueIdentifier>{e272edfd-0fdb-44b4-a3f5-d3dae3610b4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Enum">
+      <UniqueIdentifier>{f126ff0f-8d78-4ecd-aa32-3ebe6c035c28}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Enum\D3D12">
+      <UniqueIdentifier>{e9a6839b-a922-448a-9728-aff5697ebfb6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Device">
+      <UniqueIdentifier>{c5b4e187-e2a4-4571-85aa-ff9c9caaf042}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Device\D3D12">
+      <UniqueIdentifier>{767812a6-c384-43a9-92c5-c313112dc32c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Common">
+      <UniqueIdentifier>{d8976331-7a6a-4604-af64-024d9cd38e58}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Common\D3D12">
+      <UniqueIdentifier>{89568330-43c1-4b86-93ff-41a9560aabc3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Command">
+      <UniqueIdentifier>{03d491bd-29fb-4fa7-a5b0-a570ae6b642a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\RhiObject\Command\D3D12">
+      <UniqueIdentifier>{f514a5f0-c35c-4873-9ec9-a03fa3a28fdc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -103,159 +124,132 @@
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="IRhiDevice.h">
-      <Filter>헤더 파일\Device</Filter>
+      <Filter>헤더 파일\RhiObject\Device</Filter>
     </ClInclude>
     <ClInclude Include="IRhiInstance.h">
-      <Filter>헤더 파일\Device</Filter>
+      <Filter>헤더 파일\RhiObject\Device</Filter>
     </ClInclude>
     <ClInclude Include="IRhiCommandQueue.h">
-      <Filter>헤더 파일\Command</Filter>
+      <Filter>헤더 파일\RhiObject\Command</Filter>
     </ClInclude>
     <ClInclude Include="IRhiSwapChain.h">
-      <Filter>헤더 파일\Device</Filter>
+      <Filter>헤더 파일\RhiObject\Device</Filter>
     </ClInclude>
     <ClInclude Include="IRhiCommandPool.h">
-      <Filter>헤더 파일\Command</Filter>
+      <Filter>헤더 파일\RhiObject\Command</Filter>
     </ClInclude>
     <ClInclude Include="IRhiCommandList.h">
-      <Filter>헤더 파일\Command</Filter>
+      <Filter>헤더 파일\RhiObject\Command</Filter>
     </ClInclude>
     <ClInclude Include="IRhiMemoryHeap.h">
-      <Filter>헤더 파일\Memory</Filter>
+      <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="IRhiBuffer.h">
-      <Filter>헤더 파일\Memory</Filter>
+      <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="RhiEnum.h">
-      <Filter>헤더 파일\Enum</Filter>
-    </ClInclude>
-    <ClInclude Include="RhiResourceBarrier.h">
-      <Filter>헤더 파일\Enum</Filter>
+      <Filter>헤더 파일\RhiObject\Enum</Filter>
     </ClInclude>
     <ClInclude Include="RhiShaderReflection.h">
-      <Filter>헤더 파일\Pipeline</Filter>
+      <Filter>헤더 파일\RhiObject\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="RhiPipelineResourceLayout.h">
-      <Filter>헤더 파일\Pipeline</Filter>
+      <Filter>헤더 파일\RhiObject\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="D3D12RhiEnum.h">
-      <Filter>헤더 파일\Enum\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Enum\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12RhiConvert.h">
-      <Filter>헤더 파일\Enum\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Enum\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Buffer.h">
-      <Filter>헤더 파일\Memory\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12MemoryHeap.h">
-      <Filter>헤더 파일\Memory\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Device.h">
-      <Filter>헤더 파일\Device\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Instance.h">
-      <Filter>헤더 파일\Device\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12SwapChain.h">
-      <Filter>헤더 파일\Device\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12CommandList.h">
-      <Filter>헤더 파일\Command\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Command\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12CommandPool.h">
-      <Filter>헤더 파일\Command\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Command\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12CommandQueue.h">
-      <Filter>헤더 파일\Command\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Command\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12GlobalResourceHeap.h">
-      <Filter>헤더 파일\Device\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Sampler.h">
-      <Filter>헤더 파일\Common\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Common\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="IRhiSampler.h">
-      <Filter>헤더 파일\Common</Filter>
+      <Filter>헤더 파일\RhiObject\Common</Filter>
     </ClInclude>
     <ClInclude Include="IRhiFence.h">
-      <Filter>헤더 파일\Common</Filter>
+      <Filter>헤더 파일\RhiObject\Common</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Fence.h">
-      <Filter>헤더 파일\Common\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Common\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="IRhiPipelineObject.h">
-      <Filter>헤더 파일\Pipeline</Filter>
+      <Filter>헤더 파일\RhiObject\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="ShaderCompiler.h">
       <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
     <ClInclude Include="RhiPipelineManager.h">
-      <Filter>헤더 파일\Pipeline</Filter>
-    </ClInclude>
-    <ClInclude Include="PipelineTemplate.h">
-      <Filter>헤더 파일\Pipeline</Filter>
+      <Filter>헤더 파일\RhiObject\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="D3D12PipelineObject.h">
-      <Filter>헤더 파일\Pipeline\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Pipeline\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="ShaderCache.h">
       <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
     <ClInclude Include="RhiBackendManager.h">
-      <Filter>헤더 파일\Device</Filter>
-    </ClInclude>
-    <ClInclude Include="BaseDataManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="BaseDataManager.hpp">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="MaterialDefinition.h">
-      <Filter>헤더 파일\Material</Filter>
+      <Filter>헤더 파일\RhiObject\Device</Filter>
     </ClInclude>
     <ClInclude Include="MaterialEnum.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayout.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="D3D12BufferView.h">
-      <Filter>헤더 파일\Memory\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="Material.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
     <ClInclude Include="IRhiBufferView.h">
-      <Filter>헤더 파일\Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="IReflectObjectManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="IReflectObjectManager.hpp">
-      <Filter>헤더 파일</Filter>
+      <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="IRhiTexture.h">
-      <Filter>헤더 파일\Memory</Filter>
+      <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Texture.h">
-      <Filter>헤더 파일\Memory\D3D12</Filter>
+      <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="MaterialConstant.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
     <ClInclude Include="MaterialParameterDefinition.h">
-      <Filter>헤더 파일\Material\MaterialParameter</Filter>
+      <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
     <ClInclude Include="MaterialParameterView.h">
-      <Filter>헤더 파일\Material\MaterialParameter</Filter>
+      <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
     <ClInclude Include="MaterialLayoutManager.h">
       <Filter>헤더 파일\Material\Manager</Filter>
     </ClInclude>
     <ClInclude Include="MaterialGroupManager.h">
-      <Filter>헤더 파일\Material\Manager</Filter>
-    </ClInclude>
-    <ClInclude Include="MaterialManager.h">
       <Filter>헤더 파일\Material\Manager</Filter>
     </ClInclude>
     <ClInclude Include="MaterialIncludeHandler.h">
@@ -264,144 +258,147 @@
     <ClInclude Include="ShaderRegistryManager.h">
       <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
+    <ClInclude Include="MaterialDefinition.h">
+      <Filter>헤더 파일\Material\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialLayout.h">
+      <Filter>헤더 파일\Material\Layout</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiResourceBarrier.h">
+      <Filter>헤더 파일\RhiObject\Common</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectManager.hpp">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectManager.h">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="PipelineTemplate.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiRasterizerStateManager.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiBlendStateManager.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiDepthStencilStateManager.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiInputStateManager.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="RhiEnum.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="RhiShaderReflection.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
+      <Filter>소스 파일\RhiObject\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="RhiPipelineResourceLayout.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
+      <Filter>소스 파일\RhiObject\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="IRhiDevice.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="IRhiInstance.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Instance.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="IRhiSwapChain.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="IRhiCommandQueue.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="IRhiCommandPool.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="IRhiCommandList.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="IRhiMemoryHeap.cpp">
-      <Filter>소스 파일\Memory</Filter>
+      <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="IRhiBuffer.cpp">
-      <Filter>소스 파일\Memory</Filter>
+      <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="D3D12GlobalResourceHeap.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="IRhiPipelineObject.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
+      <Filter>소스 파일\RhiObject\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="D3D12SwapChain.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Device.cpp">
-      <Filter>소스 파일\Device</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="D3D12CommandList.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="D3D12CommandPool.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="D3D12CommandQueue.cpp">
-      <Filter>소스 파일\Command</Filter>
+      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="D3D12PipelineObject.cpp">
-      <Filter>소스 파일\Pipeline\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Pipeline\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="ShaderCompiler.cpp">
       <Filter>소스 파일\Shader</Filter>
     </ClCompile>
     <ClCompile Include="RhiPipelineManager.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="PipelineTemplate.cpp">
-      <Filter>소스 파일\Pipeline</Filter>
+      <Filter>소스 파일\RhiObject\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="ShaderCache.cpp">
       <Filter>소스 파일\Shader</Filter>
     </ClCompile>
     <ClCompile Include="RhiBackendManager.cpp">
-      <Filter>소스 파일\Device</Filter>
-    </ClCompile>
-    <ClCompile Include="BaseDataManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialDefinition.cpp">
-      <Filter>소스 파일\Material</Filter>
+      <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
     <ClCompile Include="MaterialEnum.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialLayout.cpp">
-      <Filter>소스 파일\Material</Filter>
-    </ClCompile>
     <ClCompile Include="D3D12BufferView.cpp">
-      <Filter>소스 파일\Memory\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Buffer.cpp">
-      <Filter>소스 파일\Memory\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12MemoryHeap.cpp">
-      <Filter>소스 파일\Memory\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="Material.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="IReflectObjectManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiTexture.cpp">
-      <Filter>소스 파일\Memory</Filter>
+      <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Texture.cpp">
-      <Filter>소스 파일\Memory\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Fence.cpp">
-      <Filter>소스 파일\Common\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Common\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Sampler.cpp">
-      <Filter>소스 파일\Common\D3D12</Filter>
+      <Filter>소스 파일\RhiObject\Common\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="IRhiFence.cpp">
-      <Filter>소스 파일\Common</Filter>
+      <Filter>소스 파일\RhiObject\Common</Filter>
     </ClCompile>
     <ClCompile Include="IRhiSampler.cpp">
-      <Filter>소스 파일\Common</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialParameterDefinition.cpp">
-      <Filter>소스 파일\Material\Parameter</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialParameterView.cpp">
-      <Filter>소스 파일\Material\Parameter</Filter>
+      <Filter>소스 파일\RhiObject\Common</Filter>
     </ClCompile>
     <ClCompile Include="MaterialGroupManager.cpp">
       <Filter>소스 파일\Material\Manager</Filter>
     </ClCompile>
     <ClCompile Include="MaterialLayoutManager.cpp">
-      <Filter>소스 파일\Material\Manager</Filter>
-    </ClCompile>
-    <ClCompile Include="MaterialManager.cpp">
       <Filter>소스 파일\Material\Manager</Filter>
     </ClCompile>
     <ClCompile Include="MaterialIncludeHandler.cpp">
@@ -410,11 +407,45 @@
     <ClCompile Include="ShaderRegistryManager.cpp">
       <Filter>소스 파일\Shader</Filter>
     </ClCompile>
+    <ClCompile Include="MaterialParameterDefinition.cpp">
+      <Filter>소스 파일\Material\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialParameterView.cpp">
+      <Filter>소스 파일\Material\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialLayout.cpp">
+      <Filter>소스 파일\Material\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialDefinition.cpp">
+      <Filter>소스 파일\Material\Layout</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiEnum.cpp">
+      <Filter>소스 파일\RhiObject\Enum</Filter>
+    </ClCompile>
+    <ClCompile Include="IReflectObjectManager.cpp">
+      <Filter>소스 파일\ReflectObjectManager</Filter>
+    </ClCompile>
+    <ClCompile Include="PipelineTemplate.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiRasterizerStateManager.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiBlendStateManager.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiDepthStencilStateManager.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiInputStateManager.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

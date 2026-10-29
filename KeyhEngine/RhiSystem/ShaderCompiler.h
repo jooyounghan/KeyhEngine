@@ -17,7 +17,12 @@ namespace keyh
 	private:
 		Microsoft::WRL::ComPtr<IDxcCompiler3>		_compiler;
 		Microsoft::WRL::ComPtr<IDxcUtils>			_utils;
-		Microsoft::WRL::ComPtr<IDxcIncludeHandler>	_defaultIncludeHandler;
+
+	private:
+		static Microsoft::WRL::ComPtr<IDxcIncludeHandler> _defaultIncludeHandler;
+
+	public:
+		inline static IDxcIncludeHandler* getDefaultIncludeHandler() { return _defaultIncludeHandler.Get(); }
 
 	public:
 		bool compileShader(

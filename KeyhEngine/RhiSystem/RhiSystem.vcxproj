@@ -192,7 +192,11 @@
     <ClInclude Include="IRhiSwapChain.h" />
     <ClInclude Include="IRhiTexture.h" />
     <ClInclude Include="RhiBackendManager.h" />
+    <ClInclude Include="RhiBlendStateManager.h" />
+    <ClInclude Include="RhiDepthStencilStateManager.h" />
+    <ClInclude Include="RhiInputStateManager.h" />
     <ClInclude Include="RhiPipelineManager.h" />
+    <ClInclude Include="RhiRasterizerStateManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
     <ClInclude Include="RhiEnum.h" />
     <ClInclude Include="RhiResourceBarrier.h" />
@@ -205,11 +209,8 @@
     <ClInclude Include="MaterialEnum.h" />
     <ClInclude Include="MaterialIncludeHandler.h" />
     <ClInclude Include="MaterialLayout.h" />
-    <ClInclude Include="MaterialManager.h" />
     <ClInclude Include="MaterialParameterDefinition.h" />
     <ClInclude Include="MaterialParameterView.h" />
-    <ClInclude Include="BaseDataManager.h" />
-    <ClInclude Include="BaseDataManager.hpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IReflectObjectManager.cpp" />
@@ -244,7 +245,11 @@
     <ClCompile Include="IRhiSwapChain.cpp" />
     <ClCompile Include="IRhiTexture.cpp" />
     <ClCompile Include="RhiBackendManager.cpp" />
+    <ClCompile Include="RhiBlendStateManager.cpp" />
+    <ClCompile Include="RhiDepthStencilStateManager.cpp" />
+    <ClCompile Include="RhiInputStateManager.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
+    <ClCompile Include="RhiRasterizerStateManager.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -261,10 +266,8 @@
     <ClCompile Include="MaterialEnum.cpp" />
     <ClCompile Include="MaterialIncludeHandler.cpp" />
     <ClCompile Include="MaterialLayout.cpp" />
-    <ClCompile Include="MaterialManager.cpp" />
     <ClCompile Include="MaterialParameterDefinition.cpp" />
     <ClCompile Include="MaterialParameterView.cpp" />
-    <ClCompile Include="BaseDataManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />

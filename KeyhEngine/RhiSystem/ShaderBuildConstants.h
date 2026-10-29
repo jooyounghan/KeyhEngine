@@ -2,11 +2,13 @@
 
 namespace keyh
 {
-	constexpr const utf8 kForceRebuildMaterialFlag[] = "ForceRebuildMaterial";
+	constexpr const utf8 kForceRebuildMaterial[] = "ForceRebuildMaterial";
 	constexpr const utf8 kForceRebuildShader[] = "ForceRebuildShader";
+	constexpr const utf8 kForcePipeline[] = "ForcePipeline";
 
 	constexpr const utf8 kShaderRegistryFileName[] = "ShaderRegistry";
 	constexpr const utf8 kMaterialGroupRegistryFileName[] = "MaterialGroupRegistry";
+	constexpr const utf8 kRasterizerStateRegistryFileName[] = "RasterizerStateRegistry";
 
 	constexpr const utf8 kJsonExtension[] = ".json";
 	constexpr const utf8 kBinaryExtension[] = ".bin";

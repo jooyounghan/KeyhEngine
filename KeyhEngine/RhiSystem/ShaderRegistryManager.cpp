@@ -1,7 +1,7 @@
 ﻿#include "RhiSystemPch.h"
 #include "ShaderRegistryManager.h"
 
-#include "MaterialConstant.h"
+#include "ShaderBuildConstants.h"
 #include "RhiBackendManager.h"
 #include "MaterialGroupManager.h"
 #include "ShaderCompiler.h"

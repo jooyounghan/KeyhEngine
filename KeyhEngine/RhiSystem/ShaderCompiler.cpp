@@ -17,6 +17,8 @@ namespace keyh
 	}
 	
 #if defined KEYH_SHADER_COMPILER_ENABLED
+	Microsoft::WRL::ComPtr<IDxcIncludeHandler> ShaderCompiler::_defaultIncludeHandler;
+
 	Microsoft::WRL::ComPtr<IDxcIncludeHandler> createMaterialIncludeHandler(
 		IDxcUtils* utils
 		, const utf8* variantFilePath

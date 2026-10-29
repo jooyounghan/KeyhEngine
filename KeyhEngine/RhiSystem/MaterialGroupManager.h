@@ -24,7 +24,7 @@ namespace keyh
 	class MaterialGroupManager : public IReflectObjectManager
 	{
 	public:
-		MaterialGroupManager(const Vector<StaticStringA>& materialDirectories);
+		explicit MaterialGroupManager(const Vector<StaticStringA>& materialDirectories);
 		~MaterialGroupManager() override = default;
 
 	public:
