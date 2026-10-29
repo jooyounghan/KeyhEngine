@@ -20,14 +20,6 @@ namespace keyh
 			[](const RhiShaderResourceBinding& obj) -> const EDescriptorType& { return obj._descriptorType; }
 		);
 
-		metaObject.addReflectProperty<RhiShaderResourceBinding, EShaderStage>(
-			FlyweightStringA("ShaderStage"),
-			FlyweightStringA::Empty,
-			[](const EShaderStage& value) -> bool { return ReflectPropertyPolicy<EShaderStage>::isDefault(value); },
-			[](RhiShaderResourceBinding& obj) -> EShaderStage& { return obj._shaderStage; },
-			[](const RhiShaderResourceBinding& obj) -> const EShaderStage& { return obj._shaderStage; }
-		);
-
 		metaObject.addReflectProperty<RhiShaderResourceBinding, uint32>(
 			FlyweightStringA("ShaderRegister"),
 			FlyweightStringA::Empty,

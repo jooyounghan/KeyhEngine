@@ -4,7 +4,7 @@
 #include "D3D12RhiConvert.h"
 #include "RhiPipelineResourceLayout.h"
 
-#include "PipelineTemplate.h"
+#include "PipelineTemplateManager.h"
 #include "ShaderCache.h"
 
 namespace keyh

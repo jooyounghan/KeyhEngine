@@ -19,7 +19,7 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY(PropertyName = "Binding")
 		uint32            _binding          = 0;
 
-		KEYH_REFLECT_PROPERTY(PropertyName = "StrideInBytes")
+		KEYH_REFLECT_PROPERTY(PropertyName = "Stride")
 		uint32            _strideInBytes    = 0;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "InputRate")
@@ -48,7 +48,7 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY(PropertyName = "Format")
 		EResourceFormat _format         = EResourceFormat::Unknown;
 
-		KEYH_REFLECT_PROPERTY(PropertyName = "OffsetInBytes")
+		KEYH_REFLECT_PROPERTY(PropertyName = "Offset")
 		uint32          _offsetInBytes  = 0;
 	};
 
@@ -97,3 +97,4 @@ namespace keyh
 	};
 }
 
+#include "generated/RhiInputLayoutStateManager.reflect_generated.inl"

@@ -2,7 +2,7 @@
 #include "RhiPipelineManager.h"
 #include "RhiBackendManager.h"
 
-#include "PipelineTemplate.h"
+#include "PipelineTemplateManager.h"
 #include "ShaderCache.h"
 #include "IRhiDevice.h"
 #include "IRhiPipelineObject.h"
@@ -13,30 +13,6 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_DEFINE_BODY(PipelineTemplateRegistry);
-
-	void PipelineTemplateRegistry::mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates)
-	{
-		for (HashBucket<FlyweightStringA, Ptr<PipelineTemplate>>& bucket : otherPipelineTemplates._pipelineTemplates)
-		{
-			const FlyweightStringA& templateName = bucket.key();
-			Ptr<PipelineTemplate>& pipelineTemplate = bucket.value();
-
-			PipelineTemplateMap::FindResult findResult = _pipelineTemplates.find(templateName);
-			if (findResult.isFound() == true)
-			{
-				KEYH_ASSERT_DEV_ARGS(false, "Duplicate pipeline template found: %s", templateName.c_str());
-				continue;
-			}
-			else
-			{
-				FlyweightStringA movedTemplateName = templateName;
-				_pipelineTemplates.insert(keyh::move(movedTemplateName), keyh::move(pipelineTemplate));
-			}
-		}
-		otherPipelineTemplates._pipelineTemplates.clear();
-	}
-
 	RhiPipelineManager::RhiPipelineManager(
 		RhiBackendManager* rhiBackendManager
 		, MaterialManager* materialManager
@@ -231,4 +207,3 @@ namespace keyh
 		}
 	}
 }
-#include "generated/RhiPipelineManager.reflect_generated.cpp.inl"

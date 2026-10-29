@@ -273,7 +273,10 @@
     <ClInclude Include="IReflectObjectManager.h">
       <Filter>헤더 파일\ReflectObjectManager</Filter>
     </ClInclude>
-    <ClInclude Include="PipelineTemplate.h">
+    <ClInclude Include="PipelineTemplateManager.h">
+      <Filter>헤더 파일\PipelineTemplate</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiRenderTargetStateManager.h">
       <Filter>헤더 파일\PipelineTemplate</Filter>
     </ClInclude>
     <ClInclude Include="RhiRasterizerStateManager.h">
@@ -425,7 +428,10 @@
     <ClCompile Include="IReflectObjectManager.cpp">
       <Filter>소스 파일\ReflectObjectManager</Filter>
     </ClCompile>
-    <ClCompile Include="PipelineTemplate.cpp">
+    <ClCompile Include="PipelineTemplateManager.cpp">
+      <Filter>소스 파일\PipelineTemplate</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiRenderTargetStateManager.cpp">
       <Filter>소스 파일\PipelineTemplate</Filter>
     </ClCompile>
     <ClCompile Include="RhiRasterizerStateManager.cpp">

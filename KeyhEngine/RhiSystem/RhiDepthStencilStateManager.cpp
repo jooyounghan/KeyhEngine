@@ -57,3 +57,4 @@ namespace keyh
 		return findResult.value()->get();
 	}
 }
+#include "generated/RhiDepthStencilStateManager.reflect_generated.cpp.inl"

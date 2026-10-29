@@ -7,59 +7,5 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_ENUM_BEGIN(EVertexInputRate)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerVertex)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerInstance)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, Count)
-	KEYH_REFLECT_ENUM_END(EVertexInputRate)
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiRasterizerDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiRenderTargetBlendDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiBlendDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiDepthStencilOpDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiDepthStencilDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiInputBindingDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiInputAttributeDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<RhiInputLayoutDesc>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<ShaderEntry>::initializeMetaObject();
-}
-
-namespace keyh
-{
 	template<> ReflectMetaObject ReflectObject<PipelineTemplate>::initializeMetaObject();
 }

@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "PipelineTemplateManager.h"
 
 namespace keyh
 {
@@ -13,22 +14,6 @@ namespace keyh
 	class PipelineTemplate;
 	class ShaderCache;
 	class RhiPipelineResourceLayout;
-
-	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
-	class REFLECTIVE(PipelineTemplateRegistry)
-	{
-		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
-
-	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplates")
-		PipelineTemplateMap _pipelineTemplates;
-
-	public:
-		inline const PipelineTemplateMap& getPipelineTemplates() const { return _pipelineTemplates; }
-
-	public:
-		void mergePipelineTemplates(PipelineTemplateRegistry& otherPipelineTemplates);
-	};
 
 	struct ShaderCacheEntry
 	{
@@ -98,5 +83,3 @@ namespace keyh
 
 	};
 }
-
-#include "generated/RhiPipelineManager.reflect_generated.inl"

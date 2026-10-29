@@ -84,3 +84,4 @@ namespace keyh
 	};
 }
 
+#include "generated/RhiDepthStencilStateManager.reflect_generated.inl"

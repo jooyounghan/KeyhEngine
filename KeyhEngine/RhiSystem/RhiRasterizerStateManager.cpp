@@ -56,3 +56,4 @@ namespace keyh
 		return findResult.value()->get();
 	}
 }
+#include "generated/RhiRasterizerStateManager.reflect_generated.cpp.inl"

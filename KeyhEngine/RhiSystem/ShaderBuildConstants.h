@@ -7,8 +7,10 @@ namespace keyh
 	constexpr const utf8 kForcePipeline[] = "ForcePipeline";
 
 	constexpr const utf8 kShaderRegistryFileName[] = "ShaderRegistry";
+	constexpr const utf8 kPipelineTemplateRegistryFileName[] = "PipelineTemplateRegistry";
 	constexpr const utf8 kMaterialGroupRegistryFileName[] = "MaterialGroupRegistry";
 	constexpr const utf8 kRasterizerStateRegistryFileName[] = "RasterizerStateRegistry";
+	constexpr const utf8 kRenderTargetStateRegistryFileName[] = "RenderTargetStateRegistry";
 	constexpr const utf8 kDepthStencilStateRegistryFileName[] = "DepthStencilStateRegistry";
 	constexpr const utf8 kInputLayoutStateRegistryFileName[] = "InputLayoutStateRegistry";
 	constexpr const utf8 kBlendStateRegistryFileName[] = "BlendStateRegistry";

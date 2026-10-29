@@ -185,7 +185,7 @@
     <ClInclude Include="MaterialConstant.h" />
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialLayoutManager.h" />
-    <ClInclude Include="PipelineTemplate.h" />
+    <ClInclude Include="PipelineTemplateManager.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiSampler.h" />
@@ -197,6 +197,7 @@
     <ClInclude Include="RhiInputLayoutStateManager.h" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="RhiRasterizerStateManager.h" />
+    <ClInclude Include="RhiRenderTargetStateManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
     <ClInclude Include="RhiEnum.h" />
     <ClInclude Include="RhiResourceBarrier.h" />
@@ -239,7 +240,7 @@
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialLayoutManager.cpp" />
-    <ClCompile Include="PipelineTemplate.cpp" />
+    <ClCompile Include="PipelineTemplateManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
     <ClCompile Include="IRhiSwapChain.cpp" />
@@ -250,6 +251,7 @@
     <ClCompile Include="RhiInputLayoutStateManager.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="RhiRasterizerStateManager.cpp" />
+    <ClCompile Include="RhiRenderTargetStateManager.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

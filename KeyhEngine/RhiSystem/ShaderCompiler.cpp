@@ -2,7 +2,7 @@
 #include "ShaderCompiler.h"
 #include "D3D12RhiConvert.h"
 #include "ShaderCache.h"
-#include "PipelineTemplate.h"
+#include "PipelineTemplateManager.h"
 #include "MaterialIncludeHandler.h"
 
 namespace keyh

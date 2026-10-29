@@ -57,3 +57,4 @@ namespace keyh
 		return findResult.value()->get();
 	}
 }
+#include "generated/RhiBlendStateManager.reflect_generated.cpp.inl"

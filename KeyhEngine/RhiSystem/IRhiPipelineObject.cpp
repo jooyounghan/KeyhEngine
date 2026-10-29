@@ -1,6 +1,6 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "IRhiPipelineObject.h"
-#include "PipelineTemplate.h"
+#include "PipelineTemplateManager.h"
 #include "ShaderCache.h"
 
 namespace keyh

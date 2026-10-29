@@ -58,3 +58,4 @@ namespace keyh
 	};
 }
 
+#include "generated/RhiRasterizerStateManager.reflect_generated.inl"

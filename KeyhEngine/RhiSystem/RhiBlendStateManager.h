@@ -39,11 +39,11 @@ namespace keyh
 		EColorWriteMask _renderTargetWriteMask = EColorWriteMask::All;
 	};
 
-	static constexpr uint32 RhiMaxRenderTargets = 8;
-
 	struct REFLECTIVE(RhiBlendState)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiBlendState)
+
+		static constexpr uint32 kMaxRenderTargets = 8;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "AlphaToCoverageEnable")
 		bool _alphaToCoverageEnable  = false;
@@ -89,3 +89,4 @@ namespace keyh
 	};
 }
 
+#include "generated/RhiBlendStateManager.reflect_generated.inl"
