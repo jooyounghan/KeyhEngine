@@ -180,8 +180,16 @@ namespace keyh
 			|| _cbvSrvUavHeap->isValid() == false || _samplerHeap->isValid() == false)
 			return false;
 		
-		RhiPipelineResourceLayout commonLayout;
-		if (createRootSignature(commonLayout, _commonRootSignature) == false)
+		RhiPipelineResourceLayout commonPipelineResourceLayout;
+		RhiPushConstantRange materialIndexPushConstantRange;
+		materialIndexPushConstantRange._shaderStage = EShaderStage::All;
+		materialIndexPushConstantRange._shaderRegister = 0;
+		materialIndexPushConstantRange._registerSpace = 0;
+		materialIndexPushConstantRange._valueCount = 1;
+
+		commonPipelineResourceLayout.addPushConstantRange(materialIndexPushConstantRange);
+		
+		if (createRootSignature(commonPipelineResourceLayout, _commonRootSignature) == false)
 		{
 			KEYH_ASSERT(false, "Failed to create common root signature for D3D12 device.");
 			return false;
@@ -354,7 +362,7 @@ namespace keyh
 
 		D3D12RhiConverter::toD3D12GraphicsPipelineStateDesc(
 			&shaderCache
-			, nullptr
+			, _commonRootSignature.Get()
 			, pipelineTemplate.getPrimitiveTopologyType()
 			, rasterizerState
 			, blendState

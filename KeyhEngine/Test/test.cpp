@@ -1,12 +1,19 @@
 ﻿#include "ShaderCompiler.h"
+
+#include "MaterialManager.h"
+#include "ShaderRegistryManager.h"
+
 #include "RhiBackendManager.h"
+#include "RhiPipelineManager.h"
+
 #include "IRhiInstance.h"
 #include "IRhiCommandQueue.h"
 #include "IRhiSwapChain.h"
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
-#include "RhiPipelineResourceLayout.h"
+
 #include "Material.h"
+
 using namespace keyh;
 
 static const wchar_t* kTestWindowClassName = L"KeyhRhiPipelineTestWindow";
@@ -58,34 +65,33 @@ int main(int argc, char* argv[])
     if (rhiDevice == nullptr)
         return 1;
 
-    Vector<StaticStringA> materialDirectoryPaths;
-    Vector<StaticStringA> pipelineDirectoryPaths;
     ShaderCompiler shaderCompiler;
 
-	RhiPipelineResourceLayout commonPipelineResourceLayout;
-	RhiPushConstantRange materialIndexPushConstantRange;
-	materialIndexPushConstantRange._shaderStage = EShaderStage::All;
-	materialIndexPushConstantRange._shaderRegister = 0;
-	materialIndexPushConstantRange._registerSpace = 0;
-	materialIndexPushConstantRange._valueCount = 1;
-	commonPipelineResourceLayout.addPushConstantRange(materialIndexPushConstantRange);
-	//rhiPipelineManager.setPipelineResourceLayout(&commonPipelineResourceLayout);
-
-	//rhiPipelineManager.initialize();
+    
+	MaterialManager materialManager(rhiDevice.get());
+	ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
+	RhiPipelineManager rhiPipelineManager(
+		rhiDevice.get()
+		, materialManager.getMaterialGroupManager()
+		, &shaderRegistryManager
+	);
 
     const FlyweightStringA pipelineName("TestPipeline");
     const FlyweightStringA variantName1("TestMaterial_1");
     const FlyweightStringA variantName2("TestMaterial_2");
-    //IRhiPipelineObject* pipelineObject1 = rhiPipelineManager.getPipelineObject(pipelineName, variantName1);
-    //IRhiPipelineObject* pipelineObject2 = rhiPipelineManager.getPipelineObject(pipelineName, variantName2);
-    //if (pipelineObject1 == nullptr || pipelineObject1->isValid() == false
-    //    || pipelineObject2 == nullptr || pipelineObject2->isValid() == false)
-    //    return 1;
 
-    //Ptr<Material> material1 = materialManager.createMaterial(variantName1);
-    //Ptr<Material> material2 = materialManager.createMaterial(variantName2);
-    //if (material1 == nullptr || material2 == nullptr)
-    //    return 1;
+	ShaderID shaderId1 = ShaderTag::getShaderID(pipelineName, variantName1);
+	ShaderID shaderId2 = ShaderTag::getShaderID(pipelineName, variantName2);
+
+    const IRhiPipelineObject* pipelineObject1 = rhiPipelineManager.getPipelineObject(shaderId1);
+    const IRhiPipelineObject* pipelineObject2 = rhiPipelineManager.getPipelineObject(shaderId2);
+    if (pipelineObject1 == nullptr || pipelineObject2 == nullptr)
+        return 1;
+
+    Ptr<Material> material1 = materialManager.createMaterial(variantName1);
+    Ptr<Material> material2 = materialManager.createMaterial(variantName2);
+    if (material1 == nullptr || material2 == nullptr)
+        return 1;
 
     struct Vertex
     {
@@ -167,6 +173,7 @@ int main(int argc, char* argv[])
     ::UpdateWindow(window);
     bool isRunning = true;
     uint64 frameFenceValue = 0;
+
     while (isRunning)
     {
         MSG message = {};
@@ -184,7 +191,8 @@ int main(int argc, char* argv[])
             break;
 
         commandList->begin();
-        //commandList->setPipeline(pipelineObject1);
+        static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(static_cast<D3D12Device*>(rhiDevice.get())->getCommonRootSignature());
+        commandList->setPipeline(pipelineObject1);
         RhiViewport viewport;
         viewport.width = static_cast<float>(swapChainDesc._width);
         viewport.height = static_cast<float>(swapChainDesc._height);
@@ -196,8 +204,8 @@ int main(int argc, char* argv[])
         commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
         commandList->setVertexBuffers(&vertexBufferView, 0, 1);
         commandList->setIndexBuffer(&indexBufferView);
-        //const uint32 materialIndex = material1->getMaterialIndex();
-        //commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
+        const uint32 materialIndex = material1->getMaterialIndex();
+        commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
         RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
@@ -208,9 +216,9 @@ int main(int argc, char* argv[])
         commandList->setRenderTargets(&renderTargetView, {}, 1);
         commandList->clearRenderTargetView(renderTargetView, clearColor);
         commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
-        //commandList->setPipeline(pipelineObject2);
-        //const uint32 materialIndex2 = material2->getMaterialIndex();
-        //commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
+        commandList->setPipeline(pipelineObject2);
+        const uint32 materialIndex2 = material2->getMaterialIndex();
+        commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
         commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
         RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
             backBuffer, EResourceState::RenderTarget, EResourceState::Common);

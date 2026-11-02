@@ -7,7 +7,11 @@ namespace keyh
 	class Material
 	{
 	public:
-		explicit Material(IRhiDevice* rhiDevice, const MaterialLayout* materialLayout);
+		explicit Material(
+			const MaterialLayout* materialLayout
+			, Ptr<IRhiBuffer>&& materialBuffer
+			, Ptr<IRhiBufferView>&& materialBufferView
+		);
 		~Material();
 
 	public:
@@ -24,6 +28,8 @@ namespace keyh
 	private:
 		// need to check thread safety if render thread and game thread access this memory block at the same time
 		DynamicDataBuffer<byte> _cpuMaterialMemoryBlock;
+
+	private:
 		Ptr<IRhiBuffer>			_materialBuffer;
 		Ptr<IRhiBufferView>		_materialBufferView;
 

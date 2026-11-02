@@ -25,12 +25,6 @@
     <Filter Include="소스 파일\Material">
       <UniqueIdentifier>{68069457-6f1e-4481-9b6b-3a488918e740}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Material\Manager">
-      <UniqueIdentifier>{b4999575-ec2b-4dae-836e-3f7159d0d4f5}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="소스 파일\Material\Manager">
-      <UniqueIdentifier>{b36cea2e-52ec-4d80-b7be-0fe7d8f2e939}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\Material\Layout">
       <UniqueIdentifier>{b18a3ee2-fb5a-4f8c-bd28-999b940f1138}</UniqueIdentifier>
     </Filter>
@@ -129,6 +123,12 @@
     </Filter>
     <Filter Include="헤더 파일\IdTag">
       <UniqueIdentifier>{d351d4f0-7bb8-413b-8ab4-7de70a57e696}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Material\SubManager">
+      <UniqueIdentifier>{b36cea2e-52ec-4d80-b7be-0fe7d8f2e939}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Material\SubManager">
+      <UniqueIdentifier>{b4999575-ec2b-4dae-836e-3f7159d0d4f5}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -256,10 +256,10 @@
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
     <ClInclude Include="MaterialLayoutManager.h">
-      <Filter>헤더 파일\Material\Manager</Filter>
+      <Filter>헤더 파일\Material\SubManager</Filter>
     </ClInclude>
     <ClInclude Include="MaterialGroupManager.h">
-      <Filter>헤더 파일\Material\Manager</Filter>
+      <Filter>헤더 파일\Material\SubManager</Filter>
     </ClInclude>
     <ClInclude Include="MaterialIncludeHandler.h">
       <Filter>헤더 파일\Shader</Filter>
@@ -305,6 +305,9 @@
     </ClInclude>
     <ClInclude Include="PipelineTemplate.h">
       <Filter>헤더 파일\Pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialManager.h">
+      <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -411,10 +414,10 @@
       <Filter>소스 파일\RhiObject\Common</Filter>
     </ClCompile>
     <ClCompile Include="MaterialGroupManager.cpp">
-      <Filter>소스 파일\Material\Manager</Filter>
+      <Filter>소스 파일\Material\SubManager</Filter>
     </ClCompile>
     <ClCompile Include="MaterialLayoutManager.cpp">
-      <Filter>소스 파일\Material\Manager</Filter>
+      <Filter>소스 파일\Material\SubManager</Filter>
     </ClCompile>
     <ClCompile Include="MaterialIncludeHandler.cpp">
       <Filter>소스 파일\Shader</Filter>
@@ -466,6 +469,9 @@
     </ClCompile>
     <ClCompile Include="PipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialManager.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

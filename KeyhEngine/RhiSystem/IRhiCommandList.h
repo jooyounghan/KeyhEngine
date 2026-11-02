@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 #include "RhiResourceBarrier.h"
 
@@ -27,7 +27,7 @@ namespace keyh
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) = 0;
 
 	public:
-		virtual void setPipeline(IRhiPipelineObject* pipeline) = 0;
+		virtual void setPipeline(const IRhiPipelineObject* pipeline) = 0;
 		virtual void setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes) = 0;
 
 	public:

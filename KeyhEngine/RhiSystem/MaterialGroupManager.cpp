@@ -6,7 +6,11 @@ namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(MaterialGroupRegistry);
 
-	void MaterialGroupRegistry::mergeToMaterialGroupTable(MaterialGroupTable& materialGroupTable)
+	void MaterialGroupRegistry::mergeToMaterialGroupTable(
+		const StaticStringA& directoryPath
+		, MaterialGroupTable& materialGroupTable
+		, MaterialDirectoryMap& materialDirectoryMap
+	)
 	{
 		for (const HashBucket<FlyweightStringA, Vector<FlyweightStringA>>& bucket : _materialGroupTable)
 		{
@@ -26,17 +30,24 @@ namespace keyh
 						{
 							KEYH_ASSERT_DEV_ARGS(false, "Duplicate material name '%s' found in group '%s'.", materialName.c_str(), groupName.c_str());
 							isDuplicate = true;
-							break;
+							continue;
 						}
 					}
 
 					if (isDuplicate == false)
+					{
 						existingMaterialNames.push_back(materialName);
+						materialDirectoryMap.insert(materialName, StringViewA(directoryPath.c_str(), directoryPath.length()));
+					}
 				}
 			}
 			else
 			{
 				materialGroupTable.insert(groupName, materialNames);
+				for (const FlyweightStringA& materialName : materialNames)
+				{
+					materialDirectoryMap.insert(materialName, StringViewA(directoryPath.c_str(), directoryPath.length()));
+				}
 			}
 		}
 	}
@@ -81,8 +92,11 @@ namespace keyh
 		, IReflectObject* reflectObject
 	)
 	{
-		_materialDirectories.insert(reflectObjectName, StringViewA(directoryPath.c_str(), directoryPath.length()));
-		return static_cast<MaterialGroupRegistry*>(reflectObject)->mergeToMaterialGroupTable(_materialGroupTable);
+		return static_cast<MaterialGroupRegistry*>(reflectObject)->mergeToMaterialGroupTable(
+			directoryPath
+			, _materialGroupTable
+			, _materialDirectories
+		);
 	}
 }
 #include "generated/MaterialGroupManager.reflect_generated.cpp.inl"

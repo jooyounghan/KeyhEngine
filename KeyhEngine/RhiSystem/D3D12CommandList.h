@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "IRhiCommandList.h"
 
 namespace keyh
@@ -23,7 +23,7 @@ namespace keyh
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) override;
 
 	public:
-		virtual void setPipeline(IRhiPipelineObject* pipeline) override;
+		virtual void setPipeline(const IRhiPipelineObject* pipeline) override;
 		virtual void setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes) override;
 
 	public:
@@ -39,6 +39,10 @@ namespace keyh
 		virtual void clearDepthStencilView(RhiCpuDescriptorHandle dsvHandle, float depth, uint8_t stencil) override;
 
 	public:
+		void setGraphicsRootSignature(ID3D12RootSignature* rootSignature);
+		void setComputeRootSignature(ID3D12RootSignature* rootSignature);
+
+	public:
 		virtual void drawInstanced(uint32 vertexCountPerInstance, uint32 instanceCount, uint32 startVertexLocation, uint32 startInstanceLocation) override;
 		virtual void drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation) override;
 
@@ -51,7 +55,7 @@ namespace keyh
 
 	private:
 		D3D12Device* _device = nullptr;
-		Microsoft::WRL::ComPtr<ID3D12CommandAllocator> _allocator;
+		Microsoft::WRL::ComPtr<ID3D12CommandAllocator>		_allocator;
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList>	_commandList;
 	};
 }

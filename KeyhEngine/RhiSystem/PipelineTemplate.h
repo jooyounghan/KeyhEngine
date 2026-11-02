@@ -9,10 +9,6 @@ namespace keyh
 		KEYH_REFLECT_DECLARE_BODY(PipelineTemplate)
 
 	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY(PropertyName = "Name")
-			FlyweightStringA _templateName;
-
-	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Type")
 			ERhiPipelineType _type = ERhiPipelineType::Graphics;
 
@@ -39,7 +35,6 @@ namespace keyh
 
 	public:
 		inline ERhiPipelineType			getType() const { return _type; }
-		inline const FlyweightStringA&	getTemplateName() const { return _templateName; }
 		inline const FlyweightStringA&	getShaderRegistryName() const { return _shaderRegistryName; }
 		inline const FlyweightStringA&	getRasterizerStateName() const { return _rasterizerStateName; }
 		inline const FlyweightStringA&	getRenderTargetStateName() const { return _renderTargetStateName; }

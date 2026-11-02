@@ -18,7 +18,11 @@ namespace keyh
 		inline const MaterialGroupTable& getMaterialGroupTable() const { return _materialGroupTable; }
 
 	public:
-		void mergeToMaterialGroupTable(MaterialGroupTable& materialGroupTable);
+		void mergeToMaterialGroupTable(
+			const StaticStringA& directoryPath
+			, MaterialGroupTable& materialGroupTable
+			, MaterialDirectoryMap& materialDirectoryMap
+		);
 	};
 
 	class MaterialGroupManager : public IReflectObjectManager

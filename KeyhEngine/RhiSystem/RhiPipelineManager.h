@@ -37,9 +37,8 @@ namespace keyh
 			IRhiDevice* rhiDevice
 			, const MaterialGroupManager* materialGroupManager
 			, const ShaderRegistryManager* shaderRegistryManager
-			, const Vector<StaticStringA>& pipelineTemplateDirectories			
 		);
-		~RhiPipelineManager() override = default;
+		~RhiPipelineManager() override;
 
 	private:
 		void processImportedReflectObject(

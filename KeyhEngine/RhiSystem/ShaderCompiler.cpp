@@ -144,21 +144,20 @@ namespace keyh
         sourceBuffer.Encoding = DXC_CP_UTF8;
 
         Vector<LPCWSTR> arguments;
-		{
-			arguments.push_back(L"-I");
-			StaticStringW shaderIncludePathW = StaticStringW::toWideString(shaderIncludePath.c_str(), shaderIncludePath.length());
-			arguments.push_back(shaderIncludePathW.c_str());
 
-			arguments.push_back(L"-E");
-			StaticStringW entryPointNameW = StaticStringW::toWideString(entryPointName.c_str(), entryPointName.length());
-			arguments.push_back(entryPointNameW.c_str());
+		arguments.push_back(L"-I");
+		StaticStringW shaderIncludePathW = StaticStringW::toWideString(shaderIncludePath.c_str(), shaderIncludePath.length());
+		arguments.push_back(shaderIncludePathW.c_str());
 
-			arguments.push_back(L"-T");
-			StaticStringW shaderCompileVersionW = StaticStringW::toWideString(shaderCompileVersion.c_str(), shaderCompileVersion.length());
-			arguments.push_back(shaderCompileVersionW.c_str());
+		arguments.push_back(L"-E");
+		StaticStringW entryPointNameW = StaticStringW::toWideString(entryPointName.c_str(), entryPointName.length());
+		arguments.push_back(entryPointNameW.c_str());
 
-			arguments.push_back(useDebugOption ? DXC_ARG_DEBUG : DXC_ARG_OPTIMIZATION_LEVEL3);
-		}
+		arguments.push_back(L"-T");
+		StaticStringW shaderCompileVersionW = StaticStringW::toWideString(shaderCompileVersion.c_str(), shaderCompileVersion.length());
+		arguments.push_back(shaderCompileVersionW.c_str());
+
+		arguments.push_back(useDebugOption ? DXC_ARG_DEBUG : DXC_ARG_OPTIMIZATION_LEVEL3);
 
 		IDxcIncludeHandler* includeHandler = _defaultIncludeHandler.Get();
 

@@ -40,13 +40,13 @@ namespace keyh
 		IRhiDevice* rhiDevice
 		, const MaterialGroupManager* materialGroupManager
 		, const ShaderRegistryManager* shaderRegistryManager
-		, const Vector<StaticStringA>& pipelineTemplateDirectories)
-		: IReflectObjectManager(pipelineTemplateDirectories, kForcePipeline
 	)
+		: IReflectObjectManager(ShaderRegistryManager::getShaderDirectories(), kForcePipeline)
 		, _rhiDevice(rhiDevice)
 		, _materialGroupManager(materialGroupManager)
 		, _shaderRegistryManager(shaderRegistryManager)
 	{
+		const Vector<StaticStringA>& pipelineTemplateDirectories = ShaderRegistryManager::getShaderDirectories();
 		_rasterizerStateManager = makePtr<RhiRasterizerStateManager>(pipelineTemplateDirectories);
 		_blendStateManager = makePtr<RhiBlendStateManager>(pipelineTemplateDirectories);
 		_depthStencilStateManager = makePtr<RhiDepthStencilStateManager>(pipelineTemplateDirectories);
@@ -146,6 +146,9 @@ namespace keyh
 			}			
 		}
 	}
+
+	RhiPipelineManager::~RhiPipelineManager()
+	{}
 
 	void RhiPipelineManager::processImportedReflectObject(
 		const StaticStringA& directoryPath

@@ -12,14 +12,6 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
-		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
-			FlyweightStringA("Name"),
-			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
-			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._templateName; },
-			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._templateName; }
-		);
-
 		metaObject.addReflectProperty<PipelineTemplate, ERhiPipelineType>(
 			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,

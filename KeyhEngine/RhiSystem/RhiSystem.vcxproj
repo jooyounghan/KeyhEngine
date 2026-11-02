@@ -185,6 +185,7 @@
     <ClInclude Include="MaterialConstant.h" />
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialLayoutManager.h" />
+    <ClInclude Include="MaterialManager.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="IRhiInstance.h" />
@@ -242,6 +243,7 @@
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialLayoutManager.cpp" />
+    <ClCompile Include="MaterialManager.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />

@@ -1,0 +1,12 @@
+﻿{
+  "BlendStates": [
+    {
+      "Key": "TestBlendState",
+      "Value": {
+        "RenderTargets": [
+          { "SrcBlend": "One", "SrcBlendAlpha": "One", "LogicOp": "Noop", "RenderTargetWriteMask": "All" }
+        ]
+      }
+    }
+  ]
+}

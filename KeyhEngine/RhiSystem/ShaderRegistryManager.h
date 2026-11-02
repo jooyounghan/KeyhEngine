@@ -45,12 +45,17 @@ namespace keyh
 	{
 	public:
 		ShaderRegistryManager(
-			const Vector<StaticStringA>& shaderDirectories
-			, const RhiBackendManager* rhiBackendManager
+			const RhiBackendManager* rhiBackendManager
 			, const MaterialGroupManager* materialGroupManager
 			, const ShaderCompiler* shaderCompiler
 		);
-		~ShaderRegistryManager() = default;
+		~ShaderRegistryManager();
+
+	private:
+		static Vector<StaticStringA> _shaderDirectories;
+
+	public:
+		static const Vector<StaticStringA>& getShaderDirectories();
 
 	private:
 		virtual void processImportedReflectObject(
@@ -67,7 +72,7 @@ namespace keyh
 
 	private:
 		const RhiBackendManager*	_rhiBackendManager;
-		const MaterialGroupManager* _materialGroupManager;
+		const MaterialGroupManager*	_materialGroupManager;
 		const ShaderCompiler*		_shaderCompiler;
 	};
 }

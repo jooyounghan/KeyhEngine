@@ -254,6 +254,16 @@ namespace keyh
 		_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
+	void D3D12CommandList::setGraphicsRootSignature(ID3D12RootSignature* rootSignature)
+	{
+		_commandList->SetGraphicsRootSignature(rootSignature);
+	}
+
+	void D3D12CommandList::setComputeRootSignature(ID3D12RootSignature* rootSignature)
+	{
+		_commandList->SetComputeRootSignature(rootSignature);
+	}
+
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
 		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
@@ -279,7 +289,7 @@ namespace keyh
 		_commandList->IASetPrimitiveTopology(D3D12PrimitiveTopologyTypeInfo::getInfo(topology)._topology);
 	}
 
-	void D3D12CommandList::setPipeline(IRhiPipelineObject* pipeline)
+	void D3D12CommandList::setPipeline(const IRhiPipelineObject* pipeline)
 	{
 		if (pipeline == nullptr)
 		{
@@ -290,7 +300,7 @@ namespace keyh
 		if (_commandList == nullptr)
 			return;
 
-		D3D12PipelineObject* d3d12Pipeline = static_cast<D3D12PipelineObject*>(pipeline);
+		const D3D12PipelineObject* d3d12Pipeline = static_cast<const D3D12PipelineObject*>(pipeline);
 		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
 		
 		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)

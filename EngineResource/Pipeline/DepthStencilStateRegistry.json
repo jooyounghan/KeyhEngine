@@ -1,0 +1,14 @@
+﻿{
+  "DepthStencilStates": [
+    {
+      "Key": "TestDepthStencilState",
+      "Value": {
+        "DepthEnable": true,
+        "DepthWriteEnable": true,
+        "DepthFunc": "LessEqual",
+        "StencilReadMask": 255,
+        "StencilWriteMask": 255
+      }
+    }
+  ]
+}

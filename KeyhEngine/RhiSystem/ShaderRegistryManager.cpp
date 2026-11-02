@@ -13,13 +13,28 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(ShaderEntryPoint);
 	KEYH_REFLECT_DEFINE_BODY(ShaderRegistry);
 
+	Vector<StaticStringA> ShaderRegistryManager::_shaderDirectories;
+	const Vector<StaticStringA>& ShaderRegistryManager::getShaderDirectories()
+	{
+		if (_shaderDirectories.empty())
+		{
+			CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+			const StaticStringA& enginePath = commandLineManager.getCommandLineArgument("EngineResourcePath");
+
+			StaticBufferA<kMaxPathLength> enginePathBuffer;
+			enginePathBuffer.format("%s\\Pipeline", enginePath.c_str());
+			_shaderDirectories.push_back(StaticStringA(enginePathBuffer.getBuffer(), enginePathBuffer.size()));
+		}
+
+		return _shaderDirectories;
+	}
+
 	ShaderRegistryManager::ShaderRegistryManager(
-		const Vector<StaticStringA>& shaderDirectories
-		, const RhiBackendManager* rhiBackendManager
+		const RhiBackendManager* rhiBackendManager
 		, const MaterialGroupManager* materialGroupManager
 		, const ShaderCompiler* shaderCompiler
 	)
-		: IReflectObjectManager(shaderDirectories, kForceRebuildShader)
+		: IReflectObjectManager(getShaderDirectories(), kForceRebuildShader)
 		, _rhiBackendManager(rhiBackendManager)
 		, _materialGroupManager(materialGroupManager)
 		, _shaderCompiler(shaderCompiler)
@@ -29,6 +44,11 @@ namespace keyh
 			, kJsonExtension
 			, kBinaryExtension
 		);
+	}
+
+	ShaderRegistryManager::~ShaderRegistryManager()
+	{
+
 	}
 
 	struct ShaderReference
