@@ -4,6 +4,7 @@ BEGIN_DEFINE_MATERIAL_CONSTANT_BUFFER(TestMaterial_1)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(float2,  _translation2)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(float3,  _baseColor1)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(float3,  _baseColor2)
+    DEFINE_MATERIAL_CONSTANT_PARAMETER(float,   _alpha)
 END_DEFINE_MATERIAL_CONSTANT_BUFFER()
 
 DEFINE_MATERIAL_BIT_FLAG_PARAMETER(TestMaterial_1, _materialBitFlag, _bitFlagName0, 0);
@@ -24,5 +25,5 @@ void materialVS(inout VS_INPUT input)
 float4 materialPS(VS_OUTPUT input)
 {
     GET_MATERIAL_CONSTANT(TestMaterial_1, testMaterial, cbvIndex);
-    return float4(get_bitFlagName2(testMaterial) ? testMaterial._baseColor1 : testMaterial._baseColor2, 0.5f);
+    return float4(get_bitFlagName2(testMaterial) ? testMaterial._baseColor1 : testMaterial._baseColor2, testMaterial._alpha);
 }

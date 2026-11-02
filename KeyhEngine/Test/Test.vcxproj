@@ -145,8 +145,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ProjectReference Include="..\RhiSystem\RhiSystem.vcxproj">
-      <Project>{66accf7b-05be-4d44-a3db-8d984d900305}</Project>
+    <ProjectReference Include="..\RenderSystem\RenderSystem.vcxproj">
+      <Project>{40c21ced-09a5-453e-9af3-6a993f221d66}</Project>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>

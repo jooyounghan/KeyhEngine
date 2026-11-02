@@ -79,6 +79,12 @@
       "Type": "Float3",
       "DefaultValue": "1.0, 1.0, 0.0",
       "Desc": "Test Parameter Description"
+    },
+    {
+      "Name": "Alpah",
+      "Type": "Float",
+      "DefaultValue": "0.5",
+      "Desc": "Test Parameter Description"
     }
   ]
 }

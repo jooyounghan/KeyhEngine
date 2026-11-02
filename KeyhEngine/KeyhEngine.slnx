@@ -1,4 +1,4 @@
-<Solution>
+﻿<Solution>
   <Configurations>
     <BuildType Name="Debug" />
     <BuildType Name="DevRelease" />
@@ -7,6 +7,9 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/RenderCore/">
+    <Project Path="RenderSystem/RenderSystem.vcxproj" Id="40c21ced-09a5-453e-9af3-6a993f221d66">
+      <BuildType Solution="DevRelease|*" Project="Release" />
+    </Project>
     <Project Path="RhiSystem/RhiSystem.vcxproj" Id="66accf7b-05be-4d44-a3db-8d984d900305">
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>
