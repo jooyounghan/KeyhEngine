@@ -17,28 +17,28 @@ namespace keyh
 
 	constexpr const utf8* binaryDirectoryPathFormat =
 #ifdef KEYH_DEV
-		"%s\\dev\\Binary";
+		"%s\\Binary\\dev";
 #else
 		"%s\\Binary";
 #endif
 
 	constexpr const utf8* binaryFilePathFormat =
 #ifdef KEYH_DEV
-		"%s\\dev\\Binary\\%s%s";
+		"%s\\Binary\\dev\\%s%s";
 #else
 		"%s\\Binary\\%s%s";
 #endif
 
 	constexpr const utf8* backendBinaryDirectoryPathFormat =
 #ifdef KEYH_DEV
-		"%s\\dev\\Binary\\%s";
+		"%s\\Binary\\dev\\%s";
 #else
 		"%s\\Binary\\%s";
 #endif
 
 	constexpr const utf8* backendBinaryFilePathFormat =
 #ifdef KEYH_DEV
-		"%s\\dev\\Binary\\%s\\%s%s";
+		"%s\\Binary\\dev\\%s\\%s%s";
 #else
 		"%s\\Binary\\%s\\%s%s";
 #endif
@@ -107,7 +107,7 @@ namespace keyh
 		{
 			FileUtil::createDirectory(reflectObjectDirectory.c_str());
 			const StaticStringA binaryDirectoryPath = getBinaryDirectoryPath(reflectObjectDirectory.c_str());
-			FileUtil::createDirectory(binaryDirectoryPath.c_str());
+			FileUtil::createDirectories(binaryDirectoryPath.c_str());
 		}
 	}
 

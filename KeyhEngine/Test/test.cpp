@@ -156,6 +156,38 @@ int main(int argc, char* argv[])
     if (swapChain == nullptr)
         return 1;
 
+    ID3D12Device* nativeDevice = static_cast<D3D12Device*>(rhiDevice.get())->getNativeDevice();
+    D3D12_HEAP_PROPERTIES depthHeapProperties = {};
+    depthHeapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
+    D3D12_RESOURCE_DESC depthResourceDesc = {};
+    depthResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+    depthResourceDesc.Width = swapChainDesc._width;
+    depthResourceDesc.Height = swapChainDesc._height;
+    depthResourceDesc.DepthOrArraySize = 1;
+    depthResourceDesc.MipLevels = 1;
+    depthResourceDesc.Format = DXGI_FORMAT_D32_FLOAT;
+    depthResourceDesc.SampleDesc.Count = 1;
+    depthResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+    depthResourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+    D3D12_CLEAR_VALUE depthClearValue = {};
+    depthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
+    depthClearValue.DepthStencil.Depth = 1.0f;
+    Microsoft::WRL::ComPtr<ID3D12Resource> depthResource;
+    if (FAILED(nativeDevice->CreateCommittedResource(&depthHeapProperties, D3D12_HEAP_FLAG_NONE,
+        &depthResourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&depthResource))))
+        return 1;
+
+    D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
+    dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+    dsvHeapDesc.NumDescriptors = 1;
+    Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap;
+    if (FAILED(nativeDevice->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsvHeap))))
+        return 1;
+    D3D12_CPU_DESCRIPTOR_HANDLE nativeDsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
+    nativeDevice->CreateDepthStencilView(depthResource.Get(), nullptr, nativeDsvHandle);
+    RhiCpuDescriptorHandle depthStencilView;
+    depthStencilView.ptr = nativeDsvHandle.ptr;
+
     RhiFenceDesc fenceDesc;
     Ptr<IRhiFence> completionFence = rhiDevice->createFence(fenceDesc);
     if (completionFence == nullptr)
@@ -213,8 +245,10 @@ int main(int argc, char* argv[])
         commandList->resourceBarrier(&beginRenderBarrier, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
         const float clearColor[4] = { 0.08f, 0.12f, 0.2f, 1.0f };
-        commandList->setRenderTargets(&renderTargetView, {}, 1);
+        commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
         commandList->clearRenderTargetView(renderTargetView, clearColor);
+        static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(
+            nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
         commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
         commandList->setPipeline(pipelineObject2);
         const uint32 materialIndex2 = material2->getMaterialIndex();

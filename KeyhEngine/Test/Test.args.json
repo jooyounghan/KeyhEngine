@@ -30,11 +30,15 @@
       "Items": [
         {
           "Id": "63de1dae-9f4b-4063-a6d0-254bb5e09a86",
-          "Command": "ForceRebuildMaterialLayout"
+          "Command": "ForceRebuildMaterial"
         },
         {
-          "Id": "4492d121-48e8-4612-b7b2-1ab742a776b8",
-          "Command": "ForceRebuildPipelineCache"
+          "Id": "ac437e5a-c2d8-468c-a62b-a315cb849c31",
+          "Command": "ForceRebuildShader"
+        },
+        {
+          "Id": "77393652-053d-4520-8f93-6927758a5b84",
+          "Command": "ForcePipeline"
         }
       ]
     }

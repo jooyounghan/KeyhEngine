@@ -4,7 +4,7 @@
       "Key": "TestRenderTargetState",
       "Value": {
         "RenderTargetFormats": ["R8G8B8A8_UNorm"],
-        "DepthStencilFormat": "R32_Float",
+        "DepthStencilFormat": "D32_Float",
         "SampleCount": 1
       }
     }

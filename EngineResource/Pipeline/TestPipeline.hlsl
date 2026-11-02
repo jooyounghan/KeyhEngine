@@ -25,6 +25,5 @@ VS_OUTPUT VSMain(VS_INPUT input)
 
 float4 PSMain(VS_OUTPUT input) : SV_TARGET
 {
-    float3 color = materialPS(input);    
-    return float4(color, 0.5f);
+    return materialPS(input);
 }

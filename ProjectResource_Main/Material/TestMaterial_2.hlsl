@@ -21,8 +21,8 @@ void materialVS(inout VS_INPUT input)
     input._position.xy += get_bitFlagName1(testMaterial) ? testMaterial._translation1 : testMaterial._translation2;
 }
 
-float3 materialPS(VS_OUTPUT input)
+float4 materialPS(VS_OUTPUT input)
 {
     GET_MATERIAL_CONSTANT(TestMaterial_2, testMaterial, cbvIndex);
-    return get_bitFlagName2(testMaterial) ? testMaterial._baseColor1 : testMaterial._baseColor2;
+    return float4(get_bitFlagName2(testMaterial) ? testMaterial._baseColor1 : testMaterial._baseColor2, 1.0f);
 }

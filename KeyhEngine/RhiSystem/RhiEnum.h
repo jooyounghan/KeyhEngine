@@ -179,6 +179,7 @@ namespace keyh
         B8G8R8A8_UNorm,
         R8G8B8A8_UNorm,
         R32_Float,
+		D32_Float,
         Count
     };
 #pragma endregion

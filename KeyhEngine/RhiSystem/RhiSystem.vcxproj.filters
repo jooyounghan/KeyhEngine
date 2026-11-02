@@ -437,7 +437,7 @@
     <ClCompile Include="MaterialDefinition.cpp">
       <Filter>소스 파일\Material\Layout</Filter>
     </ClCompile>
-    <ClCompile Include="RhiEnum.cpp">
+    <ClCompile Include="D3D12RhiEnum.cpp">
       <Filter>소스 파일\RhiObject\Enum</Filter>
     </ClCompile>
     <ClCompile Include="IReflectObjectManager.cpp">

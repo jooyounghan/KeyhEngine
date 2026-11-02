@@ -1,5 +1,5 @@
 ﻿#include "RhiSystemPch.h"
-#include "RhiEnum.h"
+#include "D3D12RhiEnum.h"
 
 namespace keyh
 {
@@ -25,7 +25,8 @@ namespace keyh
 		registerEntry(EResourceFormat::B8G8R8A8_UNorm,		{ "B8G8R8A8_UNORM",		4,  1, false, false, DXGI_FORMAT_B8G8R8A8_UNORM,					DXGI_FORMAT_B8G8R8A8_UNORM_SRGB            });
         registerEntry(EResourceFormat::R8G8B8A8_UNorm,		{ "R8G8B8A8_UNORM",		4,  1, false, false, DXGI_FORMAT_R8G8B8A8_UNORM,					DXGI_FORMAT_R8G8B8A8_UNORM_SRGB            });
         registerEntry(EResourceFormat::R32_Float,			{ "R32_FLOAT",			4,  1, false, false, DXGI_FORMAT_R32_FLOAT,							DXGI_FORMAT_R32_FLOAT                      });
-    }
+		registerEntry(EResourceFormat::D32_Float,			{ "D32_FLOAT",			4,  1, false, false, DXGI_FORMAT_D32_FLOAT,							DXGI_FORMAT_D32_FLOAT });
+	}
 #pragma endregion
 
 #pragma region CommandQueue

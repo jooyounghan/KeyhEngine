@@ -25,6 +25,7 @@ namespace keyh
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, B8G8R8A8_UNorm)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R8G8B8A8_UNorm)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R32_Float)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, D32_Float)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, Count)
 	KEYH_REFLECT_ENUM_END(EResourceFormat)
 }
