@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
 #include "D3D12Device.h"
@@ -22,7 +22,7 @@ namespace keyh
 			return false;
 		}
 		_device = device->getNativeDevice();
-		DXGI_SWAP_CHAIN_DESC1 swapChainDesc = toDXGISwapChainDesc1(_desc);
+		DXGI_SWAP_CHAIN_DESC1 swapChainDesc = D3D12RhiConverter::toDXGISwapChainDesc1(_desc);
 
 		IDXGIFactory7* factory = device->getDxgiFactory();
 		if (factory == nullptr)
@@ -82,7 +82,7 @@ namespace keyh
 				return false;
 			}
 
-			_backBuffers.emplace_back<D3D12Texture>(toRhiTextureDesc(_desc), keyh::move(backBufferResource));
+			_backBuffers.emplace_back<D3D12Texture>(D3D12RhiConverter::toRhiTextureDesc(_desc), keyh::move(backBufferResource));
 			_device->CreateRenderTargetView(
 				static_cast<D3D12Texture*>(_backBuffers[i])->getNativeResource(), nullptr, rtvHandle);
 			rtvHandle.ptr += _rtvDescriptorSize;
@@ -125,7 +125,7 @@ namespace keyh
 				return;
 			}
 
-			_backBuffers.emplace_back<D3D12Texture>(toRhiTextureDesc(_desc), keyh::move(backBufferResource));
+			_backBuffers.emplace_back<D3D12Texture>(D3D12RhiConverter::toRhiTextureDesc(_desc), keyh::move(backBufferResource));
 			_device->CreateRenderTargetView(
 				static_cast<D3D12Texture*>(_backBuffers[i])->getNativeResource(), nullptr, rtvHandle);
 			rtvHandle.ptr += _rtvDescriptorSize;

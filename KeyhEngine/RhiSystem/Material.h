@@ -2,6 +2,8 @@
 
 namespace keyh
 {
+	class MaterialLayout;
+
 	class Material
 	{
 	public:

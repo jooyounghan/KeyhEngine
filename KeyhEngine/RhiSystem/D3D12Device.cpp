@@ -1,5 +1,9 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12Device.h"
+
+#include "D3D12RhiEnum.h"
+#include "D3D12RhiConvert.h"
+
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
 #include "D3D12CommandPool.h"
@@ -10,7 +14,6 @@
 #include "D3D12Fence.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12GlobalResourceHeap.h"
-#include "D3D12RhiEnum.h"
 #include "RhiPipelineResourceLayout.h"
 
 namespace keyh
@@ -23,8 +26,8 @@ namespace keyh
 		Vector<D3D12_DESCRIPTOR_RANGE1> samplerRanges;
 		for (const RhiPipelineResourceBinding& binding : layout.getBindings())
 		{
-			D3D12_DESCRIPTOR_RANGE_TYPE rangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-			if (toD3D12DescriptorRangeType(binding._descriptorType, &rangeType) == false || binding._bindCount == 0)
+			D3D12_DESCRIPTOR_RANGE_TYPE rangeType = D3D12RhiConverter::toD3D12DescriptorRangeType(binding._descriptorType);
+			if (binding._bindCount == 0)
 			{
 				KEYH_ASSERT(false, "Shader resource layout contains an unsupported descriptor type or zero descriptor count.");
 				return false;
@@ -127,16 +130,6 @@ namespace keyh
 		return true;
 	}
 
-	bool D3D12Device::getOrCreateCommonRootSignature(
-		const RhiPipelineResourceLayout& layout,
-		Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature)
-	{
-		if (_commonRootSignature == nullptr && createRootSignature(layout, _commonRootSignature) == false)
-			return false;
-		rootSignature = _commonRootSignature;
-		return rootSignature != nullptr;
-	}
-
 	IDXGIFactory7* D3D12Device::getDxgiFactory() const
 	{
 		if (!_factory)
@@ -187,6 +180,13 @@ namespace keyh
 			|| _cbvSrvUavHeap->isValid() == false || _samplerHeap->isValid() == false)
 			return false;
 		
+		RhiPipelineResourceLayout commonLayout;
+		if (createRootSignature(commonLayout, _commonRootSignature) == false)
+		{
+			KEYH_ASSERT(false, "Failed to create common root signature for D3D12 device.");
+			return false;
+		}
+
 		return true;
 	}
 	
@@ -333,22 +333,78 @@ namespace keyh
 		return fence;
 	}
 	
-	Ptr<IRhiPipelineObject> D3D12Device::createPipeline(
-		const PipelineTemplate* pipelineTemplate,
-		const ShaderCache* shaderCache,
-		const RhiPipelineResourceLayout* commonPipelineResourceLayout)
+	Ptr<IRhiPipelineObject> D3D12Device::createGraphicsPipeline(
+		const PipelineTemplate& pipelineTemplate
+		, const ShaderCache& shaderCache
+		, const RhiRasterizerState& rasterizerState
+		, const RhiBlendState& blendState
+		, const RhiDepthStencilState& depthStencilState
+		, const RhiInputLayoutState& inputLayoutState
+		, const RhiRenderTargetState& renderTargetState
+	)
 	{
-		KEYH_ASSERT_DEV(pipelineTemplate != nullptr, "A pipeline template is required to create a pipeline object.");
-		KEYH_ASSERT_DEV(shaderCache != nullptr, "A shader cache is required to create a pipeline object.");
-		if (pipelineTemplate == nullptr || shaderCache == nullptr)
-			return {};
-		Ptr<IRhiPipelineObject> pipeline = makePtr<IRhiPipelineObject, D3D12PipelineObject>(
-			this, pipelineTemplate, shaderCache, commonPipelineResourceLayout);
-		if (pipeline->isValid() == false)
-			return {};
-		return pipeline;
+		ERhiPipelineType pipelineType = pipelineTemplate.getType();
+		if (pipelineType != ERhiPipelineType::Graphics)
+		{
+			KEYH_ASSERT(false, "Unsupported pipeline type.");
+			return nullptr;
+		}
+
+		D3D12GraphicsPipelineStateDesc pipelineStateDesc = {};
+
+		D3D12RhiConverter::toD3D12GraphicsPipelineStateDesc(
+			&shaderCache
+			, nullptr
+			, pipelineTemplate.getPrimitiveTopologyType()
+			, rasterizerState
+			, blendState
+			, depthStencilState
+			, inputLayoutState
+			, renderTargetState
+			, pipelineStateDesc
+		);
+
+		Microsoft::WRL::ComPtr<ID3D12PipelineState> nativePipelineState;
+		HRESULT result = _device->CreateGraphicsPipelineState(
+			&pipelineStateDesc._desc,
+			IID_PPV_ARGS(&nativePipelineState)
+		);
+
+		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
+			pipelineType
+			, shaderCache
+			, keyh::move(nativePipelineState)
+		);
 	}
-}
+	Ptr<IRhiPipelineObject> D3D12Device::createComputePipeline(
+		const PipelineTemplate& pipelineTemplate
+		, const ShaderCache& shaderCache
+	)
+	{
+		ERhiPipelineType pipelineType = pipelineTemplate.getType();
+		if (pipelineType != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Unsupported pipeline type.");
+			return nullptr;
+		}
+
+		D3D12_COMPUTE_PIPELINE_STATE_DESC desc = D3D12RhiConverter::toD3D12ComputePipelineStateDesc(
+			&shaderCache,
+			nullptr
+		);
+
+		Microsoft::WRL::ComPtr<ID3D12PipelineState> nativePipelineState;
+		_device->CreateComputePipelineState(
+			&desc,
+			IID_PPV_ARGS(&nativePipelineState)
+		);
+
+		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
+			pipelineType
+			, shaderCache
+			, keyh::move(nativePipelineState)
+		);
+	}}
 
 
 

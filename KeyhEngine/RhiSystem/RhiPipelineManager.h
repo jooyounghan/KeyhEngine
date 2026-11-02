@@ -1,85 +1,72 @@
 ﻿#pragma once
-#include "PipelineTemplateManager.h"
+#include "RhiEnum.h"
+#include "ShaderTag.h"
+#include "PipelineTemplate.h"
+#include "IReflectObjectManager.h"
 
 namespace keyh
 {
-#if defined(KEYH_SHADER_COMPILER_ENABLED)
-	class ShaderCompiler;
-#endif
-	class RhiBackendManager;
-	class MaterialManager;
-	class BaseDataManager;
 	class IRhiDevice;
-	class IRhiPipelineObject;
-	class PipelineTemplate;
-	class ShaderCache;
-	class RhiPipelineResourceLayout;
+	class MaterialGroupManager;
+	class ShaderRegistryManager;
+	class RhiRasterizerStateManager;
+	class RhiBlendStateManager;
+	class RhiDepthStencilStateManager;
+	class RhiInputLayoutStateManager;
+	class RhiRenderTargetStateManager;
 
-	struct ShaderCacheEntry
+	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
+	class REFLECTIVE(PipelineTemplateRegistry)
 	{
-		StaticStringA		_shaderCacheBinaryPath;
-		FlyweightStringA	_pipelineName;
-		FlyweightStringA	_variantName;
-#if defined KEYH_SHADER_COMPILER_ENABLED
-		StaticStringA		_variantRawPath;
-#endif
+		KEYH_REFLECT_DECLARE_BODY(PipelineTemplateRegistry)
+
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineTemplates")
+		PipelineTemplateMap _pipelineTemplates;
+
+	public:
+		void mergeToPipelineTemplateMap(PipelineTemplateMap& pipelineTemplates);
 	};
 
-
-	class RhiPipelineManager : public BaseDataManager
+	using ShaderID = ResourceID<ShaderTag>;
+	using PipelineObjectMap = HashMap<ShaderID, Ptr<IRhiPipelineObject>>;
+	class RhiPipelineManager : public IReflectObjectManager
 	{
 	public:
-		RhiPipelineManager(
-			RhiBackendManager* rhiBackendManager
-			, MaterialManager* materialManager
-			, IRhiDevice* rhiDevice
-#if defined KEYH_SHADER_COMPILER_ENABLED
-			, ShaderCompiler* shaderCompiler
-#endif
+		explicit RhiPipelineManager(
+			IRhiDevice* rhiDevice
+			, const MaterialGroupManager* materialGroupManager
+			, const ShaderRegistryManager* shaderRegistryManager
+			, const Vector<StaticStringA>& pipelineTemplateDirectories			
 		);
-		~RhiPipelineManager();
+		~RhiPipelineManager() override = default;
 
 	private:
-		RhiBackendManager*		_rhiBackendManager = nullptr;
-		MaterialManager*		_materialManager = nullptr;
-		IRhiDevice*			_rhiDevice = nullptr;
-	public:
-		using VariantPipelineObjectMap = HashMap<FlyweightStringA, Ptr<IRhiPipelineObject>>;
-		using PipelineObjectMap = HashMap<FlyweightStringA, VariantPipelineObjectMap>;
-
-	private:
-		PipelineTemplateRegistry	_pipelineTemplateRegistry;
-		PipelineObjectMap			_pipelineObjects;
-		const RhiPipelineResourceLayout* _pipelineResourceLayout = nullptr;
-
-	public:
-		virtual void initialize() override;
-		void setPipelineResourceLayout(const RhiPipelineResourceLayout* layout) { _pipelineResourceLayout = layout; }
-
-	private:
-		virtual void prepareResourceDirectoryPaths() override;
-
-	private:
-		virtual bool isRawDataSupported() const override;
-		virtual void collectResourceDirectoryPaths(Vector<StaticStringA>& directoryPaths) override;
-
-	public:
-		void createPipelineTemplateRegistryFromRaw(const StaticStringA& rawPath, PipelineTemplateRegistry& data);
-		void importPipelineTemplateRegistry(const StaticStringA& directoryPath, PipelineTemplateRegistry& data);
-		IRhiPipelineObject* getPipelineObject(const FlyweightStringA& pipelineName, const FlyweightStringA& variantName = FlyweightStringA::Empty) const;
-
-	private:
-		Vector<ShaderCacheEntry> collectShaderCacheEntries(
+		void processImportedReflectObject(
 			const StaticStringA& directoryPath
-			, const FlyweightStringA& pipelineName
-			, const Vector<FlyweightStringA>& variantNames
-		);
-		void importPipelineTemplate(const StaticStringA& directoryPath, const PipelineTemplateRegistry& pipelineTemplateRegistry);
+			, const FlyweightStringA& reflectObjectName
+			, IReflectObject* reflectObject
+		) override;
 
-#if defined KEYH_SHADER_COMPILER_ENABLED
 	private:
-		ShaderCompiler* _shaderCompiler = nullptr;
-#endif
+		PipelineTemplateMap _pipelineTemplates;
+		PipelineObjectMap	_pipelineObjects;
 
+	public:
+		const IRhiPipelineObject* getPipelineObject(ShaderID shaderId) const;
+
+	private:
+		IRhiDevice*							_rhiDevice = nullptr;
+		const ShaderRegistryManager*		_shaderRegistryManager = nullptr;
+		const MaterialGroupManager*			_materialGroupManager = nullptr;
+
+	private:
+		Ptr<RhiRasterizerStateManager>		_rasterizerStateManager;
+		Ptr<RhiBlendStateManager>			_blendStateManager;
+		Ptr<RhiDepthStencilStateManager>	_depthStencilStateManager;
+		Ptr<RhiInputLayoutStateManager>		_inputLayoutStateManager;
+		Ptr<RhiRenderTargetStateManager>	_renderTargetStateManager;
 	};
 }
+
+#include "generated/RhiPipelineManager.reflect_generated.inl"

@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "RhiEnum.h"
+#include "ShaderTag.h"
 #include "IReflectObjectManager.h"
 
 namespace keyh
@@ -38,12 +39,7 @@ namespace keyh
 	class ShaderCompiler;
 	class ShaderCache;
 
-	enum class ShaderID : size_t
-	{
-		kInvalid = 0,
-	};
-
-	using ShaderCacheMap = HashMap<ShaderID, Ptr<ShaderCache>>;
+	using ShaderCacheMap = HashMap<ResourceID<ShaderTag>, Ptr<ShaderCache>>;
 
 	class ShaderRegistryManager : public IReflectObjectManager
 	{
@@ -68,11 +64,6 @@ namespace keyh
 
 	public:
 		const ShaderCache* getShaderCache(ShaderID shaderID) const;
-
-	public:
-		static ShaderID			getShaderID(const FlyweightStringA& shaderName);
-		static ShaderID			getShaderID(const FlyweightStringA& shaderName, const FlyweightStringA& materialName);
-		static StaticStringA	getShaderCacheName(ShaderID shaderID);
 
 	private:
 		const RhiBackendManager*	_rhiBackendManager;

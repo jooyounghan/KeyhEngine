@@ -20,14 +20,6 @@ namespace keyh
 			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._shaderBlob; }
 		);
 
-		metaObject.addReflectProperty<ShaderBlob, DynamicDataBuffer<byte>>(
-			FlyweightStringA("_rootSignatureBlob"),
-			FlyweightStringA::Empty,
-			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
-			[](ShaderBlob& obj) -> DynamicDataBuffer<byte>& { return obj._rootSignatureBlob; },
-			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._rootSignatureBlob; }
-		);
-
 		metaObject.addReflectProperty<ShaderBlob, RhiShaderReflection>(
 			FlyweightStringA("_shaderReflection"),
 			FlyweightStringA::Empty,

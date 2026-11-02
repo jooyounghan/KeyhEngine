@@ -31,6 +31,7 @@ namespace keyh
 		inline ID3D12Device*			getNativeDevice() const { return _device.Get(); }
 		inline D3D12GlobalResourceHeap* getCbvSrvUavHeap() const { return _cbvSrvUavHeap.get(); }
 		inline D3D12GlobalResourceHeap* getSamplerHeap() const { return _samplerHeap.get(); }
+		inline ID3D12RootSignature*		getCommonRootSignature() const { return _commonRootSignature.Get(); }
 
 	public:
 		virtual bool initialize() override;
@@ -44,11 +45,20 @@ namespace keyh
 		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence>				createFence(const RhiFenceDesc& desc) override;
-		virtual Ptr<IRhiPipelineObject>		createPipeline(
-			const PipelineTemplate* pipelineTemplate,
-			const ShaderCache* shaderCache,
-			const RhiPipelineResourceLayout* commonPipelineResourceLayout) override;
-		bool getOrCreateCommonRootSignature(const RhiPipelineResourceLayout& layout, Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature);
+		virtual Ptr<IRhiPipelineObject>		createGraphicsPipeline(
+			const PipelineTemplate& pipelineTemplate
+			, const ShaderCache& shaderCache
+			, const RhiRasterizerState& rasterizerState
+			, const RhiBlendState& blendState
+			, const RhiDepthStencilState& depthStencilState
+			, const RhiInputLayoutState& inputLayoutState
+			, const RhiRenderTargetState& renderTargetState
+		) override;
+
+		virtual Ptr<IRhiPipelineObject>		createComputePipeline(
+			const PipelineTemplate& pipelineTemplate
+			, const ShaderCache& shaderCache
+		) override;
 
 	public:
 		virtual void allocateMemoryHeap() override;

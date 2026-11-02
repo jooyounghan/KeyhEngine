@@ -1,17 +1,9 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
 #include "RhiEnum.h"
+#include "IReflectObjectManager.h"
 
 namespace keyh
 {
-	KEYH_REFLECT_ENUM
-	enum class EVertexInputRate : uint8
-	{
-		PerVertex,
-		PerInstance,
-		Count
-	};
-
 	struct REFLECTIVE(RhiInputBinding)
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiInputBinding)
@@ -61,6 +53,8 @@ namespace keyh
 		
 		KEYH_REFLECT_PROPERTY(PropertyName = "Attributes")
 		Vector<RhiInputAttribute> _attributes;
+
+		const RhiInputBinding* findInputBinding(uint32 binding) const;
 	};
 
 	using InputLayoutStateMap = HashMap<FlyweightStringA, Ptr<RhiInputLayoutState>>;

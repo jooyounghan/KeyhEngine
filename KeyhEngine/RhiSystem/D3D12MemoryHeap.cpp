@@ -19,7 +19,7 @@ namespace keyh
 		}
 
 		ID3D12Device* d3d12Device = _device->getNativeDevice();
-        D3D12_HEAP_DESC heapDesc = toD3D12HeapDesc(desc); 
+        D3D12_HEAP_DESC heapDesc = D3D12RhiConverter::toD3D12HeapDesc(desc);
 		const HRESULT result = d3d12Device->CreateHeap(&heapDesc, IID_PPV_ARGS(&_heap));
 		if (FAILED(result))
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 memory heap. HRESULT: 0x%X", result);
@@ -53,7 +53,7 @@ namespace keyh
 
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
-		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
+		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
 		if (!getAllocationRange(_device, resourceDesc, _offset, _desc._size, alignedOffset, allocationSize)) return {};
 		Ptr<IRhiBuffer> buffer = createPlacedBuffer(desc, alignedOffset);
 		if (buffer != nullptr) _offset = alignedOffset + allocationSize;
@@ -65,12 +65,20 @@ namespace keyh
 		if (_heap == nullptr || _device == nullptr)
 			return {};
 
-		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
+		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
 		if (!getAllocationRange(_device, resourceDesc, offset, _desc._size, alignedOffset, allocationSize)) return {};
 		Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-		const HRESULT hr = _device->getNativeDevice()->CreatePlacedResource(_heap.Get(), alignedOffset, &resourceDesc, toD3D12InitialBufferState(desc, _desc._heapType), nullptr, IID_PPV_ARGS(&resource));
+		const HRESULT hr = _device->getNativeDevice()->CreatePlacedResource(
+			_heap.Get()
+			, alignedOffset
+			, &resourceDesc
+			, D3D12RhiConverter::toD3D12InitialBufferState(desc, _desc._heapType)
+			, nullptr
+			, IID_PPV_ARGS(&resource)
+		);
+
 		if (FAILED(hr))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create placed buffer resource. HRESULT: 0x%X", hr);
@@ -86,7 +94,7 @@ namespace keyh
 
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
-		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
+		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
 		if (!getAllocationRange(_device, resourceDesc, _offset, _desc._size, alignedOffset, allocationSize)) return {};
 		Ptr<IRhiTexture> texture = createPlacedTexture(desc, alignedOffset);
 		if (texture != nullptr) _offset = alignedOffset + allocationSize;
@@ -98,12 +106,19 @@ namespace keyh
 		if (_heap == nullptr || _device == nullptr)
 			return {};
 
-		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
+		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
 		uint32 alignedOffset = 0;
 		uint32 allocationSize = 0;
 		if (!getAllocationRange(_device, resourceDesc, offset, _desc._size, alignedOffset, allocationSize)) return {};
 		Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-		const HRESULT result = _device->getNativeDevice()->CreatePlacedResource(_heap.Get(), alignedOffset, &resourceDesc, toD3D12ResourceStates(desc), nullptr, IID_PPV_ARGS(&resource));
+		const HRESULT result = _device->getNativeDevice()->CreatePlacedResource(
+			_heap.Get()
+			, alignedOffset
+			, &resourceDesc
+			, D3D12RhiConverter::toD3D12ResourceStates(desc._resourceStateFlags)
+			, nullptr
+			, IID_PPV_ARGS(&resource)
+		);
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create placed texture resource. HRESULT: 0x%X", result);

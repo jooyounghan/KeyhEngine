@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Device.h"
 #include "D3D12Texture.h"
 #include "D3D12RhiConvert.h"
@@ -18,12 +18,12 @@ namespace keyh
 		heapProperties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
 		heapProperties.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
 
-		const D3D12_RESOURCE_DESC resourceDesc = toD3D12ResourceDesc(desc);
+		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
 		const HRESULT hr = device->getNativeDevice()->CreateCommittedResource(
 			&heapProperties,
 			D3D12_HEAP_FLAG_NONE,
 			&resourceDesc,
-			toD3D12ResourceStates(desc),
+			D3D12RhiConverter::toD3D12ResourceStates(desc._resourceStateFlags),
 			nullptr,
 			IID_PPV_ARGS(&_resource)
 		);

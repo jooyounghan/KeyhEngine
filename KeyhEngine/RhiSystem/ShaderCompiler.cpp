@@ -2,7 +2,7 @@
 #include "ShaderCompiler.h"
 #include "D3D12RhiConvert.h"
 #include "ShaderCache.h"
-#include "PipelineTemplateManager.h"
+#include "RhiPipelineManager.h"
 #include "MaterialIncludeHandler.h"
 
 namespace keyh
@@ -107,8 +107,8 @@ namespace keyh
 		{
 			D3D12_SHADER_INPUT_BIND_DESC bindingDesc = {};
 			const HRESULT bindingDescResult = dxilShaderReflection->GetResourceBindingDesc(bindingIndex, &bindingDesc);
-			EDescriptorType descriptorType = EDescriptorType::Count;
-			if (FAILED(bindingDescResult) || toRhiDescriptorType(bindingDesc, &descriptorType) == false)
+			EDescriptorType descriptorType = D3D12RhiConverter::toRhiDescriptorType(bindingDesc);
+			if (FAILED(bindingDescResult))
 			{
 				KEYH_ASSERT_ARGS(false, "DXIL reflected a shader binding type that is not supported by RHI layout. Binding index: %u", bindingIndex);
 				return false;
@@ -197,16 +197,6 @@ namespace keyh
 		if (reflectDxilShaderResources(pResult.Get(), _utils.Get(), shaderBlobOut._shaderReflection) == false)
 			return false;
 
-		if (pResult->HasOutput(DXC_OUT_ROOT_SIGNATURE))
-		{
-			Microsoft::WRL::ComPtr<IDxcBlob> rootSignatureBlob;
-			const HRESULT rootSignatureResult = pResult->GetOutput(DXC_OUT_ROOT_SIGNATURE, IID_PPV_ARGS(&rootSignatureBlob), nullptr);
-			if (FAILED(rootSignatureResult) || rootSignatureBlob == nullptr)
-				return false;
-
-			shaderBlobOut._rootSignatureBlob.allocate(rootSignatureBlob->GetBufferSize());
-			shaderBlobOut._rootSignatureBlob.writeBytes(rootSignatureBlob->GetBufferPointer(), rootSignatureBlob->GetBufferSize());
-		}
 		return true;
 	}
 #endif

@@ -161,6 +161,7 @@ namespace keyh
 	KEYH_REFLECT_ENUM
 	enum class ERhiPipelineType : uint8 
 	{ 
+		Unknown,
 		Graphics, 
 		Compute, 
 		Count 
@@ -271,6 +272,7 @@ namespace keyh
 #pragma region DescriptorType
     enum class EDescriptorType : uint8
     {
+		Unknown,
         UniformBuffer,
         StorageBufferReadOnly,
         StorageBufferReadWrite,
@@ -507,6 +509,16 @@ namespace keyh
 		Transition,
 		Aliasing,
 		UnorderedAccess,
+		Count
+	};
+#pragma endregion
+
+#pragma region VertexInputRate
+	KEYH_REFLECT_ENUM
+		enum class EVertexInputRate : uint8
+	{
+		PerVertex,
+		PerInstance,
 		Count
 	};
 #pragma endregion

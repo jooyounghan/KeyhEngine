@@ -185,7 +185,8 @@
     <ClInclude Include="MaterialConstant.h" />
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialLayoutManager.h" />
-    <ClInclude Include="PipelineTemplateManager.h" />
+    <ClInclude Include="PipelineTemplate.h" />
+    <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiSampler.h" />
@@ -195,7 +196,6 @@
     <ClInclude Include="RhiBlendStateManager.h" />
     <ClInclude Include="RhiDepthStencilStateManager.h" />
     <ClInclude Include="RhiInputLayoutStateManager.h" />
-    <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="RhiRasterizerStateManager.h" />
     <ClInclude Include="RhiRenderTargetStateManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
@@ -212,8 +212,10 @@
     <ClInclude Include="MaterialLayout.h" />
     <ClInclude Include="MaterialParameterDefinition.h" />
     <ClInclude Include="MaterialParameterView.h" />
+    <ClInclude Include="ShaderTag.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="D3D12RhiConvert.cpp" />
     <ClCompile Include="IReflectObjectManager.cpp" />
     <ClCompile Include="D3D12PipelineObject.cpp" />
     <ClCompile Include="D3D12Buffer.cpp" />
@@ -240,7 +242,8 @@
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialLayoutManager.cpp" />
-    <ClCompile Include="PipelineTemplateManager.cpp" />
+    <ClCompile Include="PipelineTemplate.cpp" />
+    <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
     <ClCompile Include="IRhiSwapChain.cpp" />
@@ -249,7 +252,6 @@
     <ClCompile Include="RhiBlendStateManager.cpp" />
     <ClCompile Include="RhiDepthStencilStateManager.cpp" />
     <ClCompile Include="RhiInputLayoutStateManager.cpp" />
-    <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="RhiRasterizerStateManager.cpp" />
     <ClCompile Include="RhiRenderTargetStateManager.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
@@ -270,6 +272,7 @@
     <ClCompile Include="MaterialLayout.cpp" />
     <ClCompile Include="MaterialParameterDefinition.cpp" />
     <ClCompile Include="MaterialParameterView.cpp" />
+    <ClCompile Include="ShaderTag.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />

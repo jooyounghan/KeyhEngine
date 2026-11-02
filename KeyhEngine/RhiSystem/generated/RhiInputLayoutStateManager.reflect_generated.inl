@@ -7,15 +7,6 @@
 
 namespace keyh
 {
-	KEYH_REFLECT_ENUM_BEGIN(EVertexInputRate)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerVertex)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerInstance)
-		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, Count)
-	KEYH_REFLECT_ENUM_END(EVertexInputRate)
-}
-
-namespace keyh
-{
 	template<> ReflectMetaObject ReflectObject<RhiInputBinding>::initializeMetaObject();
 }
 

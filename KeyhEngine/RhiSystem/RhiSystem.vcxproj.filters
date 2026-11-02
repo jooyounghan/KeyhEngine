@@ -37,12 +37,6 @@
     <Filter Include="헤더 파일\Material\Layout">
       <UniqueIdentifier>{2be67a13-e572-4d61-ad3a-0f64435c3b86}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\PipelineTemplate">
-      <UniqueIdentifier>{f1c6f3e1-a550-4c49-a74e-02fc85f489b3}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\PipelineTemplate">
-      <UniqueIdentifier>{b6f034b2-353e-4f77-804e-5eabe6bb0485}</UniqueIdentifier>
-    </Filter>
     <Filter Include="헤더 파일\ReflectObjectManager">
       <UniqueIdentifier>{b1b993a9-1815-48ae-a7d3-f36f145b0cef}</UniqueIdentifier>
     </Filter>
@@ -117,6 +111,24 @@
     </Filter>
     <Filter Include="헤더 파일\RhiObject\Command\D3D12">
       <UniqueIdentifier>{f514a5f0-c35c-4873-9ec9-a03fa3a28fdc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Pipeline">
+      <UniqueIdentifier>{b6f034b2-353e-4f77-804e-5eabe6bb0485}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Pipeline\State">
+      <UniqueIdentifier>{901a21df-34fc-4c58-8225-5eccd4f1bbc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Pipeline">
+      <UniqueIdentifier>{f1c6f3e1-a550-4c49-a74e-02fc85f489b3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Pipeline\State">
+      <UniqueIdentifier>{ca0392d8-edde-48c6-8c1e-e47772f02e40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\IdTag">
+      <UniqueIdentifier>{1644a3df-ffec-4208-a86e-549e3d1c748c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\IdTag">
+      <UniqueIdentifier>{d351d4f0-7bb8-413b-8ab4-7de70a57e696}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -207,9 +219,6 @@
     <ClInclude Include="ShaderCompiler.h">
       <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
-    <ClInclude Include="RhiPipelineManager.h">
-      <Filter>헤더 파일\RhiObject\Pipeline</Filter>
-    </ClInclude>
     <ClInclude Include="D3D12PipelineObject.h">
       <Filter>헤더 파일\RhiObject\Pipeline\D3D12</Filter>
     </ClInclude>
@@ -273,23 +282,29 @@
     <ClInclude Include="IReflectObjectManager.h">
       <Filter>헤더 파일\ReflectObjectManager</Filter>
     </ClInclude>
-    <ClInclude Include="PipelineTemplateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
-    </ClInclude>
-    <ClInclude Include="RhiRenderTargetStateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
-    </ClInclude>
-    <ClInclude Include="RhiRasterizerStateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
+    <ClInclude Include="RhiPipelineManager.h">
+      <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
     <ClInclude Include="RhiBlendStateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
+      <Filter>헤더 파일\Pipeline\State</Filter>
     </ClInclude>
     <ClInclude Include="RhiDepthStencilStateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
+      <Filter>헤더 파일\Pipeline\State</Filter>
     </ClInclude>
     <ClInclude Include="RhiInputLayoutStateManager.h">
-      <Filter>헤더 파일\PipelineTemplate</Filter>
+      <Filter>헤더 파일\Pipeline\State</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiRasterizerStateManager.h">
+      <Filter>헤더 파일\Pipeline\State</Filter>
+    </ClInclude>
+    <ClInclude Include="RhiRenderTargetStateManager.h">
+      <Filter>헤더 파일\Pipeline\State</Filter>
+    </ClInclude>
+    <ClInclude Include="ShaderTag.h">
+      <Filter>헤더 파일\IdTag</Filter>
+    </ClInclude>
+    <ClInclude Include="PipelineTemplate.h">
+      <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -355,9 +370,6 @@
     </ClCompile>
     <ClCompile Include="ShaderCompiler.cpp">
       <Filter>소스 파일\Shader</Filter>
-    </ClCompile>
-    <ClCompile Include="RhiPipelineManager.cpp">
-      <Filter>소스 파일\RhiObject\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="ShaderCache.cpp">
       <Filter>소스 파일\Shader</Filter>
@@ -428,29 +440,41 @@
     <ClCompile Include="IReflectObjectManager.cpp">
       <Filter>소스 파일\ReflectObjectManager</Filter>
     </ClCompile>
-    <ClCompile Include="PipelineTemplateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
+    <ClCompile Include="RhiPipelineManager.cpp">
+      <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="RhiRenderTargetStateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
-    </ClCompile>
-    <ClCompile Include="RhiRasterizerStateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
+    <ClCompile Include="D3D12RhiConvert.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="RhiBlendStateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
+      <Filter>소스 파일\Pipeline\State</Filter>
     </ClCompile>
     <ClCompile Include="RhiDepthStencilStateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
+      <Filter>소스 파일\Pipeline\State</Filter>
     </ClCompile>
     <ClCompile Include="RhiInputLayoutStateManager.cpp">
-      <Filter>소스 파일\PipelineTemplate</Filter>
+      <Filter>소스 파일\Pipeline\State</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiRasterizerStateManager.cpp">
+      <Filter>소스 파일\Pipeline\State</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiRenderTargetStateManager.cpp">
+      <Filter>소스 파일\Pipeline\State</Filter>
+    </ClCompile>
+    <ClCompile Include="ShaderTag.cpp">
+      <Filter>소스 파일\IdTag</Filter>
+    </ClCompile>
+    <ClCompile Include="PipelineTemplate.cpp">
+      <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

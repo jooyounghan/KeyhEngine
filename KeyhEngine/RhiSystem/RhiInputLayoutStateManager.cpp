@@ -8,6 +8,21 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(RhiInputBinding);
 	KEYH_REFLECT_DEFINE_BODY(RhiInputAttribute);
 	KEYH_REFLECT_DEFINE_BODY(RhiInputLayoutState);
+	
+	const RhiInputBinding* RhiInputLayoutState::findInputBinding(uint32 binding) const
+	{
+		for (uint32 idx = 0; idx < _bindings.size(); ++idx)
+		{
+			const RhiInputBinding& inputBinding = _bindings[idx];
+			if (inputBinding._binding == binding)
+			{
+				return &inputBinding;
+			}
+		}
+		return nullptr;
+	}
+
+	
 	KEYH_REFLECT_DEFINE_BODY(InputLayoutStateRegistry);
 
 	void InputLayoutStateRegistry::mergeToInputLayoutStateMap(InputLayoutStateMap& inputLayoutStates)

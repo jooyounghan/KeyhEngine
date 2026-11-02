@@ -8,6 +8,7 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(RhiRenderTargetState)
 
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "RenderTargetFormats")
 		Vector<EResourceFormat> _renderTargetFormats;
 
@@ -16,6 +17,11 @@ namespace keyh
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "SampleCount")
 		uint32 _sampleCount = 1;
+
+	public:
+		inline const Vector<EResourceFormat>& getRenderTargetFormats() const { return _renderTargetFormats; }
+		inline EResourceFormat getDepthStencilFormat() const { return _depthStencilFormat; }
+		inline uint32 getSampleCount() const { return _sampleCount; }
 	};
 
 	using RenderTargetStateMap = HashMap<FlyweightStringA, Ptr<RhiRenderTargetState>>;

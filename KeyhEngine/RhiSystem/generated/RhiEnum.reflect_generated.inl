@@ -8,6 +8,7 @@
 namespace keyh
 {
 	KEYH_REFLECT_ENUM_BEGIN(ERhiPipelineType)
+		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Unknown)
 		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Graphics)
 		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Compute)
 		KEYH_REFLECT_ENUM_VALUE(ERhiPipelineType, Count)
@@ -174,4 +175,13 @@ namespace keyh
 		KEYH_REFLECT_ENUM_VALUE(EPrimitiveTopologyType, Triangle)
 		KEYH_REFLECT_ENUM_VALUE(EPrimitiveTopologyType, Count)
 	KEYH_REFLECT_ENUM_END(EPrimitiveTopologyType)
+}
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EVertexInputRate)
+		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerVertex)
+		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, PerInstance)
+		KEYH_REFLECT_ENUM_VALUE(EVertexInputRate, Count)
+	KEYH_REFLECT_ENUM_END(EVertexInputRate)
 }

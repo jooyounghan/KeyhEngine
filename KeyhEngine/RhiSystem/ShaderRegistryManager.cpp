@@ -4,6 +4,8 @@
 #include "ShaderBuildConstants.h"
 #include "RhiBackendManager.h"
 #include "MaterialGroupManager.h"
+
+#include "ShaderCache.h"
 #include "ShaderCompiler.h"
 
 namespace keyh
@@ -31,20 +33,20 @@ namespace keyh
 
 	struct ShaderReference
 	{
-		FlyweightStringA	_shaderName;
-		FlyweightStringA	_materialName;
-		ShaderID			_shaderID;
+		FlyweightStringA		_shaderName;
+		FlyweightStringA		_materialName;
+		ResourceID<ShaderTag>	_shaderID;
 
 		explicit ShaderReference(const FlyweightStringA& shaderName, const FlyweightStringA& materialName)
 			: _shaderName(shaderName)
 			, _materialName(materialName)
-			, _shaderID(ShaderRegistryManager::getShaderID(shaderName, materialName))
+			, _shaderID(ShaderTag::getShaderID(shaderName, materialName))
 		{}
 
 		explicit ShaderReference(const FlyweightStringA& shaderName)
 			: _shaderName(shaderName)
 			, _materialName(FlyweightStringA::Empty)
-			, _shaderID(ShaderRegistryManager::getShaderID(shaderName))
+			, _shaderID(ShaderTag::getShaderID(shaderName))
 		{}
 	};
 
@@ -100,7 +102,7 @@ namespace keyh
 				}
 				StringViewA materialFilePathView = StringView(materialFilePath.c_str(), materialFilePath.length());
 
-				const StaticStringA shaderCacheName = getShaderCacheName(shaderReference._shaderID);
+				const StaticStringA shaderCacheName = ShaderTag::getShaderCacheName(shaderReference._shaderID);
 				const StaticStringA shaderCacheFilePath = IReflectObjectManager::getBackendBinaryFilePath(directoryPath, shaderCacheName.c_str(), kShaderCacheExtension, _rhiBackendManager->getBackendType());
 
 #if defined KEYH_SHADER_COMPILER_ENABLED
@@ -162,31 +164,15 @@ namespace keyh
 		}
 	}
 
-	const ShaderCache* ShaderRegistryManager::getShaderCache(ShaderID shaderID) const
+	const ShaderCache* ShaderRegistryManager::getShaderCache(ResourceID<ShaderTag> shaderID) const
 	{
 		typename ShaderCacheMap::ConstFindResult findResult = _shaderCaches.find(shaderID);
 		if (findResult.isFound() == false)
 		{
-			KEYH_ASSERT_DEV(false, "Shader cache not found[%s]", getShaderCacheName(shaderID).c_str());
+			KEYH_ASSERT_DEV_ARGS(false, "Shader cache not found[%s]", ShaderTag::getShaderCacheName(shaderID).c_str());
 			return nullptr;
 		}
 		return findResult.value()->get();
-	}
-
-	ShaderID ShaderRegistryManager::getShaderID(const FlyweightStringA& shaderName)
-	{
-		return static_cast<ShaderID>(shaderName.getHash());
-	}
-	ShaderID ShaderRegistryManager::getShaderID(const FlyweightStringA& shaderName, const FlyweightStringA& materialName)
-	{
-		return static_cast<ShaderID>(shaderName.getHash() ^ materialName.getHash());
-	}
-
-	StaticStringA ShaderRegistryManager::getShaderCacheName(ShaderID shaderID)
-	{
-		StaticBufferA<32> shaderCacheName;
-		StrUtil::sizeToHexStr(static_cast<size_t>(shaderID), &shaderCacheName);
-		return StaticStringA(shaderCacheName.getBuffer(), shaderCacheName.size());
 	}
 }
 #include "generated/ShaderRegistryManager.reflect_generated.cpp.inl"

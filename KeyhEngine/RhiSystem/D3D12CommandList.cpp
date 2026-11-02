@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12CommandList.h"
 #include "D3D12Device.h"
 #include "D3D12GlobalResourceHeap.h"
@@ -162,11 +162,12 @@ namespace keyh
 
 		if (_commandList == nullptr)
 			return;
-		if (_boundPipeline == nullptr || _boundPipeline->getShaderReflection().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
-		{
-			KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
-			return;
-		}
+		
+		//if (_boundPipeline == nullptr || _boundPipeline->getShaderReflection().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
+		//{
+		//	KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
+		//	return;
+		//}
 
 		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler);
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
@@ -280,7 +281,7 @@ namespace keyh
 
 	void D3D12CommandList::setPipeline(IRhiPipelineObject* pipeline)
 	{
-		if (pipeline == nullptr || pipeline->isValid() == false)
+		if (pipeline == nullptr)
 		{
 			KEYH_ASSERT(false, "A valid pipeline object is required for D3D12 pipeline binding.");
 			return;
@@ -290,16 +291,14 @@ namespace keyh
 			return;
 
 		D3D12PipelineObject* d3d12Pipeline = static_cast<D3D12PipelineObject*>(pipeline);
+		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
+		
 		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
 		{
-			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-			_commandList->SetGraphicsRootSignature(d3d12Pipeline->getNativeRootSignature());
 			_boundPipeline = pipeline;
 		}
 		else if (d3d12Pipeline->getType() == ERhiPipelineType::Compute && (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
 		{
-			_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-			_commandList->SetComputeRootSignature(d3d12Pipeline->getNativeRootSignature());
 			_boundPipeline = pipeline;
 		}
 		else
@@ -354,7 +353,7 @@ namespace keyh
 				KEYH_ASSERT(false, "Vertex buffer view range exceeds the referenced buffer size.");
 				return;
 			}
-			d3dViews[i] = toD3D12VertexBufferView(views[i]);
+			d3dViews[i] = D3D12RhiConverter::toD3D12VertexBufferView(views[i]);
 		}
 		_commandList->IASetVertexBuffers(startSlot, count, d3dViews);
 	}
@@ -407,7 +406,7 @@ namespace keyh
 		Vector<D3D12_RESOURCE_BARRIER> d3dBarriers;
 		d3dBarriers.resize(count);
 		for (uint32 barrierIndex = 0; barrierIndex < count; ++barrierIndex)
-			d3dBarriers[barrierIndex] = toD3D12ResourceBarrier(barriers[barrierIndex]);
+			d3dBarriers[barrierIndex] = D3D12RhiConverter::toD3D12ResourceBarrier(barriers[barrierIndex]);
 		_commandList->ResourceBarrier(count, d3dBarriers.data());
 	}
 }

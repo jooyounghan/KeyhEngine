@@ -13,7 +13,15 @@ namespace keyh
 	class IRhiFence;
 	class IRhiPipelineObject;
 	class PipelineTemplate;
+
 	class ShaderCache;
+	struct RhiRasterizerState;
+	struct RhiBlendState;
+	struct RhiDepthStencilState;
+	struct RhiInputLayoutState;
+	struct RhiRenderTargetState;
+
+
 	class RhiPipelineResourceLayout;
 
 	struct RHISwapChainDesc;
@@ -51,10 +59,19 @@ namespace keyh
 		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc) = 0;
 		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
-		virtual Ptr<IRhiPipelineObject> createPipeline(
-			const PipelineTemplate* pipelineTemplate,
-			const ShaderCache* shaderCache,
-			const RhiPipelineResourceLayout* commonPipelineResourceLayout) = 0;
+		virtual Ptr<IRhiPipelineObject> createGraphicsPipeline(
+			const PipelineTemplate& pipelineTemplate
+			, const ShaderCache& shaderCache
+			, const RhiRasterizerState& rasterizerState
+			, const RhiBlendState& blendState
+			, const RhiDepthStencilState& depthStencilState
+			, const RhiInputLayoutState& inputLayoutState
+			, const RhiRenderTargetState& renderTargetState
+		) = 0;
+		virtual Ptr<IRhiPipelineObject>	createComputePipeline(
+			const PipelineTemplate& pipelineTemplate
+			, const ShaderCache& shaderCache
+		) = 0;
 
 	public:
 		virtual void					allocateMemoryHeap() = 0;

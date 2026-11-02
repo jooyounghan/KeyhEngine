@@ -16,15 +16,11 @@ namespace keyh
 		DynamicDataBuffer<byte> _shaderBlob;
 
 		KEYH_REFLECT_PROPERTY()
-		DynamicDataBuffer<byte> _rootSignatureBlob;
-
-		KEYH_REFLECT_PROPERTY()
 		RhiShaderReflection _shaderReflection;
 
 	public:
-		const DynamicDataBuffer<byte>& getShaderBlob() const { return _shaderBlob; }
-		const DynamicDataBuffer<byte>& getRootSignatureBlob() const { return _rootSignatureBlob; }
-		const RhiShaderReflection& getShaderReflection() const { return _shaderReflection; }
+		const DynamicDataBuffer<byte>&	getShaderBlob() const { return _shaderBlob; }
+		const RhiShaderReflection&		getShaderReflection() const { return _shaderReflection; }
 	};
 
 	class REFLECTIVE(ShaderCache)

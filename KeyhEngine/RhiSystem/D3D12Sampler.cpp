@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Sampler.h"
 #include "D3D12RhiConvert.h"
 #include "D3D12Device.h"
@@ -17,7 +17,7 @@ namespace keyh
 		if (device->getSamplerHeap()->allocate(_cpuHandle, _gpuHandle, _descriptorHeapAllocIndex) == false)
 			return;
 
-		D3D12_SAMPLER_DESC d3d12SamplerDesc = toD3D12SamplerDesc(desc);
+		D3D12_SAMPLER_DESC d3d12SamplerDesc = D3D12RhiConverter::toD3D12SamplerDesc(desc);
 		device->getNativeDevice()->CreateSampler(&d3d12SamplerDesc, _cpuHandle);
 	}
 }

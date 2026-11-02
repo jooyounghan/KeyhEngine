@@ -9,10 +9,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialBitFlagDefinition)
 
-#ifdef KEYH_DEV
-			friend class MaterialManager;
-#endif
-
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Name")
 			FlyweightStringA _parameterName;
@@ -28,9 +24,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialBitFlagGroupDefinition)
 
-#ifdef KEYH_DEV
-		friend class MaterialManager;
-#endif
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName="BitFlagGroupName")
 		StaticStringA _bitFlagGroupName;
@@ -42,9 +35,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(MaterialParameterDefinition)
 
-#ifdef KEYH_DEV
-			friend class MaterialManager;
-#endif
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Name")
 		FlyweightStringA _parameterName;
