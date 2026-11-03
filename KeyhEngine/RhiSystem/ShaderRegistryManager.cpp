@@ -125,6 +125,7 @@ namespace keyh
 				const StaticStringA shaderCacheName = ShaderTag::getShaderCacheName(shaderReference._shaderID);
 				const StaticStringA shaderCacheFilePath = IReflectObjectManager::getBackendBinaryFilePath(directoryPath, shaderCacheName.c_str(), kShaderCacheExtension, _rhiBackendManager->getBackendType());
 
+				Ptr<ShaderCache> shaderCache = makePtr<ShaderCache>();
 #if defined KEYH_SHADER_COMPILER_ENABLED
 				bool needImportRawFile = IReflectObjectManager::isRawFileImportRequired(
 					shaderCacheFilePath.c_str()
@@ -132,7 +133,6 @@ namespace keyh
 					, _forceRebuildEnabled
 				);
 
-				Ptr<ShaderCache> shaderCache = makePtr<ShaderCache>();
 				if (needImportRawFile)
 				{
 #if defined(KEYH_DEV)

@@ -25,11 +25,11 @@
     <Filter Include="헤더 파일\UI">
       <UniqueIdentifier>{ba916faf-c0d4-453d-9dd0-190253323f6a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\UI\View">
-      <UniqueIdentifier>{8f6f3da3-4c17-4b08-a384-8eb661fc6010}</UniqueIdentifier>
+    <Filter Include="헤더 파일\UI\Control">
+      <UniqueIdentifier>{57951c7d-0c76-49aa-8c1f-38137982be58}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\UI\View">
-      <UniqueIdentifier>{c817beb2-40a5-4be0-9689-a88175155f92}</UniqueIdentifier>
+    <Filter Include="소스 파일\UI\Control">
+      <UniqueIdentifier>{634bcb24-b692-4b88-9816-1081764d3c40}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -48,8 +48,14 @@
     <ClInclude Include="UIConstant.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="UIViewData.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
     <ClInclude Include="UIViewDefinition.h">
-      <Filter>헤더 파일\UI\View</Filter>
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UIViewElementDataBuilder.h">
+      <Filter>헤더 파일</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -71,6 +77,12 @@
     </ClCompile>
     <ClCompile Include="UIViewDefinition.cpp">
       <Filter>소스 파일\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UIViewData.cpp">
+      <Filter>소스 파일\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UIViewElementDataBuilder.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

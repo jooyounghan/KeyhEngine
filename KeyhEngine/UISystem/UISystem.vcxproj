@@ -156,13 +156,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="UIConstant.h" />
+    <ClInclude Include="UIViewElementDataBuilder.h" />
     <ClInclude Include="UIElement.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="UISystemPch.h" />
+    <ClInclude Include="UIViewData.h" />
     <ClInclude Include="UIViewDefinition.h" />
     <ClInclude Include="UIViewManager.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="UIViewElementDataBuilder.cpp" />
     <ClCompile Include="UIElement.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="UISystemPch.cpp">
@@ -171,6 +174,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="UIViewData.cpp" />
     <ClCompile Include="UIViewDefinition.cpp" />
     <ClCompile Include="UIViewManager.cpp" />
   </ItemGroup>

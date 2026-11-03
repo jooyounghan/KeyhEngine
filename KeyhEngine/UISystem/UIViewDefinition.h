@@ -11,7 +11,14 @@ namespace keyh
 		FlyweightStringA _type;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Properties")
 		UIPropertyMap _properties;
-	};
+		KEYH_REFLECT_PROPERTY(PropertyName = "Children")
+		Vector<UIViewElementDefinition> _children;
+
+	public:
+		inline const FlyweightStringA&				getType() const { return _type; }
+		inline const UIPropertyMap&					getProperties() const { return _properties; }
+		inline const Vector<UIViewElementDefinition>&	getChildren() const { return _children; }
+    };
 
     class REFLECTIVE(UIViewDefinition)
     {
@@ -19,7 +26,11 @@ namespace keyh
 
       REFLECT_PRIVATE:
         KEYH_REFLECT_PROPERTY(PropertyName = "Root")
-        UIViewElementDefinition _root;
+		UIViewElementDefinition _root;
+
+	public:
+		inline const UIViewElementDefinition& getRoot() const { return _root; }
     };
 }
 
+#include "generated/UIViewDefinition.reflect_generated.inl"

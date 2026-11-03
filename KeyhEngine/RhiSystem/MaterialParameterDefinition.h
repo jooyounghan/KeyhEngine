@@ -7,6 +7,7 @@ namespace keyh
 
 	class REFLECTIVE(MaterialBitFlagDefinition)
 	{
+		friend class MaterialDefinition;
 		KEYH_REFLECT_DECLARE_BODY(MaterialBitFlagDefinition)
 
 	REFLECT_PRIVATE:
@@ -22,6 +23,7 @@ namespace keyh
 
 	class REFLECTIVE(MaterialBitFlagGroupDefinition)
 	{
+		friend class MaterialDefinition;
 		KEYH_REFLECT_DECLARE_BODY(MaterialBitFlagGroupDefinition)
 
 	REFLECT_PRIVATE:
@@ -33,6 +35,7 @@ namespace keyh
 
 	class REFLECTIVE(MaterialParameterDefinition)
 	{
+		friend class MaterialDefinition;
 		KEYH_REFLECT_DECLARE_BODY(MaterialParameterDefinition)
 
 	REFLECT_PRIVATE:

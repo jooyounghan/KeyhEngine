@@ -27,7 +27,7 @@ namespace keyh
 		}
 	}
 
-	static void deserializeMaterialParameterValue(const MaterialParameterDefinition* materialParameterDef, byte* dest)
+	void MaterialDefinition::deserializeMaterialParameterValue(const MaterialParameterDefinition* materialParameterDef, byte* dest)
 	{
 		const MaterialParameterType paramType = materialParameterDef->_parameterType;
 		if (isMaterialDefaultParameterDeserializable(paramType) == false )

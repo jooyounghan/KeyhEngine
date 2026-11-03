@@ -49,6 +49,9 @@ namespace keyh
 
 	public:
 		virtual void postDeserialize() override;
+
+	private:
+		void deserializeMaterialParameterValue(const MaterialParameterDefinition* materialParameterDef, byte* dest);
 	};
 }
 
