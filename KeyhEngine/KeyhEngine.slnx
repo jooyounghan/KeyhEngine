@@ -6,16 +6,16 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Folder Name="/RenderCore/">
+  <Folder Name="/EngineCore/">
+    <Project Path="UISystem/UISystem.vcxproj" Id="327d7aa5-a52b-42e3-b3c3-1803c36d766c">
+      <BuildType Solution="DevRelease|*" Project="Release" />
+    </Project>
     <Project Path="RenderSystem/RenderSystem.vcxproj" Id="40c21ced-09a5-453e-9af3-6a993f221d66">
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>
     <Project Path="RhiSystem/RhiSystem.vcxproj" Id="66accf7b-05be-4d44-a3db-8d984d900305">
       <BuildType Solution="DevRelease|*" Project="Release" />
     </Project>
-  </Folder>
-  <Folder Name="/EngineCore/">
-    <Project Path="EngineCore/EngineCore.vcxproj" Id="7bf21ec0-e15c-4d72-8a4c-55e2e4ed3d91" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />

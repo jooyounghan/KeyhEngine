@@ -13,17 +13,63 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="소스 파일\Scene">
+      <UniqueIdentifier>{ded8acfc-12c6-40f5-8a6a-ed7dfdf48232}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Scene">
+      <UniqueIdentifier>{12a6eeb3-2381-48cf-a8af-79c89c13ce2b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\World">
+      <UniqueIdentifier>{4c7e430c-f76c-4351-b695-c51e2baa2c66}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\World">
+      <UniqueIdentifier>{1a2d9bae-46c3-4cbf-b26e-dbaf270cf3b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\World\Level">
+      <UniqueIdentifier>{3cdf76dc-9bd9-4561-be28-378b23c01d6e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\World\Level\Actor">
+      <UniqueIdentifier>{ec0958df-1316-4e4d-a8bd-3c9f03e63ace}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\World\Level">
+      <UniqueIdentifier>{5aef7f11-5119-487b-8afc-6b7d2132676f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\World\Level\Actor">
+      <UniqueIdentifier>{ad69f5ec-06c4-42f9-9240-bee9efb56ce5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    
+    <ClInclude Include="Camera.h">
+      <Filter>헤더 파일\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Actor.h">
+      <Filter>헤더 파일\World\Level\Actor</Filter>
+    </ClInclude>
+    <ClInclude Include="Level.h">
+      <Filter>헤더 파일\World\Level</Filter>
+    </ClInclude>
+    <ClInclude Include="World.h">
+      <Filter>헤더 파일\World</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RenderSystemPch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    
+    <ClCompile Include="Camera.cpp">
+      <Filter>소스 파일\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Actor.cpp">
+      <Filter>소스 파일\World\Level\Actor</Filter>
+    </ClCompile>
+    <ClCompile Include="Level.cpp">
+      <Filter>소스 파일\World\Level</Filter>
+    </ClCompile>
+    <ClCompile Include="World.cpp">
+      <Filter>소스 파일\World</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

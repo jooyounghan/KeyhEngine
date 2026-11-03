@@ -244,7 +244,7 @@ int main(int argc, char* argv[])
             backBuffer, EResourceState::Common, EResourceState::RenderTarget);
         commandList->resourceBarrier(&beginRenderBarrier, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
-        const float clearColor[4] = { 0.08f, 0.12f, 0.2f, 1.0f };
+        const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
         commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
         commandList->clearRenderTargetView(renderTargetView, clearColor);
         static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(

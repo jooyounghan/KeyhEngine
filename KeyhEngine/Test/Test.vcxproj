@@ -145,6 +145,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ProjectReference Include="..\UISystem\UISystem.vcxproj">
+      <Project>{327d7aa5-a52b-42e3-b3c3-1803c36d766c}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\RenderSystem\RenderSystem.vcxproj">
       <Project>{40c21ced-09a5-453e-9af3-6a993f221d66}</Project>
     </ProjectReference>
