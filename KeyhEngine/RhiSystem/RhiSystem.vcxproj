@@ -184,7 +184,7 @@
     <ClInclude Include="Material.h" />
     <ClInclude Include="MaterialConstant.h" />
     <ClInclude Include="MaterialGroupManager.h" />
-    <ClInclude Include="MaterialLayoutManager.h" />
+    <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="RhiPipelineManager.h" />
@@ -210,7 +210,7 @@
     <ClInclude Include="MaterialDefinition.h" />
     <ClInclude Include="MaterialEnum.h" />
     <ClInclude Include="MaterialIncludeHandler.h" />
-    <ClInclude Include="MaterialLayout.h" />
+    <ClInclude Include="MaterialData.h" />
     <ClInclude Include="MaterialParameterDefinition.h" />
     <ClInclude Include="MaterialParameterView.h" />
     <ClInclude Include="ShaderTag.h" />
@@ -242,7 +242,7 @@
     <ClCompile Include="IRhiPipelineObject.cpp" />
     <ClCompile Include="Material.cpp" />
     <ClCompile Include="MaterialGroupManager.cpp" />
-    <ClCompile Include="MaterialLayoutManager.cpp" />
+    <ClCompile Include="MaterialDataManager.cpp" />
     <ClCompile Include="MaterialManager.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
@@ -271,7 +271,7 @@
     <ClCompile Include="MaterialDefinition.cpp" />
     <ClCompile Include="MaterialEnum.cpp" />
     <ClCompile Include="MaterialIncludeHandler.cpp" />
-    <ClCompile Include="MaterialLayout.cpp" />
+    <ClCompile Include="MaterialData.cpp" />
     <ClCompile Include="MaterialParameterDefinition.cpp" />
     <ClCompile Include="MaterialParameterView.cpp" />
     <ClCompile Include="ShaderTag.cpp" />

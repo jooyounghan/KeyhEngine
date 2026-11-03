@@ -1,11 +1,11 @@
 ﻿#include "RhiSystemPch.h"
-#include "MaterialLayout.h"
+#include "MaterialData.h"
 
 namespace keyh
 {
-	KEYH_REFLECT_DEFINE_BODY(MaterialLayout)
+	KEYH_REFLECT_DEFINE_BODY(MaterialData)
 
-	void MaterialLayout::updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value)
+	void MaterialData::updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value)
 	{
 		MaterialBitFlagViews::FindResult findResult = _materialBitFlagViews.find(bitFlagName);
 		if (findResult.isFound() == false)
@@ -32,7 +32,7 @@ namespace keyh
 			gpuBuffer[byteIndex] &= ~bitMask;
 	}
 
-	void MaterialLayout::updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc)
+	void MaterialData::updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc)
 	{
 		MaterialParameterViews::FindResult findResult = _materialParameterViews.find(updateDesc.getParameterName());
 		if (findResult.isFound() == false)
@@ -56,4 +56,4 @@ namespace keyh
 	}
 
 }
-#include "generated/MaterialLayout.reflect_generated.cpp.inl"
+#include "generated/MaterialData.reflect_generated.cpp.inl"

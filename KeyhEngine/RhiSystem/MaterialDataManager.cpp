@@ -1,46 +1,46 @@
 ﻿#include "RhiSystemPch.h"
-#include "MaterialLayoutManager.h"
+#include "MaterialDataManager.h"
 #include "ShaderBuildConstants.h"
 
-#include "MaterialLayout.h"
+#include "MaterialData.h"
 #include "MaterialDefinition.h"
 
 namespace keyh
 {
-	MaterialLayoutManager::MaterialLayoutManager(const Vector<StaticStringA>& materialDirectories)
+	MaterialDataManager::MaterialDataManager(const Vector<StaticStringA>& materialDirectories)
 		: IReflectObjectManager(materialDirectories, kForceRebuildMaterial)
 	{
-		importReflectObjectFiles<MaterialDefinition, MaterialLayout>(
-			kMaterialLayoutRawExtension
-			, kMaterialLayoutBinaryExtension
+		importReflectObjectFiles<MaterialDefinition, MaterialData>(
+			kMaterialDataRawExtension
+			, kMaterialDataBinaryExtension
 		);
 	}
 	
-	void MaterialLayoutManager::processImportedReflectObject(
+	void MaterialDataManager::processImportedReflectObject(
 		const StaticStringA& directoryPath
 		, const FlyweightStringA& reflectObjectName
 		, IReflectObject* reflectObject
 	)
 	{
-		MaterialLayout* importedLayout = static_cast<MaterialLayout*>(reflectObject);
-		Ptr<MaterialLayout> materialLayout = makePtr<MaterialLayout>(keyh::move(*importedLayout));
+		MaterialData* importedLayout = static_cast<MaterialData*>(reflectObject);
+		Ptr<MaterialData> materialData = makePtr<MaterialData>(keyh::move(*importedLayout));
 
-		MaterialLayoutMap::FindResult findResult = _materialLayouts.find(reflectObjectName);
+		MaterialDataMap::FindResult findResult = _materialDatas.find(reflectObjectName);
 		if (findResult.isFound() == true)
 		{
 			KEYH_ASSERT_DEV_ARGS(false, "Duplicate material layout found[%s]", reflectObjectName.c_str());
 			return;
 		}
 
-		_materialLayouts.insert(reflectObjectName, keyh::move(materialLayout));
+		_materialDatas.insert(reflectObjectName, keyh::move(materialData));
 	}
 
-	const MaterialLayout* MaterialLayoutManager::getMaterialLayout(const FlyweightStringA& layoutName) const
+	const MaterialData* MaterialDataManager::getMaterialData(const FlyweightStringA& materialName) const
 	{
-		MaterialLayoutMap::ConstFindResult findResult = _materialLayouts.find(layoutName);
+		MaterialDataMap::ConstFindResult findResult = _materialDatas.find(materialName);
 		if (findResult.isFound() == false)
 		{
-			KEYH_ASSERT_DEV_ARGS(false, "Material layout not found[%s]", layoutName.c_str());
+			KEYH_ASSERT_DEV_ARGS(false, "Material layout not found[%s]", materialName.c_str());
 			return nullptr;
 		}
 		return findResult.value()->get();
@@ -51,7 +51,7 @@ namespace keyh
 namespace keyh
 {
 	template<>
-	void RuntimeBuilder::build<MaterialDefinition, MaterialLayout>(const MaterialDefinition& rawData, MaterialLayout& binaryData)
+	void RuntimeBuilder::build<MaterialDefinition, MaterialData>(const MaterialDefinition& rawData, MaterialData& binaryData)
 	{
 		for (const MaterialBitFlagViewDesc& bitFlagViewDesc : rawData._materialBitFlagViewDescs)
 		{

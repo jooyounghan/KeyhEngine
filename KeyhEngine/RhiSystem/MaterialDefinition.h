@@ -5,7 +5,7 @@ namespace keyh
 {
 	class MaterialBitFlagGroupDefinition;
 	class MaterialParameterDefinition;
-	class MaterialLayout;
+	class MaterialData;
 
 	struct MaterialBitFlagViewDesc
 	{

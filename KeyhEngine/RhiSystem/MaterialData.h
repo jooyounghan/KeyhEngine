@@ -6,9 +6,9 @@ namespace keyh
 	using MaterialBitFlagViews = HashMap<FlyweightStringA, uint32>;
 	using MaterialParameterViews = HashMap<FlyweightStringA, MaterialParameterView>;
 
-	class REFLECTIVE(MaterialLayout)
+	class REFLECTIVE(MaterialData)
 	{
-		KEYH_REFLECT_DECLARE_BODY(MaterialLayout)
+		KEYH_REFLECT_DECLARE_BODY(MaterialData)
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
@@ -28,4 +28,4 @@ namespace keyh
 		void updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc);
 	};
 }
-#include "generated/MaterialLayout.reflect_generated.inl"
+#include "generated/MaterialData.reflect_generated.inl"

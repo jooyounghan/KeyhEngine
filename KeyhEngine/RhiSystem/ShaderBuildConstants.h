@@ -18,8 +18,8 @@ namespace keyh
 	constexpr const utf8 kJsonExtension[] = ".json";
 	constexpr const utf8 kBinaryExtension[] = ".bin";
 
-	constexpr const utf8 kMaterialLayoutRawExtension[] = ".material";
-	constexpr const utf8 kMaterialLayoutBinaryExtension[] = ".kem";
+	constexpr const utf8 kMaterialDataRawExtension[] = ".material";
+	constexpr const utf8 kMaterialDataBinaryExtension[] = ".kem";
 
 	constexpr const utf8 kShaderExtension[] = ".hlsl";
 	constexpr const utf8 kShaderCacheExtension[] = ".keshader";

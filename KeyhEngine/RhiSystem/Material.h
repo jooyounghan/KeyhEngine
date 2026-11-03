@@ -2,13 +2,13 @@
 
 namespace keyh
 {
-	class MaterialLayout;
+	class MaterialData;
 
 	class Material
 	{
 	public:
 		explicit Material(
-			const MaterialLayout* materialLayout
+			const MaterialData* materialData
 			, Ptr<IRhiBuffer>&& materialBuffer
 			, Ptr<IRhiBufferView>&& materialBufferView
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		Material& operator=(Material&&) = default;
 
 	private:
-		const MaterialLayout* _materialLayout;
+		const MaterialData* _materialData;
 
 	private:
 		// need to check thread safety if render thread and game thread access this memory block at the same time

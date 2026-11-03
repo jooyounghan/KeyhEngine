@@ -2,8 +2,8 @@
 #include "MaterialManager.h"
 
 #include "MaterialGroupManager.h"
-#include "MaterialLayout.h"
-#include "MaterialLayoutManager.h"
+#include "MaterialData.h"
+#include "MaterialDataManager.h"
 #include "Material.h"
 
 #include "IRhiBuffer.h"
@@ -28,7 +28,7 @@ namespace keyh
 		}
 
 		_materialGroupManager = makePtr<MaterialGroupManager>(materialDirectoryPaths);
-		_materialLayoutManager = makePtr<MaterialLayoutManager>(materialDirectoryPaths);
+		_materialDataManager = makePtr<MaterialDataManager>(materialDirectoryPaths);
 	}
 
 	MaterialManager::~MaterialManager()
@@ -37,14 +37,14 @@ namespace keyh
 
 	Ptr<Material> MaterialManager::createMaterial(const FlyweightStringA& materialName)
 	{
-		const MaterialLayout* materialLayout = _materialLayoutManager->getMaterialLayout(materialName);
-		if (materialLayout == nullptr)
+		const MaterialData* materialData = _materialDataManager->getMaterialData(materialName);
+		if (materialData == nullptr)
 		{
-			KEYH_ASSERT_DEV_ARGS(false, "MaterialLayout not found[%s]", materialName.c_str());
+			KEYH_ASSERT_DEV_ARGS(false, "MaterialData not found[%s]", materialName.c_str());
 			return nullptr;
 		}
 
-		const DynamicDataBuffer<byte>& templateMemoryBlock = materialLayout->getTemplateMemoryBlock();
+		const DynamicDataBuffer<byte>& templateMemoryBlock = materialData->getTemplateMemoryBlock();
 		const size_t templateMemorySize = templateMemoryBlock.capacity();
 		const size_t alignedMemorySize = MemoryUtil::align(templateMemorySize, kAlignment);
 
@@ -62,6 +62,6 @@ namespace keyh
 
 		Ptr<IRhiBufferView> materialBufferView = _rhiDevice->createUniformBufferView(materialBuffer.get());
 
-		return makePtr<Material>(materialLayout, keyh::move(materialBuffer), keyh::move(materialBufferView));
+		return makePtr<Material>(materialData, keyh::move(materialBuffer), keyh::move(materialBufferView));
 	}
 }

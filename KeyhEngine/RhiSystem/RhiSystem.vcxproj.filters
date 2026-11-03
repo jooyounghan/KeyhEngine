@@ -255,7 +255,7 @@
     <ClInclude Include="MaterialParameterView.h">
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayoutManager.h">
+    <ClInclude Include="MaterialDataManager.h">
       <Filter>헤더 파일\Material\SubManager</Filter>
     </ClInclude>
     <ClInclude Include="MaterialGroupManager.h">
@@ -270,7 +270,7 @@
     <ClInclude Include="MaterialDefinition.h">
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialLayout.h">
+    <ClInclude Include="MaterialData.h">
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
     <ClInclude Include="RhiResourceBarrier.h">
@@ -416,7 +416,7 @@
     <ClCompile Include="MaterialGroupManager.cpp">
       <Filter>소스 파일\Material\SubManager</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialLayoutManager.cpp">
+    <ClCompile Include="MaterialDataManager.cpp">
       <Filter>소스 파일\Material\SubManager</Filter>
     </ClCompile>
     <ClCompile Include="MaterialIncludeHandler.cpp">
@@ -431,7 +431,7 @@
     <ClCompile Include="MaterialParameterView.cpp">
       <Filter>소스 파일\Material\Layout</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialLayout.cpp">
+    <ClCompile Include="MaterialData.cpp">
       <Filter>소스 파일\Material\Layout</Filter>
     </ClCompile>
     <ClCompile Include="MaterialDefinition.cpp">

@@ -4,7 +4,7 @@ namespace keyh
 {
 	class IRhiDevice;
 	class MaterialGroupManager;
-	class MaterialLayoutManager;
+	class MaterialDataManager;
 	class Material;
 
 	class MaterialManager
@@ -15,12 +15,12 @@ namespace keyh
 
 	public:
 		inline MaterialGroupManager* getMaterialGroupManager() const { return _materialGroupManager.get(); }
-		inline MaterialLayoutManager* getMaterialLayoutManager() const { return _materialLayoutManager.get(); }
+		inline MaterialDataManager* getMaterialDataManager() const { return _materialDataManager.get(); }
 
 	private:
 		IRhiDevice*						_rhiDevice = nullptr;	
 		Ptr<MaterialGroupManager>		_materialGroupManager;
-		Ptr<MaterialLayoutManager>		_materialLayoutManager;
+		Ptr<MaterialDataManager>		_materialDataManager;
 
 	private:
 		constexpr static size_t kAlignment = 256;
