@@ -43,6 +43,24 @@
     <Filter Include="소스 파일\Component\Camera">
       <UniqueIdentifier>{7f0bc873-4e6b-48f5-a7cf-d3f4efe3c8ea}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\Scene">
+      <UniqueIdentifier>{1c098ad6-f218-4217-84d1-33689aeaac53}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Scene">
+      <UniqueIdentifier>{fc463b78-efd9-4b0d-96a5-e32445ffbc79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Component\Mesh">
+      <UniqueIdentifier>{d3cffdc8-ae40-467f-b4f1-edd216f2fd33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Component\Mesh">
+      <UniqueIdentifier>{7e503a49-661a-4a6e-8b1a-be086502cddd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Resource">
+      <UniqueIdentifier>{50ca8476-c1e4-41a4-874f-ac680d80a780}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Resource">
+      <UniqueIdentifier>{20314a47-9f23-47ff-a9e1-f698e46309fd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
@@ -56,6 +74,24 @@
     </ClInclude>
     <ClInclude Include="World.h">
       <Filter>헤더 파일\World</Filter>
+    </ClInclude>
+    <ClInclude Include="IComponent.h">
+      <Filter>헤더 파일\Component</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraComponent.h">
+      <Filter>헤더 파일\Component\Camera</Filter>
+    </ClInclude>
+    <ClInclude Include="SceneRenderer.h">
+      <Filter>헤더 파일\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshComponent.h">
+      <Filter>헤더 파일\Component\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="StaticMeshComponent.h">
+      <Filter>헤더 파일\Component\Mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshResourceManager.h">
+      <Filter>헤더 파일\Resource</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -71,8 +107,29 @@
     <ClCompile Include="World.cpp">
       <Filter>소스 파일\World</Filter>
     </ClCompile>
+    <ClCompile Include="IComponent.cpp">
+      <Filter>소스 파일\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraComponent.cpp">
+      <Filter>소스 파일\Component\Camera</Filter>
+    </ClCompile>
+    <ClCompile Include="SceneRenderer.cpp">
+      <Filter>소스 파일\Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshComponent.cpp">
+      <Filter>소스 파일\Component\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="StaticMeshComponent.cpp">
+      <Filter>소스 파일\Component\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshResourceManager.cpp">
+      <Filter>소스 파일\Resource</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>

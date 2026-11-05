@@ -9,7 +9,7 @@ namespace keyh
 		uint32 _height = 1;
 		uint32 _depth = 1;
 		EResourceFormat _format = EResourceFormat::Unknown;
-		EResourceDimension _dimension = EResourceDimension::Buffer;
+		EResourceDimension _dimension = EResourceDimension::Unknown;
 		EResourceFlag _resourceFlags = EResourceFlag::None;
 		EResourceState _resourceStateFlags = EResourceState::Common;
 

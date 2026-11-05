@@ -50,7 +50,7 @@ namespace keyh
 
 		RhiBufferDesc rhiBufferDesc;
 		rhiBufferDesc._width = static_cast<uint32>(alignedMemorySize);
-		rhiBufferDesc._format = EResourceFormat::Unknown;
+		rhiBufferDesc._dimension = EResourceDimension::Buffer;
 
 		Ptr<IRhiBuffer> materialBuffer = _rhiDevice->createBuffer(rhiBufferDesc, EHeapType::Upload);
 		void* mappedData = materialBuffer->map();

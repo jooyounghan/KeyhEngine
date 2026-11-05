@@ -156,19 +156,31 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Actor.h" />
+    <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="IComponent.h" />
     <ClInclude Include="Level.h" />
+    <ClInclude Include="MeshComponent.h" />
+    <ClInclude Include="MeshResourceManager.h" />
     <ClInclude Include="RenderSystemPch.h" />
+    <ClInclude Include="SceneRenderer.h" />
+    <ClInclude Include="StaticMeshComponent.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Actor.cpp" />
+    <ClCompile Include="CameraComponent.cpp" />
+    <ClCompile Include="IComponent.cpp" />
     <ClCompile Include="Level.cpp" />
+    <ClCompile Include="MeshComponent.cpp" />
+    <ClCompile Include="MeshResourceManager.cpp" />
     <ClCompile Include="RenderSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="SceneRenderer.cpp" />
+    <ClCompile Include="StaticMeshComponent.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>

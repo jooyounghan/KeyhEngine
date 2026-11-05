@@ -186,6 +186,7 @@
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
+    <ClInclude Include="MeshTag.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="IRhiInstance.h" />
@@ -244,6 +245,7 @@
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialDataManager.cpp" />
     <ClCompile Include="MaterialManager.cpp" />
+    <ClCompile Include="MeshTag.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
