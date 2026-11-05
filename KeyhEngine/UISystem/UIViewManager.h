@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 
 namespace keyh
 {
@@ -8,7 +8,7 @@ namespace keyh
 	class UIViewElementDefinition;
 	class UIViewElementData;
 
-	class UIViewManager : public IReflectObjectManager
+	class UIViewManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit UIViewManager(const Vector<StaticStringA>& uiViewDirectories);

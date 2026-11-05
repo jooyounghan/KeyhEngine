@@ -28,12 +28,11 @@ namespace keyh
 	}
 
 	RhiDepthStencilStateManager::RhiDepthStencilStateManager(const Vector<StaticStringA>& depthStencilStateDirectories)
-		: IReflectObjectManager(depthStencilStateDirectories, kForcePipeline)
+		: JsonReflectObjectLoader(depthStencilStateDirectories)
 	{
 		importReflectObjectFiles<DepthStencilStateRegistry>(
 			kDepthStencilStateRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 	void RhiDepthStencilStateManager::processImportedReflectObject(

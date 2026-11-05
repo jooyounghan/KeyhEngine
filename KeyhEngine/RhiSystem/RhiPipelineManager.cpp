@@ -41,7 +41,7 @@ namespace keyh
 		, const MaterialGroupManager* materialGroupManager
 		, const ShaderRegistryManager* shaderRegistryManager
 	)
-		: IReflectObjectManager(ShaderRegistryManager::getShaderDirectories(), kForcePipeline)
+		: IReflectObjectImporter(ShaderRegistryManager::getShaderDirectories(), kForcePipeline)
 		, _rhiDevice(rhiDevice)
 		, _materialGroupManager(materialGroupManager)
 		, _shaderRegistryManager(shaderRegistryManager)
@@ -53,7 +53,7 @@ namespace keyh
 		_inputLayoutStateManager = makePtr<RhiInputLayoutStateManager>(pipelineTemplateDirectories);
 		_renderTargetStateManager = makePtr<RhiRenderTargetStateManager>(pipelineTemplateDirectories);
 
-		importReflectObjectFiles<PipelineTemplateRegistry>(
+		importReflectObjectFiles<PipelineTemplateRegistry, PipelineTemplateRegistry>(
 			kPipelineTemplateRegistryFileName
 			, kJsonExtension
 			, kBinaryExtension

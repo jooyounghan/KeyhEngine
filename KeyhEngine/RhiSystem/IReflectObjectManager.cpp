@@ -7,12 +7,13 @@ namespace keyh
 {
 	IReflectObjectManager::IReflectObjectManager(
 		const Vector<StaticStringA>& reflectObjectDirectories
-		, const utf8* forceRebuildCommandLineName
 	)
 		: _reflectObjectDirectories(reflectObjectDirectories)
 	{
-		prepareReflectObjectDirectories();
-		prepareForceRebuildFlag(forceRebuildCommandLineName);
+		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
+		{
+			FileUtil::createDirectory(reflectObjectDirectory.c_str());
+		}
 	}
 
 	constexpr const utf8* binaryDirectoryPathFormat =
@@ -78,47 +79,4 @@ namespace keyh
 		return StaticStringA(rawFilePath.getBuffer(), rawFilePath.size());
 	}
 
-	bool IReflectObjectManager::isRawFileImportRequired(
-		const utf8* binaryFilePath
-		, const utf8* rawFilePath
-		, const bool isForceRebuildEnabled
-	)
-	{
-		bool isBinaryFileExist = FileUtil::isFileExist(binaryFilePath);
-
-#if defined KEYH_DEV
-		const bool isRawFileExist = FileUtil::isFileExist(rawFilePath);
-
-		bool needImportRawFile = (isForceRebuildEnabled == true || isBinaryFileExist == false);
-		if (needImportRawFile == false)
-		{
-			// Check if the raw file is newer than the binary file
-			needImportRawFile = isRawFileExist && FileUtil::getFileTimeStamp(binaryFilePath) < FileUtil::getFileTimeStamp(rawFilePath);
-		}
-		return needImportRawFile;
-#else
-		return false;
-#endif
-	}
-
-	void IReflectObjectManager::prepareReflectObjectDirectories()
-	{
-		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
-		{
-			FileUtil::createDirectory(reflectObjectDirectory.c_str());
-			const StaticStringA binaryDirectoryPath = getBinaryDirectoryPath(reflectObjectDirectory.c_str());
-			FileUtil::createDirectories(binaryDirectoryPath.c_str());
-		}
-	}
-
-	void IReflectObjectManager::prepareForceRebuildFlag(const utf8* forceRebuildCommandLineName)
-	{
-		const CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-		if (commandLineManager.isCommandLinesRegistered() == false)
-		{
-			KEYH_ASSERT_DEV(false, "Command lines are not registered. Please call CommandLineManager::registerCommandLines() before updating force rebuild flag.");
-			return;
-		}
-		_forceRebuildEnabled = commandLineManager.isCommandLinePresent(forceRebuildCommandLineName);
-	}
 }

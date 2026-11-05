@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 
 namespace keyh
 {
@@ -25,7 +25,7 @@ namespace keyh
 		);
 	};
 
-	class MaterialGroupManager : public IReflectObjectManager
+	class MaterialGroupManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit MaterialGroupManager(const Vector<StaticStringA>& materialDirectories);

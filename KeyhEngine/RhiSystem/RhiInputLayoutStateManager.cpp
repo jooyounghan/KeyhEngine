@@ -44,12 +44,11 @@ namespace keyh
 	}
 
 	RhiInputLayoutStateManager::RhiInputLayoutStateManager(const Vector<StaticStringA>& inputLayoutStateDirectories)
-		: IReflectObjectManager(inputLayoutStateDirectories, kForcePipeline)
+		: JsonReflectObjectLoader(inputLayoutStateDirectories)
 	{
 		importReflectObjectFiles<InputLayoutStateRegistry>(
 			kInputLayoutStateRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 	void RhiInputLayoutStateManager::processImportedReflectObject(

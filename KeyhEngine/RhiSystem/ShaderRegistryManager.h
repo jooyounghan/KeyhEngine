@@ -1,7 +1,8 @@
 ﻿#pragma once
 #include "RhiEnum.h"
 #include "ShaderTag.h"
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
+#include "IReflectObjectImporter.h"
 
 namespace keyh
 {
@@ -41,7 +42,7 @@ namespace keyh
 
 	using ShaderCacheMap = HashMap<ResourceID<ShaderTag>, Ptr<ShaderCache>>;
 
-	class ShaderRegistryManager : public IReflectObjectManager
+	class ShaderRegistryManager : public JsonReflectObjectLoader
 	{
 	public:
 		ShaderRegistryManager(
@@ -74,6 +75,9 @@ namespace keyh
 		const RhiBackendManager*	_rhiBackendManager;
 		const MaterialGroupManager*	_materialGroupManager;
 		const ShaderCompiler*		_shaderCompiler;
+
+	private:
+		bool _forceRebuildShaderCache = false;
 	};
 }
 

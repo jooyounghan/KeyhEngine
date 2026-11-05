@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 #include "RhiEnum.h"
 
 namespace keyh
@@ -68,7 +68,7 @@ namespace keyh
 		void mergeToBlendStateMap(BlendStateMap& blendStates);
 	};
 
-	class RhiBlendStateManager : public IReflectObjectManager
+	class RhiBlendStateManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiBlendStateManager(const Vector<StaticStringA>& blendStateDirectories);

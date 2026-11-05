@@ -27,12 +27,11 @@ namespace keyh
 	}
 
 	RhiRenderTargetStateManager::RhiRenderTargetStateManager(const Vector<StaticStringA>& renderTargetStateDirectories)
-		: IReflectObjectManager(renderTargetStateDirectories, kForcePipeline)
+		: JsonReflectObjectLoader(renderTargetStateDirectories)
 	{
 		importReflectObjectFiles<RenderTargetStateRegistry>(
 			kRenderTargetStateRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 	void RhiRenderTargetStateManager::processImportedReflectObject(

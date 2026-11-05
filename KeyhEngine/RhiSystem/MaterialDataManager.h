@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectImporter.h"
 
 namespace keyh
 {
@@ -7,7 +7,7 @@ namespace keyh
 	class MaterialData;
 	
 	using MaterialDataMap = HashMap<FlyweightStringA, Ptr<MaterialData>>;
-	class MaterialDataManager : public IReflectObjectManager
+	class MaterialDataManager : public IReflectObjectImporter
 	{
 	public:
 		explicit MaterialDataManager(const Vector<StaticStringA>& materialDirectories);

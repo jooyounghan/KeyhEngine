@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 #include "RhiEnum.h"
 
 namespace keyh
@@ -37,7 +37,7 @@ namespace keyh
 		void mergeToRenderTargetStateMap(RenderTargetStateMap& renderTargetStates);
 	};
 
-	class RhiRenderTargetStateManager : public IReflectObjectManager
+	class RhiRenderTargetStateManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiRenderTargetStateManager(const Vector<StaticStringA>& renderTargetStateDirectories);

@@ -8,7 +8,7 @@
 namespace keyh
 {
 	MaterialDataManager::MaterialDataManager(const Vector<StaticStringA>& materialDirectories)
-		: IReflectObjectManager(materialDirectories, kForceRebuildMaterial)
+		: IReflectObjectImporter(materialDirectories, kForceRebuildMaterial)
 	{
 		importReflectObjectFiles<MaterialDefinition, MaterialData>(
 			kMaterialDataRawExtension

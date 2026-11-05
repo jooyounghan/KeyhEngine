@@ -1,9 +1,8 @@
 ﻿#pragma once
-#include "ResourceID.h"
 
 namespace keyh
 {
-	struct ShaderTag
+	RESOURCE_TAG(ShaderTag)
 	{
 	public:
 		static ResourceID<ShaderTag>	getShaderID(const FlyweightStringA& shaderName);

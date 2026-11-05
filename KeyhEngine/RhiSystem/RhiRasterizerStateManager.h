@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 
 namespace keyh
 {
@@ -37,7 +37,7 @@ namespace keyh
 		void mergeToRasterizerStateMap(RasterizerStateMap& rasterizerStates);
 	};
 
-	class RhiRasterizerStateManager : public IReflectObjectManager
+	class RhiRasterizerStateManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiRasterizerStateManager(const Vector<StaticStringA>& rasterizerStateDirectories);

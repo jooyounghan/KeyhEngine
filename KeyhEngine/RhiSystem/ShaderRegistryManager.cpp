@@ -34,15 +34,17 @@ namespace keyh
 		, const MaterialGroupManager* materialGroupManager
 		, const ShaderCompiler* shaderCompiler
 	)
-		: IReflectObjectManager(getShaderDirectories(), kForceRebuildShader)
+		: JsonReflectObjectLoader(getShaderDirectories())
 		, _rhiBackendManager(rhiBackendManager)
 		, _materialGroupManager(materialGroupManager)
 		, _shaderCompiler(shaderCompiler)
 	{
+		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+		_forceRebuildShaderCache = commandLineManager.isCommandLinePresent(kForceRebuildShader);
+
 		importReflectObjectFiles<ShaderRegistry>(
 			kShaderRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 
@@ -127,10 +129,10 @@ namespace keyh
 
 				Ptr<ShaderCache> shaderCache = makePtr<ShaderCache>();
 #if defined KEYH_SHADER_COMPILER_ENABLED
-				bool needImportRawFile = IReflectObjectManager::isRawFileImportRequired(
+				bool needImportRawFile = IReflectObjectImporter::isRawFileImportRequired(
 					shaderCacheFilePath.c_str()
 					, materialFilePath.c_str()
-					, _forceRebuildEnabled
+					, _forceRebuildShaderCache
 				);
 
 				if (needImportRawFile)

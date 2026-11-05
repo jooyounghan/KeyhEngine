@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 #include "RhiEnum.h"
 
 namespace keyh
@@ -63,7 +63,7 @@ namespace keyh
 		void mergeToDepthStencilStateMap(DepthStencilStateMap& depthStencilStates);
 	};
 
-	class RhiDepthStencilStateManager : public IReflectObjectManager
+	class RhiDepthStencilStateManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiDepthStencilStateManager(const Vector<StaticStringA>& depthStencilStateDirectories);

@@ -10,12 +10,8 @@
 namespace keyh
 {
 	UIViewManager::UIViewManager(const Vector<StaticStringA>& uiViewDirectories)
-		: IReflectObjectManager(uiViewDirectories, kForceRebuildUI)
+		: JsonReflectObjectLoader(uiViewDirectories)
 	{
-		importReflectObjectFiles<UIViewDefinition, UIViewData>(
-			""
-			, ""
-		);
 	}
 
 	void UIViewManager::processImportedReflectObject(

@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "IReflectObjectManager.h"
+#include "IReflectObjectLoader.h"
 
 namespace keyh
 {
@@ -70,7 +70,7 @@ namespace keyh
 		void mergeToInputLayoutStateMap(InputLayoutStateMap& inputLayoutStates);
 	};
 
-	class RhiInputLayoutStateManager : public IReflectObjectManager
+	class RhiInputLayoutStateManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiInputLayoutStateManager(const Vector<StaticStringA>& inputLayoutStateDirectories);

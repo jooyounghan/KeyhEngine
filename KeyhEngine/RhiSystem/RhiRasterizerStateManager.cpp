@@ -27,12 +27,11 @@ namespace keyh
 	}
 
 	RhiRasterizerStateManager::RhiRasterizerStateManager(const Vector<StaticStringA>& rasterizerStateDirectories)
-		: IReflectObjectManager(rasterizerStateDirectories, kForcePipeline)
+		: JsonReflectObjectLoader(rasterizerStateDirectories)
 	{
 		importReflectObjectFiles<RasterizerStateRegistry>(
 			kRasterizerStateRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 	void RhiRasterizerStateManager::processImportedReflectObject(

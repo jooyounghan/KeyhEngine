@@ -156,6 +156,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="IReflectObjectManager.h" />
+    <ClInclude Include="IReflectObjectImporter.h" />
+    <ClInclude Include="IReflectObjectImporter.hpp" />
+    <ClInclude Include="IReflectObjectLoader.h" />
+    <ClInclude Include="IReflectObjectLoader.hpp" />
     <ClInclude Include="D3D12Buffer.h" />
     <ClInclude Include="D3D12BufferView.h" />
     <ClInclude Include="D3D12CommandList.h" />
@@ -219,6 +223,7 @@
   <ItemGroup>
     <ClCompile Include="D3D12RhiConvert.cpp" />
     <ClCompile Include="IReflectObjectManager.cpp" />
+    <ClCompile Include="IReflectObjectImporter.cpp" />
     <ClCompile Include="D3D12PipelineObject.cpp" />
     <ClCompile Include="D3D12Buffer.cpp" />
     <ClCompile Include="D3D12BufferView.cpp" />

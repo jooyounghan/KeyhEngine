@@ -53,12 +53,11 @@ namespace keyh
 	}
 
 	MaterialGroupManager::MaterialGroupManager(const Vector<StaticStringA>& materialDirectories)
-		: IReflectObjectManager(materialDirectories, kForceRebuildMaterial)
+		: JsonReflectObjectLoader(materialDirectories)
 	{
 		importReflectObjectFiles<MaterialGroupRegistry>(
 			kMaterialGroupRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 

@@ -7,7 +7,7 @@ namespace keyh
 
 	};
 
-	struct MeshTag
+	RESOURCE_TAG(MeshTag)
 	{
 		MeshHandle _meshHandle;
 

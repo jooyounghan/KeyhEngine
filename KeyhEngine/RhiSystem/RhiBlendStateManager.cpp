@@ -28,12 +28,11 @@ namespace keyh
 	}
 
 	RhiBlendStateManager::RhiBlendStateManager(const Vector<StaticStringA>& blendStateDirectories)
-		: IReflectObjectManager(blendStateDirectories, kForcePipeline)
+		: JsonReflectObjectLoader(blendStateDirectories)
 	{
 		importReflectObjectFiles<BlendStateRegistry>(
 			kBlendStateRegistryFileName
 			, kJsonExtension
-			, kBinaryExtension
 		);
 	}
 	void RhiBlendStateManager::processImportedReflectObject(
