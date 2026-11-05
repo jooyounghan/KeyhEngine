@@ -8,4 +8,5 @@
 namespace keyh
 {
 	template<> ReflectMetaObject ReflectObject<UIButtonControlData>::initializeMetaObject();
+	template<> struct ReflectParentType<UIButtonControlData> { using Type = UIViewElementData; };
 }

@@ -1,4 +1,8 @@
 ﻿#pragma once
-class Actor
-{};
+
+namespace keyh
+{
+	class Actor
+	{};
+}
 

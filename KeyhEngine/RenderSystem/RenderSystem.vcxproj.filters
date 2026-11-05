@@ -13,12 +13,6 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="소스 파일\Scene">
-      <UniqueIdentifier>{ded8acfc-12c6-40f5-8a6a-ed7dfdf48232}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\Scene">
-      <UniqueIdentifier>{12a6eeb3-2381-48cf-a8af-79c89c13ce2b}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\World">
       <UniqueIdentifier>{4c7e430c-f76c-4351-b695-c51e2baa2c66}</UniqueIdentifier>
     </Filter>
@@ -37,13 +31,22 @@
     <Filter Include="소스 파일\World\Level\Actor">
       <UniqueIdentifier>{ad69f5ec-06c4-42f9-9240-bee9efb56ce5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\Component">
+      <UniqueIdentifier>{1eaa538e-8f9e-4a51-bc65-34a6907990b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Component">
+      <UniqueIdentifier>{c17a04de-6c2f-4c48-a6d5-4fd9d00de8f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Component\Camera">
+      <UniqueIdentifier>{728e19f7-52ce-4ba8-af14-c3878f290df3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Component\Camera">
+      <UniqueIdentifier>{7f0bc873-4e6b-48f5-a7cf-d3f4efe3c8ea}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
       <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="Camera.h">
-      <Filter>헤더 파일\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Actor.h">
       <Filter>헤더 파일\World\Level\Actor</Filter>
@@ -59,9 +62,6 @@
     <ClCompile Include="RenderSystemPch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="Camera.cpp">
-      <Filter>소스 파일\Scene</Filter>
-    </ClCompile>
     <ClCompile Include="Actor.cpp">
       <Filter>소스 파일\World\Level\Actor</Filter>
     </ClCompile>
@@ -71,5 +71,8 @@
     <ClCompile Include="World.cpp">
       <Filter>소스 파일\World</Filter>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="RenderSystem.props" />
   </ItemGroup>
 </Project>

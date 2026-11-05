@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <_KeyhEnginePropsImported>true</_KeyhEnginePropsImported>
+    <VcpkgEnabled Condition="'$(VcpkgEnabled)' == ''">true</VcpkgEnabled>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgManifestInstall Condition="'$(VcpkgManifestInstall)' == ''">true</VcpkgManifestInstall>
+    <VcpkgManifestRoot>$(MSBuildThisFileDirectory)External\</VcpkgManifestRoot>
+    <VcpkgManifestRoot>$([MSBuild]::EnsureTrailingSlash('$(VcpkgManifestRoot)'))</VcpkgManifestRoot>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and '$(Platform)' == 'x64'">x64-windows</VcpkgTriplet>
+    <VcpkgTriplet Condition="'$(VcpkgTriplet)' == '' and ('$(Platform)' == 'Win32' or '$(Platform)' == 'x86')">x86-windows</VcpkgTriplet>
+    <!-- Match vcpkg MSBuild's per-triplet install roots so platform switches do not remove other platforms' packages. -->
+    <VcpkgInstalledDir Condition="'$(VcpkgInstalledDir)' == ''">$(VcpkgManifestRoot)vcpkg_installed\$(VcpkgTriplet)\</VcpkgInstalledDir>
+    <VcpkgInstalledDir>$([MSBuild]::EnsureTrailingSlash('$(VcpkgInstalledDir)'))</VcpkgInstalledDir>
+    <VcpkgAutoLink>false</VcpkgAutoLink>
+    <KeyhCommonVcpkgInstalledDir>$(VcpkgInstalledDir)$(VcpkgTriplet)\</KeyhCommonVcpkgInstalledDir>
+    <KeyhCommonIncludeRoot Condition="'$(KeyhCommonIncludeRoot)' == ''">$(KeyhCommonVcpkgInstalledDir)include\keyhcommon\</KeyhCommonIncludeRoot>
+    <KeyhCommonNatvis Condition="'$(KeyhCommonNatvis)' == ''">$(KeyhCommonVcpkgInstalledDir)share\keyhcommon\CommonBase.natvis</KeyhCommonNatvis>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and ('$(UseDebugLibraries)' == 'true' or ('$(UseDebugLibraries)' == '' and '$(Configuration)' == 'Debug'))">$(KeyhCommonVcpkgInstalledDir)debug\lib\</KeyhCommonOutputDir>
+    <KeyhCommonOutputDir Condition="'$(KeyhCommonOutputDir)' == '' and '$(KeyhCommonVcpkgInstalledDir)' != ''">$(KeyhCommonVcpkgInstalledDir)lib\</KeyhCommonOutputDir>
+    <KeyhCommonCommonBaseLibrary>$(KeyhCommonOutputDir)CommonBase.lib</KeyhCommonCommonBaseLibrary>
+    <KeyhCommonReflectSystemLibrary>$(KeyhCommonOutputDir)ReflectSystem.lib</KeyhCommonReflectSystemLibrary>
+    <KeyhCommonAppSystemLibrary>$(KeyhCommonOutputDir)AppSystem.lib</KeyhCommonAppSystemLibrary>
+    <KeyhCommonSkipReflectCodegen>true</KeyhCommonSkipReflectCodegen>
+  </PropertyGroup>
+  <Import Project="$(KeyhCommonIncludeRoot)appsystem\AppSystem.props" />
+  <ItemGroup Condition="Exists('$(KeyhCommonNatvis)')">
+    <Natvis Include="$(KeyhCommonNatvis)" />
+  </ItemGroup>
+  <Import Project="$(VCInstallDir)vcpkg\scripts\buildsystems\msbuild\vcpkg.targets"
+          Condition="'$(VcpkgPropsImported)' != 'true' and Exists('$(VCInstallDir)vcpkg\scripts\buildsystems\msbuild\vcpkg.targets')" />
+  <Target Name="PrepareKeyhCommon"
+          BeforeTargets="PrepareForBuild;PreBuildEvent;ClCompile"
+          DependsOnTargets="VcpkgInstallManifestDependencies"
+          Condition="'$(MSBuildProjectExtension)' == '.vcxproj' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'$(VcpkgEnabled)' != 'true' or '$(VcpkgEnableManifest)' != 'true'"
+           Text="KeyhEngine requires vcpkg manifest integration. Enable VcpkgEnabled and VcpkgEnableManifest." />
+    <Error Condition="'$(VcpkgTriplet)' == ''" Text="Set VcpkgTriplet for this platform." />
+    <PropertyGroup>
+      <_KeyhCommonInstalledDir>$(VcpkgInstalledDir)$(VcpkgTriplet)\</_KeyhCommonInstalledDir>
+      <_KeyhCommonCodegen>$(_KeyhCommonInstalledDir)tools\keyhcommon\run_reflect_codegen.bat</_KeyhCommonCodegen>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_KeyhCommonInstalledDir)share\keyhcommon\KeyhCommonConfig.cmake')"
+           Text="KeyhCommon is missing from $(_KeyhCommonInstalledDir). Enable vcpkg MSBuild integration and restore $(VcpkgManifestRoot)vcpkg.json." />
+    <!-- Read the final Link defaults even for static-library projects, which have no Link items yet. -->
+    <ItemGroup>
+      <Link Include="__KeyhCommonLinkSettings" />
+      <_KeyhCommonLinkDependency Include="%(Link.AdditionalDependencies)" />
+      <Link Remove="__KeyhCommonLinkSettings" />
+      <_KeyhCommonReflectLibrary Include="@(_KeyhCommonLinkDependency)"
+                                Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Identity)', '(?i)(^|[\\/])\s*&quot;?ReflectSystem\.lib&quot;?\s*$'))" />
+    </ItemGroup>
+    <Error Condition="'@(_KeyhCommonReflectLibrary)' != '' and !Exists('$(_KeyhCommonCodegen)')"
+           Text="KeyhCommon reflection codegen is missing at $(_KeyhCommonCodegen). Update the custom registry baseline to a revision that packages tools/keyhcommon and restore." />
+    <Exec Condition="'@(_KeyhCommonReflectLibrary)' != ''"
+          Command="call &quot;$(_KeyhCommonCodegen)&quot; &quot;$(MSBuildProjectDirectory)&quot;"
+          WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+</Project>
