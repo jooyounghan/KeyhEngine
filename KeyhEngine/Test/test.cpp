@@ -110,6 +110,7 @@ int main(int argc, char* argv[])
 
     RhiBufferDesc vertexBufferDesc;
     vertexBufferDesc._width = static_cast<uint32>(sizeof(vertices));
+    vertexBufferDesc._dimension = EResourceDimension::Buffer;
     Ptr<IRhiBuffer> vertexBuffer = rhiDevice->createBuffer(vertexBufferDesc, EHeapType::Upload);
     if (vertexBuffer == nullptr)
         return 1;
@@ -121,6 +122,7 @@ int main(int argc, char* argv[])
 
     RhiBufferDesc indexBufferDesc;
     indexBufferDesc._width = static_cast<uint32>(sizeof(indices));
+    indexBufferDesc._dimension = EResourceDimension::Buffer;
     Ptr<IRhiBuffer> indexBuffer = rhiDevice->createBuffer(indexBufferDesc, EHeapType::Upload);
     if (indexBuffer == nullptr)
         return 1;

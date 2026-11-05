@@ -2,7 +2,7 @@
 #include "RhiEnum.h"
 #include "ShaderTag.h"
 #include "PipelineTemplate.h"
-#include "IReflectObjectImporter.h"
+#include "IReflectObjectLoader.h"
 
 namespace keyh
 {
@@ -30,7 +30,7 @@ namespace keyh
 
 	using ShaderID = ResourceID<ShaderTag>;
 	using PipelineObjectMap = HashMap<ShaderID, Ptr<IRhiPipelineObject>>;
-	class RhiPipelineManager : public IReflectObjectImporter
+	class RhiPipelineManager : public JsonReflectObjectLoader
 	{
 	public:
 		explicit RhiPipelineManager(
