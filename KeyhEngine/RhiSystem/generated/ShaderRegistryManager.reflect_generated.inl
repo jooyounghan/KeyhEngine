@@ -7,10 +7,5 @@
 
 namespace keyh
 {
-	template<> ReflectMetaObject ReflectObject<ShaderEntryPoint>::initializeMetaObject();
-}
-
-namespace keyh
-{
 	template<> ReflectMetaObject ReflectObject<ShaderRegistry>::initializeMetaObject();
 }

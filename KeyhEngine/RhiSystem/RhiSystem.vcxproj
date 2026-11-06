@@ -210,6 +210,7 @@
     <ClInclude Include="RhiShaderReflection.h" />
     <ClInclude Include="RhiPipelineResourceLayout.h" />
     <ClInclude Include="ShaderCache.h" />
+    <ClInclude Include="ShaderCacheManager.h" />
     <ClInclude Include="ShaderRegistryManager.h" />
     <ClInclude Include="ShaderCompiler.h" />
     <ClInclude Include="MaterialDefinition.h" />
@@ -218,7 +219,7 @@
     <ClInclude Include="MaterialData.h" />
     <ClInclude Include="MaterialParameterDefinition.h" />
     <ClInclude Include="MaterialParameterView.h" />
-    <ClInclude Include="ShaderTag.h" />
+    <ClInclude Include="ShaderCommon.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="D3D12RhiConvert.cpp" />
@@ -273,6 +274,7 @@
     <ClCompile Include="RhiShaderReflection.cpp" />
     <ClCompile Include="RhiPipelineResourceLayout.cpp" />
     <ClCompile Include="ShaderCache.cpp" />
+    <ClCompile Include="ShaderCacheManager.cpp" />
     <ClCompile Include="ShaderRegistryManager.cpp" />
     <ClCompile Include="ShaderCompiler.cpp" />
     <ClCompile Include="MaterialDefinition.cpp" />
@@ -281,7 +283,7 @@
     <ClCompile Include="MaterialData.cpp" />
     <ClCompile Include="MaterialParameterDefinition.cpp" />
     <ClCompile Include="MaterialParameterView.cpp" />
-    <ClCompile Include="ShaderTag.cpp" />
+    <ClCompile Include="ShaderCommon.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />

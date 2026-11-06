@@ -9,12 +9,37 @@ namespace keyh
 	)
 		: IReflectObjectManager(reflectObjectDirectories)
 	{
+		prepareBinaryDirectories();
+		prepareForceRebuildFlag(forceRebuildCommandLineName);
+	}
+
+	IReflectObjectImporter::IReflectObjectImporter(
+		const Vector<StaticStringA>& reflectObjectDirectories
+		, const utf8* forceRebuildCommandLineName
+		, EBackendType backendType
+	)
+		: IReflectObjectManager(reflectObjectDirectories)
+	{
+		prepareBinaryDirectories(backendType);
+		prepareForceRebuildFlag(forceRebuildCommandLineName);
+	}
+
+	void IReflectObjectImporter::prepareBinaryDirectories()
+	{
 		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
 		{
 			const StaticStringA binaryDirectoryPath = getBinaryDirectoryPath(reflectObjectDirectory.c_str());
 			FileUtil::createDirectories(binaryDirectoryPath.c_str());
 		}
-		prepareForceRebuildFlag(forceRebuildCommandLineName);
+	}
+
+	void IReflectObjectImporter::prepareBinaryDirectories(EBackendType backendType)
+	{
+		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
+		{
+			const StaticStringA binaryDirectoryPath = getBackendBinaryDirectoryPath(reflectObjectDirectory, backendType);
+			FileUtil::createDirectories(binaryDirectoryPath.c_str());
+		}
 	}
 
 	bool IReflectObjectImporter::isRawFileImportRequired(

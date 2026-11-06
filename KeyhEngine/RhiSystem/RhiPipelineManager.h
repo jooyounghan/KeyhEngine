@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "ShaderTag.h"
+#include "ShaderCommon.h"
 #include "PipelineTemplate.h"
 #include "IReflectObjectLoader.h"
 
@@ -28,7 +28,6 @@ namespace keyh
 		void mergeToPipelineTemplateMap(PipelineTemplateMap& pipelineTemplates);
 	};
 
-	using ShaderID = ResourceID<ShaderTag>;
 	using PipelineObjectMap = HashMap<ShaderID, Ptr<IRhiPipelineObject>>;
 	class RhiPipelineManager : public JsonReflectObjectLoader
 	{

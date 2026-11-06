@@ -1,5 +1,5 @@
 ﻿#include "RhiSystemPch.h"
-#include "ShaderTag.h"
+#include "ShaderCommon.h"
 
 namespace keyh
 {
@@ -20,3 +20,4 @@ namespace keyh
 		return StaticStringA(shaderCacheName.getBuffer(), shaderCacheName.size());
 	}
 }
+#include "generated/ShaderCommon.reflect_generated.cpp.inl"

@@ -1,26 +1,10 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "ShaderTag.h"
+#include "ShaderCommon.h"
 #include "IReflectObjectLoader.h"
-#include "IReflectObjectImporter.h"
 
 namespace keyh
 {
-	class REFLECTIVE(ShaderEntryPoint)
-	{
-		KEYH_REFLECT_DECLARE_BODY(ShaderEntryPoint)
-
-	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY(PropertyName = "Stage")
-		EShaderStage _shaderStage;
-
-		KEYH_REFLECT_PROPERTY(PropertyName = "EntryPoint")
-		FlyweightStringA _entryPointName;
-
-		KEYH_REFLECT_PROPERTY(PropertyName = "CompileVersion")
-		FlyweightStringA _shaderCompileVersion;
-	};
-
 	using ShaderEntryPointMap = HashMap<FlyweightStringA, Vector<ShaderEntryPoint>>;
 
 	class REFLECTIVE(ShaderRegistry)
@@ -39,10 +23,7 @@ namespace keyh
 	class MaterialGroupManager;
 	class ShaderCompiler;
 	class ShaderCache;
-
-	using ShaderCacheMap = HashMap<ResourceID<ShaderTag>, Ptr<ShaderCache>>;
-
-
+	class ShaderCacheManager;
 
 	class ShaderRegistryManager : public JsonReflectObjectLoader
 	{
@@ -64,19 +45,11 @@ namespace keyh
 			, IReflectObject* reflectObject
 		) override;
 
-	private:
-		ShaderCacheMap _shaderCaches;
-
 	public:
 		const ShaderCache* getShaderCache(ShaderID shaderID) const;
 
 	private:
-		const RhiBackendManager*	_rhiBackendManager;
-		const MaterialGroupManager*	_materialGroupManager;
-		const ShaderCompiler*		_shaderCompiler;
-
-	private:
-		bool _forceRebuildShaderCache = false;
+		Ptr<ShaderCacheManager> _shaderCacheManager;
 	};
 }
 

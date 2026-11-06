@@ -276,10 +276,18 @@
     <ClInclude Include="RhiResourceBarrier.h">
       <Filter>헤더 파일\RhiObject\Common</Filter>
     </ClInclude>
-    <ClInclude Include="IReflectObjectImporter.h"><Filter>헤더 파일\ReflectObjectManager</Filter></ClInclude>
-    <ClInclude Include="IReflectObjectImporter.hpp"><Filter>헤더 파일\ReflectObjectManager</Filter></ClInclude>
-    <ClInclude Include="IReflectObjectLoader.h"><Filter>헤더 파일\ReflectObjectManager</Filter></ClInclude>
-    <ClInclude Include="IReflectObjectLoader.hpp"><Filter>헤더 파일\ReflectObjectManager</Filter></ClInclude>
+    <ClInclude Include="IReflectObjectImporter.h">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectImporter.hpp">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectLoader.h">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
+    <ClInclude Include="IReflectObjectLoader.hpp">
+      <Filter>헤더 파일\ReflectObjectManager</Filter>
+    </ClInclude>
     <ClInclude Include="IReflectObjectManager.hpp">
       <Filter>헤더 파일\ReflectObjectManager</Filter>
     </ClInclude>
@@ -304,7 +312,7 @@
     <ClInclude Include="RhiRenderTargetStateManager.h">
       <Filter>헤더 파일\Pipeline\State</Filter>
     </ClInclude>
-    <ClInclude Include="ShaderTag.h">
+    <ClInclude Include="ShaderCommon.h">
       <Filter>헤더 파일\IdTag</Filter>
     </ClInclude>
     <ClInclude Include="PipelineTemplate.h">
@@ -315,6 +323,9 @@
     </ClInclude>
     <ClInclude Include="MeshTag.h">
       <Filter>헤더 파일\IdTag</Filter>
+    </ClInclude>
+    <ClInclude Include="ShaderCacheManager.h">
+      <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -447,7 +458,9 @@
     <ClCompile Include="D3D12RhiEnum.cpp">
       <Filter>소스 파일\RhiObject\Enum</Filter>
     </ClCompile>
-    <ClCompile Include="IReflectObjectImporter.cpp"><Filter>소스 파일\ReflectObjectManager</Filter></ClCompile>
+    <ClCompile Include="IReflectObjectImporter.cpp">
+      <Filter>소스 파일\ReflectObjectManager</Filter>
+    </ClCompile>
     <ClCompile Include="IReflectObjectManager.cpp">
       <Filter>소스 파일\ReflectObjectManager</Filter>
     </ClCompile>
@@ -472,7 +485,7 @@
     <ClCompile Include="RhiRenderTargetStateManager.cpp">
       <Filter>소스 파일\Pipeline\State</Filter>
     </ClCompile>
-    <ClCompile Include="ShaderTag.cpp">
+    <ClCompile Include="ShaderCommon.cpp">
       <Filter>소스 파일\IdTag</Filter>
     </ClCompile>
     <ClCompile Include="PipelineTemplate.cpp">
@@ -484,11 +497,15 @@
     <ClCompile Include="MeshTag.cpp">
       <Filter>소스 파일\IdTag</Filter>
     </ClCompile>
+    <ClCompile Include="ShaderCacheManager.cpp">
+      <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

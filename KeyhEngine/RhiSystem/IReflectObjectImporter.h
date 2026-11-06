@@ -11,6 +11,11 @@ namespace keyh
 			const Vector<StaticStringA>& reflectObjectDirectories
 			, const utf8* forceRebuildCommandLineName
 		);
+		IReflectObjectImporter(
+			const Vector<StaticStringA>& reflectObjectDirectories
+			, const utf8* forceRebuildCommandLineName
+			, EBackendType backendType
+		);
 		virtual ~IReflectObjectImporter() override = default;
 
 	public:
@@ -21,6 +26,8 @@ namespace keyh
 		);
 
 	private:
+		void prepareBinaryDirectories();
+		void prepareBinaryDirectories(EBackendType backendType);
 		void prepareForceRebuildFlag(const utf8* forceRebuildCommandLineName);
 
 	protected:
