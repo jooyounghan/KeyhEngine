@@ -42,6 +42,8 @@ namespace keyh
 
 	using ShaderCacheMap = HashMap<ResourceID<ShaderTag>, Ptr<ShaderCache>>;
 
+
+
 	class ShaderRegistryManager : public JsonReflectObjectLoader
 	{
 	public:
@@ -50,10 +52,7 @@ namespace keyh
 			, const MaterialGroupManager* materialGroupManager
 			, const ShaderCompiler* shaderCompiler
 		);
-		~ShaderRegistryManager();
-
-	private:
-		static Vector<StaticStringA> _shaderDirectories;
+		virtual ~ShaderRegistryManager() override;
 
 	public:
 		static const Vector<StaticStringA>& getShaderDirectories();

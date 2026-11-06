@@ -13,9 +13,9 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(ShaderEntryPoint);
 	KEYH_REFLECT_DEFINE_BODY(ShaderRegistry);
 
-	Vector<StaticStringA> ShaderRegistryManager::_shaderDirectories;
 	const Vector<StaticStringA>& ShaderRegistryManager::getShaderDirectories()
 	{
+		static Vector<StaticStringA> _shaderDirectories;
 		if (_shaderDirectories.empty())
 		{
 			CommandLineManager& commandLineManager = CommandLineManager::getInstance();
@@ -39,8 +39,16 @@ namespace keyh
 		, _materialGroupManager(materialGroupManager)
 		, _shaderCompiler(shaderCompiler)
 	{
+
+		// 아래 함수들 좀 리팩토링
 		CommandLineManager& commandLineManager = CommandLineManager::getInstance();
 		_forceRebuildShaderCache = commandLineManager.isCommandLinePresent(kForceRebuildShader);
+
+		for (const StaticStringA& reflectObjectDirectory : _reflectObjectDirectories)
+		{
+			const StaticStringA binaryDirectoryPath = getBackendBinaryDirectoryPath(reflectObjectDirectory.c_str(), _rhiBackendManager->getBackendType());
+			FileUtil::createDirectories(binaryDirectoryPath.c_str());
+		}
 
 		importReflectObjectFiles<ShaderRegistry>(
 			kShaderRegistryFileName
