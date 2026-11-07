@@ -190,7 +190,6 @@
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
-    <ClInclude Include="MeshTag.h" />
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="IRhiInstance.h" />
@@ -223,6 +222,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="D3D12RhiConvert.cpp" />
+    <ClCompile Include="IReflectObjectLoader.cpp" />
     <ClCompile Include="IReflectObjectManager.cpp" />
     <ClCompile Include="IReflectObjectImporter.cpp" />
     <ClCompile Include="D3D12PipelineObject.cpp" />
@@ -251,7 +251,6 @@
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialDataManager.cpp" />
     <ClCompile Include="MaterialManager.cpp" />
-    <ClCompile Include="MeshTag.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />

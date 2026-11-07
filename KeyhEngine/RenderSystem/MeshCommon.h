@@ -13,4 +13,6 @@ namespace keyh
 
 		static ResourceID<MeshTag> getMeshID(const FlyweightStringA& meshName);
 	};
+
+	using MeshID = ResourceID<MeshTag>;
 }

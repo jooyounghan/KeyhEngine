@@ -118,12 +118,6 @@
     <Filter Include="소스 파일\Pipeline\State">
       <UniqueIdentifier>{ca0392d8-edde-48c6-8c1e-e47772f02e40}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\IdTag">
-      <UniqueIdentifier>{1644a3df-ffec-4208-a86e-549e3d1c748c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="헤더 파일\IdTag">
-      <UniqueIdentifier>{d351d4f0-7bb8-413b-8ab4-7de70a57e696}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\Material\SubManager">
       <UniqueIdentifier>{b36cea2e-52ec-4d80-b7be-0fe7d8f2e939}</UniqueIdentifier>
     </Filter>
@@ -312,19 +306,16 @@
     <ClInclude Include="RhiRenderTargetStateManager.h">
       <Filter>헤더 파일\Pipeline\State</Filter>
     </ClInclude>
-    <ClInclude Include="ShaderCommon.h">
-      <Filter>헤더 파일\IdTag</Filter>
-    </ClInclude>
     <ClInclude Include="PipelineTemplate.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="MeshTag.h">
-      <Filter>헤더 파일\IdTag</Filter>
-    </ClInclude>
     <ClInclude Include="ShaderCacheManager.h">
+      <Filter>헤더 파일\Shader</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialManager.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
+    <ClInclude Include="ShaderCommon.h">
       <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
   </ItemGroup>
@@ -467,9 +458,6 @@
     <ClCompile Include="RhiPipelineManager.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="D3D12RhiConvert.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="RhiBlendStateManager.cpp">
       <Filter>소스 파일\Pipeline\State</Filter>
     </ClCompile>
@@ -485,26 +473,30 @@
     <ClCompile Include="RhiRenderTargetStateManager.cpp">
       <Filter>소스 파일\Pipeline\State</Filter>
     </ClCompile>
-    <ClCompile Include="ShaderCommon.cpp">
-      <Filter>소스 파일\IdTag</Filter>
-    </ClCompile>
     <ClCompile Include="PipelineTemplate.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="MaterialManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="MeshTag.cpp">
-      <Filter>소스 파일\IdTag</Filter>
-    </ClCompile>
     <ClCompile Include="ShaderCacheManager.cpp">
       <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="ShaderCommon.cpp">
+      <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12RhiConvert.cpp">
+      <Filter>소스 파일\RhiObject\Enum</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialManager.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="IReflectObjectLoader.cpp">
+      <Filter>소스 파일\ReflectObjectManager</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
