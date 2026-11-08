@@ -61,6 +61,24 @@
     <Filter Include="헤더 파일\Resource">
       <UniqueIdentifier>{20314a47-9f23-47ff-a9e1-f698e46309fd}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\Resource\Data">
+      <UniqueIdentifier>{1c0e51a3-768a-41fc-b4ce-51525c636658}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Resource\Data">
+      <UniqueIdentifier>{1bed5f42-5c5b-4b9a-abee-931768bec818}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Resource\RawData">
+      <UniqueIdentifier>{242aeb3a-5ca8-4f6f-b31f-c4bf59e8bd64}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Resource\Raw">
+      <UniqueIdentifier>{f240dd2c-e06e-4608-99a7-be403b81e059}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Resource\RuntimeBuilder">
+      <UniqueIdentifier>{e2eb2488-60c3-47e3-b263-1779a825dee8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Resource\RuntimeBuilder">
+      <UniqueIdentifier>{ff1758a9-fd01-4404-9b59-c8e7fc36aaeb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
@@ -90,9 +108,6 @@
     <ClInclude Include="StaticMeshComponent.h">
       <Filter>헤더 파일\Component\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="MeshResourceManager.h">
-      <Filter>헤더 파일\Resource</Filter>
-    </ClInclude>
     <ClInclude Include="MeshCommon.h">
       <Filter>헤더 파일\Component\Mesh</Filter>
     </ClInclude>
@@ -101,6 +116,24 @@
     </ClInclude>
     <ClInclude Include="ResourceLoader.hpp">
       <Filter>헤더 파일\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="ReflectiveResourceLoader.h">
+      <Filter>헤더 파일\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="ReflectiveResourceLoader.hpp">
+      <Filter>헤더 파일\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="RawResourceLoader.h">
+      <Filter>헤더 파일\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="RawResourceLoader.hpp">
+      <Filter>헤더 파일\Resource</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshBinaryData.h">
+      <Filter>헤더 파일\Resource\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshRawData.h">
+      <Filter>헤더 파일\Resource\RawData</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -131,20 +164,31 @@
     <ClCompile Include="StaticMeshComponent.cpp">
       <Filter>소스 파일\Component\Mesh</Filter>
     </ClCompile>
-    <ClCompile Include="MeshResourceManager.cpp">
-      <Filter>소스 파일\Resource</Filter>
-    </ClCompile>
     <ClCompile Include="MeshCommon.cpp">
       <Filter>소스 파일\Component\Mesh</Filter>
     </ClCompile>
     <ClCompile Include="ResourceLoader.cpp">
       <Filter>소스 파일\Resource</Filter>
     </ClCompile>
+    <ClCompile Include="ReflectiveResourceLoader.cpp">
+      <Filter>소스 파일\Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="RawResourceLoader.cpp">
+      <Filter>소스 파일\Component</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshBinaryData.cpp">
+      <Filter>소스 파일\Resource\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshRawData.cpp">
+      <Filter>소스 파일\Resource\Raw</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

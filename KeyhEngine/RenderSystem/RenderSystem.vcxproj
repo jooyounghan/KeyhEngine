@@ -161,7 +161,12 @@
     <ClInclude Include="Level.h" />
     <ClInclude Include="MeshCommon.h" />
     <ClInclude Include="MeshComponent.h" />
-    <ClInclude Include="MeshResourceManager.h" />
+    <ClInclude Include="MeshBinaryData.h" />
+    <ClInclude Include="MeshRawData.h" />
+    <ClInclude Include="RawResourceLoader.h" />
+    <ClInclude Include="RawResourceLoader.hpp" />
+    <ClInclude Include="ReflectiveResourceLoader.h" />
+    <ClInclude Include="ReflectiveResourceLoader.hpp" />
     <ClInclude Include="RenderSystemPch.h" />
     <ClInclude Include="ResourceLoader.h" />
     <ClInclude Include="ResourceLoader.hpp" />
@@ -176,7 +181,10 @@
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="MeshCommon.cpp" />
     <ClCompile Include="MeshComponent.cpp" />
-    <ClCompile Include="MeshResourceManager.cpp" />
+    <ClCompile Include="MeshBinaryData.cpp" />
+    <ClCompile Include="MeshRawData.cpp" />
+    <ClCompile Include="RawResourceLoader.cpp" />
+    <ClCompile Include="ReflectiveResourceLoader.cpp" />
     <ClCompile Include="RenderSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

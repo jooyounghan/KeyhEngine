@@ -3,58 +3,35 @@
 
 namespace keyh
 {
-	Vector<StaticStringA> ResourceLoader::createResourceDirectories(const utf8* relativePath)
-	{
-		Vector<StaticStringA> resourceDirectories;
-
-		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
-		const Vector<StringViewA>& orderedResourcePaths = resourcePathManager.getOrderedResourcePaths();
-		for (const StringViewA& resourcePath : orderedResourcePaths)
-		{
-			StaticBufferA<kMaxPathLength> resourceDirectoryBuffer;
-			resourceDirectoryBuffer.format("%s\\%s", resourcePath.data(), relativePath);
-			resourceDirectories.push_back(StaticStringA(resourceDirectoryBuffer.getBuffer(), resourceDirectoryBuffer.size()));
-		}
-
-		return resourceDirectories;
-	}
-
-	void ResourceLoader::processImportedReflectObject(const StaticStringA& directoryPath, const FlyweightStringA& reflectObjectName, IReflectObject* reflectObject)
-	{
-	
-	}
-
-
-	ResourceLoader::ResourceLoader(const utf8* relativePath)
-		: BinaryReflectObjectLoader(createResourceDirectories(relativePath))
-	{}
-
-	ResourceLoader::~ResourceLoader()
-	{}
-
-	ResourceShard& ResourceLoader::getResourceShard(const FlyweightStringA& resourceName)
+	ResourceEntryShard& IResourceLoader::getResourceEntryShard(const FlyweightStringA& resourceName)
 	{
 		const uint32 shardIndex = resourceName.getHash() % kShardCount;
-		return _resourceShard[shardIndex];
+		return _resourceEntryShard[shardIndex];
 	}
 
-	bool ResourceLoader::requestResource(
+	bool IResourceLoader::requestResource(
 		const FlyweightStringA& resourceName
 		, void** resource
 	)
 	{
-		ResourceShard& shard = getResourceShard(resourceName);
+		ResourceEntryShard& shard = getResourceEntryShard(resourceName);
         shard._mutex.lock();
 
         ResourceEntryMap::FindResult findResult = shard._resourceEntries.find(resourceName);
-		ResourceEntry* entry = findResult.value();
+		ResourceEntry* entry = nullptr;
 
 		bool isInitialLoadRequest = false;
 		if (findResult.isFound() == false)
 		{
-            ResourceEntryMap::InsertResult insertResult = shard._resourceEntries.insert(resourceName, ResourceEntry());
-            entry = &insertResult.value();
+            ResourceEntryMap::InsertResult insertResult = shard._resourceEntries.insert(
+				resourceName, makePtr<ResourceEntry>()
+			);
+            entry = insertResult.value().get();
             isInitialLoadRequest = true;
+		}
+		else
+		{
+			entry = findResult.value()->get();
 		}
 
         entry->_userCount++;
@@ -64,17 +41,17 @@ namespace keyh
 		{
 			shard._mutex.unlock();
 
-			//void* loadedResource = loadReflectObject(resourceName);	
+			void* loadedResource = loadResource(resourceName);
 
 			shard._mutex.lock();
-			// entry->_resource = loadedResource;
-			// entry->_state = loadedResource != nullptr ? ResourceEntry::State::Complete: ResourceEntry::State::Failed;
-			// entry->_completed.notifyAll();
+			entry->_resource = loadedResource;
+			entry->_state = loadedResource != nullptr ? ResourceEntry::State::Complete: ResourceEntry::State::Failed;
+			entry->_completed.notifyAll();
 		}
 		else
 		{
-			//while (entry->_state == ResourceEntry::State::Loading)
-			//	entry->_completed.wait(shard._mutex);
+			while (entry->_state == ResourceEntry::State::Loading)
+				entry->_completed.wait(shard._mutex);
 		}
 
         if (entry->_state == ResourceEntry::State::Failed)
@@ -88,15 +65,4 @@ namespace keyh
 		shard._mutex.unlock();
         return true;
 	}
-
-	void* ResourceLoader::loadReflectObject(const StaticStringA& resourceName)
-	{
-		for (const StaticStringA& directoryPath : _reflectObjectDirectories)
-		{
-			//importReflectObjectFile(resourceName);
-		}
-	
-		return nullptr;
-	}
-
 }
