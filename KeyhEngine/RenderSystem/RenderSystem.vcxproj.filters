@@ -132,7 +132,7 @@
     <ClInclude Include="MeshBinaryData.h">
       <Filter>헤더 파일\Resource\Data</Filter>
     </ClInclude>
-    <ClInclude Include="MeshRawData.h">
+    <ClInclude Include="FbxData.h">
       <Filter>헤더 파일\Resource\RawData</Filter>
     </ClInclude>
   </ItemGroup>
@@ -179,7 +179,7 @@
     <ClCompile Include="MeshBinaryData.cpp">
       <Filter>소스 파일\Resource\Data</Filter>
     </ClCompile>
-    <ClCompile Include="MeshRawData.cpp">
+    <ClCompile Include="FbxData.cpp">
       <Filter>소스 파일\Resource\Raw</Filter>
     </ClCompile>
   </ItemGroup>
@@ -187,6 +187,7 @@
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

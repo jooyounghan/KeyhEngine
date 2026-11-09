@@ -162,7 +162,7 @@
     <ClInclude Include="MeshCommon.h" />
     <ClInclude Include="MeshComponent.h" />
     <ClInclude Include="MeshBinaryData.h" />
-    <ClInclude Include="MeshRawData.h" />
+    <ClInclude Include="FbxData.h" />
     <ClInclude Include="RawResourceLoader.h" />
     <ClInclude Include="RawResourceLoader.hpp" />
     <ClInclude Include="ReflectiveResourceLoader.h" />
@@ -182,7 +182,7 @@
     <ClCompile Include="MeshCommon.cpp" />
     <ClCompile Include="MeshComponent.cpp" />
     <ClCompile Include="MeshBinaryData.cpp" />
-    <ClCompile Include="MeshRawData.cpp" />
+    <ClCompile Include="FbxData.cpp" />
     <ClCompile Include="RawResourceLoader.cpp" />
     <ClCompile Include="ReflectiveResourceLoader.cpp" />
     <ClCompile Include="RenderSystemPch.cpp">

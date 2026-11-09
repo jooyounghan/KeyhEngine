@@ -5,6 +5,11 @@ namespace keyh
 {
 	struct MeshBinaryData
 	{
+		struct Vertex
+		{
+			half4 _test;
+		};
+
 		static Ptr<MeshBinaryData> loadResource(
 			const StaticStringA& directory
 			, const utf8* fileName

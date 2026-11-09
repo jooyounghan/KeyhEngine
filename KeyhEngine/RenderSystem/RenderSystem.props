@@ -4,10 +4,15 @@
   <PropertyGroup>
     <_RenderSystemPropsImported>true</_RenderSystemPropsImported>
     <PublicIncludeDirectories>$(MSBuildThisFileDirectory);$(PublicIncludeDirectories)</PublicIncludeDirectories>
+    <AssimpLibrary>$(VcpkgInstalledDir)$(VcpkgTriplet)\lib\assimp-vc143-mt.lib</AssimpLibrary>
+    <AssimpLibrary Condition="'$(UseDebugLibraries)' == 'true'">$(VcpkgInstalledDir)$(VcpkgTriplet)\debug\lib\assimp-vc143-mtd.lib</AssimpLibrary>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <Link>
+      <AdditionalDependencies>$(AssimpLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
   </ItemDefinitionGroup>
 </Project>
