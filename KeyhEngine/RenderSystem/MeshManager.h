@@ -4,11 +4,29 @@
 
 namespace keyh
 {
+	// if possible generalize this to a generic buffer resource manager
+	struct VertexBufferResource
+	{
+		Ptr<IRhiBuffer>		_uploadBuffer;
+		Ptr<IRhiBuffer>		_defaultBuffer;
+		RhiVertexBufferView _bufferView;
+	};
+
+	struct IndexBufferResource
+	{
+		Ptr<IRhiBuffer>		_uploadBuffer;
+		Ptr<IRhiBuffer>		_defaultBuffer;
+		RhiIndexBufferView _bufferView;
+	};
+
+	class IRhiDevice;
+
 	class MeshManager : public ReflectiveResourceLoader<MeshBinaryData>
 	{
 	public:
 		MeshManager(
-			const utf8* relativePath
+			IRhiDevice* rhiDevice
+			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
 		~MeshManager() override = default;
@@ -25,9 +43,15 @@ namespace keyh
 		) override;
 
 	private:
-		template<typename T>
-		using BufferMap = HashMap<FlyweightStringA, Ptr<IRhiBuffer>>;
+		IRhiDevice* _rhiDevice = nullptr;
 
+	private:
+		using VertexBufferResourceMap = HashMap<FlyweightStringA, Vector<VertexBufferResource>>;
+		using IndexBufferResourceMap = HashMap<FlyweightStringA, IndexBufferResource>;
+
+	private:
+		VertexBufferResourceMap	_vertexBufferResources;
+		IndexBufferResourceMap	_indexBufferResources;
 	};
 }
 

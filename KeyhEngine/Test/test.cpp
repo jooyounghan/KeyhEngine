@@ -212,6 +212,7 @@ int main(int argc, char* argv[])
 
 
     MeshManager meshResourceManager(
+		rhiDevice.get(),
         "Mesh",
         ".mesh"
     );
