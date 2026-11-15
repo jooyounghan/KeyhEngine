@@ -3,12 +3,10 @@
 
 namespace keyh
 {
-	Ptr<MeshBinaryData> MeshBinaryData::loadResource(
-		const StaticStringA& directory
-		, const utf8* fileName
-		, const utf8* fileExtension
-	)
-	{
-		return makePtr<MeshBinaryData>();
-	}
+	KEYH_REFLECT_DEFINE_BODY(Vertex);
+	KEYH_REFLECT_DEFINE_BODY(TextureCoordinate);
+	KEYH_REFLECT_DEFINE_BODY(VertexColor);
+	KEYH_REFLECT_DEFINE_BODY(BoneWeight);
+	KEYH_REFLECT_DEFINE_BODY(MeshBinaryData);
 }
+#include "generated/MeshBinaryData.reflect_generated.cpp.inl"

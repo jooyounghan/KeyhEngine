@@ -1,5 +1,4 @@
-﻿#include "ReflectiveResourceLoader.h"
-namespace keyh
+﻿namespace keyh
 {
 	template<typename T>
 	ReflectiveResourceLoader<T>::ReflectiveResourceLoader(
@@ -23,18 +22,20 @@ namespace keyh
 		Ptr<T> loadedData = makePtr<T>(keyh::move(*loadedRawData));
 
 		ResourceShard<T>& resourceShard = this->getResourceShard(reflectObjectName);
-		resourceShard._resourceMap.insert(reflectObjectName, keyh::move(loadedData));
-		resourceShard._currentResource = loadedRawData;
+		typename ResourceMap<T>::InsertResult result = resourceShard._resourceMap.insert(reflectObjectName, keyh::move(loadedData));
+		resourceShard._currentResource = result.value().get();
 	}
 
 	template<typename T>
-	void* ReflectiveResourceLoader<T>::loadResource(const FlyweightStringA& resourceName)
+	void* ReflectiveResourceLoader<T>::loadResourceFromFile(const FlyweightStringA& resourceName)
 	{
 		for (const StaticStringA& directory : _reflectObjectDirectories)
 		{
 			if (importReflectObjectFile<T>(directory, resourceName.c_str(), this->_fileExtension.c_str()))
 			{
-				return this->getResourceShard(resourceName)._currentResource;
+				void* resource = this->getResourceShard(resourceName)._currentResource;
+				this->onResourceLoad(resourceName, static_cast<T*>(resource));
+				return resource;
 			}
 		}
 		return nullptr;

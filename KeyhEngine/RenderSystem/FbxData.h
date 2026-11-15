@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RawResourceLoader.h"
 
 namespace keyh
 {
@@ -13,8 +14,16 @@ namespace keyh
 			float3 _normal;
 			float3 _tangent;
 			float3 _bitangent;
-			float3 _textureCoordinates[kTextureCoordinateChannelCount];
-			float4 _colors[kColorChannelCount];
+		};
+
+		struct TextureCoordinate
+		{
+			float2 _uv[kTextureCoordinateChannelCount];
+		};
+
+		struct VertexColor
+		{
+			float4 _color[kColorChannelCount];
 		};
 
 		struct VertexWeight
@@ -23,24 +32,27 @@ namespace keyh
 			float	_weight = 0.f;
 		};
 
+		static constexpr uint32 kMaxBoneInfluences = 4;
 		struct Bone
 		{
-			StaticStringA			_name;
-			Matrix					_offsetMatrix = Matrix::Identity;
+			StaticStringA	_name;
+			Matrix			_offsetMatrix = Matrix::Identity;
 			Vector<VertexWeight>	_weights;
 		};
 
 		struct Mesh
 		{
-			StaticStringA	_name;
-			uint32			_materialIndex = 0;
-			bool			_hasNormals = false;
-			bool			_hasTangents = false;
-			uint32			_textureCoordinateComponents[kTextureCoordinateChannelCount] = {};
-			bool			_hasColors[kColorChannelCount] = {};
-			Vector<Vertex>	_vertices;
-			Vector<uint32>	_indices;
-			Vector<Bone>	_bones;
+			StaticStringA				_name;
+			uint32						_materialIndex = 0;
+			bool						_hasNormals = false;
+			bool						_hasTangents = false;
+			uint32						_textureCoordinateComponents[kTextureCoordinateChannelCount] = {};
+			bool						_hasColors[kColorChannelCount] = {};
+			Vector<Vertex>				_vertices;
+			Vector<TextureCoordinate>	_textureCoordinates;
+			Vector<VertexColor>			_vertexColors;
+			Vector<uint32>				_indices;
+			Vector<Bone>				_bones;
 		};
 
 		struct Texture
@@ -102,11 +114,13 @@ namespace keyh
 		Vector<Node>		_nodes;
 		Vector<Animation>	_animations;
 
-		static Ptr<FbxData> loadResource(
+		static Ptr<FbxData> loadFromFile(
 			const StaticStringA& directory
 			, const utf8* fileName
 			, const utf8* fileExtension
 		);
 	};
+
+	using FbxResourceManager = RawResourceLoader<FbxData>;
 }
 

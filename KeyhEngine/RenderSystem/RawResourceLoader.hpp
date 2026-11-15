@@ -12,17 +12,21 @@ namespace keyh
 	}
 
 	template<typename T>
-	void* RawResourceLoader<T>::loadResource(const FlyweightStringA& resourceName)
+	void* RawResourceLoader<T>::loadResourceFromFile(const FlyweightStringA& resourceName)
 	{
 		for (const StaticStringA& directory : _rawResourceDirectories)
 		{
-			Ptr<T> loadedData = T::loadResource(directory, resourceName.c_str(), this->_fileExtension.c_str());
+			Ptr<T> loadedData = T::loadFromFile(directory, resourceName.c_str(), this->_fileExtension.c_str());
 			if (loadedData != nullptr)
 			{
 				ResourceShard<T>& resourceShard = this->getResourceShard(resourceName);
 				typename ResourceMap<T>::InsertResult result = resourceShard._resourceMap.insert(resourceName, keyh::move(loadedData));
-				resourceShard._currentResource = result.value().get();
-				return resourceShard._currentResource;
+
+				T* resource = result.value().get();
+				this->onResourceLoad(resourceName, resource);
+				resourceShard._currentResource = resource;
+
+				return resource;
 			}
 		}
 		return nullptr;

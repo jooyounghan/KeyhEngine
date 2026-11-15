@@ -25,13 +25,32 @@ namespace keyh
 	}
 
 	template<typename T>
+	T* ResourceLoader<T>::requestResource(const FlyweightStringA& resourceName)
+	{
+		T* result = nullptr;
+		if (this->findOrLoadResource(resourceName, reinterpret_cast<void**>(&result)) == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Failed to load resource: %s", resourceName.c_str());
+			return nullptr;
+		}
+		return result;
+	}
+
+	template<typename T>
 	void ResourceLoader<T>::update(float deltaTime)
 	{
 		for (uint32 shardIndex = 0; shardIndex < kShardCount; ++shardIndex)
 		{
 			ResourceEntryShard& entryShard = _resourceEntryShard[shardIndex];
 			ResourceShard<T>& resourceShard = _resourceShards[shardIndex];
-			Vector<FlyweightStringA> expiredResourceNames;
+
+			struct ExpiredResourceEntry
+			{
+				FlyweightStringA	_resourceName;
+				T*					_resource = nullptr;
+			};
+
+			Vector<ExpiredResourceEntry> expiredResourceEntries;
 
 			for (HashBucket<FlyweightStringA, Ptr<ResourceEntry>>& bucket : entryShard._resourceEntries)
 			{
@@ -41,13 +60,19 @@ namespace keyh
 
 				entry->_elapsedTime += deltaTime;
 				if (entry->_elapsedTime > 10.f)
-					expiredResourceNames.push_back(bucket.key());
+				{
+					ExpiredResourceEntry expiredEntry;
+					expiredEntry._resourceName = bucket.key();
+					expiredEntry._resource = static_cast<T*>(entry->_resource);
+					expiredResourceEntries.push_back(expiredEntry);
+				}
 			}
 
-			for (const FlyweightStringA& resourceName : expiredResourceNames)
+			for (const ExpiredResourceEntry& expiredEntry : expiredResourceEntries)
 			{
-				resourceShard._resourceMap.remove(resourceName);
-				entryShard._resourceEntries.remove(resourceName);
+				onResourceUnload(expiredEntry._resourceName, expiredEntry._resource);
+				resourceShard._resourceMap.remove(expiredEntry._resourceName);
+				entryShard._resourceEntries.remove(expiredEntry._resourceName);
 			}
 		}
 	}

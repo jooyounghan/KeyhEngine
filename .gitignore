@@ -1,4 +1,4 @@
-*.obj
+﻿*.obj
 *.o
 *.lib
 *.a
@@ -29,3 +29,4 @@ x86/
 
 vcpkg_installed/
 **/*Resource*/**/Binary/**
+/ResourceRaw/

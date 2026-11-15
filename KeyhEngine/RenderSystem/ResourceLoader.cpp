@@ -9,7 +9,7 @@ namespace keyh
 		return _resourceEntryShard[shardIndex];
 	}
 
-	bool IResourceLoader::requestResource(
+	bool IResourceLoader::findOrLoadResource(
 		const FlyweightStringA& resourceName
 		, void** resource
 	)
@@ -41,7 +41,7 @@ namespace keyh
 		{
 			shard._mutex.unlock();
 
-			void* loadedResource = loadResource(resourceName);
+			void* loadedResource = loadResourceFromFile(resourceName);
 
 			shard._mutex.lock();
 			entry->_resource = loadedResource;

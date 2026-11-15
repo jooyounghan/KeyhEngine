@@ -21,7 +21,8 @@ namespace keyh
 			, IReflectObject* reflectObject
 		) override;
 
-		virtual void* loadResource(const FlyweightStringA& resourceName) override;
+	private:
+		void* loadResourceFromFile(const FlyweightStringA& resourceName) override;
 	};
 }
 #include "ReflectiveResourceLoader.hpp"

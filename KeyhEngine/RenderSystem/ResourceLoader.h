@@ -22,6 +22,8 @@ namespace keyh
 
 	class IResourceLoader
 	{
+		template<typename T> friend class ResourceLoader;
+
 	protected:
 		IResourceLoader() = default;
 		virtual ~IResourceLoader() = default;
@@ -31,14 +33,14 @@ namespace keyh
 		ResourceEntryShard _resourceEntryShard[kShardCount];
 		ResourceEntryShard& getResourceEntryShard(const FlyweightStringA& resourceName);
 
-	protected:
-		bool requestResource(
+	private:
+		bool findOrLoadResource(
 			const FlyweightStringA& resourceName
 			, void** resource
 		);
 
-	protected:
-		virtual void* loadResource(const FlyweightStringA& resourceName) = 0;
+	private:
+		virtual void* loadResourceFromFile(const FlyweightStringA& resourceName) = 0;
 	};
 
 	template<typename T>
@@ -64,7 +66,19 @@ namespace keyh
 		static Vector<StaticStringA> createResourceDirectories(const utf8* relativePath);
 
 	public:
+		T* requestResource(const FlyweightStringA& resourceName);
 		void update(float deltaTime);
+
+	protected:
+		virtual void onResourceLoad(
+			const FlyweightStringA& resourceName
+			, T* resource
+		) = 0;
+		virtual void onResourceUnload(
+			const FlyweightStringA& resourceName
+			, T* resource
+		) = 0;
+
 
 	protected:
 		StaticStringA	_fileExtension;

@@ -37,28 +37,39 @@ namespace keyh
 			for (uint32 vertexIndex = 0; vertexIndex < source.mNumVertices; ++vertexIndex)
 			{
 				FbxData::Vertex vertex;
+				FbxData::TextureCoordinate textureCoordinate;
+				FbxData::VertexColor vertexColor;
+
 				vertex._position = toFloat3(source.mVertices[vertexIndex]);
+
 				if (destination._hasNormals)
 					vertex._normal = toFloat3(source.mNormals[vertexIndex]);
+
 				if (destination._hasTangents)
 				{
-					vertex._tangent = toFloat3(source.mTangents[vertexIndex]);
+					vertex._tangent= toFloat3(source.mTangents[vertexIndex]);
 					vertex._bitangent = toFloat3(source.mBitangents[vertexIndex]);
 				}
+
 				for (uint32 channel = 0; channel < FbxData::kTextureCoordinateChannelCount; ++channel)
 				{
 					if (destination._textureCoordinateComponents[channel] != 0)
-						vertex._textureCoordinates[channel] = toFloat3(source.mTextureCoords[channel][vertexIndex]);
+					{
+						float3 uv = toFloat3(source.mTextureCoords[channel][vertexIndex]);
+						textureCoordinate._uv[channel] = float2(uv._x, uv._y);
+					}
 				}
 				for (uint32 channel = 0; channel < FbxData::kColorChannelCount; ++channel)
 				{
 					if (destination._hasColors[channel])
 					{
 						const aiColor4D& color = source.mColors[channel][vertexIndex];
-						vertex._colors[channel] = float4(color.r, color.g, color.b, color.a);
+						vertexColor._color[channel] = float4(color.r, color.g, color.b, color.a);
 					}
 				}
 				destination._vertices.push_back(vertex);
+				destination._textureCoordinates.push_back(textureCoordinate);
+				destination._vertexColors.push_back(vertexColor);
 			}
 
 			destination._indices.reserve(source.mNumFaces * 3);
@@ -183,7 +194,7 @@ namespace keyh
 		}
 	}
 
-	Ptr<FbxData> FbxData::loadResource(
+	Ptr<FbxData> FbxData::loadFromFile(
 		const StaticStringA& directory
 		, const utf8* fileName
 		, const utf8* fileExtension

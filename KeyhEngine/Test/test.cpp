@@ -14,6 +14,8 @@
 
 #include "Material.h"
 
+#include "MeshManager.h"
+
 using namespace keyh;
 
 static const wchar_t* kTestWindowClassName = L"KeyhRhiPipelineTestWindow";
@@ -207,6 +209,15 @@ int main(int argc, char* argv[])
     ::UpdateWindow(window);
     bool isRunning = true;
     uint64 frameFenceValue = 0;
+
+
+    MeshManager meshResourceManager(
+        "Mesh",
+        ".mesh"
+    );
+
+	FlyweightStringA meshName("Paladin_J_Nordstrom");
+    MeshBinaryData* meshData = meshResourceManager.requestResource(meshName);
 
     while (isRunning)
     {

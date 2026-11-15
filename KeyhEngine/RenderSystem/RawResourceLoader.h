@@ -13,10 +13,9 @@ namespace keyh
 		);
 		~RawResourceLoader() override = default;
 
-	protected:
-		virtual void* loadResource(const FlyweightStringA& resourceName) override;
-
 	private:
+		void* loadResourceFromFile(const FlyweightStringA& resourceName) override;
+
 		Vector<StaticStringA>	_rawResourceDirectories;
 	};
 }
