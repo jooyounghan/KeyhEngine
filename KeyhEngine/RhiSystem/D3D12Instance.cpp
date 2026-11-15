@@ -85,12 +85,12 @@ namespace keyh
 		if (adapterIndex >= _adapters.size())
 		{
 			KEYH_ASSERT(false, "D3D12 adapter index must refer to an enumerated adapter. Initialize the instance first.");
-			return {};
+			return nullptr;
 		}
 
 		Ptr<IRhiDevice> device = makePtr<IRhiDevice, D3D12Device>(_adapters[adapterIndex]);
 		if (device == nullptr || device->initialize() == false)
-			return {};
+			return nullptr;
 		return device;
 	}
 #pragma endregion

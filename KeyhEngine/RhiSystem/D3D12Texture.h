@@ -3,12 +3,10 @@
 
 namespace keyh
 {
-	class D3D12Device;
-
 	class D3D12Texture : public IRhiTexture
 	{
 	public:
-		D3D12Texture(D3D12Device* device, const RhiTextureDesc& desc);
+		D3D12Texture(ID3D12Device* device, const RhiTextureDesc& desc);
 		D3D12Texture(const RhiTextureDesc& desc, Microsoft::WRL::ComPtr<ID3D12Resource> resource);
 		~D3D12Texture() override = default;
 

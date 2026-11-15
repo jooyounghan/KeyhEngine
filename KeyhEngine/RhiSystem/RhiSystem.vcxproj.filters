@@ -124,6 +124,12 @@
     <Filter Include="헤더 파일\Material\SubManager">
       <UniqueIdentifier>{b4999575-ec2b-4dae-836e-3f7159d0d4f5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\RhiObject\Device\D3D12">
+      <UniqueIdentifier>{df98c16f-4642-4451-acac-eab207a13e92}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\RhiObject\Command\D3D12">
+      <UniqueIdentifier>{edb8c796-f2c4-4cfd-b87e-ee4ab45a993b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RhiSystemPch.h">
@@ -335,9 +341,6 @@
     <ClCompile Include="IRhiInstance.cpp">
       <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
-    <ClCompile Include="D3D12Instance.cpp">
-      <Filter>소스 파일\RhiObject\Device</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiSwapChain.cpp">
       <Filter>소스 파일\RhiObject\Device</Filter>
     </ClCompile>
@@ -356,26 +359,8 @@
     <ClCompile Include="IRhiBuffer.cpp">
       <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
-    <ClCompile Include="D3D12GlobalResourceHeap.cpp">
-      <Filter>소스 파일\RhiObject\Device</Filter>
-    </ClCompile>
     <ClCompile Include="IRhiPipelineObject.cpp">
       <Filter>소스 파일\RhiObject\Pipeline</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12SwapChain.cpp">
-      <Filter>소스 파일\RhiObject\Device</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12Device.cpp">
-      <Filter>소스 파일\RhiObject\Device</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12CommandList.cpp">
-      <Filter>소스 파일\RhiObject\Command</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12CommandPool.cpp">
-      <Filter>소스 파일\RhiObject\Command</Filter>
-    </ClCompile>
-    <ClCompile Include="D3D12CommandQueue.cpp">
-      <Filter>소스 파일\RhiObject\Command</Filter>
     </ClCompile>
     <ClCompile Include="D3D12PipelineObject.cpp">
       <Filter>소스 파일\RhiObject\Pipeline\D3D12</Filter>
@@ -491,11 +476,33 @@
     <ClCompile Include="IReflectObjectLoader.cpp">
       <Filter>소스 파일\ReflectObjectManager</Filter>
     </ClCompile>
+    <ClCompile Include="D3D12SwapChain.cpp">
+      <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Device.cpp">
+      <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12GlobalResourceHeap.cpp">
+      <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12Instance.cpp">
+      <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12CommandList.cpp">
+      <Filter>소스 파일\RhiObject\Command\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12CommandPool.cpp">
+      <Filter>소스 파일\RhiObject\Command\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12CommandQueue.cpp">
+      <Filter>소스 파일\RhiObject\Command\D3D12</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

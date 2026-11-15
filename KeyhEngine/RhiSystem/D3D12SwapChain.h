@@ -3,12 +3,15 @@
 
 namespace keyh
 {
-	class D3D12Device;
-
 	class D3D12SwapChain : public IRhiSwapChain
 	{
 	public:
-		D3D12SwapChain(const RHISwapChainDesc& desc, D3D12Device* device, IRhiCommandQueue* presentQueue);
+		D3D12SwapChain(
+			ID3D12Device* device
+			, IDXGIFactory7* factory
+			, const RHISwapChainDesc& desc
+			, IRhiCommandQueue* presentQueue
+		);
 		virtual ~D3D12SwapChain() override = default;
 
 	public:
@@ -24,10 +27,13 @@ namespace keyh
 	private:
 		Microsoft::WRL::ComPtr<IDXGISwapChain3>	_swapChain;
 		Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> _rtvHeap;
-		Microsoft::WRL::ComPtr<ID3D12Device> _device;
 		OwnerVector<IRhiTexture>				_backBuffers;
 		uint32 _rtvDescriptorSize = 0;
 
-		bool initialize(D3D12Device* device, IRhiCommandQueue* presentQueue);
+	private:
+		ID3D12Device*									_device = nullptr;
+
+	private:
+		bool initialize(ID3D12Device* device, IDXGIFactory7* factory, IRhiCommandQueue* presentQueue);
 	};
 }

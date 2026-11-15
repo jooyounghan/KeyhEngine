@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "IRhiInstance.h"
 
 namespace keyh
@@ -27,7 +27,7 @@ namespace keyh
 		}
 
 		if (bestAdapterIndex == kInvalidUint32)
-			return {};
+			return nullptr;
 
 		return createDevice(bestAdapterIndex);
 	}

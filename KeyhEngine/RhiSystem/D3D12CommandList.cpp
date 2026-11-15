@@ -1,6 +1,5 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12CommandList.h"
-#include "D3D12Device.h"
 #include "D3D12GlobalResourceHeap.h"
 #include "D3D12Sampler.h"
 #include "D3D12PipelineObject.h"
@@ -9,26 +8,32 @@
 
 namespace keyh
 {
-	D3D12CommandList::D3D12CommandList(D3D12Device* device, ECommandQueueType queueType)
+	D3D12CommandList::D3D12CommandList(
+		ID3D12Device* device
+		, D3D12GlobalResourceHeap* cbvSrvUavHeap
+		, D3D12GlobalResourceHeap* samplerHeap
+		, ECommandQueueType queueType
+	)
 		: IRhiCommandList(queueType)
 		, _device(device)
+		, _cbvSrvUavHeap(cbvSrvUavHeap)
+		, _samplerHeap(samplerHeap)
 	{
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		if (_device == nullptr || _device->getNativeDevice() == nullptr)
+		if (_device == nullptr)
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device is required before command list creation.");
 			return;
 		}
-		ID3D12Device* nativeDevice = _device->getNativeDevice();
 
-		HRESULT result = nativeDevice->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
+		HRESULT result = _device->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command allocator. HRESULT: 0x%X", result);
 			return;
 		}
 
-		result = nativeDevice->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
+		result = _device->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command list. HRESULT: 0x%X", result);
@@ -65,18 +70,16 @@ namespace keyh
 
 		if (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
 		{
-			D3D12GlobalResourceHeap* cbvSrvUavHeap = _device->getCbvSrvUavHeap();
-			D3D12GlobalResourceHeap* samplerHeap = _device->getSamplerHeap();
-			if (cbvSrvUavHeap == nullptr || samplerHeap == nullptr
-				|| cbvSrvUavHeap->getNativeHeap() == nullptr || samplerHeap->getNativeHeap() == nullptr)
+			if (_cbvSrvUavHeap == nullptr || _samplerHeap == nullptr
+				|| _cbvSrvUavHeap->getNativeHeap() == nullptr || _samplerHeap->getNativeHeap() == nullptr)
 			{
 				KEYH_ASSERT(false, "Shader-visible D3D12 descriptor heaps must be initialized before command list recording.");
 				return;
 			}
 
 			ID3D12DescriptorHeap* descriptorHeaps[] = {
-				cbvSrvUavHeap->getNativeHeap(),
-				samplerHeap->getNativeHeap()
+				_cbvSrvUavHeap->getNativeHeap(),
+				_samplerHeap->getNativeHeap()
 			};
 			_commandList->SetDescriptorHeaps(static_cast<UINT>(_countof(descriptorHeaps)), descriptorHeaps);
 		}

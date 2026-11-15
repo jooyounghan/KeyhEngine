@@ -1,11 +1,10 @@
 ﻿#include "RhiSystemPch.h"
-#include "D3D12Device.h"
 #include "D3D12Buffer.h"
 #include "D3D12RhiConvert.h"
 
 namespace keyh
 {
-	D3D12Buffer::D3D12Buffer(D3D12Device* device, const RhiBufferDesc& desc, EHeapType heapType)
+	D3D12Buffer::D3D12Buffer(ID3D12Device* device, const RhiBufferDesc& desc, EHeapType heapType)
 		: IRhiBuffer(desc)
 		, _heapType(heapType)
 	{
@@ -15,7 +14,7 @@ namespace keyh
 		heapProperties.MemoryPoolPreference = D3D12_MEMORY_POOL_UNKNOWN;
 
 		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
-		const HRESULT hr = device->getNativeDevice()->CreateCommittedResource(
+		const HRESULT hr = device->CreateCommittedResource(
 			&heapProperties,
 			D3D12_HEAP_FLAG_NONE,
 			&resourceDesc,
@@ -23,11 +22,12 @@ namespace keyh
 			nullptr,
 			IID_PPV_ARGS(&_resource)
 		);
+
 		if (FAILED(hr))
 			KEYH_ASSERT_ARGS(false, "Failed to create committed buffer resource. HRESULT: 0x%X", hr);
 	}
 
-	D3D12Buffer::D3D12Buffer(const RhiBufferDesc& desc, Microsoft::WRL::ComPtr<ID3D12Resource> resource, EHeapType heapType)
+	D3D12Buffer::D3D12Buffer(Microsoft::WRL::ComPtr<ID3D12Resource> resource, const RhiBufferDesc& desc, EHeapType heapType)
 		: IRhiBuffer(desc)
 		, _resource(keyh::move(resource))
 		, _heapType(heapType)

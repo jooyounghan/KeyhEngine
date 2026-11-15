@@ -1,18 +1,19 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12GlobalResourceHeap.h"
-#include "D3D12Device.h"
 
 namespace keyh
 {
-	D3D12GlobalResourceHeap::D3D12GlobalResourceHeap(D3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, uint32 capacity)
+	D3D12GlobalResourceHeap::D3D12GlobalResourceHeap(
+		ID3D12Device* device
+		, D3D12_DESCRIPTOR_HEAP_TYPE heapType
+		, uint32 capacity
+	)
 	{
-		if (device == nullptr || device->getNativeDevice() == nullptr || capacity == 0)
+		if (device == nullptr || capacity == 0)
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device and nonzero descriptor heap capacity are required.");
 			return;
 		}
-
-		ID3D12Device* nativeDevice = device->getNativeDevice();
 
 		D3D12_DESCRIPTOR_HEAP_DESC heapDesc = {};
 		heapDesc.Type = heapType;
@@ -20,7 +21,7 @@ namespace keyh
 		heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 		heapDesc.NodeMask = 0;
 
-		const HRESULT result = nativeDevice->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&_heap));
+		const HRESULT result = device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&_heap));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 shader-visible descriptor heap. HRESULT: 0x%X", result);
@@ -28,7 +29,7 @@ namespace keyh
 		}
 
 		_capacity = capacity;
-		_descriptorSize = nativeDevice->GetDescriptorHandleIncrementSize(heapType);
+		_descriptorSize = device->GetDescriptorHandleIncrementSize(heapType);
 		_cpuStart = _heap->GetCPUDescriptorHandleForHeapStart();
 		_gpuStart = _heap->GetGPUDescriptorHandleForHeapStart();
 

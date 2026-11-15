@@ -2,15 +2,17 @@
 
 namespace keyh
 {
-	class D3D12Device;
-
 	class D3D12GlobalResourceHeap
 	{
 		static constexpr uint32 kMaxDescriptorHeapCapacity = 1000000;
 		static constexpr uint32 kFreeHeapIndicesCapacity = 1024;
 
 	public:
-		D3D12GlobalResourceHeap(D3D12Device* device, D3D12_DESCRIPTOR_HEAP_TYPE heapType, uint32 capacity = kMaxDescriptorHeapCapacity);
+		D3D12GlobalResourceHeap(
+			ID3D12Device* device
+			, D3D12_DESCRIPTOR_HEAP_TYPE heapType
+			, uint32 capacity = kMaxDescriptorHeapCapacity
+		);
 		~D3D12GlobalResourceHeap() = default;
 
 	public:

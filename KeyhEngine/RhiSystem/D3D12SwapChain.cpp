@@ -1,30 +1,33 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12SwapChain.h"
 #include "D3D12CommandQueue.h"
-#include "D3D12Device.h"
 #include "D3D12Texture.h"
 #include "D3D12RhiEnum.h"
 #include "D3D12RhiConvert.h"
 
 namespace keyh
 {
-	D3D12SwapChain::D3D12SwapChain(const RHISwapChainDesc& desc, D3D12Device* device, IRhiCommandQueue* presentQueue)
+	D3D12SwapChain::D3D12SwapChain(
+		ID3D12Device* device
+		, IDXGIFactory7* factory
+		, const RHISwapChainDesc& desc
+		, IRhiCommandQueue* presentQueue
+	)
 		: IRhiSwapChain(desc)
 	{
-		initialize(device, presentQueue);
+		initialize(device, factory, presentQueue);
 	}
 
-	bool D3D12SwapChain::initialize(D3D12Device* device, IRhiCommandQueue* presentQueue)
+	bool D3D12SwapChain::initialize(ID3D12Device* device, IDXGIFactory7* factory, IRhiCommandQueue* presentQueue)
 	{
-		if (device == nullptr || device->getNativeDevice() == nullptr || _desc._windowHandle == nullptr)
+		if (device == nullptr || _desc._windowHandle == nullptr)
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device and valid window handle are required to create a swap chain.");
 			return false;
 		}
-		_device = device->getNativeDevice();
+		_device = device;
 		DXGI_SWAP_CHAIN_DESC1 swapChainDesc = D3D12RhiConverter::toDXGISwapChainDesc1(_desc);
 
-		IDXGIFactory7* factory = device->getDxgiFactory();
 		if (factory == nullptr)
 		{
 			KEYH_ASSERT(false, "A valid DXGI factory is required to create a swap chain.");
@@ -64,13 +67,13 @@ namespace keyh
 		rtvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
 		rtvHeapDesc.NumDescriptors = _desc._bufferCount;
 		rtvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-		hr = device->getNativeDevice()->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
+		hr = _device->CreateDescriptorHeap(&rtvHeapDesc, IID_PPV_ARGS(&_rtvHeap));
 		if (FAILED(hr))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create swap chain RTV descriptor heap. HRESULT: 0x%X", hr);
 			return false;
 		}
-		_rtvDescriptorSize = device->getNativeDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+		_rtvDescriptorSize = _device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = _rtvHeap->GetCPUDescriptorHandleForHeapStart();
 		for (uint32 i = 0; i < _desc._bufferCount; ++i)
 		{

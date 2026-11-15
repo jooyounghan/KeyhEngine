@@ -3,12 +3,10 @@
 
 namespace keyh
 {
-	class D3D12Device;
-
 	class D3D12Fence : public IRhiFence
 	{
 	public:
-		D3D12Fence(D3D12Device* device, const RhiFenceDesc& desc);
+		D3D12Fence(ID3D12Device* device, const RhiFenceDesc& desc);
 		~D3D12Fence() override;
 
 	public:

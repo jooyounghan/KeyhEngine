@@ -3,12 +3,16 @@
 
 namespace keyh
 {
-	class D3D12Device;
+	class D3D12GlobalResourceHeap;
 
 	class D3D12Sampler : public IRhiSampler
 	{
 	public:
-		D3D12Sampler(D3D12Device* device, const RhiStaticSamplerDesc& desc);
+		D3D12Sampler(
+			ID3D12Device* device
+			, D3D12GlobalResourceHeap* samplerHeap
+			, const RhiStaticSamplerDesc& desc
+		);
 		virtual ~D3D12Sampler() override = default;
 
 	public:

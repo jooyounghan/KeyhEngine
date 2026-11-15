@@ -1,20 +1,19 @@
-#include "RhiSystemPch.h"
-#include "D3D12Device.h"
+﻿#include "RhiSystemPch.h"
 #include "D3D12Fence.h"
 
 namespace keyh
 {
-	D3D12Fence::D3D12Fence(D3D12Device* device, const RhiFenceDesc& desc)
+	D3D12Fence::D3D12Fence(ID3D12Device* device, const RhiFenceDesc& desc)
 		: IRhiFence(desc)
 		, _targetValue(desc._initialValue)
 	{
-		if (device == nullptr || device->getNativeDevice() == nullptr)
+		if (device == nullptr)
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a fence.");
 			return;
 		}
 
-		const HRESULT hr = device->getNativeDevice()->CreateFence(desc._initialValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&_fence));
+		const HRESULT hr = device->CreateFence(desc._initialValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&_fence));
 		if (FAILED(hr))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 fence. HRESULT: 0x%X", hr);

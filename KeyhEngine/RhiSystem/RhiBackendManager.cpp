@@ -11,7 +11,7 @@ namespace keyh
 		case EBackendType::D3D12:
 			return makePtr<IRhiInstance, D3D12Instance>();
 		default:
-			return {};
+			return nullptr;
 		}
 	}
 

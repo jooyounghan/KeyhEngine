@@ -3,12 +3,17 @@
 
 namespace keyh
 {
-	class D3D12Device;
+	class D3D12GlobalResourceHeap;
 
 	class D3D12CommandList : public IRhiCommandList
 	{
 	public:
-		D3D12CommandList(D3D12Device* device, ECommandQueueType queueType);
+		D3D12CommandList(
+			ID3D12Device* device
+			, D3D12GlobalResourceHeap* cbvSrvUavHeap
+			, D3D12GlobalResourceHeap* samplerHeap
+			, ECommandQueueType queueType
+		);
 		~D3D12CommandList() override = default;
 
 	public:
@@ -54,7 +59,11 @@ namespace keyh
 		bool isValid() const { return _allocator != nullptr && _commandList != nullptr; }
 
 	private:
-		D3D12Device* _device = nullptr;
+		ID3D12Device*				_device = nullptr;
+		D3D12GlobalResourceHeap*	_cbvSrvUavHeap = nullptr;
+		D3D12GlobalResourceHeap*	_samplerHeap = nullptr;
+
+	private:
 		Microsoft::WRL::ComPtr<ID3D12CommandAllocator>		_allocator;
 		Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList>	_commandList;
 	};
