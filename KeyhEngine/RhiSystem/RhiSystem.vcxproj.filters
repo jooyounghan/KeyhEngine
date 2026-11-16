@@ -159,6 +159,9 @@
     <ClInclude Include="IRhiBuffer.h">
       <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
+    <ClInclude Include="RhiUploadManager.h">
+      <Filter>헤더 파일\RhiObject\Memory</Filter>
+    </ClInclude>
     <ClInclude Include="RhiEnum.h">
       <Filter>헤더 파일\RhiObject\Enum</Filter>
     </ClInclude>
@@ -357,6 +360,9 @@
       <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="IRhiBuffer.cpp">
+      <Filter>소스 파일\RhiObject\Memory</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiUploadManager.cpp">
       <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="IRhiPipelineObject.cpp">

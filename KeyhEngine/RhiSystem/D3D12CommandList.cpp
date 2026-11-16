@@ -5,6 +5,7 @@
 #include "D3D12PipelineObject.h"
 #include "D3D12RhiEnum.h"
 #include "D3D12RhiConvert.h"
+#include "D3D12Buffer.h"
 
 namespace keyh
 {
@@ -402,6 +403,39 @@ namespace keyh
 		d3dView.SizeInBytes = view->_sizeInBytes;
 		d3dView.Format = view->_format == EIndexFormat::UInt16 ? DXGI_FORMAT_R16_UINT : DXGI_FORMAT_R32_UINT;
 		_commandList->IASetIndexBuffer(&d3dView);
+	}
+
+	void D3D12CommandList::copyBuffer(IRhiBuffer* destination, uint64 destinationOffset, IRhiBuffer* source, uint64 sourceOffset, uint64 sizeInBytes)
+	{
+		if (_commandList == nullptr || destination == nullptr || source == nullptr || sizeInBytes == 0)
+		{
+			KEYH_ASSERT(false, "Buffer copies require a recording command list, valid buffers, and a nonzero size.");
+			return;
+		}
+		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Copy)
+		{
+			KEYH_ASSERT(false, "Buffer copies require a Direct or Copy command list.");
+			return;
+		}
+		if (destinationOffset > destination->getDesc()._width
+			|| sourceOffset > source->getDesc()._width
+			|| sizeInBytes > destination->getDesc()._width - destinationOffset
+			|| sizeInBytes > source->getDesc()._width - sourceOffset)
+		{
+			KEYH_ASSERT(false, "Buffer copy offsets and size must fit within both buffers.");
+			return;
+		}
+
+		D3D12Buffer* destinationBuffer = static_cast<D3D12Buffer*>(destination);
+		D3D12Buffer* sourceBuffer = static_cast<D3D12Buffer*>(source);
+		ID3D12Resource* destinationResource = destinationBuffer->getNativeResource();
+		ID3D12Resource* sourceResource = sourceBuffer->getNativeResource();
+		if (destinationResource == nullptr || sourceResource == nullptr)
+		{
+			KEYH_ASSERT(false, "Buffer copies require valid D3D12 buffer resources.");
+			return;
+		}
+		_commandList->CopyBufferRegion(destinationResource, destinationOffset, sourceResource, sourceOffset, sizeInBytes);
 	}
 
 	void D3D12CommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)

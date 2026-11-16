@@ -204,8 +204,6 @@ namespace keyh
 
 	}
 
-	void D3D12Device::allocateMemoryHeap()
-	{}
 	Ptr<IRhiCommandQueue> D3D12Device::createCommandQueue(ECommandQueueType commandQueueType)
 	{
 		if (_device == nullptr || static_cast<uint8>(commandQueueType) >= static_cast<uint8>(ECommandQueueType::Count))
@@ -419,7 +417,12 @@ namespace keyh
 			, shaderCache
 			, keyh::move(nativePipelineState)
 		);
-	}}
+	}
+
+	void D3D12Device::allocateMemoryHeap()
+	{}
+
+}
 
 
 

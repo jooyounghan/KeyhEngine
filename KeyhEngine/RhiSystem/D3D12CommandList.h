@@ -34,6 +34,7 @@ namespace keyh
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) override;
 		virtual void setIndexBuffer(const RhiIndexBufferView* view) override;
+		virtual void copyBuffer(IRhiBuffer* destination, uint64 destinationOffset, IRhiBuffer* source, uint64 sourceOffset, uint64 sizeInBytes) override;
 
 	public:
 		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) override;
