@@ -3,11 +3,11 @@
 namespace keyh
 {
 	struct FbxData;
-	struct MeshBinaryData;
+	struct MeshData;
 
 	struct FbxConverter
 	{
-		static void exportMeshBinaryData(
+		static void exportMeshData(
 			const FbxData& source
 			, const StaticStringA& exportDirectory
 		);

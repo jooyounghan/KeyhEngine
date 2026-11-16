@@ -1,7 +1,7 @@
 ﻿#include "FbxExporter.h"
 
 #include "FbxData.h"
-#include "MeshBinaryData.h"
+#include "MeshData.h"
 
 namespace keyh
 {
@@ -13,7 +13,7 @@ namespace keyh
 
 	namespace
 	{
-		void buildMesh(const FbxData::Mesh& source, MeshBinaryData& destination)
+		void buildMesh(const FbxData::Mesh& source, MeshData& destination)
 		{
 			const size_t vertexCount = source._vertices.size();
 			KEYH_ASSERT(source._textureCoordinates.size() == vertexCount, "Each mesh vertex must have a matching texture coordinate record before conversion.");
@@ -21,7 +21,7 @@ namespace keyh
 			KEYH_ASSERT(source._hasTangents == false || source._hasNormals, "Mesh tangents require normals before conversion.");
 			KEYH_ASSERT(source._bones.size() <= 65536, "The mesh bone count exceeds the 16-bit bone index range.");
 
-			MeshBinaryData result;
+			MeshData result;
 			for (uint32 channel = 0; channel < FbxData::kTextureCoordinateChannelCount; ++channel)
 			{
 				if (source._textureCoordinateComponents[channel] != 0)
@@ -126,7 +126,7 @@ namespace keyh
 		}
 	}
 
-	void FbxConverter::exportMeshBinaryData(const FbxData& source, const StaticStringA& exportDirectory)
+	void FbxConverter::exportMeshData(const FbxData& source, const StaticStringA& exportDirectory)
 	{
 		const Vector<FbxData::Node>& nodes = source._nodes;
 		for (const FbxData::Node& node : nodes)
@@ -135,13 +135,13 @@ namespace keyh
 			{
 				KEYH_ASSERT(meshIndex < source._meshes.size(), "Node mesh indices must reference an existing mesh before conversion.");
 				const FbxData::Mesh& mesh = source._meshes[meshIndex];
-				MeshBinaryData meshBinaryData;
-				buildMesh(mesh, meshBinaryData);
+				MeshData meshData;
+				buildMesh(mesh, meshData);
 
 				mesh._name;
 				StaticBufferA<kMaxPathLength> meshFilePathBuffer;
 				meshFilePathBuffer.format("%s\\%s.mesh", exportDirectory.c_str(), mesh._name.c_str());
-				ReflectSerializer::serializeToBinary(meshFilePathBuffer.getBuffer(), &meshBinaryData);
+				ReflectSerializer::serializeToBinary(meshFilePathBuffer.getBuffer(), &meshData);
 			}
 		}
 	}

@@ -40,9 +40,9 @@ namespace keyh
 		half	_weight = half::Zero;
 	};
 
-	struct REFLECTIVE(MeshBinaryData)
+	struct REFLECTIVE(MeshData)
 	{
-		KEYH_REFLECT_DECLARE_BODY(MeshBinaryData)
+		KEYH_REFLECT_DECLARE_BODY(MeshData)
 
 		KEYH_REFLECT_PROPERTY()
 		Vector<Vertex>				_vertices;
@@ -67,4 +67,4 @@ namespace keyh
 	};
 }
 
-#include "generated/MeshBinaryData.reflect_generated.inl"
+#include "generated/MeshData.reflect_generated.inl"

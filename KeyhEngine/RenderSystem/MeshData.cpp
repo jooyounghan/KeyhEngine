@@ -1,5 +1,5 @@
 ﻿#include "RenderSystemPch.h"
-#include "MeshBinaryData.h"
+#include "MeshData.h"
 
 namespace keyh
 {
@@ -7,6 +7,6 @@ namespace keyh
 	KEYH_REFLECT_DEFINE_BODY(TextureCoordinate);
 	KEYH_REFLECT_DEFINE_BODY(VertexColor);
 	KEYH_REFLECT_DEFINE_BODY(BoneWeight);
-	KEYH_REFLECT_DEFINE_BODY(MeshBinaryData);
+	KEYH_REFLECT_DEFINE_BODY(MeshData);
 }
-#include "generated/MeshBinaryData.reflect_generated.cpp.inl"
+#include "generated/MeshData.reflect_generated.cpp.inl"

@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "MeshBinaryData.h"
+#include "MeshData.h"
 #include "ReflectiveResourceLoader.h"
 #include "RhiUploadManager.h"
 
@@ -26,7 +26,7 @@ namespace keyh
 
 	class IRhiDevice;
 
-	class MeshManager : public ReflectiveResourceLoader<MeshBinaryData>
+	class MeshManager : public ReflectiveResourceLoader<MeshData>
 	{
 	public:
 		MeshManager(
@@ -40,12 +40,12 @@ namespace keyh
 	private:
 		virtual void onResourceLoad(
 			const FlyweightStringA& resourceName
-			, MeshBinaryData* resource
+			, MeshData* resource
 		) override;
 
 		virtual void onResourceUnload(
 			const FlyweightStringA& resourceName
-			, MeshBinaryData* resource
+			, MeshData* resource
 		) override;
 
 	private:

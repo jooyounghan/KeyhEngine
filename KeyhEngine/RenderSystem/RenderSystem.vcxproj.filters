@@ -144,7 +144,7 @@
     <ClInclude Include="ResourceLoader.hpp">
       <Filter>헤더 파일\Resource\Loader</Filter>
     </ClInclude>
-    <ClInclude Include="MeshBinaryData.h">
+    <ClInclude Include="MeshData.h">
       <Filter>헤더 파일\Resource\Data\Type</Filter>
     </ClInclude>
     <ClInclude Include="MeshManager.h">
@@ -194,7 +194,7 @@
     <ClCompile Include="ResourceLoader.cpp">
       <Filter>소스 파일\Resource\Loader</Filter>
     </ClCompile>
-    <ClCompile Include="MeshBinaryData.cpp">
+    <ClCompile Include="MeshData.cpp">
       <Filter>소스 파일\Resource\Data\Type</Filter>
     </ClCompile>
     <ClCompile Include="MeshManager.cpp">

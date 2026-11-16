@@ -161,7 +161,7 @@
     <ClInclude Include="Level.h" />
     <ClInclude Include="MeshCommon.h" />
     <ClInclude Include="MeshComponent.h" />
-    <ClInclude Include="MeshBinaryData.h" />
+    <ClInclude Include="MeshData.h" />
     <ClInclude Include="FbxData.h" />
     <ClInclude Include="MeshManager.h" />
     <ClInclude Include="RawResourceLoader.h" />
@@ -182,7 +182,7 @@
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="MeshCommon.cpp" />
     <ClCompile Include="MeshComponent.cpp" />
-    <ClCompile Include="MeshBinaryData.cpp" />
+    <ClCompile Include="MeshData.cpp" />
     <ClCompile Include="FbxData.cpp" />
     <ClCompile Include="MeshManager.cpp" />
     <ClCompile Include="RawResourceLoader.cpp" />

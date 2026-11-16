@@ -24,7 +24,7 @@ int main()
 		if (fbxData == nullptr)
 			return 1;
 
-		keyh::FbxConverter::exportMeshBinaryData(*fbxData.get(), exportDirectory);
+		keyh::FbxConverter::exportMeshData(*fbxData.get(), exportDirectory);
 	}
 
 	return 0;

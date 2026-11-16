@@ -14,6 +14,7 @@
 
 #include "Material.h"
 
+#include "RhiUploadManager.h"
 #include "MeshManager.h"
 
 using namespace keyh;
@@ -210,15 +211,17 @@ int main(int argc, char* argv[])
     bool isRunning = true;
     uint64 frameFenceValue = 0;
 
+	RhiUploadManager uploadManager(rhiDevice.get());
 
     MeshManager meshResourceManager(
 		rhiDevice.get(),
+        &uploadManager,
         "Mesh",
         ".mesh"
     );
 
 	FlyweightStringA meshName("Paladin_J_Nordstrom");
-    MeshBinaryData* meshData = meshResourceManager.requestResource(meshName);
+    MeshData* meshData = meshResourceManager.requestResource(meshName);
 
     while (isRunning)
     {

@@ -97,7 +97,7 @@ namespace keyh
 		, const utf8* relativePath
 		, const utf8* fileExtension
 	)
-		: ReflectiveResourceLoader<MeshBinaryData>(relativePath, fileExtension)
+		: ReflectiveResourceLoader<MeshData>(relativePath, fileExtension)
 		, _rhiDevice(rhiDevice)
 		, _uploadManager(uploadManager)
 	{
@@ -105,7 +105,7 @@ namespace keyh
 
 	void MeshManager::onResourceLoad(
 		const FlyweightStringA& resourceName
-		, MeshBinaryData* resource
+		, MeshData* resource
 	)
 	{
 		if (_rhiDevice == nullptr || resource == nullptr || resource->_vertices.empty())
@@ -176,7 +176,7 @@ namespace keyh
 
 	void MeshManager::onResourceUnload(
 		const FlyweightStringA& resourceName
-		, MeshBinaryData* resource
+		, MeshData* resource
 	)
 	{
 		_vertexBufferResources.remove(resourceName);
