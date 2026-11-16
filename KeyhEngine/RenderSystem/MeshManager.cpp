@@ -6,89 +6,84 @@
 
 namespace keyh
 {
-	namespace
+	template<typename T>
+	bool MeshManager::createVertexBufferResource(
+		const Vector<T>& data
+		, uint32 strideInBytes
+		, VertexBufferResource& result
+	)
 	{
-		template<typename T>
-		static bool createVertexBufferResource(
-			IRhiDevice* rhiDevice
-			, RhiUploadManager* uploadManager
-			, const Vector<T>& data
-			, uint32 strideInBytes
-			, VertexBufferResource& result
-		)
+		if (data.empty() || strideInBytes == 0)
 		{
-			if (data.empty() || strideInBytes == 0)
-			{
-				KEYH_ASSERT(false, "A vertex stream must contain data and fit in an RHI buffer.");
-				return false;
-			}
-
-			RhiBufferDesc desc;
-			desc._width = static_cast<uint32>(data.size() * sizeof(T));
-			desc._dimension = EResourceDimension::Buffer;
-			result._uploadBuffer = rhiDevice->createBuffer(desc, EHeapType::Upload);
-			if (result._uploadBuffer == nullptr)
-				return false;
-
-			void* mappedData = result._uploadBuffer->map();
-			if (mappedData == nullptr)
-				return false;
-			memcpy(mappedData, data.data(), desc._width);
-			result._uploadBuffer->unmap();
-
-			result._defaultBuffer = rhiDevice->createBuffer(desc, EHeapType::Default);
-			if (result._defaultBuffer == nullptr)
-				return false;
-
-			result._uploadTicket = uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
-			if (result._uploadTicket.isValid() == false)
-				return false;
-
-			result._bufferView._buffer = result._uploadBuffer.get();
-			result._bufferView._sizeInBytes = desc._width;
-			result._bufferView._strideInBytes = strideInBytes;
-			return true;
+			KEYH_ASSERT(false, "A vertex stream must contain data and fit in an RHI buffer.");
+			return false;
 		}
 
-		static bool createIndexBufferResource(
-			IRhiDevice* rhiDevice
-			, RhiUploadManager* uploadManager
-			, const Vector<uint32>& data
-			, IndexBufferResource& result
-		)
+		RhiBufferDesc desc;
+		desc._width = static_cast<uint32>(data.size() * sizeof(T));
+		desc._dimension = EResourceDimension::Buffer;
+		result._uploadBuffer = _rhiDevice->createBuffer(desc, EHeapType::Upload);
+		if (result._uploadBuffer == nullptr)
+			return false;
+
+		void* mappedData = result._uploadBuffer->map();
+		if (mappedData == nullptr)
+			return false;
+		memcpy(mappedData, data.data(), desc._width);
+		result._uploadBuffer->unmap();
+
+		desc._resourceStateFlags = EResourceState::CopyDest;
+		result._defaultBuffer = _rhiDevice->createBuffer(desc, EHeapType::Default);
+		if (result._defaultBuffer == nullptr)
+			return false;
+
+		result._uploadTicket = _uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
+		if (result._uploadTicket.isValid() == false)
+			return false;
+
+		result._bufferView._buffer = result._defaultBuffer.get();
+		result._bufferView._sizeInBytes = desc._width;
+		result._bufferView._strideInBytes = strideInBytes;
+		return true;
+	}
+
+	bool MeshManager::createIndexBufferResource(
+		const Vector<uint32>& data
+		, IndexBufferResource& result
+	)
+	{
+		if (data.empty() || data.size() > UINT32_MAX / sizeof(uint32))
 		{
-			if (data.empty() || data.size() > UINT32_MAX / sizeof(uint32))
-			{
-				KEYH_ASSERT(false, "Index data must contain elements and fit in an RHI buffer.");
-				return false;
-			}
-
-			RhiBufferDesc desc;
-			desc._width = static_cast<uint32>(data.size() * sizeof(uint32));
-			desc._dimension = EResourceDimension::Buffer;
-			result._uploadBuffer = rhiDevice->createBuffer(desc, EHeapType::Upload);
-			if (result._uploadBuffer == nullptr)
-				return false;
-
-			void* mappedData = result._uploadBuffer->map();
-			if (mappedData == nullptr)
-				return false;
-			memcpy(mappedData, data.data(), desc._width);
-			result._uploadBuffer->unmap();
-
-			result._defaultBuffer = rhiDevice->createBuffer(desc, EHeapType::Default);
-			if (result._defaultBuffer == nullptr)
-				return false;
-
-			result._uploadTicket = uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
-			if (result._uploadTicket.isValid() == false)
-				return false;
-
-			result._bufferView._buffer = result._uploadBuffer.get();
-			result._bufferView._sizeInBytes = desc._width;
-			result._bufferView._format = EIndexFormat::UInt32;
-			return true;
+			KEYH_ASSERT(false, "Index data must contain elements and fit in an RHI buffer.");
+			return false;
 		}
+
+		RhiBufferDesc desc;
+		desc._width = static_cast<uint32>(data.size() * sizeof(uint32));
+		desc._dimension = EResourceDimension::Buffer;
+		result._uploadBuffer = _rhiDevice->createBuffer(desc, EHeapType::Upload);
+		if (result._uploadBuffer == nullptr)
+			return false;
+
+		void* mappedData = result._uploadBuffer->map();
+		if (mappedData == nullptr)
+			return false;
+		memcpy(mappedData, data.data(), desc._width);
+		result._uploadBuffer->unmap();
+
+		desc._resourceStateFlags = EResourceState::CopyDest;
+		result._defaultBuffer = _rhiDevice->createBuffer(desc, EHeapType::Default);
+		if (result._defaultBuffer == nullptr)
+			return false;
+
+		result._uploadTicket = _uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
+		if (result._uploadTicket.isValid() == false)
+			return false;
+
+		result._bufferView._buffer = result._defaultBuffer.get();
+		result._bufferView._sizeInBytes = desc._width;
+		result._bufferView._format = EIndexFormat::UInt32;
+		return true;
 	}
 
 	MeshManager::MeshManager(
@@ -127,7 +122,7 @@ namespace keyh
 
 		// Vertex
 		VertexBufferResource vertexResource;
-		if (createVertexBufferResource(_rhiDevice, _uploadManager, resource->_vertices, sizeof(Vertex), vertexResource) == false)
+		if (createVertexBufferResource(resource->_vertices, sizeof(Vertex), vertexResource) == false)
 			return;
 		vertexResources.push_back(keyh::move(vertexResource));
 
@@ -135,7 +130,7 @@ namespace keyh
 		if (resource->_textureCoordinates.empty() == false)
 		{
 			VertexBufferResource textureCoordinateResource;
-			if (createVertexBufferResource(_rhiDevice, _uploadManager, resource->_textureCoordinates,
+			if (createVertexBufferResource(resource->_textureCoordinates,
 				sizeof(TextureCoordinate) * resource->_uvChannelCount, textureCoordinateResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(textureCoordinateResource));
@@ -145,7 +140,7 @@ namespace keyh
 		if (resource->_vertexColors.empty() == false)
 		{
 			VertexBufferResource vertexColorResource;
-			if (createVertexBufferResource(_rhiDevice, _uploadManager, resource->_vertexColors,
+			if (createVertexBufferResource(resource->_vertexColors,
 				sizeof(VertexColor) * resource->_vertexColorChannelCount, vertexColorResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(vertexColorResource));
@@ -156,7 +151,7 @@ namespace keyh
 		{
 			VertexBufferResource boneWeightResource;
 			const uint32 strideInBytes = static_cast<uint32>(sizeof(BoneWeight) * (resource->_boneWeights.size() / vertexCount));
-			if (createVertexBufferResource(_rhiDevice, _uploadManager, resource->_boneWeights, strideInBytes, boneWeightResource) == false)
+			if (createVertexBufferResource(resource->_boneWeights, strideInBytes, boneWeightResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(boneWeightResource));
 		}
@@ -165,7 +160,7 @@ namespace keyh
 		IndexBufferResource indexResource;
 		if (resource->_indices.empty() == false)
 		{
-			if (createIndexBufferResource(_rhiDevice, _uploadManager, resource->_indices, indexResource) == false)
+			if (createIndexBufferResource(resource->_indices, indexResource) == false)
 				return;
 		}
 

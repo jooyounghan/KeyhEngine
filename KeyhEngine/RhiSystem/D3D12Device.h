@@ -26,7 +26,7 @@ namespace keyh
 		bool createRootSignature(const RhiPipelineResourceLayout& layout, Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature);
 
 	public:
-		IDXGIFactory7*					getDxgiFactory() const;
+		inline IDXGIFactory7*			getDxgiFactory() const { return _factory.Get(); }
 		inline IDXGIAdapter4*			getDxgiAdapter() const { return _adapter.Get(); }
 		inline ID3D12Device*			getNativeDevice() const { return _device.Get(); }
 		inline D3D12GlobalResourceHeap* getCbvSrvUavHeap() const { return _cbvSrvUavHeap.get(); }

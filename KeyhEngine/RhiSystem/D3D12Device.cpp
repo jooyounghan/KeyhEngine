@@ -130,25 +130,6 @@ namespace keyh
 		return true;
 	}
 
-	IDXGIFactory7* D3D12Device::getDxgiFactory() const
-	{
-		if (!_factory)
-		{
-			if (_adapter == nullptr)
-			{
-				KEYH_ASSERT(false, "A valid DXGI adapter is required to retrieve its factory.");
-				return nullptr;
-			}
-			const HRESULT result = _adapter->GetParent(IID_PPV_ARGS(&_factory));
-			if (FAILED(result))
-			{
-				KEYH_ASSERT_ARGS(false, "Failed to retrieve DXGI factory from adapter. HRESULT: 0x%X", result);
-				return nullptr;
-			}
-		}
-		return _factory.Get();
-	}
-
 	bool D3D12Device::initialize()
 	{
 		constexpr D3D_FEATURE_LEVEL featureLevels[] = {
@@ -201,7 +182,17 @@ namespace keyh
 	D3D12Device::D3D12Device(Microsoft::WRL::ComPtr<IDXGIAdapter4> adapter)
 		: _adapter(adapter)
 	{
+		if (_adapter == nullptr)
+		{
+			KEYH_ASSERT(false, "A valid DXGI adapter is required to retrieve its factory.");
+			return;
+		}
 
+		const HRESULT result = _adapter->GetParent(IID_PPV_ARGS(&_factory));
+		if (FAILED(result))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to retrieve DXGI factory from adapter. HRESULT: 0x%X", result);
+		}
 	}
 
 	Ptr<IRhiCommandQueue> D3D12Device::createCommandQueue(ECommandQueueType commandQueueType)

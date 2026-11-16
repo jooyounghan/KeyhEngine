@@ -19,6 +19,19 @@ namespace keyh
 		~MeshManager() override = default;
 
 	private:
+		template<typename T>
+		bool createVertexBufferResource(
+			const Vector<T>& data
+			, uint32 strideInBytes
+			, VertexBufferResource& result
+		);
+
+		bool createIndexBufferResource(
+			const Vector<uint32>& data
+			, IndexBufferResource& result
+		);
+
+	private:
 		virtual void onResourceLoad(
 			const FlyweightStringA& resourceName
 			, MeshData* resource

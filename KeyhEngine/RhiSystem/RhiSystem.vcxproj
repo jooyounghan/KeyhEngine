@@ -207,6 +207,7 @@
     <ClInclude Include="RhiEnum.h" />
     <ClInclude Include="RhiResourceBarrier.h" />
     <ClInclude Include="RhiUploadManager.h" />
+    <ClInclude Include="RhiUploadTicket.h" />
     <ClInclude Include="RhiShaderReflection.h" />
     <ClInclude Include="RhiPipelineResourceLayout.h" />
     <ClInclude Include="ShaderCache.h" />

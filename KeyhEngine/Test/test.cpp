@@ -239,6 +239,8 @@ int main(int argc, char* argv[])
         if (isRunning == false)
             break;
 
+		uploadManager.submitUploads();
+
         commandList->begin();
         static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(static_cast<D3D12Device*>(rhiDevice.get())->getCommonRootSignature());
         commandList->setPipeline(pipelineObject1);

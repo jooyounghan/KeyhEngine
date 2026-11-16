@@ -42,25 +42,77 @@ namespace keyh
 		, uint64 sourceOffset
 	)
 	{
-		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr
-			|| uploadBuffer == nullptr || defaultBuffer == nullptr || uploadBuffer == defaultBuffer)
+		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr)
 		{
-			KEYH_ASSERT(false, "A buffer upload request requires an initialized manager and distinct valid Upload and Default buffers.");
+			KEYH_ASSERT(false, "Buffer uploads require an initialized RHI device, copy queue, command pool, and completion fence.");
+			return RhiUploadTicket();
+		}
+
+		if (uploadBuffer == nullptr)
+		{
+			KEYH_ASSERT(false, "The source Upload buffer must not be null.");
+			return RhiUploadTicket();
+		}
+
+		if (defaultBuffer == nullptr)
+		{
+			KEYH_ASSERT(false, "The destination Default buffer must not be null.");
+			return RhiUploadTicket();
+		}
+
+		if (uploadBuffer == defaultBuffer)
+		{
+			KEYH_ASSERT(false, "The Upload and Default buffers must be different resources.");
+			return RhiUploadTicket();
+		}
+
+		if (uploadBuffer->isValid() == false)
+		{
+			KEYH_ASSERT(false, "The source Upload buffer must be valid before requesting an upload.");
+			return RhiUploadTicket();
+		}
+
+		if (defaultBuffer->isValid() == false)
+		{
+			KEYH_ASSERT(false, "The destination Default buffer must be valid before requesting an upload.");
+			return RhiUploadTicket();
+		}
+
+		if (uploadBuffer->getHeapType() != EHeapType::Upload)
+		{
+			KEYH_ASSERT(false, "The source buffer must use an Upload heap.");
+			return RhiUploadTicket();
+		}
+
+		if (defaultBuffer->getHeapType() != EHeapType::Default)
+		{
+			KEYH_ASSERT(false, "The destination buffer must use a Default heap.");
 			return RhiUploadTicket();
 		}
 
 		const RhiBufferDesc& uploadDesc = uploadBuffer->getDesc();
 		const RhiBufferDesc& defaultDesc = defaultBuffer->getDesc();
 
-		if (uploadBuffer->isValid() == false || defaultBuffer->isValid() == false
-			|| uploadBuffer->getHeapType() != EHeapType::Upload || defaultBuffer->getHeapType() != EHeapType::Default
-			|| uploadDesc._dimension != EResourceDimension::Buffer || defaultDesc._dimension != EResourceDimension::Buffer
-			|| sizeInBytes == 0
-			|| sourceOffset > uploadDesc._width || sizeInBytes > uploadDesc._width - sourceOffset
-			|| destinationOffset > defaultDesc._width || sizeInBytes > defaultDesc._width - destinationOffset
-			|| defaultDesc._resourceStateFlags != EResourceState::CopyDest)
+		if (uploadDesc._dimension != EResourceDimension::Buffer
+			|| defaultDesc._dimension != EResourceDimension::Buffer)
 		{
-			KEYH_ASSERT(false, "The requested copy range must fit in valid Upload and CopyDest Default buffers.");
+			KEYH_ASSERT(false, "The resource must have Buffer dimension.");
+			return RhiUploadTicket();
+		}
+
+		if (sizeInBytes == 0
+			|| sourceOffset > uploadDesc._width
+			|| sizeInBytes > uploadDesc._width - sourceOffset
+			|| destinationOffset > defaultDesc._width
+			|| sizeInBytes > defaultDesc._width - destinationOffset)
+		{
+			KEYH_ASSERT(false, "The requested copy size must fit within the source and destination buffers.");
+			return RhiUploadTicket();
+		}
+
+		if (defaultDesc._resourceStateFlags != EResourceState::CopyDest)
+		{
+			KEYH_ASSERT(false, "The destination buffer must be in the CopyDest resource state before requesting an upload.");
 			return RhiUploadTicket();
 		}
 

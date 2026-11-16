@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "ReflectiveResourceLoader.h"
-#include "RhiUploadManager.h"
+#include "RhiEnum.h"
+#include "RhiUploadTicket.h"
 
 namespace keyh
 {
@@ -43,18 +44,33 @@ namespace keyh
 
 	struct VertexBufferResource
 	{
+		friend class MeshManager;
+
+	private:
 		Ptr<IRhiBuffer>		_uploadBuffer;
 		Ptr<IRhiBuffer>		_defaultBuffer;
 		RhiUploadTicket		_uploadTicket;
 		RhiVertexBufferView _bufferView;
+
+	public:
+		inline const RhiVertexBufferView& getBufferView() const { return _bufferView; }
+		inline bool isValid() const { return _defaultBuffer != nullptr && _uploadTicket.isValid(); }
 	};
 
 	struct IndexBufferResource
 	{
+		friend class MeshManager;
+
+	private:
 		Ptr<IRhiBuffer>		_uploadBuffer;
 		Ptr<IRhiBuffer>		_defaultBuffer;
 		RhiUploadTicket		_uploadTicket;
-		RhiIndexBufferView _bufferView;
+		RhiIndexBufferView	_bufferView;
+
+	public:
+		inline const RhiIndexBufferView& getBufferView() const { return _bufferView; }
+		inline bool isValid() const { return _defaultBuffer != nullptr && _uploadTicket.isValid(); }
+
 	};
 
 	class REFLECTIVE(MeshData)
@@ -64,7 +80,15 @@ namespace keyh
 		KEYH_REFLECT_DECLARE_BODY(MeshData)
 
 	public:
-		~MeshData() = default;
+		~MeshData();
+
+	public:
+		MeshData(const MeshData&) = delete;
+		MeshData& operator=(const MeshData&) = delete;
+
+	public:
+		MeshData(MeshData&&) = default;
+		MeshData& operator=(MeshData&&) = default;
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
@@ -116,7 +140,7 @@ namespace keyh
 		inline void addBoneMatrix(const Matrix& matrix) { _meshData._boneMatrices.push_back(matrix); }
 
 	public:
-		inline MeshData build() { return keyh::move(_meshData); }
+		MeshData build();
 
 	private:
 		MeshData _meshData;
