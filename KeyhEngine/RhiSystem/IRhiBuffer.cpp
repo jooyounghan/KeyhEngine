@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "IRhiBuffer.h"
 #include "D3D12RhiConvert.h"
 
@@ -10,7 +10,8 @@ namespace keyh
 		return resourceFormatInfo._bytesPerPixel;
 	}
 
-	IRhiBuffer::IRhiBuffer(const RhiBufferDesc& desc)
+	IRhiBuffer::IRhiBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 		: _desc(desc)
+		, _heapType(heapType)
 	{}
 }

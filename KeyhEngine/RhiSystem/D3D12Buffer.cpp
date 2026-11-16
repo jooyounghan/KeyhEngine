@@ -5,8 +5,7 @@
 namespace keyh
 {
 	D3D12Buffer::D3D12Buffer(ID3D12Device* device, const RhiBufferDesc& desc, EHeapType heapType)
-		: IRhiBuffer(desc)
-		, _heapType(heapType)
+		: IRhiBuffer(desc, heapType)
 	{
 		D3D12_HEAP_PROPERTIES heapProperties = {};
 		heapProperties.Type = D3D12HeapTypeInfo::getInfo(heapType)._heapType;
@@ -28,9 +27,8 @@ namespace keyh
 	}
 
 	D3D12Buffer::D3D12Buffer(Microsoft::WRL::ComPtr<ID3D12Resource> resource, const RhiBufferDesc& desc, EHeapType heapType)
-		: IRhiBuffer(desc)
+		: IRhiBuffer(desc, heapType)
 		, _resource(keyh::move(resource))
-		, _heapType(heapType)
 	{}
 
 	void* D3D12Buffer::map()

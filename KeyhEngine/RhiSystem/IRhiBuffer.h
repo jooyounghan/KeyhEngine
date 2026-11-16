@@ -19,17 +19,20 @@ namespace keyh
 	class IRhiBuffer
 	{
 	public:
-		IRhiBuffer(const RhiBufferDesc& desc);
+		IRhiBuffer(const RhiBufferDesc& desc, EHeapType heapType);
 		virtual ~IRhiBuffer() = default;
 
 	public:
 		virtual void* map() = 0;
 		virtual void unmap() = 0;
+		virtual bool isValid() const = 0;
 
 	public:
 		inline const RhiBufferDesc& getDesc() const { return _desc; }
+		inline EHeapType getHeapType() const { return _heapType; }
 
 	protected:
 		RhiBufferDesc _desc;
+		EHeapType _heapType = EHeapType::Default;
 	};
 }

@@ -24,11 +24,9 @@ namespace keyh
 
 	public:
 		inline ID3D12Resource* getNativeResource() const { return _resource.Get(); }
-		inline EHeapType getHeapType() const { return _heapType; }
-		inline bool isValid() const { return _resource != nullptr; }
+		virtual bool isValid() const override { return _resource != nullptr; }
 
 	private:
 		Microsoft::WRL::ComPtr<ID3D12Resource> _resource;
-		EHeapType _heapType = EHeapType::Default;
 	};
 }
