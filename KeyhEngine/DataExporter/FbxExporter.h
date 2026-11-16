@@ -3,7 +3,7 @@
 namespace keyh
 {
 	struct FbxData;
-	struct MeshData;
+	class MeshData;
 
 	struct FbxConverter
 	{
@@ -11,5 +11,6 @@ namespace keyh
 			const FbxData& source
 			, const StaticStringA& exportDirectory
 		);
+
 	};
 }

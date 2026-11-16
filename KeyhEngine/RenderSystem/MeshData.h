@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "ReflectiveResourceLoader.h"
+#include "RhiUploadManager.h"
 
 namespace keyh
 {
@@ -40,10 +41,32 @@ namespace keyh
 		half	_weight = half::Zero;
 	};
 
-	struct REFLECTIVE(MeshData)
+	struct VertexBufferResource
 	{
+		Ptr<IRhiBuffer>		_uploadBuffer;
+		Ptr<IRhiBuffer>		_defaultBuffer;
+		RhiUploadTicket		_uploadTicket;
+		RhiVertexBufferView _bufferView;
+	};
+
+	struct IndexBufferResource
+	{
+		Ptr<IRhiBuffer>		_uploadBuffer;
+		Ptr<IRhiBuffer>		_defaultBuffer;
+		RhiUploadTicket		_uploadTicket;
+		RhiIndexBufferView _bufferView;
+	};
+
+	class REFLECTIVE(MeshData)
+	{
+		friend class MeshManager;
+		friend class MeshDataBuilder;
 		KEYH_REFLECT_DECLARE_BODY(MeshData)
 
+	public:
+		~MeshData() = default;
+
+	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
 		Vector<Vertex>				_vertices;
 
@@ -64,6 +87,39 @@ namespace keyh
 		Vector<BoneWeight>			_boneWeights;
 		KEYH_REFLECT_PROPERTY()
 		Vector<Matrix>				_boneMatrices;
+
+	private:
+		Vector<VertexBufferResource>	_vertexBufferResources;
+		IndexBufferResource				_indexBufferResource;
+	};
+
+	class MeshDataBuilder
+	{
+	public:
+		inline void setUvChannelCount(uint8 channelCount) { _meshData._uvChannelCount = channelCount; }
+		inline void setVertexColorChannelCount(uint8 channelCount) { _meshData._vertexColorChannelCount = channelCount; }
+
+	public:
+		inline void reserveVertices(size_t count) { _meshData._vertices.reserve(count); }
+		inline void reserveIndices(size_t count) { _meshData._indices.reserve(count); }
+		inline void reserveTextureCoordinates(size_t count) { _meshData._textureCoordinates.reserve(count); }
+		inline void reserveVertexColors(size_t count) { _meshData._vertexColors.reserve(count); }
+		inline void reserveBoneWeights(size_t count) { _meshData._boneWeights.reserve(count); }
+		inline void reserveBoneMatrices(size_t count) { _meshData._boneMatrices.reserve(count); }
+
+	public:
+		inline void addVertex(const Vertex& vertex) { _meshData._vertices.push_back(vertex); }
+		inline void addIndex(uint32 index) { _meshData._indices.push_back(index); }
+		inline void addTextureCoordinate(const TextureCoordinate& coordinate) { _meshData._textureCoordinates.push_back(coordinate); }
+		inline void addVertexColor(const VertexColor& color) { _meshData._vertexColors.push_back(color); }
+		inline void addBoneWeight(const BoneWeight& weight) { _meshData._boneWeights.push_back(weight); }
+		inline void addBoneMatrix(const Matrix& matrix) { _meshData._boneMatrices.push_back(matrix); }
+
+	public:
+		inline MeshData build() { return keyh::move(_meshData); }
+
+	private:
+		MeshData _meshData;
 	};
 }
 

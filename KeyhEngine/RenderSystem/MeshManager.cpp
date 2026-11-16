@@ -169,9 +169,8 @@ namespace keyh
 				return;
 		}
 
-		_vertexBufferResources.insert(resourceName, keyh::move(vertexResources));
-		if (indexResource._uploadBuffer != nullptr)
-			_indexBufferResources.insert(resourceName, keyh::move(indexResource));
+		resource->_vertexBufferResources = keyh::move(vertexResources);
+		resource->_indexBufferResource = keyh::move(indexResource);
 	}
 
 	void MeshManager::onResourceUnload(
@@ -179,7 +178,5 @@ namespace keyh
 		, MeshData* resource
 	)
 	{
-		_vertexBufferResources.remove(resourceName);
-		_indexBufferResources.remove(resourceName);
 	}
 }
