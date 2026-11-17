@@ -11,6 +11,86 @@ namespace keyh
 		float _weights[FbxData::kMaxBoneInfluences] = {};
 	};
 
+	struct CalculatedTangent
+	{
+		float3 _direction = float3::Zero;
+		float _handedness = 1.0f;
+	};
+
+	static void calculateTangents(const FbxData::Mesh& source, Vector<CalculatedTangent>& tangents)
+	{
+		const size_t vertexCount = source._vertices.size();
+		if (source._textureCoordinates.size() != vertexCount
+			|| source._textureCoordinateComponents[0] < 2
+			|| source._indices.size() < 3)
+			return;
+
+		Vector<float3> tangentSums;
+		Vector<float3> bitangentSums;
+		tangentSums.resize(vertexCount);
+		bitangentSums.resize(vertexCount);
+
+		for (size_t indexOffset = 0; indexOffset + 2 < source._indices.size(); indexOffset += 3)
+		{
+			const uint32 index0 = source._indices[indexOffset];
+			const uint32 index1 = source._indices[indexOffset + 1];
+			const uint32 index2 = source._indices[indexOffset + 2];
+			if (index0 >= vertexCount || index1 >= vertexCount || index2 >= vertexCount)
+			{
+				KEYH_ASSERT(false, "Tangent calculation indices must reference existing mesh vertices.");
+				continue;
+			}
+
+			const float3 edge1 = source._vertices[index1]._position - source._vertices[index0]._position;
+			const float3 edge2 = source._vertices[index2]._position - source._vertices[index0]._position;
+			const float2 uv0 = source._textureCoordinates[index0]._uv[0];
+			const float2 uv1 = source._textureCoordinates[index1]._uv[0];
+			const float2 uv2 = source._textureCoordinates[index2]._uv[0];
+			const float deltaU1 = uv1._x - uv0._x;
+			const float deltaV1 = uv1._y - uv0._y;
+			const float deltaU2 = uv2._x - uv0._x;
+			const float deltaV2 = uv2._y - uv0._y;
+			const float determinant = deltaU1 * deltaV2 - deltaU2 * deltaV1;
+
+			if (MathUtil::isEqual(determinant, 0.0f))
+				continue;
+
+			const float inverseDeterminant = 1.0f / determinant;
+			const float3 tangent = (edge1 * deltaV2 - edge2 * deltaV1) * inverseDeterminant;
+			const float3 bitangent = (edge2 * deltaU1 - edge1 * deltaU2) * inverseDeterminant;
+			tangentSums[index0] += tangent;
+			tangentSums[index1] += tangent;
+			tangentSums[index2] += tangent;
+			bitangentSums[index0] += bitangent;
+			bitangentSums[index1] += bitangent;
+			bitangentSums[index2] += bitangent;
+		}
+
+		tangents.resize(vertexCount);
+		for (size_t vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
+		{
+			float3 tangent = tangentSums[vertexIndex];
+			if (source._hasNormals)
+			{
+				float3 normal = source._vertices[vertexIndex]._normal;
+				const float normalLengthSquared = normal.lengthSquared();
+				if (MathUtil::isGreater(normalLengthSquared, 0.f))
+				{
+					normal = normal / sqrtf(normalLengthSquared);
+					tangent = tangent - normal * tangent.dot(normal);
+					if (normal.cross(tangent).dot(bitangentSums[vertexIndex]) < 0.0f)
+						tangents[vertexIndex]._handedness = -1.0f;
+				}
+			}
+
+			const float tangentLengthSquared = tangent.lengthSquared();
+			if (MathUtil::isGreater(tangentLengthSquared, 0.f))
+				tangent = tangent / sqrtf(tangentLengthSquared);
+
+			tangents[vertexIndex]._direction = tangent;
+		}
+	}
+
 	static MeshData buildMesh(const FbxData::Mesh& source)
 	{
 		const size_t vertexCount = source._vertices.size();
@@ -35,6 +115,10 @@ namespace keyh
 		}
 		builder.setVertexColorChannelCount(vertexColorChannelCount);
 
+		Vector<CalculatedTangent> calculatedTangents;
+		if (source._hasTangents == false)
+			calculateTangents(source, calculatedTangents);
+
 		builder.reserveVertices(vertexCount);
 		builder.reserveTextureCoordinates(vertexCount * uvChannelCount);
 		builder.reserveVertexColors(vertexCount * vertexColorChannelCount);
@@ -49,6 +133,11 @@ namespace keyh
 			{
 				const float handedness = vertex._normal.cross(vertex._tangent).dot(vertex._bitangent) < 0.0f ? -1.0f : 1.0f;
 				binaryVertex._tangent = half4(vertex._tangent._x, vertex._tangent._y, vertex._tangent._z, handedness);
+			}
+			else if (calculatedTangents.empty() == false)
+			{
+				const CalculatedTangent& tangent = calculatedTangents[vertexIndex];
+				binaryVertex._tangent = half4(tangent._direction._x, tangent._direction._y, tangent._direction._z, tangent._handedness);
 			}
 			builder.addVertex(binaryVertex);
 

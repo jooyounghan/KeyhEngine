@@ -24,8 +24,11 @@ int main()
 		if (fbxData == nullptr)
 			return 1;
 
+		printf("Exporting FBX file: %s\n", fbxFile._fileStem.c_str());
 		keyh::FbxConverter::exportMeshData(*fbxData.get(), exportDirectory);
 	}
+
+	printf("FBX export completed successfully.\n");
 
 	return 0;
 }
