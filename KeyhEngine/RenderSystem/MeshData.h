@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "ReflectiveResourceLoader.h"
 #include "RhiEnum.h"
-#include "RhiUploadTicket.h"
+#include "RhiBufferTransferContext.h"
 
 namespace keyh
 {
@@ -42,36 +42,22 @@ namespace keyh
 		half	_weight = half::Zero;
 	};
 
-	struct VertexBufferResource
+	template<typename T>
+	struct MeshBufferResource
 	{
 		friend class MeshManager;
 
 	private:
-		Ptr<IRhiBuffer>		_uploadBuffer;
-		Ptr<IRhiBuffer>		_defaultBuffer;
-		RhiUploadTicket		_uploadTicket;
-		RhiVertexBufferView _bufferView;
+		RhiBufferTransferContext	_bufferTransferContext;
+		T							_bufferView;
 
 	public:
-		inline const RhiVertexBufferView& getBufferView() const { return _bufferView; }
-		inline bool isValid() const { return _defaultBuffer != nullptr && _uploadTicket.isValid(); }
+		inline const T& getBufferView() const { return _bufferView; }
+		inline bool isValid() const { return _bufferTransferContext.isValid(); }
 	};
 
-	struct IndexBufferResource
-	{
-		friend class MeshManager;
-
-	private:
-		Ptr<IRhiBuffer>		_uploadBuffer;
-		Ptr<IRhiBuffer>		_defaultBuffer;
-		RhiUploadTicket		_uploadTicket;
-		RhiIndexBufferView	_bufferView;
-
-	public:
-		inline const RhiIndexBufferView& getBufferView() const { return _bufferView; }
-		inline bool isValid() const { return _defaultBuffer != nullptr && _uploadTicket.isValid(); }
-
-	};
+	using VertexBufferResource = MeshBufferResource<RhiVertexBufferView>;
+	using IndexBufferResource = MeshBufferResource<RhiIndexBufferView>;
 
 	class REFLECTIVE(MeshData)
 	{

@@ -1,8 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshManager.h"
-#include "IRhiBuffer.h"
-#include "IRhiDevice.h"
-#include "RhiUploadManager.h"
 
 namespace keyh
 {
@@ -13,36 +10,18 @@ namespace keyh
 		, VertexBufferResource& result
 	)
 	{
-		if (data.empty() || strideInBytes == 0)
+		if (data.empty() || strideInBytes == 0 || data.size() > UINT32_MAX / sizeof(T))
 		{
 			KEYH_ASSERT(false, "A vertex stream must contain data and fit in an RHI buffer.");
 			return false;
 		}
 
-		RhiBufferDesc desc;
-		desc._width = static_cast<uint32>(data.size() * sizeof(T));
-		desc._dimension = EResourceDimension::Buffer;
-		result._uploadBuffer = _rhiDevice->createBuffer(desc, EHeapType::Upload);
-		if (result._uploadBuffer == nullptr)
+		const uint32 sizeInBytes = static_cast<uint32>(data.size() * sizeof(T));
+		if (result._bufferTransferContext.initialize(_rhiDevice, _uploadManager, data.data(), sizeInBytes) == false)
 			return false;
 
-		void* mappedData = result._uploadBuffer->map();
-		if (mappedData == nullptr)
-			return false;
-		memcpy(mappedData, data.data(), desc._width);
-		result._uploadBuffer->unmap();
-
-		desc._resourceStateFlags = EResourceState::CopyDest;
-		result._defaultBuffer = _rhiDevice->createBuffer(desc, EHeapType::Default);
-		if (result._defaultBuffer == nullptr)
-			return false;
-
-		result._uploadTicket = _uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
-		if (result._uploadTicket.isValid() == false)
-			return false;
-
-		result._bufferView._buffer = result._defaultBuffer.get();
-		result._bufferView._sizeInBytes = desc._width;
+		result._bufferView._buffer = result._bufferTransferContext.getBuffer();
+		result._bufferView._sizeInBytes = sizeInBytes;
 		result._bufferView._strideInBytes = strideInBytes;
 		return true;
 	}
@@ -58,30 +37,12 @@ namespace keyh
 			return false;
 		}
 
-		RhiBufferDesc desc;
-		desc._width = static_cast<uint32>(data.size() * sizeof(uint32));
-		desc._dimension = EResourceDimension::Buffer;
-		result._uploadBuffer = _rhiDevice->createBuffer(desc, EHeapType::Upload);
-		if (result._uploadBuffer == nullptr)
+		const uint32 sizeInBytes = static_cast<uint32>(data.size() * sizeof(uint32));
+		if (result._bufferTransferContext.initialize(_rhiDevice, _uploadManager, data.data(), sizeInBytes) == false)
 			return false;
 
-		void* mappedData = result._uploadBuffer->map();
-		if (mappedData == nullptr)
-			return false;
-		memcpy(mappedData, data.data(), desc._width);
-		result._uploadBuffer->unmap();
-
-		desc._resourceStateFlags = EResourceState::CopyDest;
-		result._defaultBuffer = _rhiDevice->createBuffer(desc, EHeapType::Default);
-		if (result._defaultBuffer == nullptr)
-			return false;
-
-		result._uploadTicket = _uploadManager->requestBufferUpload(result._uploadBuffer.get(), result._defaultBuffer.get(), desc._width);
-		if (result._uploadTicket.isValid() == false)
-			return false;
-
-		result._bufferView._buffer = result._defaultBuffer.get();
-		result._bufferView._sizeInBytes = desc._width;
+		result._bufferView._buffer = result._bufferTransferContext.getBuffer();
+		result._bufferView._sizeInBytes = sizeInBytes;
 		result._bufferView._format = EIndexFormat::UInt32;
 		return true;
 	}

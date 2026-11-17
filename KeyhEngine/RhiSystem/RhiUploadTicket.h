@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include "TypeCommon.h"
-
 namespace keyh
 {
 	class RhiUploadManager;
@@ -14,13 +12,10 @@ namespace keyh
 
 	public:
 		bool isComplete() const;
-		bool isValid() const { return _manager != nullptr && _completionValue != 0; }
+		inline bool isValid() const { return _manager != nullptr && _completionValue != 0; }
 
 	private:
-		RhiUploadTicket(const RhiUploadManager* manager, uint64 completionValue)
-			: _manager(manager)
-			, _completionValue(completionValue)
-		{}
+		RhiUploadTicket(const RhiUploadManager* manager, uint64 completionValue);
 
 	private:
 		const RhiUploadManager* _manager = nullptr;

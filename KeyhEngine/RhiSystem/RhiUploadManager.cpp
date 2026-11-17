@@ -9,11 +9,6 @@
 
 namespace keyh
 {
-	bool RhiUploadTicket::isComplete() const
-	{
-		return isValid() && _manager->isUploadComplete(_completionValue);
-	}
-
 	RhiUploadManager::RhiUploadManager(IRhiDevice* rhiDevice)
 		: _rhiDevice(rhiDevice)
 	{
