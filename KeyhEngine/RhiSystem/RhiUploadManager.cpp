@@ -6,6 +6,7 @@
 #include "IRhiCommandList.h"
 #include "IRhiFence.h"
 #include "IRhiBuffer.h"
+#include "RhiResourceBarrier.h"
 
 namespace keyh
 {
@@ -43,15 +44,10 @@ namespace keyh
 			return RhiUploadTicket();
 		}
 
-		if (uploadBuffer == nullptr)
+		if (uploadBuffer == nullptr
+			|| defaultBuffer == nullptr)
 		{
 			KEYH_ASSERT(false, "The source Upload buffer must not be null.");
-			return RhiUploadTicket();
-		}
-
-		if (defaultBuffer == nullptr)
-		{
-			KEYH_ASSERT(false, "The destination Default buffer must not be null.");
 			return RhiUploadTicket();
 		}
 
@@ -61,27 +57,17 @@ namespace keyh
 			return RhiUploadTicket();
 		}
 
-		if (uploadBuffer->isValid() == false)
+		if (uploadBuffer->isValid() == false
+			|| defaultBuffer->isValid() == false)
 		{
 			KEYH_ASSERT(false, "The source Upload buffer must be valid before requesting an upload.");
 			return RhiUploadTicket();
 		}
 
-		if (defaultBuffer->isValid() == false)
-		{
-			KEYH_ASSERT(false, "The destination Default buffer must be valid before requesting an upload.");
-			return RhiUploadTicket();
-		}
-
-		if (uploadBuffer->getHeapType() != EHeapType::Upload)
+		if (uploadBuffer->getHeapType() != EHeapType::Upload
+			|| defaultBuffer->getHeapType() != EHeapType::Default)
 		{
 			KEYH_ASSERT(false, "The source buffer must use an Upload heap.");
-			return RhiUploadTicket();
-		}
-
-		if (defaultBuffer->getHeapType() != EHeapType::Default)
-		{
-			KEYH_ASSERT(false, "The destination buffer must use a Default heap.");
 			return RhiUploadTicket();
 		}
 
@@ -102,12 +88,6 @@ namespace keyh
 			|| sizeInBytes > defaultDesc._width - destinationOffset)
 		{
 			KEYH_ASSERT(false, "The requested copy size must fit within the source and destination buffers.");
-			return RhiUploadTicket();
-		}
-
-		if (defaultDesc._resourceStateFlags != EResourceState::CopyDest)
-		{
-			KEYH_ASSERT(false, "The destination buffer must be in the CopyDest resource state before requesting an upload.");
 			return RhiUploadTicket();
 		}
 
@@ -133,11 +113,29 @@ namespace keyh
 			return;
 
 		commandList->begin();
+
+		Vector<RhiResourceBarrier> beginResourceBarriers;
+		beginResourceBarriers.reserve(_pendingUploads.size());
+		for (const BufferUploadRequest& request : _pendingUploads)
+		{
+			beginResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceState::Common, EResourceState::CopyDest));
+		}
+		commandList->resourceBarrier(beginResourceBarriers.data(), static_cast<uint32>(beginResourceBarriers.size()));
+
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
 			commandList->copyBuffer(request._defaultBuffer, request._destinationOffset,
 				request._uploadBuffer, request._sourceOffset, request._sizeInBytes);
 		}
+
+		Vector<RhiResourceBarrier> endResourceBarriers;
+		endResourceBarriers.reserve(_pendingUploads.size());
+		for (const BufferUploadRequest& request : _pendingUploads)
+		{
+			endResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceState::CopyDest, EResourceState::Common));
+		}
+		commandList->resourceBarrier(endResourceBarriers.data(), static_cast<uint32>(endResourceBarriers.size()));
+
 		commandList->end();
 
 		const IRhiCommandList* submittedLists[] = { commandList };

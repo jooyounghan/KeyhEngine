@@ -12,6 +12,19 @@
         "InputLayout": "TestInputLayoutState",
         "Topology": "Triangle"
       }
+    },
+    {
+      "Key": "MeshTestPipeline",
+      "Value": {
+        "Type": "Graphics",
+        "ShaderRegistry": "MeshTestPipeline",
+        "RasterizerState": "TestRasterizerState",
+        "RenderTargetState": "TestRenderTargetState",
+        "BlendState": "TestBlendState",
+        "DepthStencilState": "TestDepthStencilState",
+        "InputLayout": "MeshTestInputLayoutState",
+        "Topology": "Triangle"
+      }
     }
   ]
 }

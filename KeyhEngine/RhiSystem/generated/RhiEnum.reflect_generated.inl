@@ -19,6 +19,8 @@ namespace keyh
 {
 	KEYH_REFLECT_ENUM_BEGIN(EResourceFormat)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, Unknown)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R16G16B16A16_Float)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R16G16_Float)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R32G32B32A32_Float)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R32G32B32_Float)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, R32G32_Float)

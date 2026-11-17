@@ -76,6 +76,12 @@ namespace keyh
 		MeshData(MeshData&&) = default;
 		MeshData& operator=(MeshData&&) = default;
 
+	public:
+		inline const Vector<VertexBufferResource>& getVertexBufferResources() const { return _vertexBufferResources; }
+		inline const IndexBufferResource& getIndexBufferResource() const { return _indexBufferResource; }
+		inline uint8 getUvChannelCount() const { return _uvChannelCount; }
+		inline uint32 getIndexCount() const { return static_cast<uint32>(_indices.size()); }
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
 		Vector<Vertex>				_vertices;

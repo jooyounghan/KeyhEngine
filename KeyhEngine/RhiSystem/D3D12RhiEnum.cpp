@@ -19,6 +19,8 @@ namespace keyh
     void D3D12ResourceFormatInfo::initializePlatformTable()
     {
         registerEntry(EResourceFormat::Unknown,				{ "UNKNOWN",			0,  0, false, false, DXGI_FORMAT::DXGI_FORMAT_UNKNOWN,				DXGI_FORMAT::DXGI_FORMAT_UNKNOWN           });
+        registerEntry(EResourceFormat::R16G16B16A16_Float,	{ "R16G16B16A16_FLOAT",	8,  1, false, false, DXGI_FORMAT::DXGI_FORMAT_R16G16B16A16_FLOAT,	DXGI_FORMAT::DXGI_FORMAT_R16G16B16A16_FLOAT });
+		registerEntry(EResourceFormat::R16G16_Float,			{ "R16G16_FLOAT",		4,	1, false, false, DXGI_FORMAT::DXGI_FORMAT_R16G16_FLOAT,			DXGI_FORMAT::DXGI_FORMAT_R16G16_FLOAT });
         registerEntry(EResourceFormat::R32G32B32A32_Float,	{ "R32G32B32A32_FLOAT",	16, 1, false, false, DXGI_FORMAT::DXGI_FORMAT_R32G32B32A32_FLOAT,	DXGI_FORMAT::DXGI_FORMAT_R32G32B32A32_FLOAT });
 		registerEntry(EResourceFormat::R32G32B32_Float,		{ "R32G32B32_FLOAT",	12,	1, false, false, DXGI_FORMAT::DXGI_FORMAT_R32G32B32_FLOAT,		DXGI_FORMAT::DXGI_FORMAT_R32G32B32_FLOAT });
 		registerEntry(EResourceFormat::R32G32_Float,		{ "R32G32_FLOAT",		8,	1, false, false, DXGI_FORMAT::DXGI_FORMAT_R32G32_FLOAT,			DXGI_FORMAT::DXGI_FORMAT_R32G32_FLOAT });

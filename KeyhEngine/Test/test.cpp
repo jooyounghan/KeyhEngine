@@ -12,23 +12,104 @@
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
 
-#include "Material.h"
-
 #include "RhiUploadManager.h"
 #include "MeshManager.h"
+#include "Matrix.h"
+#include "Quaternion.h"
+
+#include <math.h>
 
 using namespace keyh;
 
 static const wchar_t* kTestWindowClassName = L"KeyhRhiPipelineTestWindow";
+static float3 gCameraPosition(0.0f, 1.0f, -5.0f);
+static float gCameraYaw = 0.0f;
+static float gCameraPitch = 0.0f;
+static bool gIsMouseCaptured = false;
+static POINT gPreviousMousePosition = {};
 
 static LRESULT CALLBACK testWindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
+	if (message == WM_RBUTTONDOWN)
+	{
+		gIsMouseCaptured = true;
+		gPreviousMousePosition.x = static_cast<LONG>(static_cast<short>(LOWORD(lParam)));
+		gPreviousMousePosition.y = static_cast<LONG>(static_cast<short>(HIWORD(lParam)));
+		::SetCapture(window);
+		return 0;
+	}
+	if (message == WM_RBUTTONUP)
+	{
+		gIsMouseCaptured = false;
+		::ReleaseCapture();
+		return 0;
+	}
+	if (message == WM_MOUSEMOVE && gIsMouseCaptured && (wParam & MK_RBUTTON) != 0)
+	{
+		const LONG mouseX = static_cast<LONG>(static_cast<short>(LOWORD(lParam)));
+		const LONG mouseY = static_cast<LONG>(static_cast<short>(HIWORD(lParam)));
+		const LONG deltaX = mouseX - gPreviousMousePosition.x;
+		const LONG deltaY = mouseY - gPreviousMousePosition.y;
+		gPreviousMousePosition.x = mouseX;
+		gPreviousMousePosition.y = mouseY;
+		gCameraYaw += static_cast<float>(deltaX) * 0.003f;
+		gCameraPitch += static_cast<float>(deltaY) * 0.003f;
+		if (gCameraPitch < -1.55f) gCameraPitch = -1.55f;
+		if (gCameraPitch > 1.55f) gCameraPitch = 1.55f;
+		return 0;
+	}
     if (message == WM_DESTROY)
     {
         ::PostQuitMessage(0);
         return 0;
     }
     return ::DefWindowProcW(window, message, wParam, lParam);
+}
+
+static void updateCamera(HWND window, float deltaTime)
+{
+	if (::GetForegroundWindow() != window)
+		return;
+
+	const Quaternion cameraRotation = Quaternion::fromEuler(float3(gCameraPitch, gCameraYaw, 0.0f));
+	const float3 forward = cameraRotation.rotate(float3(0.0f, 0.0f, 1.0f));
+	const float3 right = cameraRotation.rotate(float3(1.0f, 0.0f, 0.0f));
+	float movementForward = 0.0f;
+	float movementRight = 0.0f;
+	float movementUp = 0.0f;
+	if ((::GetAsyncKeyState('W') & 0x8000) != 0) movementForward += 1.0f;
+	if ((::GetAsyncKeyState('S') & 0x8000) != 0) movementForward -= 1.0f;
+	if ((::GetAsyncKeyState('D') & 0x8000) != 0) movementRight += 1.0f;
+	if ((::GetAsyncKeyState('A') & 0x8000) != 0) movementRight -= 1.0f;
+	if ((::GetAsyncKeyState('E') & 0x8000) != 0) movementUp += 1.0f;
+	if ((::GetAsyncKeyState('Q') & 0x8000) != 0) movementUp -= 1.0f;
+
+	float movementSpeed = 10.0f * deltaTime;
+	if ((::GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0)
+		movementSpeed *= 10.0f;
+	gCameraPosition += forward * (movementForward * movementSpeed);
+	gCameraPosition += right * (movementRight * movementSpeed);
+	gCameraPosition += float3(0.0f, movementUp * movementSpeed, 0.0f);
+}
+
+static Matrix createViewProjectionMatrix(float aspectRatio)
+{
+	const Quaternion cameraRotation = Quaternion::fromEuler(float3(gCameraPitch, gCameraYaw, 0.0f));
+	const Matrix cameraTransform = Matrix::compose(gCameraPosition, cameraRotation, float3::One);
+	const Matrix viewMatrix = cameraTransform.inverse();
+	const float fovRadians = 60.0f * 0.017453292519943295f;
+	const float yScale = 1.0f / tanf(fovRadians * 0.5f);
+	const float nearPlane = 0.1f;
+	const float farPlane = 1000.0f;
+	const float inverseDepthRange = 1.0f / (farPlane - nearPlane);
+
+	Matrix projectionMatrix(0.0f);
+	projectionMatrix.at(0, 0) = yScale / aspectRatio;
+	projectionMatrix.at(1, 1) = yScale;
+	projectionMatrix.at(2, 2) = farPlane * inverseDepthRange;
+	projectionMatrix.at(2, 3) = -(nearPlane * farPlane) * inverseDepthRange;
+	projectionMatrix.at(3, 2) = 1.0f;
+	return projectionMatrix * viewMatrix;
 }
 
 static HWND createTestWindow()
@@ -79,71 +160,11 @@ int main(int argc, char* argv[])
 		, &shaderRegistryManager
 	);
 
-    const FlyweightStringA pipelineName("TestPipeline");
-    const FlyweightStringA variantName1("TestMaterial_1");
-    const FlyweightStringA variantName2("TestMaterial_2");
-
-	ShaderID shaderId1 = ShaderTag::getShaderID(pipelineName, variantName1);
-	ShaderID shaderId2 = ShaderTag::getShaderID(pipelineName, variantName2);
-
-    const IRhiPipelineObject* pipelineObject1 = rhiPipelineManager.getPipelineObject(shaderId1);
-    const IRhiPipelineObject* pipelineObject2 = rhiPipelineManager.getPipelineObject(shaderId2);
-    if (pipelineObject1 == nullptr || pipelineObject2 == nullptr)
+    const FlyweightStringA pipelineName("MeshTestPipeline");
+	const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
+	const IRhiPipelineObject* pipelineObject = rhiPipelineManager.getPipelineObject(shaderId);
+	if (pipelineObject == nullptr)
         return 1;
-
-    Ptr<Material> material1 = materialManager.createMaterial(variantName1);
-    Ptr<Material> material2 = materialManager.createMaterial(variantName2);
-    if (material1 == nullptr || material2 == nullptr)
-        return 1;
-
-    struct Vertex
-    {
-        float _position[3];
-        float _normal[3];
-        float _texCoord[2];
-    };
-
-    const Vertex vertices[] =
-    {
-        { {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.5f, 0.0f } },
-        { {  0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 1.0f } },
-        { { -0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f } }
-    };
-    const uint16 indices[] = { 0, 1, 2 };
-
-    RhiBufferDesc vertexBufferDesc;
-    vertexBufferDesc._width = static_cast<uint32>(sizeof(vertices));
-    vertexBufferDesc._dimension = EResourceDimension::Buffer;
-    Ptr<IRhiBuffer> vertexBuffer = rhiDevice->createBuffer(vertexBufferDesc, EHeapType::Upload);
-    if (vertexBuffer == nullptr)
-        return 1;
-    void* vertexBufferData = vertexBuffer->map();
-    if (vertexBufferData == nullptr)
-        return 1;
-    memcpy(vertexBufferData, vertices, sizeof(vertices));
-    vertexBuffer->unmap();
-
-    RhiBufferDesc indexBufferDesc;
-    indexBufferDesc._width = static_cast<uint32>(sizeof(indices));
-    indexBufferDesc._dimension = EResourceDimension::Buffer;
-    Ptr<IRhiBuffer> indexBuffer = rhiDevice->createBuffer(indexBufferDesc, EHeapType::Upload);
-    if (indexBuffer == nullptr)
-        return 1;
-    void* indexBufferData = indexBuffer->map();
-    if (indexBufferData == nullptr)
-        return 1;
-    memcpy(indexBufferData, indices, sizeof(indices));
-    indexBuffer->unmap();
-
-    RhiVertexBufferView vertexBufferView;
-    vertexBufferView._buffer = vertexBuffer.get();
-    vertexBufferView._sizeInBytes = static_cast<uint32>(sizeof(vertices));
-    vertexBufferView._strideInBytes = sizeof(Vertex);
-
-    RhiIndexBufferView indexBufferView;
-    indexBufferView._buffer = indexBuffer.get();
-    indexBufferView._sizeInBytes = static_cast<uint32>(sizeof(indices));
-    indexBufferView._format = EIndexFormat::UInt16;
 
     HWND window = createTestWindow();
     if (window == nullptr)
@@ -210,6 +231,7 @@ int main(int argc, char* argv[])
     ::UpdateWindow(window);
     bool isRunning = true;
     uint64 frameFenceValue = 0;
+	uint64 previousFrameTime = ::GetTickCount64();
 
 	RhiUploadManager uploadManager(rhiDevice.get());
 
@@ -222,6 +244,21 @@ int main(int argc, char* argv[])
 
 	FlyweightStringA meshName("Paladin_J_Nordstrom");
     MeshData* meshData = meshResourceManager.requestResource(meshName);
+	if (meshData == nullptr
+		|| meshData->getUvChannelCount() == 0
+		|| meshData->getVertexBufferResources().size() < 2
+		|| meshData->getVertexBufferResources()[0].isValid() == false
+		|| meshData->getVertexBufferResources()[1].isValid() == false
+		|| meshData->getIndexBufferResource().isValid() == false
+		|| meshData->getIndexCount() == 0)
+		return 1;
+
+	RhiVertexBufferView vertexBufferViews[2] =
+	{
+		meshData->getVertexBufferResources()[0].getBufferView(),
+		meshData->getVertexBufferResources()[1].getBufferView()
+	};
+	const RhiIndexBufferView indexBufferView = meshData->getIndexBufferResource().getBufferView();
 
     while (isRunning)
     {
@@ -239,11 +276,21 @@ int main(int argc, char* argv[])
         if (isRunning == false)
             break;
 
+		const uint64 currentFrameTime = ::GetTickCount64();
+		float deltaTime = static_cast<float>(currentFrameTime - previousFrameTime) * 0.001f;
+		previousFrameTime = currentFrameTime;
+		if (deltaTime > 0.1f)
+			deltaTime = 0.1f;
+        updateCamera(window, deltaTime);
+
 		uploadManager.submitUploads();
 
         commandList->begin();
         static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(static_cast<D3D12Device*>(rhiDevice.get())->getCommonRootSignature());
-        commandList->setPipeline(pipelineObject1);
+        commandList->setPipeline(pipelineObject);
+        const Matrix viewProjectionMatrix = createViewProjectionMatrix(
+			static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
+		commandList->setPushConstants(0, viewProjectionMatrix.data(), sizeof(Matrix));
         RhiViewport viewport;
         viewport.width = static_cast<float>(swapChainDesc._width);
         viewport.height = static_cast<float>(swapChainDesc._height);
@@ -253,10 +300,9 @@ int main(int argc, char* argv[])
         scissorRect.bottom = static_cast<int32>(swapChainDesc._height);
         commandList->setScissorRects(&scissorRect, 1);
         commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-        commandList->setVertexBuffers(&vertexBufferView, 0, 1);
+        commandList->setVertexBuffers(vertexBufferViews, 0, 2);
         commandList->setIndexBuffer(&indexBufferView);
-        const uint32 materialIndex = material1->getMaterialIndex();
-        commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
+
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
         RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
@@ -268,11 +314,7 @@ int main(int argc, char* argv[])
         commandList->clearRenderTargetView(renderTargetView, clearColor);
         static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(
             nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
-        commandList->setPipeline(pipelineObject2);
-        const uint32 materialIndex2 = material2->getMaterialIndex();
-        commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
-        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
+        commandList->drawIndexedInstanced(meshData->getIndexCount(), 1, 0, 0, 0);
         RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
             backBuffer, EResourceState::RenderTarget, EResourceState::Common);
         commandList->resourceBarrier(&endRenderBarrier, 1);

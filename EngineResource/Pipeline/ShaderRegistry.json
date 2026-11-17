@@ -6,6 +6,13 @@
         { "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
         { "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
       ]
+    },
+    {
+      "Key": "MeshTestPipeline",
+      "Value": [
+        { "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
+        { "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
+      ]
     }
   ]
 }

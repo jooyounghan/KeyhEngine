@@ -129,20 +129,14 @@ namespace keyh
 
 	void FbxConverter::exportMeshData(const FbxData& source, const StaticStringA& exportDirectory)
 	{
-		const Vector<FbxData::Node>& nodes = source._nodes;
-		for (const FbxData::Node& node : nodes)
+		const Vector<FbxData::Mesh>& meshes = source._meshes;
+		for (const FbxData::Mesh& mesh : meshes)
 		{
-			for (uint32 meshIndex : node._meshIndices)
-			{
-				KEYH_ASSERT(meshIndex < source._meshes.size(), "Node mesh indices must reference an existing mesh before conversion.");
-				const FbxData::Mesh& mesh = source._meshes[meshIndex];
-				MeshData meshData = buildMesh(mesh);
+			MeshData meshData = buildMesh(mesh);
 
-				mesh._name;
-				StaticBufferA<kMaxPathLength> meshFilePathBuffer;
-				meshFilePathBuffer.format("%s\\%s.mesh", exportDirectory.c_str(), mesh._name.c_str());
-				ReflectSerializer::serializeToBinary(meshFilePathBuffer.getBuffer(), &meshData);
-			}
+			StaticBufferA<kMaxPathLength> meshFilePathBuffer;
+			meshFilePathBuffer.format("%s\\%s.mesh", exportDirectory.c_str(), mesh._name.c_str());
+			ReflectSerializer::serializeToBinary(meshFilePathBuffer.getBuffer(), &meshData);
 		}
 	}
 }

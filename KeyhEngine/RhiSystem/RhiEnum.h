@@ -173,6 +173,8 @@ namespace keyh
     enum class EResourceFormat
     {
         Unknown,
+        R16G16B16A16_Float,
+        R16G16_Float,
         R32G32B32A32_Float,
         R32G32B32_Float,
         R32G32_Float,

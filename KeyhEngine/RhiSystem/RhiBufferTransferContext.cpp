@@ -32,7 +32,6 @@ namespace keyh
 		memcpy(mappedData, data, sizeInBytes);
 		_uploadBuffer->unmap();
 
-		desc._resourceStateFlags = EResourceState::CopyDest;
 		_defaultBuffer = rhiDevice->createBuffer(desc, EHeapType::Default);
 		if (_defaultBuffer == nullptr)
 			return false;

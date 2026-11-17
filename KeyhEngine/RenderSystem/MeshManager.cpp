@@ -3,6 +3,37 @@
 
 namespace keyh
 {
+	namespace
+	{
+		struct GpuVertexData
+		{
+			half4 _position;
+			half4 _normal;
+			half4 _tangent;
+		};
+
+		struct GpuTextureCoordinateData
+		{
+			half2 _uv;
+		};
+
+		struct GpuVertexColorData
+		{
+			half4 _color;
+		};
+
+		struct GpuBoneWeightData
+		{
+			uint16 _boneIndex;
+			half _weight;
+		};
+
+		static_assert(sizeof(GpuVertexData) == 24, "Packed vertex input data must match the half4 input layout.");
+		static_assert(sizeof(GpuTextureCoordinateData) == 4, "Packed texture coordinate data must match the half2 input layout.");
+		static_assert(sizeof(GpuVertexColorData) == 8, "Packed vertex color data must contain one half4.");
+		static_assert(sizeof(GpuBoneWeightData) == 4, "Packed bone weight data must contain one uint16 and one half.");
+	}
+
 	template<typename T>
 	bool MeshManager::createVertexBufferResource(
 		const Vector<T>& data
@@ -82,17 +113,31 @@ namespace keyh
 		Vector<VertexBufferResource> vertexResources;
 
 		// Vertex
+		Vector<GpuVertexData> gpuVertices;
+		gpuVertices.resize(vertexCount);
+		for (size_t vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
+		{
+			gpuVertices[vertexIndex]._position = resource->_vertices[vertexIndex]._position;
+			gpuVertices[vertexIndex]._normal = resource->_vertices[vertexIndex]._normal;
+			gpuVertices[vertexIndex]._tangent = resource->_vertices[vertexIndex]._tangent;
+		}
+
 		VertexBufferResource vertexResource;
-		if (createVertexBufferResource(resource->_vertices, sizeof(Vertex), vertexResource) == false)
+		if (createVertexBufferResource(gpuVertices, sizeof(GpuVertexData), vertexResource) == false)
 			return;
 		vertexResources.push_back(keyh::move(vertexResource));
 
 		// Texture Coordinates
 		if (resource->_textureCoordinates.empty() == false)
 		{
+			Vector<GpuTextureCoordinateData> gpuTextureCoordinates;
+			gpuTextureCoordinates.resize(resource->_textureCoordinates.size());
+			for (size_t coordinateIndex = 0; coordinateIndex < resource->_textureCoordinates.size(); ++coordinateIndex)
+				gpuTextureCoordinates[coordinateIndex]._uv = resource->_textureCoordinates[coordinateIndex]._uv;
+
 			VertexBufferResource textureCoordinateResource;
-			if (createVertexBufferResource(resource->_textureCoordinates,
-				sizeof(TextureCoordinate) * resource->_uvChannelCount, textureCoordinateResource) == false)
+			if (createVertexBufferResource(gpuTextureCoordinates,
+				sizeof(GpuTextureCoordinateData) * resource->_uvChannelCount, textureCoordinateResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(textureCoordinateResource));
 		}
@@ -100,9 +145,14 @@ namespace keyh
 		// Vertex Colors
 		if (resource->_vertexColors.empty() == false)
 		{
+			Vector<GpuVertexColorData> gpuVertexColors;
+			gpuVertexColors.resize(resource->_vertexColors.size());
+			for (size_t colorIndex = 0; colorIndex < resource->_vertexColors.size(); ++colorIndex)
+				gpuVertexColors[colorIndex]._color = resource->_vertexColors[colorIndex]._color;
+
 			VertexBufferResource vertexColorResource;
-			if (createVertexBufferResource(resource->_vertexColors,
-				sizeof(VertexColor) * resource->_vertexColorChannelCount, vertexColorResource) == false)
+			if (createVertexBufferResource(gpuVertexColors,
+				sizeof(GpuVertexColorData) * resource->_vertexColorChannelCount, vertexColorResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(vertexColorResource));
 		}
@@ -110,9 +160,17 @@ namespace keyh
 		// Bone Weights
 		if (resource->_boneWeights.empty() == false)
 		{
+			Vector<GpuBoneWeightData> gpuBoneWeights;
+			gpuBoneWeights.resize(resource->_boneWeights.size());
+			for (size_t weightIndex = 0; weightIndex < resource->_boneWeights.size(); ++weightIndex)
+			{
+				gpuBoneWeights[weightIndex]._boneIndex = resource->_boneWeights[weightIndex]._boneIndex;
+				gpuBoneWeights[weightIndex]._weight = resource->_boneWeights[weightIndex]._weight;
+			}
+
 			VertexBufferResource boneWeightResource;
-			const uint32 strideInBytes = static_cast<uint32>(sizeof(BoneWeight) * (resource->_boneWeights.size() / vertexCount));
-			if (createVertexBufferResource(resource->_boneWeights, strideInBytes, boneWeightResource) == false)
+			const uint32 strideInBytes = static_cast<uint32>(sizeof(GpuBoneWeightData) * (resource->_boneWeights.size() / vertexCount));
+			if (createVertexBufferResource(gpuBoneWeights, strideInBytes, boneWeightResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(boneWeightResource));
 		}

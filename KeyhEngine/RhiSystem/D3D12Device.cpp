@@ -162,13 +162,13 @@ namespace keyh
 			return false;
 		
 		RhiPipelineResourceLayout commonPipelineResourceLayout;
-		RhiPushConstantRange materialIndexPushConstantRange;
-		materialIndexPushConstantRange._shaderStage = EShaderStage::All;
-		materialIndexPushConstantRange._shaderRegister = 0;
-		materialIndexPushConstantRange._registerSpace = 0;
-		materialIndexPushConstantRange._valueCount = 1;
+		RhiPushConstantRange commonPushConstantRange;
+		commonPushConstantRange._shaderStage = EShaderStage::All;
+		commonPushConstantRange._shaderRegister = 0;
+		commonPushConstantRange._registerSpace = 0;
+		commonPushConstantRange._valueCount = 16;
 
-		commonPipelineResourceLayout.addPushConstantRange(materialIndexPushConstantRange);
+		commonPipelineResourceLayout.addPushConstantRange(commonPushConstantRange);
 		
 		if (createRootSignature(commonPipelineResourceLayout, _commonRootSignature) == false)
 		{
