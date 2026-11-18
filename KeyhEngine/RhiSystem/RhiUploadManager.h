@@ -32,15 +32,6 @@ namespace keyh
 		void submitUploads();
 
 	private:
-		struct BufferUploadRequest
-		{
-			IRhiBuffer* _defaultBuffer = nullptr;
-			uint64		_sizeInBytes = 0;
-			uint64		_destinationOffset = 0;
-			uint64		_stagingBufferOffset = 0;
-		};
-
-	private:
 		IRhiDevice* _rhiDevice = nullptr;
 
 	private:
@@ -50,7 +41,21 @@ namespace keyh
 		uint64						_nextFenceValue = 1;
 
 	private:
+		struct BufferUploadRequest
+		{
+			IRhiBuffer* _defaultBuffer = nullptr;
+			uint64		_sizeInBytes = 0;
+			uint64		_destinationOffset = 0;
+			uint64		_stagingBufferOffset = 0;
+		};
 		Vector<BufferUploadRequest>	_pendingUploads;
+
+		struct SubmittedUpload
+		{
+			uint64 _endOffset = 0;
+			uint64 _completionValue = 0;
+		};
+		Vector<SubmittedUpload>	_submittedUploads;
 
 	private:
 		Ptr<IRhiBuffer> _stagingBuffer;
@@ -58,6 +63,7 @@ namespace keyh
 		uint64			_stagingBufferTail = 0;
 
 	private:
+		void reclaimCompletedUploads();
 		bool isUploadComplete(uint64 completionValue) const;
 	};
 }
