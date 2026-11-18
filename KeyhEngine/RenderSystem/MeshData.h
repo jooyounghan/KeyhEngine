@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include "RhiEnum.h"
 #include "RhiBufferTransferContext.h"
 
 namespace keyh
@@ -10,31 +9,31 @@ namespace keyh
 		half4 _normal;
 		half4 _tangent;
 	};
-	static_assert(sizeof(Vertex) == 24, "Vertex must match the GPU input layout.");
+	KEYH_STATIC_ASSERT(sizeof(Vertex) == 24, "Vertex must match the GPU input layout.");
 
 	struct TextureCoordinate
 	{
 		half2 _uv;
 	};
-	static_assert(sizeof(TextureCoordinate) == 4, "TextureCoordinate must match the GPU input layout.");
+	KEYH_STATIC_ASSERT(sizeof(TextureCoordinate) == 4, "TextureCoordinate must match the GPU input layout.");
 
 	struct VertexColor
 	{
 		half4 _color;
 	};
-	static_assert(sizeof(VertexColor) == 8, "VertexColor must match the GPU input layout.");
+	KEYH_STATIC_ASSERT(sizeof(VertexColor) == 8, "VertexColor must match the GPU input layout.");
 
 	struct BoneWeight
 	{
 		uint16 _boneIndex = 0;
 		half _weight = half::Zero;
 	};
-	static_assert(sizeof(BoneWeight) == 4, "BoneWeight must match the GPU input layout.");
+	KEYH_STATIC_ASSERT(sizeof(BoneWeight) == 4, "BoneWeight must match the GPU input layout.");
 
 	template<typename T>
 	struct MeshBufferResource
 	{
-		friend class MeshManager;
+		friend class MeshResourceManager;
 
 	private:
 		RhiBufferTransferContext	_bufferTransferContext;
@@ -50,7 +49,7 @@ namespace keyh
 
 	class REFLECTIVE(MeshData)
 	{
-		friend class MeshManager;
+		friend class MeshResourceManager;
 		friend class MeshDataBuilder;
 		KEYH_REFLECT_DECLARE_BODY(MeshData)
 

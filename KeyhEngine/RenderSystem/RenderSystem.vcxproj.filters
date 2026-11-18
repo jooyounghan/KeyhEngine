@@ -79,17 +79,17 @@
     <Filter Include="헤더 파일\Resource\Loader">
       <UniqueIdentifier>{c22c6584-3154-4ec5-b5b6-7cfd1edcac05}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Resource\Data\Manager">
-      <UniqueIdentifier>{661d6124-0fa7-419b-9309-7a4893bdcab0}</UniqueIdentifier>
+    <Filter Include="소스 파일\Resource\Data\Effect">
+      <UniqueIdentifier>{48acf309-fd79-46f6-9c60-da32955d2fb4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Resource\Data\Type">
-      <UniqueIdentifier>{9106f3e2-4450-42b1-a9cc-e88123ff23e8}</UniqueIdentifier>
+    <Filter Include="소스 파일\Resource\Data\Mesh">
+      <UniqueIdentifier>{92252b6b-d223-48c9-a6d7-1a282a57e58b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\Resource\Data\Type">
-      <UniqueIdentifier>{1ce699e4-259f-48a4-85d9-3ec81334d381}</UniqueIdentifier>
+    <Filter Include="헤더 파일\Resource\Data\Effect">
+      <UniqueIdentifier>{609ee050-0e83-4db9-87fe-4b05748e8044}</UniqueIdentifier>
     </Filter>
-    <Filter Include="소스 파일\Resource\Data\Manager">
-      <UniqueIdentifier>{eae9b3af-8177-438c-83b8-4ec2bdbfecce}</UniqueIdentifier>
+    <Filter Include="헤더 파일\Resource\Data\Mesh">
+      <UniqueIdentifier>{79ef04e0-711c-485d-8bd3-7dc305416b74}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -145,10 +145,13 @@
       <Filter>헤더 파일\Resource\Loader</Filter>
     </ClInclude>
     <ClInclude Include="MeshData.h">
-      <Filter>헤더 파일\Resource\Data\Type</Filter>
+      <Filter>헤더 파일\Resource\Data\Mesh</Filter>
     </ClInclude>
-    <ClInclude Include="MeshManager.h">
-      <Filter>헤더 파일\Resource\Data\Manager</Filter>
+    <ClInclude Include="EffectData.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshResourceManager.h">
+      <Filter>헤더 파일\Resource\Data\Mesh</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -194,17 +197,21 @@
     <ClCompile Include="ResourceLoader.cpp">
       <Filter>소스 파일\Resource\Loader</Filter>
     </ClCompile>
-    <ClCompile Include="MeshData.cpp">
-      <Filter>소스 파일\Resource\Data\Type</Filter>
+    <ClCompile Include="EffectData.cpp">
+      <Filter>소스 파일\Resource\Data\Effect</Filter>
     </ClCompile>
-    <ClCompile Include="MeshManager.cpp">
-      <Filter>소스 파일\Resource\Data\Manager</Filter>
+    <ClCompile Include="MeshData.cpp">
+      <Filter>소스 파일\Resource\Data\Mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshResourceManager.cpp">
+      <Filter>소스 파일\Resource\Data\Mesh</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

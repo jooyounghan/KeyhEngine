@@ -7,16 +7,16 @@ namespace keyh
 	class RhiUploadManager;
 	class IRhiDevice;
 
-	class MeshManager : public ReflectiveResourceLoader<MeshData>
+	class MeshResourceManager : public ReflectiveResourceLoader<MeshData>
 	{
 	public:
-		MeshManager(
+		MeshResourceManager(
 			IRhiDevice* rhiDevice
 			, RhiUploadManager* uploadManager
 			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
-		~MeshManager() override = default;
+		~MeshResourceManager() override = default;
 
 	private:
 		template<typename T>

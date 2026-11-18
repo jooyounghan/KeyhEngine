@@ -13,7 +13,7 @@
 #include "IRhiTexture.h"
 
 #include "RhiUploadManager.h"
-#include "MeshManager.h"
+#include "MeshResourceManager.h"
 #include "Matrix.h"
 #include "Quaternion.h"
 
@@ -235,7 +235,7 @@ int main(int argc, char* argv[])
 
 	RhiUploadManager uploadManager(rhiDevice.get());
 
-    MeshManager meshResourceManager(
+    MeshResourceManager meshResourceManager(
 		rhiDevice.get(),
         &uploadManager,
         "Mesh",

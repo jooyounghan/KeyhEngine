@@ -1,10 +1,10 @@
 ﻿#include "RenderSystemPch.h"
-#include "MeshManager.h"
+#include "MeshResourceManager.h"
 
 namespace keyh
 {
 	template<typename T>
-	bool MeshManager::createVertexBufferResource(
+	bool MeshResourceManager::createVertexBufferResource(
 		const Vector<T>& data
 		, uint32 strideInBytes
 		, VertexBufferResource& result
@@ -26,7 +26,7 @@ namespace keyh
 		return true;
 	}
 
-	bool MeshManager::createIndexBufferResource(
+	bool MeshResourceManager::createIndexBufferResource(
 		const Vector<uint32>& data
 		, IndexBufferResource& result
 	)
@@ -47,7 +47,7 @@ namespace keyh
 		return true;
 	}
 
-	MeshManager::MeshManager(
+	MeshResourceManager::MeshResourceManager(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
 		, const utf8* relativePath
@@ -59,7 +59,7 @@ namespace keyh
 	{
 	}
 
-	void MeshManager::onResourceLoad(
+	void MeshResourceManager::onResourceLoad(
 		const FlyweightStringA& resourceName
 		, MeshData* resource
 	)
@@ -129,7 +129,7 @@ namespace keyh
 		resource->_indexBufferResource = keyh::move(indexResource);
 	}
 
-	void MeshManager::onResourceUnload(
+	void MeshResourceManager::onResourceUnload(
 		const FlyweightStringA& resourceName
 		, MeshData* resource
 	)

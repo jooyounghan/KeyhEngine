@@ -157,13 +157,14 @@
   <ItemGroup>
     <ClInclude Include="Actor.h" />
     <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="EffectData.h" />
     <ClInclude Include="IComponent.h" />
     <ClInclude Include="Level.h" />
     <ClInclude Include="MeshCommon.h" />
     <ClInclude Include="MeshComponent.h" />
     <ClInclude Include="MeshData.h" />
     <ClInclude Include="FbxData.h" />
-    <ClInclude Include="MeshManager.h" />
+    <ClInclude Include="MeshResourceManager.h" />
     <ClInclude Include="RawResourceLoader.h" />
     <ClInclude Include="RawResourceLoader.hpp" />
     <ClInclude Include="ReflectiveResourceLoader.h" />
@@ -178,13 +179,14 @@
   <ItemGroup>
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
+    <ClCompile Include="EffectData.cpp" />
     <ClCompile Include="IComponent.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="MeshCommon.cpp" />
     <ClCompile Include="MeshComponent.cpp" />
     <ClCompile Include="MeshData.cpp" />
     <ClCompile Include="FbxData.cpp" />
-    <ClCompile Include="MeshManager.cpp" />
+    <ClCompile Include="MeshResourceManager.cpp" />
     <ClCompile Include="RawResourceLoader.cpp" />
     <ClCompile Include="ReflectiveResourceLoader.cpp" />
     <ClCompile Include="RenderSystemPch.cpp">
