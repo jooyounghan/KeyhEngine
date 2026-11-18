@@ -14,6 +14,9 @@
 
 #include "RhiUploadManager.h"
 #include "MeshResourceManager.h"
+
+#include "EmitterResourceManager.h"
+
 #include "Matrix.h"
 #include "Quaternion.h"
 
@@ -242,11 +245,23 @@ int main(int argc, char* argv[])
         ".mesh"
     );
 
+	EmitterResourceManager emitterResourceManager(
+		rhiDevice.get(),
+        "Effect\\Emitter",
+        ".emitter"
+    );
+
 	FlyweightStringA meshName("Paladin_J_Nordstrom");
     MeshData* meshData = nullptr;
 
     ResourceHandle<MeshData> meshDataHandle = meshResourceManager.requestResource(meshName);
     meshData = meshDataHandle.isValid() ?  meshDataHandle.get() : nullptr;
+
+	FlyweightStringA emitterName("TestEmitter");
+	EmitterData* emitterData = nullptr;
+
+	ResourceHandle<EmitterData> emitterDataHandle = emitterResourceManager.requestResource(emitterName);
+	emitterData = emitterDataHandle.isValid() ? emitterDataHandle.get() : nullptr;
 
     if (meshData == nullptr)
     {

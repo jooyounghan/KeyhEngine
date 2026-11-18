@@ -91,6 +91,15 @@
     <Filter Include="헤더 파일\Resource\Data\Mesh">
       <UniqueIdentifier>{79ef04e0-711c-485d-8bd3-7dc305416b74}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\Manager">
+      <UniqueIdentifier>{26482d70-5a71-43b9-8c3c-45c47a2141b5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Context">
+      <UniqueIdentifier>{d695098e-7518-4c86-aca4-fb64cea25a85}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Context">
+      <UniqueIdentifier>{01c251ab-8062-41f7-9fd8-197ead6ef268}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
@@ -153,6 +162,24 @@
     <ClInclude Include="MeshResourceManager.h">
       <Filter>헤더 파일\Resource\Data\Mesh</Filter>
     </ClInclude>
+    <ClInclude Include="EffectResourceManager.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="EmitterResourceManager.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="EmitterData.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectEnum.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
+    </ClInclude>
+    <ClInclude Include="IRenderContext.h">
+      <Filter>헤더 파일\Context</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectRenderContext.h">
+      <Filter>헤더 파일\Context</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RenderSystemPch.cpp">
@@ -206,11 +233,27 @@
     <ClCompile Include="MeshResourceManager.cpp">
       <Filter>소스 파일\Resource\Data\Mesh</Filter>
     </ClCompile>
+    <ClCompile Include="EffectResourceManager.cpp">
+      <Filter>소스 파일\Resource\Data\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="EmitterData.cpp">
+      <Filter>소스 파일\Resource\Data\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="EmitterResourceManager.cpp">
+      <Filter>소스 파일\Resource\Data\Effect</Filter>
+    </ClCompile>
+    <ClCompile Include="IRenderContext.cpp">
+      <Filter>소스 파일\Context</Filter>
+    </ClCompile>
+    <ClCompile Include="EffectRenderContext.cpp">
+      <Filter>소스 파일\Context</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

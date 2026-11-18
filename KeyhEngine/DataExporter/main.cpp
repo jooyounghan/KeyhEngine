@@ -3,32 +3,65 @@
 #include "FbxData.h"
 #include "FileUtil.h"
 
-int main()
+#include "EmitterData.h"
+
+using namespace keyh;
+
+void exportEmitterData()
+{
+	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Effect");
+
+	keyh::EmitterData emitterData;
+	emitterData._emitterSpawnData._spawnVolumeType = keyh::EmitterSpawnVolumeType::Cylinder;
+	emitterData._emitterSpawnData._spawnVolumeParams = keyh::float4(1.f, 2.f, 3.f, 4.f);
+	emitterData._emitterSpawnData._particleLifeTimeRange = keyh::half2(1.f, 2.f);
+	emitterData._emitterSpawnData._spawnTimeRange = keyh::half2(3.f, 4.f);
+	emitterData._emitterSpawnData._loopTime = 5;
+
+	StaticBufferA<kMaxPathLength> effectFilePathBuffer;
+	effectFilePathBuffer.format("%s\\%s.emitter", exportDirectory.c_str(), "TestEmitter");
+
+	StaticBufferA<kMaxPathLength> jsonEffectFilePathBuffer;
+	jsonEffectFilePathBuffer.format("%s\\%s.json", exportDirectory.c_str(), "TestEmitter");
+
+
+	ReflectSerializer::serializeToBinary(effectFilePathBuffer.getBuffer(), &emitterData);
+	ReflectSerializer::serializeToJson(jsonEffectFilePathBuffer.getBuffer(), &emitterData);
+}
+
+void exportFbxFiles()
 {
 	const keyh::StaticStringA sourceDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ResourceRaw");
 	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Mesh");
 
 	if (keyh::FileUtil::isDirectoryExist(sourceDirectory.c_str()) == false)
-		return 1;
+		return;
 
 	const keyh::Vector<keyh::FileEntry> fbxFiles = keyh::FileUtil::getFileList(sourceDirectory.c_str(), ".fbx");
 	if (fbxFiles.empty())
-		return 1;
+		return;
 
 	if (keyh::FileUtil::createDirectories(exportDirectory.c_str()) == false)
-		return 1;
+		return;
 
 	for (const keyh::FileEntry& fbxFile : fbxFiles)
 	{
 		keyh::Ptr<keyh::FbxData> fbxData = keyh::FbxData::loadFromFile(sourceDirectory, fbxFile._fileStem.c_str(), fbxFile._fileExtension.c_str());
 		if (fbxData == nullptr)
-			return 1;
+			return;
 
 		printf("Exporting FBX file: %s\n", fbxFile._fileStem.c_str());
 		keyh::FbxConverter::exportMeshData(*fbxData.get(), exportDirectory);
 	}
 
 	printf("FBX export completed successfully.\n");
+}
+
+int main()
+{
+
+	exportEmitterData();
+	exportFbxFiles();
 
 	return 0;
 }

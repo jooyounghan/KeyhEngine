@@ -8,7 +8,6 @@ namespace keyh
 
 	public:
 		~EffectData();
-	
 	};
 }
 
