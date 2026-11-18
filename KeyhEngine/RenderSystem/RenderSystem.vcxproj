@@ -157,6 +157,7 @@
   <ItemGroup>
     <ClInclude Include="Actor.h" />
     <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="EffectConstants.h" />
     <ClInclude Include="EffectData.h" />
     <ClInclude Include="EffectEnum.h" />
     <ClInclude Include="EffectRenderContext.h" />
@@ -164,7 +165,6 @@
     <ClInclude Include="EmitterData.h" />
     <ClInclude Include="EmitterResourceManager.h" />
     <ClInclude Include="IComponent.h" />
-    <ClInclude Include="IRenderContext.h" />
     <ClInclude Include="Level.h" />
     <ClInclude Include="MeshCommon.h" />
     <ClInclude Include="MeshComponent.h" />
@@ -191,7 +191,6 @@
     <ClCompile Include="EmitterData.cpp" />
     <ClCompile Include="EmitterResourceManager.cpp" />
     <ClCompile Include="IComponent.cpp" />
-    <ClCompile Include="IRenderContext.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="MeshCommon.cpp" />
     <ClCompile Include="MeshComponent.cpp" />

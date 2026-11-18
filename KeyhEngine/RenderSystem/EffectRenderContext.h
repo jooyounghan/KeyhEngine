@@ -1,4 +1,10 @@
 ﻿#pragma once
-class EffectRenderContext
-{};
+#include "EffectConstants.h"
+
+namespace keyh
+{
+	class EffectRenderContext
+	{
+	};
+}
 

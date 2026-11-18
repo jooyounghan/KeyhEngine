@@ -174,11 +174,11 @@
     <ClInclude Include="EffectEnum.h">
       <Filter>헤더 파일\Resource\Data\Effect</Filter>
     </ClInclude>
-    <ClInclude Include="IRenderContext.h">
-      <Filter>헤더 파일\Context</Filter>
-    </ClInclude>
     <ClInclude Include="EffectRenderContext.h">
       <Filter>헤더 파일\Context</Filter>
+    </ClInclude>
+    <ClInclude Include="EffectConstants.h">
+      <Filter>헤더 파일\Resource\Data\Effect</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -241,9 +241,6 @@
     </ClCompile>
     <ClCompile Include="EmitterResourceManager.cpp">
       <Filter>소스 파일\Resource\Data\Effect</Filter>
-    </ClCompile>
-    <ClCompile Include="IRenderContext.cpp">
-      <Filter>소스 파일\Context</Filter>
     </ClCompile>
     <ClCompile Include="EffectRenderContext.cpp">
       <Filter>소스 파일\Context</Filter>

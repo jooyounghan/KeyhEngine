@@ -186,7 +186,6 @@
     <ClInclude Include="IRhiFence.h" />
     <ClInclude Include="IRhiPipelineObject.h" />
     <ClInclude Include="Material.h" />
-    <ClInclude Include="MaterialConstant.h" />
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
@@ -211,6 +210,7 @@
     <ClInclude Include="RhiBufferTransferContext.h" />
     <ClInclude Include="RhiShaderReflection.h" />
     <ClInclude Include="RhiPipelineResourceLayout.h" />
+    <ClInclude Include="ShaderBuildConstants.h" />
     <ClInclude Include="ShaderCache.h" />
     <ClInclude Include="ShaderCacheManager.h" />
     <ClInclude Include="ShaderRegistryManager.h" />

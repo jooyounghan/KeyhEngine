@@ -252,9 +252,6 @@
     <ClInclude Include="D3D12Texture.h">
       <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
-    <ClInclude Include="MaterialConstant.h">
-      <Filter>헤더 파일\Material</Filter>
-    </ClInclude>
     <ClInclude Include="MaterialParameterDefinition.h">
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
@@ -338,6 +335,9 @@
     </ClInclude>
     <ClInclude Include="RhiBufferTransferContext.h">
       <Filter>헤더 파일\Manager</Filter>
+    </ClInclude>
+    <ClInclude Include="ShaderBuildConstants.h">
+      <Filter>헤더 파일\Shader</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -526,6 +526,7 @@
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
