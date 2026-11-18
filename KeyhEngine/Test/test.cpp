@@ -243,17 +243,18 @@ int main(int argc, char* argv[])
     );
 
 	FlyweightStringA meshName("Paladin_J_Nordstrom");
-    MeshData* meshData = meshResourceManager.requestResource(meshName);
-	if (meshData == nullptr
-		|| meshData->getUvChannelCount() == 0
-		|| meshData->getVertexBufferResources().size() < 2
-		|| meshData->getVertexBufferResources()[0].isValid() == false
-		|| meshData->getVertexBufferResources()[1].isValid() == false
-		|| meshData->getIndexBufferResource().isValid() == false
-		|| meshData->getIndexCount() == 0)
-		return 1;
+    MeshData* meshData = nullptr;
 
-	RhiVertexBufferView vertexBufferViews[2] =
+    ResourceHandle<MeshData> meshDataHandle = meshResourceManager.requestResource(meshName);
+    meshData = meshDataHandle.isValid() ?  meshDataHandle.get() : nullptr;
+
+    if (meshData == nullptr)
+    {
+		KEYH_ASSERT_DEV_ARGS(false, "Failed to load mesh resource: %s", meshName.c_str());
+        return 1;
+    }
+
+    RhiVertexBufferView vertexBufferViews[2] =
 	{
 		meshData->getVertexBufferResources()[0].getBufferView(),
 		meshData->getVertexBufferResources()[1].getBufferView()
@@ -283,7 +284,9 @@ int main(int argc, char* argv[])
 			deltaTime = 0.1f;
         updateCamera(window, deltaTime);
 
-		uploadManager.submitUploads();
+        meshResourceManager.update(deltaTime);
+
+        uploadManager.submitUploads();
 
         commandList->begin();
         static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(static_cast<D3D12Device*>(rhiDevice.get())->getCommonRootSignature());

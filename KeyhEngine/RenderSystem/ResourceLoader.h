@@ -56,8 +56,46 @@ namespace keyh
 	};
 
 	template<typename T>
+	class ResourceLoader;
+
+	template<typename T>
+	class ResourceHandle
+	{
+		friend class ResourceLoader<T>;
+
+	private:
+		explicit ResourceHandle(
+			T* resource
+			, const FlyweightStringA& resourceName
+			, ResourceLoader<T>* resourceLoader
+		);
+
+	public:
+		~ResourceHandle();
+
+	public:
+		ResourceHandle(const ResourceHandle<T>& other) = delete;
+		ResourceHandle<T>& operator=(const ResourceHandle<T>& other) = delete;
+
+	public:
+		ResourceHandle(ResourceHandle<T>&& other) noexcept;
+		ResourceHandle<T>& operator=(ResourceHandle<T>&& other) noexcept;
+
+	public:
+		inline T* get() const { return _resource; }
+		inline bool isValid() const { return _resource != nullptr && _resourceLoader != nullptr; }
+
+	private:
+		T*					_resource = nullptr;
+		FlyweightStringA	_resourceName;
+		ResourceLoader<T>*	_resourceLoader = nullptr;
+	};
+
+	template<typename T>
 	class ResourceLoader : public IResourceLoader
 	{
+		friend class ResourceHandle<T>;
+
 	public:
 		ResourceLoader(const utf8* fileExtension);
 		~ResourceLoader() override = default;
@@ -66,8 +104,11 @@ namespace keyh
 		static Vector<StaticStringA> createResourceDirectories(const utf8* relativePath);
 
 	public:
-		T* requestResource(const FlyweightStringA& resourceName);
+		ResourceHandle<T> requestResource(const FlyweightStringA& resourceName);
 		void update(float deltaTime);
+
+	private:
+		void releaseResource(const FlyweightStringA& resourceName);
 
 	protected:
 		virtual void onResourceLoad(

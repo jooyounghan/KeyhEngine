@@ -2,6 +2,49 @@
 namespace keyh
 {
 	template<typename T>
+	ResourceHandle<T>::ResourceHandle(
+		T* resource
+		, const FlyweightStringA& resourceName
+		, ResourceLoader<T>* resourceLoader
+	)
+		: _resource(resource)
+		, _resourceName(resourceName)
+		, _resourceLoader(resourceLoader)
+	{}
+
+	template<typename T>
+	ResourceHandle<T>::~ResourceHandle()
+	{
+		if (_resource != nullptr && _resourceLoader != nullptr)
+			_resourceLoader->releaseResource(_resourceName);
+	}
+
+	template<typename T>
+	ResourceHandle<T>::ResourceHandle(ResourceHandle<T>&& other) noexcept
+		: _resource(other._resource)
+		, _resourceName(keyh::move(other._resourceName))
+		, _resourceLoader(other._resourceLoader)
+	{
+		other._resource = nullptr;
+		other._resourceLoader = nullptr;
+	}
+
+	template<typename T>
+	ResourceHandle<T>& ResourceHandle<T>::operator=(ResourceHandle<T>&& other) noexcept
+	{
+		if (this != &other)
+		{
+			_resource = other._resource;
+			_resourceName = keyh::move(other._resourceName);
+			_resourceLoader = other._resourceLoader;
+
+			other._resource = nullptr;
+			other._resourceLoader = nullptr;
+		}
+		return *this;
+	}
+
+	template<typename T>
 	ResourceLoader<T>::ResourceLoader(const utf8* fileExtension)
 		: IResourceLoader()
 		, _fileExtension(fileExtension)
@@ -25,15 +68,39 @@ namespace keyh
 	}
 
 	template<typename T>
-	T* ResourceLoader<T>::requestResource(const FlyweightStringA& resourceName)
+	ResourceHandle<T> ResourceLoader<T>::requestResource(const FlyweightStringA& resourceName)
 	{
 		T* result = nullptr;
 		if (this->findOrLoadResource(resourceName, reinterpret_cast<void**>(&result)) == false)
 		{
 			KEYH_ASSERT_DEV_ARGS(false, "Failed to load resource: %s", resourceName.c_str());
-			return nullptr;
 		}
-		return result;
+
+		return ResourceHandle<T>(result, resourceName, this);
+	}
+
+	template<typename T>
+	void ResourceLoader<T>::releaseResource(const FlyweightStringA& resourceName)
+	{
+		ResourceEntryShard& shard = this->getResourceEntryShard(resourceName);
+		shard._mutex.lock();
+
+		ResourceEntryMap::FindResult findResult = shard._resourceEntries.find(resourceName);
+		ResourceEntry* entry = nullptr;
+
+		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Attempting to release a resource that was not loaded: %s", resourceName.c_str());
+		}
+		else
+		{
+			entry = findResult.value()->get();
+		}
+
+		if (entry != nullptr)
+			entry->_userCount--;
+
+		shard._mutex.unlock();
 	}
 
 	template<typename T>

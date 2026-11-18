@@ -12,3 +12,4 @@ namespace keyh
 	};
 }
 
+#include "generated/EffectData.reflect_generated.inl"
