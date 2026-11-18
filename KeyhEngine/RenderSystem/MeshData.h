@@ -1,46 +1,35 @@
 ﻿#pragma once
-#include "ReflectiveResourceLoader.h"
 #include "RhiEnum.h"
 #include "RhiBufferTransferContext.h"
 
 namespace keyh
 {
-	struct REFLECTIVE(Vertex)
+	struct Vertex
 	{
-		KEYH_REFLECT_DECLARE_BODY(Vertex)
-
-		KEYH_REFLECT_PROPERTY()
 		half4 _position;
-		KEYH_REFLECT_PROPERTY()
 		half4 _normal;
-		KEYH_REFLECT_PROPERTY()
 		half4 _tangent;
 	};
+	static_assert(sizeof(Vertex) == 24, "Vertex must match the GPU input layout.");
 
-	struct REFLECTIVE(TextureCoordinate)
+	struct TextureCoordinate
 	{
-		KEYH_REFLECT_DECLARE_BODY(TextureCoordinate)
-		KEYH_REFLECT_PROPERTY()
 		half2 _uv;
 	};
+	static_assert(sizeof(TextureCoordinate) == 4, "TextureCoordinate must match the GPU input layout.");
 
-	struct REFLECTIVE(VertexColor)
+	struct VertexColor
 	{
-		KEYH_REFLECT_DECLARE_BODY(VertexColor)
-
-		KEYH_REFLECT_PROPERTY()
 		half4 _color;
 	};
+	static_assert(sizeof(VertexColor) == 8, "VertexColor must match the GPU input layout.");
 
-	struct REFLECTIVE(BoneWeight)
+	struct BoneWeight
 	{
-		KEYH_REFLECT_DECLARE_BODY(BoneWeight)
-
-		KEYH_REFLECT_PROPERTY()
-		uint16	_boneIndex = 0;
-		KEYH_REFLECT_PROPERTY()
-		half	_weight = half::Zero;
+		uint16 _boneIndex = 0;
+		half _weight = half::Zero;
 	};
+	static_assert(sizeof(BoneWeight) == 4, "BoneWeight must match the GPU input layout.");
 
 	template<typename T>
 	struct MeshBufferResource
@@ -138,5 +127,63 @@ namespace keyh
 		MeshData _meshData;
 	};
 }
+
+#pragma region ReflectPropertySerializer Specializations
+namespace keyh
+{
+	template<>
+	struct ReflectPropertySerializer<Vertex>
+	{
+		friend struct ReflectPropertyPolicy<Vertex>;
+
+	protected:
+		static bool isEqual(const Vertex& a, const Vertex& b);
+		static void serializeToJson(IBuffer* buffer, const Vertex& value, size_t depth = 0, bool pretty = false);
+		static void deserializeFromJson(const JsonValue& json, Vertex& value);
+		static void serializeToBinary(IBuffer* buffer, const Vertex& value);
+		static size_t deserializeFromBinary(const void* data, size_t size, Vertex& value);
+	};
+
+	template<>
+	struct ReflectPropertySerializer<TextureCoordinate>
+	{
+		friend struct ReflectPropertyPolicy<TextureCoordinate>;
+
+	protected:
+		static bool isEqual(const TextureCoordinate& a, const TextureCoordinate& b);
+		static void serializeToJson(IBuffer* buffer, const TextureCoordinate& value, size_t depth = 0, bool pretty = false);
+		static void deserializeFromJson(const JsonValue& json, TextureCoordinate& value);
+		static void serializeToBinary(IBuffer* buffer, const TextureCoordinate& value);
+		static size_t deserializeFromBinary(const void* data, size_t size, TextureCoordinate& value);
+	};
+
+	template<>
+	struct ReflectPropertySerializer<VertexColor>
+	{
+		friend struct ReflectPropertyPolicy<VertexColor>;
+
+	protected:
+		static bool isEqual(const VertexColor& a, const VertexColor& b);
+		static void serializeToJson(IBuffer* buffer, const VertexColor& value, size_t depth = 0, bool pretty = false);
+		static void deserializeFromJson(const JsonValue& json, VertexColor& value);
+		static void serializeToBinary(IBuffer* buffer, const VertexColor& value);
+		static size_t deserializeFromBinary(const void* data, size_t size, VertexColor& value);
+	};
+
+
+	template<>
+	struct ReflectPropertySerializer<BoneWeight>
+	{
+		friend struct ReflectPropertyPolicy<BoneWeight>;
+
+	protected:
+		static bool isEqual(const BoneWeight& a, const BoneWeight& b);
+		static void serializeToJson(IBuffer* buffer, const BoneWeight& value, size_t depth = 0, bool pretty = false);
+		static void deserializeFromJson(const JsonValue& json, BoneWeight& value);
+		static void serializeToBinary(IBuffer* buffer, const BoneWeight& value);
+		static size_t deserializeFromBinary(const void* data, size_t size, BoneWeight& value);
+	};
+}
+#pragma endregion
 
 #include "generated/MeshData.reflect_generated.inl"

@@ -7,25 +7,5 @@
 
 namespace keyh
 {
-	template<> ReflectMetaObject ReflectObject<Vertex>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<TextureCoordinate>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<VertexColor>::initializeMetaObject();
-}
-
-namespace keyh
-{
-	template<> ReflectMetaObject ReflectObject<BoneWeight>::initializeMetaObject();
-}
-
-namespace keyh
-{
 	template<> ReflectMetaObject ReflectObject<MeshData>::initializeMetaObject();
 }

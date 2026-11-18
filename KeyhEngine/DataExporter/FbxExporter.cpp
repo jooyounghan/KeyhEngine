@@ -225,6 +225,7 @@ namespace keyh
 
 			StaticBufferA<kMaxPathLength> meshFilePathBuffer;
 			meshFilePathBuffer.format("%s\\%s.mesh", exportDirectory.c_str(), mesh._name.c_str());
+
 			ReflectSerializer::serializeToBinary(meshFilePathBuffer.getBuffer(), &meshData);
 		}
 	}
