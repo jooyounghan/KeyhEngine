@@ -8,6 +8,7 @@ namespace keyh
 		static Ptr<TextureData> loadFromFile(
 			const StaticStringA& directory
 			, const utf8* fileName
+			, const utf8* fileExtension
 		);
 	};
 }

@@ -10,8 +10,6 @@
 
 namespace keyh
 {
-	static constexpr size_t kRhiStagingBufferSize = 1024 * 1024;
-
 	RhiUploadManager::RhiUploadManager(IRhiDevice* rhiDevice)
 		: _rhiDevice(rhiDevice)
 	{
@@ -23,13 +21,6 @@ namespace keyh
 			RhiFenceDesc fenceDesc;
 			fenceDesc._initialValue = 0;
 			_completionFence = _rhiDevice->createFence(fenceDesc);
-			
-			RhiBufferDesc stagingBufferDesc;
-			stagingBufferDesc._dimension = EResourceDimension::Buffer;
-			stagingBufferDesc._width = kRhiStagingBufferSize;
-			
-			_stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
-			_stagingBufferMappedData = static_cast<byte*>(_stagingBuffer->map());
 		}
 	}
 
@@ -47,7 +38,7 @@ namespace keyh
 		, uint64 destinationOffset
 	)
 	{
-		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr || _stagingBuffer == nullptr)
+		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr)
 		{
 			KEYH_ASSERT(false, "Buffer uploads require an initialized RHI device, copy queue, command pool, completion fence, and staging buffer.");
 			return RhiUploadTicket();
@@ -86,33 +77,26 @@ namespace keyh
 			return RhiUploadTicket();
 		}
 
-		reclaimCompletedUploads();
-		const uint64 usedSize = _stagingBufferHead - _stagingBufferTail;
-		if (usedSize > kRhiStagingBufferSize || sizeInBytes > kRhiStagingBufferSize - usedSize)
-		{
-			KEYH_ASSERT(false, "Upload size must fit in the staging ring's free space; submit pending uploads and retry after GPU completion.");
-			return RhiUploadTicket();
-		}
-
-		// Copy the data into the staging buffer at the current head offset.
-		memcpy(_stagingBufferMappedData + _stagingBufferHead, data, sizeInBytes);
-
 		BufferUploadRequest request;
+
+		RhiBufferDesc stagingBufferDesc;
+		stagingBufferDesc._dimension = EResourceDimension::Buffer;
+		stagingBufferDesc._width = sizeInBytes;
+		request._stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
+
+		memcpy(request._stagingBuffer->map(), data, sizeInBytes);
+
 		request._defaultBuffer = defaultBuffer;
 		request._sizeInBytes = sizeInBytes;
 		request._destinationOffset = destinationOffset;
-		request._stagingBufferOffset = _stagingBufferHead;
-		_stagingBufferHead = (_stagingBufferHead + sizeInBytes) % kRhiStagingBufferSize;
 
-		_pendingUploads.push_back(request);
+		_pendingUploads.push_back(keyh::move(request));
 
 		return RhiUploadTicket(this, _nextFenceValue);
 	}
 
 	void RhiUploadManager::submitUploads()
 	{
-		reclaimCompletedUploads();
-
 		if (_pendingUploads.empty())
 			return;
 
@@ -133,18 +117,8 @@ namespace keyh
 
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			const bool isWrapAround = request._stagingBufferOffset + request._sizeInBytes > kRhiStagingBufferSize;
-			const uint64 copySize = isWrapAround ? kRhiStagingBufferSize - request._stagingBufferOffset : request._sizeInBytes;
-
 			commandList->copyBuffer(request._defaultBuffer, request._destinationOffset,
-				_stagingBuffer.get(), request._stagingBufferOffset, copySize);
-
-			if (isWrapAround)
-			{
-				const uint64 remainingSize = request._sizeInBytes - copySize;
-				commandList->copyBuffer(request._defaultBuffer, request._destinationOffset + copySize,
-					_stagingBuffer.get(), 0, remainingSize);
-			}
+				request._stagingBuffer.get(), 0, request._sizeInBytes);
 		}
 
 		Vector<RhiResourceBarrier> endResourceBarriers;
@@ -162,37 +136,8 @@ namespace keyh
 		_commandQueue->executeCommandLists(submittedLists, 1, _completionFence.get(), completionValue);
 		_commandPool->returnCommandList(commandList, _completionFence.get(), completionValue);
 
-		SubmittedUpload submittedUpload;
-		submittedUpload._endOffset = _stagingBufferHead;
-		submittedUpload._completionValue = completionValue;
-		_submittedUploads.push_back(submittedUpload);
-
 		_pendingUploads.clear();
 		return;
-	}
-
-	// Remove completed uploads from the submitted list and advance the staging buffer tail.
-	void RhiUploadManager::reclaimCompletedUploads()
-	{
-		if (_completionFence == nullptr || _submittedUploads.empty())
-			return;
-
-		const uint64 completedValue = _completionFence->getCompletedValue();
-		size_t completedCount = 0;
-		while (completedCount < _submittedUploads.size()
-			&& _submittedUploads[completedCount]._completionValue <= completedValue)
-		{
-			_stagingBufferTail = _submittedUploads[completedCount]._endOffset;
-			++completedCount;
-		}
-
-		if (completedCount == 0)
-			return;
-
-		const size_t remainingCount = _submittedUploads.size() - completedCount;
-		for (size_t index = 0; index < remainingCount; ++index)
-			_submittedUploads[index] = _submittedUploads[index + completedCount];
-		_submittedUploads.resize(remainingCount);
 	}
 
 	bool RhiUploadManager::isUploadComplete(uint64 completionValue) const

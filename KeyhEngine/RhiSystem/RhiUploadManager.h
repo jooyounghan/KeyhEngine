@@ -44,28 +44,14 @@ namespace keyh
 	private:
 		struct BufferUploadRequest
 		{
-			IRhiBuffer* _defaultBuffer = nullptr;
-			uint64		_sizeInBytes = 0;
-			uint64		_destinationOffset = 0;
-			uint64		_stagingBufferOffset = 0;
+			Ptr<IRhiBuffer> _stagingBuffer;
+			IRhiBuffer*		_defaultBuffer = nullptr;
+			uint64			_sizeInBytes = 0;
+			uint64			_destinationOffset = 0;
 		};
 		Vector<BufferUploadRequest>	_pendingUploads;
 
-		struct SubmittedUpload
-		{
-			uint64 _endOffset = 0;
-			uint64 _completionValue = 0;
-		};
-		Vector<SubmittedUpload>	_submittedUploads;
-
 	private:
-		Ptr<IRhiBuffer> _stagingBuffer;
-		byte*			_stagingBufferMappedData = nullptr;
-		uint64			_stagingBufferHead = 0;
-		uint64			_stagingBufferTail = 0;
-
-	private:
-		void reclaimCompletedUploads();
 		bool isUploadComplete(uint64 completionValue) const;
 	};
 }
