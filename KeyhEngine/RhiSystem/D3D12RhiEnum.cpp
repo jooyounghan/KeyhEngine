@@ -28,6 +28,16 @@ namespace keyh
         registerEntry(EResourceFormat::R8G8B8A8_UNorm,		{ "R8G8B8A8_UNORM",		4,  1, false, false, DXGI_FORMAT_R8G8B8A8_UNORM,					DXGI_FORMAT_R8G8B8A8_UNORM_SRGB            });
         registerEntry(EResourceFormat::R32_Float,			{ "R32_FLOAT",			4,  1, false, false, DXGI_FORMAT_R32_FLOAT,							DXGI_FORMAT_R32_FLOAT                      });
 		registerEntry(EResourceFormat::D32_Float,			{ "D32_FLOAT",			4,  1, false, false, DXGI_FORMAT_D32_FLOAT,							DXGI_FORMAT_D32_FLOAT });
+		registerEntry(EResourceFormat::BC7_UNorm,			{ "BC7_UNORM",			16, 4, false, true, DXGI_FORMAT_BC7_UNORM,							DXGI_FORMAT_BC7_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC7_UNorm_SRGB,		{ "BC7_UNORM_SRGB",		16, 4, false, true, DXGI_FORMAT_BC7_UNORM_SRGB,						DXGI_FORMAT_BC7_UNORM_SRGB });
+		registerEntry(EResourceFormat::R8G8B8A8_UNorm_SRGB,	{ "R8G8B8A8_UNORM_SRGB",	4,  1, false, false, DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,					DXGI_FORMAT_R8G8B8A8_UNORM_SRGB });
+		registerEntry(EResourceFormat::B8G8R8A8_UNorm_SRGB,	{ "B8G8R8A8_UNORM_SRGB",	4,  1, false, false, DXGI_FORMAT_B8G8R8A8_UNORM_SRGB,					DXGI_FORMAT_B8G8R8A8_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC1_UNorm,			{ "BC1_UNORM",			8,  4, false, true, DXGI_FORMAT_BC1_UNORM,							DXGI_FORMAT_BC1_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC1_UNorm_SRGB,		{ "BC1_UNORM_SRGB",		8,  4, false, true, DXGI_FORMAT_BC1_UNORM_SRGB,						DXGI_FORMAT_BC1_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC2_UNorm,			{ "BC2_UNORM",			16, 4, false, true, DXGI_FORMAT_BC2_UNORM,							DXGI_FORMAT_BC2_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC2_UNorm_SRGB,		{ "BC2_UNORM_SRGB",		16, 4, false, true, DXGI_FORMAT_BC2_UNORM_SRGB,						DXGI_FORMAT_BC2_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC3_UNorm,			{ "BC3_UNORM",			16, 4, false, true, DXGI_FORMAT_BC3_UNORM,							DXGI_FORMAT_BC3_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC3_UNorm_SRGB,		{ "BC3_UNORM_SRGB",		16, 4, false, true, DXGI_FORMAT_BC3_UNORM_SRGB,						DXGI_FORMAT_BC3_UNORM_SRGB });
 	}
 #pragma endregion
 

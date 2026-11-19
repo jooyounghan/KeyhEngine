@@ -200,20 +200,16 @@ namespace keyh
 		, const utf8* fileExtension
 	)
 	{
-		if (fileName == nullptr || fileExtension == nullptr || fileName[0] == '\0' || fileExtension[0] == '\0')
-			return Ptr<FbxData>();
-
-		const bool hasDot = fileExtension[0] == '.';
-		if (directory.length() + StrUtil::strlen(fileName) + StrUtil::strlen(fileExtension) + (hasDot ? 2 : 3) >= kMaxPathLength)
-			return Ptr<FbxData>();
+		if (fileName == nullptr || fileExtension == nullptr)
+			return nullptr;
 
 		StaticBufferA<kMaxPathLength> path;
-		path.format(hasDot ? "%s\\%s%s" : "%s\\%s.%s", directory.c_str(), fileName, fileExtension);
+		path.format("%s\\%s%s", directory.c_str(), fileName, fileExtension);
 
 		Assimp::Importer importer;
 		const aiScene* scene = importer.ReadFile(path.getBuffer(), aiProcess_Triangulate | aiProcess_JoinIdenticalVertices | aiProcess_SortByPType);
 		if (scene == nullptr || scene->mRootNode == nullptr)
-			return Ptr<FbxData>();
+			return nullptr;
 
 		Ptr<FbxData> result = makePtr<FbxData>();
 		result->_materials.reserve(scene->mNumMaterials);

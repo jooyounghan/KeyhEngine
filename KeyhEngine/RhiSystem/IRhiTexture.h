@@ -14,6 +14,8 @@ namespace keyh
 		EResourceDimension	_dimension = EResourceDimension::Texture2D;
 		EResourceFlag		_resourceFlags = EResourceFlag::None;
 		EResourceState		_resourceStateFlags = EResourceState::Common;
+
+		bool getLayout(uint32 mipLevel, uint64& rowPitch, uint64& slicePitch) const;
 	};
 
 	class IRhiTexture
