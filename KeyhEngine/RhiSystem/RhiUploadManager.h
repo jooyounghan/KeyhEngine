@@ -24,6 +24,7 @@ namespace keyh
 	public:
 		RhiUploadTicket requestBufferUpload(
 			IRhiBuffer* defaultBuffer
+			, const void* data
 			, uint64 sizeInBytes
 			, uint64 destinationOffset = 0
 		);
@@ -59,6 +60,7 @@ namespace keyh
 
 	private:
 		Ptr<IRhiBuffer> _stagingBuffer;
+		byte*			_stagingBufferMappedData = nullptr;
 		uint64			_stagingBufferHead = 0;
 		uint64			_stagingBufferTail = 0;
 

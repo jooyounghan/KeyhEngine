@@ -91,14 +91,17 @@
     <Filter Include="헤더 파일\Resource\Data\Mesh">
       <UniqueIdentifier>{79ef04e0-711c-485d-8bd3-7dc305416b74}</UniqueIdentifier>
     </Filter>
-    <Filter Include="헤더 파일\Manager">
-      <UniqueIdentifier>{26482d70-5a71-43b9-8c3c-45c47a2141b5}</UniqueIdentifier>
-    </Filter>
     <Filter Include="소스 파일\Context">
       <UniqueIdentifier>{d695098e-7518-4c86-aca4-fb64cea25a85}</UniqueIdentifier>
     </Filter>
     <Filter Include="헤더 파일\Context">
       <UniqueIdentifier>{01c251ab-8062-41f7-9fd8-197ead6ef268}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Resource\Data\Texture">
+      <UniqueIdentifier>{ab253b33-5c3d-4ea6-adab-0c3304ab113d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Resource\Data\Texture">
+      <UniqueIdentifier>{6bd94f1a-915c-4cfa-80ed-e6d49a4821ec}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -180,6 +183,12 @@
     <ClInclude Include="EffectConstants.h">
       <Filter>헤더 파일\Resource\Data\Effect</Filter>
     </ClInclude>
+    <ClInclude Include="TextureManager.h">
+      <Filter>헤더 파일\Resource\Data\Texture</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureData.h">
+      <Filter>헤더 파일\Resource\Data\Texture</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RenderSystemPch.cpp">
@@ -245,11 +254,18 @@
     <ClCompile Include="EffectRenderContext.cpp">
       <Filter>소스 파일\Context</Filter>
     </ClCompile>
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>소스 파일\Resource\Data\Texture</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureData.cpp">
+      <Filter>소스 파일\Resource\Data\Texture</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

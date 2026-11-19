@@ -207,7 +207,6 @@
     <ClInclude Include="RhiResourceBarrier.h" />
     <ClInclude Include="RhiUploadManager.h" />
     <ClInclude Include="RhiUploadTicket.h" />
-    <ClInclude Include="RhiBufferTransferContext.h" />
     <ClInclude Include="RhiShaderReflection.h" />
     <ClInclude Include="RhiPipelineResourceLayout.h" />
     <ClInclude Include="ShaderBuildConstants.h" />
@@ -267,7 +266,6 @@
     <ClCompile Include="RhiRasterizerStateManager.cpp" />
     <ClCompile Include="RhiRenderTargetStateManager.cpp" />
     <ClCompile Include="RhiUploadManager.cpp" />
-    <ClCompile Include="RhiBufferTransferContext.cpp" />
     <ClCompile Include="RhiSystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>

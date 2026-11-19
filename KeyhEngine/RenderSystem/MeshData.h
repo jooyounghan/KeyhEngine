@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "RhiBufferTransferContext.h"
+#include "RhiUploadTicket.h"
 
 namespace keyh
 {
@@ -36,12 +36,15 @@ namespace keyh
 		friend class MeshResourceManager;
 
 	private:
-		RhiBufferTransferContext	_bufferTransferContext;
+		Ptr<IRhiBuffer>				_buffer;
+		RhiUploadTicket				_uploadTicket;
+
+	private:
 		T							_bufferView;
 
 	public:
 		inline const T& getBufferView() const { return _bufferView; }
-		inline bool isValid() const { return _bufferTransferContext.isValid(); }
+		inline bool isValid() const { return _uploadTicket.isValid() && _uploadTicket.isComplete(); }
 	};
 
 	using VertexBufferResource = MeshBufferResource<RhiVertexBufferView>;

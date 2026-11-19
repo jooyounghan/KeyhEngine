@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshResourceManager.h"
+#include "RhiUploadManager.h"
 
 namespace keyh
 {
@@ -17,10 +18,21 @@ namespace keyh
 		}
 
 		const uint32 sizeInBytes = static_cast<uint32>(data.size() * sizeof(T));
-		if (result._bufferTransferContext.initialize(_rhiDevice, _uploadManager, data.data(), sizeInBytes) == false)
-			return false;
 
-		result._bufferView._buffer = result._bufferTransferContext.getBuffer();
+		RhiBufferDesc bufferDesc;
+		bufferDesc._dimension = EResourceDimension::Buffer;
+		bufferDesc._width = sizeInBytes;
+
+		result._buffer = _rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+
+		IRhiBuffer* buffer = result._buffer.get();
+		result._uploadTicket = _uploadManager->requestBufferUpload(
+			buffer
+			, static_cast<const void*>(data.data())
+			, sizeInBytes
+		);
+
+		result._bufferView._buffer = buffer;
 		result._bufferView._sizeInBytes = sizeInBytes;
 		result._bufferView._strideInBytes = strideInBytes;
 		return true;
@@ -38,10 +50,21 @@ namespace keyh
 		}
 
 		const uint32 sizeInBytes = static_cast<uint32>(data.size() * sizeof(uint32));
-		if (result._bufferTransferContext.initialize(_rhiDevice, _uploadManager, data.data(), sizeInBytes) == false)
-			return false;
 
-		result._bufferView._buffer = result._bufferTransferContext.getBuffer();
+		RhiBufferDesc bufferDesc;
+		bufferDesc._dimension = EResourceDimension::Buffer;
+		bufferDesc._width = sizeInBytes;
+
+		result._buffer = _rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+
+		IRhiBuffer* buffer = result._buffer.get();
+		result._uploadTicket = _uploadManager->requestBufferUpload(
+			buffer
+			, static_cast<const void*>(data.data())
+			, sizeInBytes
+		);
+
+		result._bufferView._buffer = buffer;
 		result._bufferView._sizeInBytes = sizeInBytes;
 		result._bufferView._format = EIndexFormat::UInt32;
 		return true;

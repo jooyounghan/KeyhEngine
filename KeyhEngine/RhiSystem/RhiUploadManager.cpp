@@ -29,6 +29,7 @@ namespace keyh
 			stagingBufferDesc._width = kRhiStagingBufferSize;
 			
 			_stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
+			_stagingBufferMappedData = static_cast<byte*>(_stagingBuffer->map());
 		}
 	}
 
@@ -41,6 +42,7 @@ namespace keyh
 
 	RhiUploadTicket RhiUploadManager::requestBufferUpload(
 		IRhiBuffer* defaultBuffer
+		, const void* data
 		, uint64 sizeInBytes
 		, uint64 destinationOffset
 	)
@@ -91,18 +93,16 @@ namespace keyh
 			KEYH_ASSERT(false, "Upload size must fit in the staging ring's free space; submit pending uploads and retry after GPU completion.");
 			return RhiUploadTicket();
 		}
-		if (sizeInBytes > kInvalidUint64 - _stagingBufferHead)
-		{
-			KEYH_ASSERT(false, "Staging ring logical offset must not overflow.");
-			return RhiUploadTicket();
-		}
+
+		// Copy the data into the staging buffer at the current head offset.
+		memcpy(_stagingBufferMappedData + _stagingBufferHead, data, sizeInBytes);
 
 		BufferUploadRequest request;
 		request._defaultBuffer = defaultBuffer;
 		request._sizeInBytes = sizeInBytes;
 		request._destinationOffset = destinationOffset;
-		request._stagingBufferOffset = _stagingBufferHead % kRhiStagingBufferSize;
-		_stagingBufferHead += sizeInBytes;
+		request._stagingBufferOffset = _stagingBufferHead;
+		_stagingBufferHead = (_stagingBufferHead + sizeInBytes) % kRhiStagingBufferSize;
 
 		_pendingUploads.push_back(request);
 

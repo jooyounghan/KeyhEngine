@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include "RawResourceLoader.h"
-
 namespace keyh
 {
 	struct FbxData
@@ -120,7 +118,5 @@ namespace keyh
 			, const utf8* fileExtension
 		);
 	};
-
-	using FbxResourceManager = RawResourceLoader<FbxData>;
 }
 

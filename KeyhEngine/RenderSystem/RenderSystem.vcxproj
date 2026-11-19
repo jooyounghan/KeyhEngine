@@ -180,6 +180,8 @@
     <ClInclude Include="ResourceLoader.hpp" />
     <ClInclude Include="SceneRenderer.h" />
     <ClInclude Include="StaticMeshComponent.h" />
+    <ClInclude Include="TextureData.h" />
+    <ClInclude Include="TextureManager.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
@@ -208,6 +210,8 @@
     <ClCompile Include="ResourceLoader.cpp" />
     <ClCompile Include="SceneRenderer.cpp" />
     <ClCompile Include="StaticMeshComponent.cpp" />
+    <ClCompile Include="TextureData.cpp" />
+    <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
