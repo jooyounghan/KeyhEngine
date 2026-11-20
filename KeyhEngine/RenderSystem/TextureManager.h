@@ -4,11 +4,14 @@
 
 namespace keyh
 {
+	class RhiUploadManager;
+
 	class TextureManager : public RawResourceLoader<TextureData>
 	{
 	public:
 		TextureManager(
 			IRhiDevice* rhiDevice
+			, RhiUploadManager* uploadManager
 			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
@@ -26,7 +29,8 @@ namespace keyh
 		) override;
 
 	private:
-		IRhiDevice* _rhiDevice = nullptr;
+		IRhiDevice*			_rhiDevice = nullptr;
+		RhiUploadManager*	_uploadManager = nullptr;
 	};
 }
 

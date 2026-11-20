@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "RhiEnum.h"
 #include "RhiUploadTicket.h"
+#include "IRhiTexture.h"
 
 namespace keyh
 {
@@ -29,6 +30,12 @@ namespace keyh
 			, uint64 destinationOffset = 0
 		);
 
+		RhiUploadTicket requestTextureUpload(
+			IRhiTexture* texture
+			, const void* data
+			, const Vector<RhiTextureSubresourceData>& subresources
+		);
+
 	public:
 		void submitUploads();
 
@@ -51,7 +58,23 @@ namespace keyh
 		};
 		Vector<BufferUploadRequest>	_pendingUploads;
 
+		struct TextureUploadRequest
+		{
+			Ptr<IRhiBuffer>				_stagingBuffer;
+			IRhiTexture*				_texture = nullptr;
+			Vector<RhiTextureFootprint> _footprints;
+		};
+		Vector<TextureUploadRequest> _pendingTextureUploads;
+
+		struct SubmittedUpload
+		{
+			Ptr<IRhiBuffer> _stagingBuffer;
+			uint64 _completionValue = 0;
+		};
+		Vector<SubmittedUpload> _submittedUploads;
+
 	private:
 		bool isUploadComplete(uint64 completionValue) const;
+		//void reclaimCompletedUploads();
 	};
 }

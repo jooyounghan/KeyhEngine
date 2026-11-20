@@ -6,6 +6,7 @@
 #include "D3D12RhiEnum.h"
 #include "D3D12RhiConvert.h"
 #include "D3D12Buffer.h"
+#include "D3D12Texture.h"
 
 namespace keyh
 {
@@ -436,6 +437,64 @@ namespace keyh
 			return;
 		}
 		_commandList->CopyBufferRegion(destinationResource, destinationOffset, sourceResource, sourceOffset, sizeInBytes);
+	}
+
+	void D3D12CommandList::copyBufferToTexture(
+		IRhiTexture* destination
+		, uint32 subresource
+		, IRhiBuffer* source
+		, const RhiTextureFootprint& footprint
+	)
+	{
+		if (_commandList == nullptr || destination == nullptr || source == nullptr
+			|| source->isValid() == false || source->getDesc()._dimension != EResourceDimension::Buffer
+			|| (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Copy))
+		{
+			KEYH_ASSERT(false, "Texture copies require valid resources and a recording Direct or Copy command list.");
+			return;
+		}
+
+		ID3D12Resource* destinationResource = static_cast<D3D12Texture*>(destination)->getNativeResource();
+		if (destinationResource == nullptr)
+			return;
+
+		const Vector<RhiTextureFootprint>& footPrints = destination->getUploadFootprints();
+		if (subresource >= footPrints.size())
+			return;
+
+		const RhiTextureFootprint& expected = footPrints[subresource];
+		const uint32 rowCount = expected._rowCount;
+		const uint64 rowSize = expected._rowSize;
+		if (footprint._width != expected._width || footprint._height != expected._height
+			|| footprint._depth != expected._depth || footprint._rowPitch != expected._rowPitch
+			|| footprint._rowCount != rowCount || footprint._rowSize != rowSize
+			|| footprint._offset % D3D12_TEXTURE_DATA_PLACEMENT_ALIGNMENT != 0
+			|| rowCount == 0 || footprint._depth == 0)
+		{
+			KEYH_ASSERT(false, "Texture copy footprints must match the destination layout and placement alignment.");
+			return;
+		}
+
+		const uint64 slicePitch = static_cast<uint64>(footprint._rowPitch) * rowCount;
+		const uint64 lastSliceSize = static_cast<uint64>(footprint._rowPitch) * (rowCount - 1) + rowSize;
+		const uint64 bufferSize = source->getDesc()._width;
+
+		if (footprint._offset > bufferSize || lastSliceSize > bufferSize - footprint._offset
+			|| (footprint._depth > 1 && slicePitch > (bufferSize - footprint._offset - lastSliceSize) / (footprint._depth - 1)))
+		{
+			KEYH_ASSERT(false, "The texture copy footprint must fit within the source buffer.");
+			return;
+		}
+
+		D3D12_TEXTURE_COPY_LOCATION target = {};
+		target.pResource = destinationResource;
+		target.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+		target.SubresourceIndex = subresource;
+		D3D12_TEXTURE_COPY_LOCATION origin = {};
+		origin.pResource = static_cast<D3D12Buffer*>(source)->getNativeResource();
+		origin.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+		origin.PlacedFootprint = D3D12RhiConverter::toD3D12TextureFootprint(destination->getDesc()._format, footprint);
+		_commandList->CopyTextureRegion(&target, 0, 0, 0, &origin, nullptr);
 	}
 
 	void D3D12CommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)

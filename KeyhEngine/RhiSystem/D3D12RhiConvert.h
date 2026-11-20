@@ -12,6 +12,7 @@ namespace keyh
 	struct RhiInputBinding;
 	struct RhiInputLayoutState;
 	struct RhiRenderTargetState;
+	struct RhiTextureFootprint;
 
 	struct D3D12GraphicsPipelineStateDesc
 	{
@@ -35,6 +36,10 @@ namespace keyh
 		static D3D12_RESOURCE_STATES toD3D12ResourceStates(EResourceState resourceStateFlags);
 		static D3D12_RESOURCE_STATES toD3D12InitialBufferState(const RhiBufferDesc& desc, EHeapType heapType);
 		static D3D12_RESOURCE_DESC toD3D12ResourceDesc(const RhiTextureDesc& desc);
+		static RhiTextureFootprint toRhiTextureFootprint(
+			const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, uint32 rowCount, uint64 rowSize);
+		static D3D12_PLACED_SUBRESOURCE_FOOTPRINT toD3D12TextureFootprint(
+			EResourceFormat format, const RhiTextureFootprint& footprint);
 
 		static D3D12_SAMPLER_DESC toD3D12SamplerDesc(const RhiStaticSamplerDesc& desc);
 

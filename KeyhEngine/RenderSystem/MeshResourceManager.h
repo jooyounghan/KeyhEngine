@@ -5,7 +5,6 @@
 namespace keyh
 {
 	class RhiUploadManager;
-	class IRhiDevice;
 
 	class MeshResourceManager : public ReflectiveResourceLoader<MeshData>
 	{

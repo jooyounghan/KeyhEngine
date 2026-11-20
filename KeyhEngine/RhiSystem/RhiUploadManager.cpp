@@ -6,6 +6,7 @@
 #include "IRhiCommandList.h"
 #include "IRhiFence.h"
 #include "IRhiBuffer.h"
+#include "IRhiTexture.h"
 #include "RhiResourceBarrier.h"
 
 namespace keyh
@@ -69,7 +70,7 @@ namespace keyh
 			return RhiUploadTicket();
 		}
 
-		if (sizeInBytes == 0
+		if (data == nullptr || sizeInBytes == 0
 			|| destinationOffset > defaultDesc._width
 			|| sizeInBytes > defaultDesc._width - destinationOffset)
 		{
@@ -81,10 +82,15 @@ namespace keyh
 
 		RhiBufferDesc stagingBufferDesc;
 		stagingBufferDesc._dimension = EResourceDimension::Buffer;
-		stagingBufferDesc._width = sizeInBytes;
+		stagingBufferDesc._width = static_cast<uint32>(sizeInBytes);
 		request._stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
-
-		memcpy(request._stagingBuffer->map(), data, sizeInBytes);
+		if (request._stagingBuffer == nullptr || request._stagingBuffer->isValid() == false)
+			return RhiUploadTicket();
+		void* mappedData = request._stagingBuffer->map();
+		if (mappedData == nullptr)
+			return RhiUploadTicket();
+		memcpy(mappedData, data, static_cast<size_t>(sizeInBytes));
+		request._stagingBuffer->unmap();
 
 		request._defaultBuffer = defaultBuffer;
 		request._sizeInBytes = sizeInBytes;
@@ -95,9 +101,88 @@ namespace keyh
 		return RhiUploadTicket(this, _nextFenceValue);
 	}
 
+	RhiUploadTicket RhiUploadManager::requestTextureUpload(
+		IRhiTexture* texture
+		, const void* data
+		, const Vector<RhiTextureSubresourceData>& subresources
+	)
+	{
+		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr)
+		{
+			KEYH_ASSERT(false, "Texture uploads require an initialized RHI device, copy queue, command pool, completion fence, and staging buffer.");
+			return RhiUploadTicket();
+		}
+
+		if (texture == nullptr)
+		{
+			KEYH_ASSERT(false, "The source Upload texture must not be null.");
+			return RhiUploadTicket();
+		}
+
+		if (texture->getDesc()._resourceStateFlags != EResourceState::Common)
+		{
+			KEYH_ASSERT(false, "The source Upload texture must be in Common state before requesting an upload.");
+			return RhiUploadTicket();
+		}
+
+		TextureUploadRequest request;
+		
+		const uint64 uploadSize = texture->getUploadSizeInBytes();
+		const Vector<RhiTextureFootprint>& footprints = texture->getUploadFootprints();
+
+		if (uploadSize == 0 || uploadSize > UINT32_MAX || uploadSize > SIZE_MAX)
+		{
+			KEYH_ASSERT(false, "The source Upload texture must have a valid upload size.");
+			return RhiUploadTicket();
+		}
+
+		if (footprints.size() != subresources.size())
+		{
+			KEYH_ASSERT(false, "The source Upload texture must have a matching number of footprints and subresources.");
+			return RhiUploadTicket();
+		}
+
+		RhiBufferDesc stagingDesc;
+		stagingDesc._dimension = EResourceDimension::Buffer;
+		stagingDesc._width = static_cast<uint32>(uploadSize);
+		request._stagingBuffer = _rhiDevice->createBuffer(stagingDesc, EHeapType::Upload);
+
+		if (request._stagingBuffer == nullptr || request._stagingBuffer->isValid() == false)
+			return RhiUploadTicket();
+
+		byte* mappedData = static_cast<byte*>(request._stagingBuffer->map());
+		if (mappedData == nullptr)
+			return RhiUploadTicket();
+
+		for (size_t index = 0; index < subresources.size(); ++index)
+		{
+			const RhiTextureSubresourceData& source = subresources[index];
+			const RhiTextureFootprint& target = footprints[index];
+			const byte* sourceData = static_cast<const byte*>(data) + source._offset;
+			const uint64 targetSlicePitch = static_cast<uint64>(target._rowPitch) * target._rowCount;
+			for (uint32 depth = 0; depth < target._depth; ++depth)
+			{
+				for (uint32 row = 0; row < target._rowCount; ++row)
+				{
+					memcpy(
+						mappedData + target._offset + depth * targetSlicePitch + static_cast<uint64>(row) * target._rowPitch,
+						sourceData + depth * source._slicePitch + row * source._rowPitch
+						, static_cast<size_t>(target._rowSize)
+					);
+				}
+			}
+		}
+		request._stagingBuffer->unmap();
+		request._texture = texture;
+		request._footprints = footprints;
+
+		_pendingTextureUploads.push_back(keyh::move(request));
+		return RhiUploadTicket(this, _nextFenceValue);
+	}
+
 	void RhiUploadManager::submitUploads()
 	{
-		if (_pendingUploads.empty())
+		if (_pendingUploads.empty() && _pendingTextureUploads.empty())
 			return;
 
 		_commandPool->update();
@@ -117,8 +202,13 @@ namespace keyh
 
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			commandList->copyBuffer(request._defaultBuffer, request._destinationOffset,
-				request._stagingBuffer.get(), 0, request._sizeInBytes);
+			commandList->copyBuffer(
+				request._defaultBuffer
+				, request._destinationOffset
+				, request._stagingBuffer.get()
+				, 0
+				, request._sizeInBytes
+			);
 		}
 
 		Vector<RhiResourceBarrier> endResourceBarriers;
@@ -129,6 +219,17 @@ namespace keyh
 		}
 		commandList->resourceBarrier(endResourceBarriers.data(), static_cast<uint32>(endResourceBarriers.size()));
 
+		// Copy queues access Common textures using implicit promotion and decay.
+		for (const TextureUploadRequest& request : _pendingTextureUploads)
+		{
+			for (uint32 index = 0; index < static_cast<uint32>(request._footprints.size()); ++index)
+				commandList->copyBufferToTexture(
+					request._texture
+					, index
+					, request._stagingBuffer.get()
+					, request._footprints[index]
+				);
+		}
 		commandList->end();
 
 		const IRhiCommandList* submittedLists[] = { commandList };
@@ -136,9 +237,42 @@ namespace keyh
 		_commandQueue->executeCommandLists(submittedLists, 1, _completionFence.get(), completionValue);
 		_commandPool->returnCommandList(commandList, _completionFence.get(), completionValue);
 
+		for (BufferUploadRequest& request : _pendingUploads)
+		{
+			SubmittedUpload submitted;
+			submitted._stagingBuffer = keyh::move(request._stagingBuffer);
+			submitted._completionValue = completionValue;
+			_submittedUploads.push_back(keyh::move(submitted));
+		}
+		for (TextureUploadRequest& request : _pendingTextureUploads)
+		{
+			SubmittedUpload submitted;
+			submitted._stagingBuffer = keyh::move(request._stagingBuffer);
+			submitted._completionValue = completionValue;
+			_submittedUploads.push_back(keyh::move(submitted));
+		}
 		_pendingUploads.clear();
+		_pendingTextureUploads.clear();
 		return;
 	}
+
+	//void RhiUploadManager::reclaimCompletedUploads()
+	//{
+	//	if (_completionFence == nullptr)
+	//		return;
+	//	const uint64 completedValue = _completionFence->getCompletedValue();
+	//	size_t remainingCount = 0;
+	//	for (size_t index = 0; index < _submittedUploads.size(); ++index)
+	//	{
+	//		if (_submittedUploads[index]._completionValue > completedValue)
+	//		{
+	//			if (remainingCount != index)
+	//				_submittedUploads[remainingCount] = keyh::move(_submittedUploads[index]);
+	//			++remainingCount;
+	//		}
+	//	}
+	//	_submittedUploads.resize(remainingCount);
+	//}
 
 	bool RhiUploadManager::isUploadComplete(uint64 completionValue) const
 	{

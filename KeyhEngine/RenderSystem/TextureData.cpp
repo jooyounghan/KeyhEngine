@@ -278,12 +278,13 @@ namespace keyh
 				if (dataSize > payloadSize || slicePitch > (payloadSize - dataSize) / depth)
 					return nullptr;
 
-				TextureSubresourceData subresource;
+				RhiTextureSubresourceData& subresource = result->_subresources.emplace_back();
 				subresource._offset = dataSize;
 				subresource._rowPitch = rowPitch;
 				subresource._slicePitch = slicePitch;
-				result->_subresources.push_back(subresource);
-				dataSize += slicePitch * depth;
+				subresource._sizeInBytes = slicePitch * depth;
+
+				dataSize += subresource._sizeInBytes;
 				depth = depth > 1 ? depth / 2 : 1;
 			}
 		}

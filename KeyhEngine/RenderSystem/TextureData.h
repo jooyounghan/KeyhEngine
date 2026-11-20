@@ -3,15 +3,10 @@
 
 namespace keyh
 {
-	struct TextureSubresourceData
-	{
-		uint64 _offset = 0;
-		uint64 _rowPitch = 0;
-		uint64 _slicePitch = 0;
-	};
-
 	class TextureData
 	{
+		friend class TextureManager;
+
 	public:
 		TextureData() = default;
 		~TextureData() = default;
@@ -32,11 +27,13 @@ namespace keyh
 		);
 
 	private:
-		Vector<byte>					_data;
-		Vector<TextureSubresourceData>	_subresources;
-		bool							_isCubeMap = false;
-		RhiTextureDesc					_textureDesc;
+		Vector<byte>						_data;
+		Vector<RhiTextureSubresourceData>	_subresources;
+		bool								_isCubeMap = false;
+		RhiTextureDesc						_textureDesc;
 
+	private:
+		Ptr<IRhiTexture>					_rhiTexture;
 	};
 }
 

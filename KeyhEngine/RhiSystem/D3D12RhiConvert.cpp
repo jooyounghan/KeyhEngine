@@ -1,5 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12RhiConvert.h"
+#include "IRhiTexture.h"
 
 #include "RhiRasterizerStateManager.h"
 #include "RhiBlendStateManager.h"
@@ -12,6 +13,33 @@
 
 namespace keyh
 {
+	RhiTextureFootprint D3D12RhiConverter::toRhiTextureFootprint(
+		const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, uint32 rowCount, uint64 rowSize)
+	{
+		RhiTextureFootprint result;
+		result._offset = footprint.Offset;
+		result._rowSize = rowSize;
+		result._rowPitch = footprint.Footprint.RowPitch;
+		result._rowCount = rowCount;
+		result._width = footprint.Footprint.Width;
+		result._height = footprint.Footprint.Height;
+		result._depth = footprint.Footprint.Depth;
+		return result;
+	}
+
+	D3D12_PLACED_SUBRESOURCE_FOOTPRINT D3D12RhiConverter::toD3D12TextureFootprint(
+		EResourceFormat format, const RhiTextureFootprint& footprint)
+	{
+		D3D12_PLACED_SUBRESOURCE_FOOTPRINT result = {};
+		result.Offset = footprint._offset;
+		result.Footprint.Format = D3D12ResourceFormatInfo::getInfo(format)._format;
+		result.Footprint.Width = footprint._width;
+		result.Footprint.Height = footprint._height;
+		result.Footprint.Depth = footprint._depth;
+		result.Footprint.RowPitch = footprint._rowPitch;
+		return result;
+	}
+
 	D3D12_DESCRIPTOR_RANGE_TYPE D3D12RhiConverter::toD3D12DescriptorRangeType(EDescriptorType descriptorType)
 	{
 		switch (descriptorType)

@@ -7,6 +7,8 @@ namespace keyh
 	class IRhiSampler;
 	class IRhiPipelineObject;
 	class IRhiBuffer;
+	class IRhiTexture;
+	struct RhiTextureFootprint;
 
 	class IRhiCommandList
 	{
@@ -35,6 +37,7 @@ namespace keyh
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) = 0;
 		virtual void setIndexBuffer(const RhiIndexBufferView* view) = 0;
 		virtual void copyBuffer(IRhiBuffer* destination, uint64 destinationOffset, IRhiBuffer* source, uint64 sourceOffset, uint64 sizeInBytes) = 0;
+		virtual void copyBufferToTexture(IRhiTexture* destination, uint32 subresource, IRhiBuffer* source, const RhiTextureFootprint& footprint) = 0;
 
 	public:
 		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) = 0;
