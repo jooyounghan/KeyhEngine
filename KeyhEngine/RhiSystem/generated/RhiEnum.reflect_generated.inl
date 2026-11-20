@@ -38,6 +38,10 @@ namespace keyh
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC2_UNorm_SRGB)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC3_UNorm)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC3_UNorm_SRGB)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC4_UNorm)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC4_SNorm)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC5_UNorm)
+		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, BC5_SNorm)
 		KEYH_REFLECT_ENUM_VALUE(EResourceFormat, Count)
 	KEYH_REFLECT_ENUM_END(EResourceFormat)
 }

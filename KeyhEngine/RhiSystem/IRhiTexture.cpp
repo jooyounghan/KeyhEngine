@@ -16,6 +16,8 @@ namespace keyh
 		{
 		case EResourceFormat::BC1_UNorm:
 		case EResourceFormat::BC1_UNorm_SRGB:
+		case EResourceFormat::BC4_UNorm:
+		case EResourceFormat::BC4_SNorm:
 			bytesPerBlock = 8;
 			blockSize = 4;
 			break;
@@ -23,6 +25,8 @@ namespace keyh
 		case EResourceFormat::BC2_UNorm_SRGB:
 		case EResourceFormat::BC3_UNorm:
 		case EResourceFormat::BC3_UNorm_SRGB:
+		case EResourceFormat::BC5_UNorm:
+		case EResourceFormat::BC5_SNorm:
 		case EResourceFormat::BC7_UNorm:
 		case EResourceFormat::BC7_UNorm_SRGB:
 			bytesPerBlock = 16;

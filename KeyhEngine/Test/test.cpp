@@ -15,6 +15,8 @@
 #include "RhiUploadManager.h"
 #include "MeshResourceManager.h"
 
+#include "TextureManager.h"
+
 #include "EmitterResourceManager.h"
 
 #include "Matrix.h"
@@ -243,6 +245,13 @@ int main(int argc, char* argv[])
         &uploadManager,
         "Mesh",
         ".mesh"
+    );
+
+	TextureManager textureManager(
+		rhiDevice.get(),
+        &uploadManager,
+        "",
+        ".dds"
     );
 
 	EmitterResourceManager emitterResourceManager(

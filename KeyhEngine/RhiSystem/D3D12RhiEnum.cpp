@@ -38,6 +38,10 @@ namespace keyh
 		registerEntry(EResourceFormat::BC2_UNorm_SRGB,		{ "BC2_UNORM_SRGB",		16, 4, false, true, DXGI_FORMAT_BC2_UNORM_SRGB,						DXGI_FORMAT_BC2_UNORM_SRGB });
 		registerEntry(EResourceFormat::BC3_UNorm,			{ "BC3_UNORM",			16, 4, false, true, DXGI_FORMAT_BC3_UNORM,							DXGI_FORMAT_BC3_UNORM_SRGB });
 		registerEntry(EResourceFormat::BC3_UNorm_SRGB,		{ "BC3_UNORM_SRGB",		16, 4, false, true, DXGI_FORMAT_BC3_UNORM_SRGB,						DXGI_FORMAT_BC3_UNORM_SRGB });
+		registerEntry(EResourceFormat::BC4_UNorm,			{ "BC4_UNORM",			8,  4, false, true, DXGI_FORMAT_BC4_UNORM,							DXGI_FORMAT_BC4_UNORM });
+		registerEntry(EResourceFormat::BC4_SNorm,			{ "BC4_SNORM",			8,  4, false, true, DXGI_FORMAT_BC4_SNORM,							DXGI_FORMAT_BC4_SNORM });
+		registerEntry(EResourceFormat::BC5_UNorm,			{ "BC5_UNORM",			16, 4, false, true, DXGI_FORMAT_BC5_UNORM,							DXGI_FORMAT_BC5_UNORM });
+		registerEntry(EResourceFormat::BC5_SNorm,			{ "BC5_SNORM",			16, 4, false, true, DXGI_FORMAT_BC5_SNORM,							DXGI_FORMAT_BC5_SNORM });
 	}
 #pragma endregion
 

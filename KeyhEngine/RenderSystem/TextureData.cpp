@@ -8,6 +8,12 @@ namespace keyh
 	static constexpr uint32 kDdsDxt1FourCC = 0x31545844;
 	static constexpr uint32 kDdsDxt3FourCC = 0x33545844;
 	static constexpr uint32 kDdsDxt5FourCC = 0x35545844;
+	static constexpr uint32 kDdsAti1FourCC = 0x31495441;
+	static constexpr uint32 kDdsAti2FourCC = 0x32495441;
+	static constexpr uint32 kDdsBc4UFourCC = 0x55344342;
+	static constexpr uint32 kDdsBc4SFourCC = 0x53344342;
+	static constexpr uint32 kDdsBc5UFourCC = 0x55354342;
+	static constexpr uint32 kDdsBc5SFourCC = 0x53354342;
 	static constexpr uint32 kDdsPixelFormatFourCCFlag = 0x4;
 	static constexpr uint32 kDdsPixelFormatRgbFlag = 0x40;
 	static constexpr uint32 kDdsHeaderDepthFlag = 0x800000;
@@ -39,6 +45,10 @@ namespace keyh
 	static constexpr uint32 kDdsDxgiFormat_BC2_UNorm_SRGB = 75;
 	static constexpr uint32 kDdsDxgiFormat_BC3_UNorm = 77;
 	static constexpr uint32 kDdsDxgiFormat_BC3_UNorm_SRGB = 78;
+	static constexpr uint32 kDdsDxgiFormat_BC4_UNorm = 80;
+	static constexpr uint32 kDdsDxgiFormat_BC4_SNorm = 81;
+	static constexpr uint32 kDdsDxgiFormat_BC5_UNorm = 83;
+	static constexpr uint32 kDdsDxgiFormat_BC5_SNorm = 84;
 	static constexpr uint32 kDdsDxgiFormat_B8G8R8A8_UNorm = 87;
 	static constexpr uint32 kDdsDxgiFormat_B8G8R8A8_UNorm_SRGB = 91;
 	static constexpr uint32 kDdsDxgiFormat_BC7_UNorm = 98;
@@ -114,6 +124,10 @@ namespace keyh
 			case kDdsDxgiFormat_BC2_UNorm_SRGB: return EResourceFormat::BC2_UNorm_SRGB;
 			case kDdsDxgiFormat_BC3_UNorm: return EResourceFormat::BC3_UNorm;
 			case kDdsDxgiFormat_BC3_UNorm_SRGB: return EResourceFormat::BC3_UNorm_SRGB;
+			case kDdsDxgiFormat_BC4_UNorm: return EResourceFormat::BC4_UNorm;
+			case kDdsDxgiFormat_BC4_SNorm: return EResourceFormat::BC4_SNorm;
+			case kDdsDxgiFormat_BC5_UNorm: return EResourceFormat::BC5_UNorm;
+			case kDdsDxgiFormat_BC5_SNorm: return EResourceFormat::BC5_SNorm;
 			case kDdsDxgiFormat_B8G8R8A8_UNorm: return EResourceFormat::B8G8R8A8_UNorm;
 			case kDdsDxgiFormat_B8G8R8A8_UNorm_SRGB: return EResourceFormat::B8G8R8A8_UNorm_SRGB;
 			case kDdsDxgiFormat_BC7_UNorm: return EResourceFormat::BC7_UNorm;
@@ -129,6 +143,12 @@ namespace keyh
 			case kDdsDxt1FourCC: return EResourceFormat::BC1_UNorm;
 			case kDdsDxt3FourCC: return EResourceFormat::BC2_UNorm;
 			case kDdsDxt5FourCC: return EResourceFormat::BC3_UNorm;
+			case kDdsAti1FourCC:
+			case kDdsBc4UFourCC: return EResourceFormat::BC4_UNorm;
+			case kDdsBc4SFourCC: return EResourceFormat::BC4_SNorm;
+			case kDdsAti2FourCC:
+			case kDdsBc5UFourCC: return EResourceFormat::BC5_UNorm;
+			case kDdsBc5SFourCC: return EResourceFormat::BC5_SNorm;
 			case kDdsLegacyFormat_R16G16_Float: return EResourceFormat::R16G16_Float;
 			case kDdsLegacyFormat_R16G16B16A16_Float: return EResourceFormat::R16G16B16A16_Float;
 			case kDdsLegacyFormat_R32_Float: return EResourceFormat::R32_Float;

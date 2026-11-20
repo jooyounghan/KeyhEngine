@@ -192,6 +192,10 @@ namespace keyh
         BC2_UNorm_SRGB,
         BC3_UNorm,
         BC3_UNorm_SRGB,
+        BC4_UNorm,
+        BC4_SNorm,
+        BC5_UNorm,
+        BC5_SNorm,
         Count
     };
 #pragma endregion
