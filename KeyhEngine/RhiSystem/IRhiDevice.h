@@ -7,8 +7,8 @@ namespace keyh
 	class IRhiCommandPool;
 	class IRhiSwapChain;
 	class IRhiBuffer;
-	class IRhiBufferView;
 	class IRhiTexture;
+	class IRhiBindlessHandle;
 	class IRhiSampler;
 	class IRhiFence;
 	class IRhiPipelineObject;
@@ -51,14 +51,17 @@ namespace keyh
 		virtual bool initialize() = 0;
 
 	public:
-		virtual Ptr<IRhiCommandQueue>	createCommandQueue(ECommandQueueType commandQueueType) = 0;
-		virtual Ptr<IRhiCommandPool>	createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) = 0;
-		virtual Ptr<IRhiSwapChain>		createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) = 0;
-		virtual Ptr<IRhiBuffer>			createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
-		virtual Ptr<IRhiBufferView>		createUniformBufferView(IRhiBuffer* buffer) = 0;
-		virtual Ptr<IRhiTexture>		createTexture(const RhiTextureDesc& desc) = 0;
-		virtual Ptr<IRhiSampler>		createSampler(const RhiStaticSamplerDesc& desc) = 0;
-		virtual Ptr<IRhiFence>			createFence(const RhiFenceDesc& desc) = 0;
+		virtual Ptr<IRhiCommandQueue>			createCommandQueue(ECommandQueueType commandQueueType) = 0;
+		virtual Ptr<IRhiCommandPool>			createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) = 0;
+		virtual Ptr<IRhiSwapChain>				createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) = 0;
+		virtual Ptr<IRhiBuffer>					createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) = 0;
+		virtual Ptr<IRhiBindlessHandle>	createBufferBindlessHandle(IRhiBuffer* buffer) = 0;
+		virtual Ptr<IRhiTexture>				createTexture(const RhiTextureDesc& desc) = 0;
+		virtual Ptr<IRhiBindlessHandle>	createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap = false) = 0;
+		virtual Ptr<IRhiSampler>				createSampler(const RhiStaticSamplerDesc& desc) = 0;
+		virtual Ptr<IRhiFence>					createFence(const RhiFenceDesc& desc) = 0;
+
+	public:
 		virtual Ptr<IRhiPipelineObject> createGraphicsPipeline(
 			const PipelineTemplate& pipelineTemplate
 			, const ShaderCache& shaderCache

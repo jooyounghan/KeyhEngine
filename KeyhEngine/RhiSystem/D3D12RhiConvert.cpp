@@ -13,6 +13,69 @@
 
 namespace keyh
 {
+	D3D12_SHADER_RESOURCE_VIEW_DESC D3D12RhiConverter::toD3D12TextureSrvDesc(const RhiTextureDesc& desc, bool isCubeMap)
+	{
+		static constexpr uint32 kCubeFaceCount = 6;
+		D3D12_SHADER_RESOURCE_VIEW_DESC result = {};
+		result.Format = D3D12ResourceFormatInfo::getInfo(desc._format)._format;
+		result.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+		const uint32 mipLevels = desc._mipLevels == 0 ? UINT32_MAX : desc._mipLevels;
+		if (isCubeMap)
+		{
+			if (desc._depthOrArraySize == kCubeFaceCount)
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBE;
+				result.TextureCube.MipLevels = mipLevels;
+			}
+			else
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBEARRAY;
+				result.TextureCubeArray.MipLevels = mipLevels;
+				result.TextureCubeArray.NumCubes = desc._depthOrArraySize / kCubeFaceCount;
+			}
+		}
+		else if (desc._dimension == EResourceDimension::Texture1D)
+		{
+			if (desc._depthOrArraySize == 1)
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE1D;
+				result.Texture1D.MipLevels = mipLevels;
+			}
+			else
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE1DARRAY;
+				result.Texture1DArray.MipLevels = mipLevels;
+				result.Texture1DArray.ArraySize = desc._depthOrArraySize;
+			}
+		}
+		else if (desc._dimension == EResourceDimension::Texture2D)
+		{
+			if (desc._sampleCount > 1)
+			{
+				result.ViewDimension = desc._depthOrArraySize == 1 ? D3D12_SRV_DIMENSION_TEXTURE2DMS : D3D12_SRV_DIMENSION_TEXTURE2DMSARRAY;
+				if (desc._depthOrArraySize > 1)
+					result.Texture2DMSArray.ArraySize = desc._depthOrArraySize;
+			}
+			else if (desc._depthOrArraySize == 1)
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+				result.Texture2D.MipLevels = mipLevels;
+			}
+			else
+			{
+				result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
+				result.Texture2DArray.MipLevels = mipLevels;
+				result.Texture2DArray.ArraySize = desc._depthOrArraySize;
+			}
+		}
+		else if (desc._dimension == EResourceDimension::Texture3D)
+		{
+			result.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE3D;
+			result.Texture3D.MipLevels = mipLevels;
+		}
+		return result;
+	}
+
 	RhiTextureFootprint D3D12RhiConverter::toRhiTextureFootprint(
 		const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, uint32 rowCount, uint64 rowSize)
 	{

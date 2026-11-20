@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RhiUploadTicket.h"
 
 namespace keyh
 {
@@ -6,11 +7,12 @@ namespace keyh
 
 	class Material
 	{
+		friend class MaterialManager;
+
 	public:
 		explicit Material(
-			const MaterialData* materialData
-			, Ptr<IRhiBuffer>&& materialBuffer
-			, Ptr<IRhiBufferView>&& materialBufferView
+			IRhiDevice* rhiDevice,
+			const MaterialData* materialData 
 		);
 		~Material();
 
@@ -30,8 +32,13 @@ namespace keyh
 		DynamicDataBuffer<byte> _cpuMaterialMemoryBlock;
 
 	private:
-		Ptr<IRhiBuffer>			_materialBuffer;
-		Ptr<IRhiBufferView>		_materialBufferView;
+		RhiUploadTicket					_uploadTicket;
+		Ptr<IRhiBuffer>					_materialBuffer;
+		Ptr<IRhiBindlessHandle>			_materialBufferBindlessHandle;
+
+	public:
+		inline IRhiBuffer* getMaterialBuffer() const { return _materialBuffer.get(); }
+		inline const MaterialData* getMaterialData() const { return _materialData; }
 
 	public:
 		uint32 getMaterialIndex() const;

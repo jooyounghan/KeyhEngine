@@ -1,6 +1,8 @@
 ﻿#include "RenderSystemPch.h"
 #include "TextureManager.h"
 #include "RhiUploadManager.h"
+#include "IRhiDevice.h"
+#include "IRhiBindlessHandle.h"
 
 namespace keyh
 {
@@ -16,14 +18,35 @@ namespace keyh
 	{
 	
 	}
+	TextureManager::~TextureManager()
+	{
+		if (_uploadManager != nullptr)
+			_uploadManager->waitForUploads();
+	}
+
 	void TextureManager::onResourceLoad(
 		const FlyweightStringA& resourceName
 		, TextureData* resource
 	)
 	{
-		resource->_rhiTexture = _rhiDevice->createTexture(resource->_textureDesc);
-		_uploadManager->requestTextureUpload(
-			resource->_rhiTexture.get()
+		if (_rhiDevice == nullptr || _uploadManager == nullptr || resource == nullptr || resource->_data.empty())
+		{
+			KEYH_ASSERT(false, "Texture loading requires a device, upload manager, and texture payload.");
+			return;
+		}
+
+		Ptr<IRhiTexture> texture = _rhiDevice->createTexture(resource->_textureDesc);
+		if (texture == nullptr)
+			return;
+
+		resource->_texture = keyh::move(texture);
+		resource->_textureBindlessHandle = _rhiDevice->createTextureBindlessHandle(
+			resource->_texture.get()
+			, resource->_isCubeMap
+		);
+		
+		resource->_uploadTicket = _uploadManager->requestTextureUpload(
+			texture.get()
 			, resource->_data.data()
 			, resource->_subresources
 		);
@@ -34,5 +57,13 @@ namespace keyh
 		, TextureData* resource
 	)
 	{
+		if (resource == nullptr)
+			return;
+
+		if (resource->_uploadTicket.isValid() && resource->_uploadTicket.isComplete() == false)
+			_uploadManager->waitForUploads();
+
+		resource->_textureBindlessHandle = nullptr;
+		resource->_texture = nullptr;
 	}
 }

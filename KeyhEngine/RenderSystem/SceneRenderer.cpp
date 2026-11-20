@@ -3,7 +3,7 @@
 
 #include "IRhiDevice.h"
 #include "IRhiBuffer.h"
-#include "IRhiBufferView.h"
+#include "IRhiBindlessHandle.h"
 
 #include "CameraComponent.h"
 
@@ -28,7 +28,9 @@ namespace keyh
 		_mappedSceneConstantBufferData = _sceneConstantBuffer->map();
 		updateSceneConstants();
 
-		_sceneConstantBufferView = rhiDevice->createUniformBufferView(_sceneConstantBuffer.get());
+		_sceneConstantBufferBindlessHandle = rhiDevice->createBufferBindlessHandle(
+			_sceneConstantBuffer.get()
+		);
 	}
 
 	void SceneRenderer::update(const float deltaTime)

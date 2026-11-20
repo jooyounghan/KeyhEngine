@@ -8,8 +8,9 @@
 #include "D3D12CommandQueue.h"
 #include "D3D12CommandPool.h"
 #include "D3D12Buffer.h"
-#include "D3D12BufferView.h"
+#include "D3D12BufferBindlessHandle.h"
 #include "D3D12Texture.h"
+#include "D3D12TextureBindlessHandle.h"
 #include "D3D12Sampler.h"
 #include "D3D12Fence.h"
 #include "D3D12PipelineObject.h"
@@ -256,52 +257,13 @@ namespace keyh
 		return buffer;
 	}
 
-	Ptr<IRhiBufferView> D3D12Device::createUniformBufferView(IRhiBuffer* buffer)
+	Ptr<IRhiBindlessHandle> D3D12Device::createBufferBindlessHandle(IRhiBuffer* buffer)
 	{
-		if (_device == nullptr || _cbvSrvUavHeap == nullptr || buffer == nullptr)
-		{
-			KEYH_ASSERT(false, "An initialized D3D12 device, descriptor heap, and buffer are required to create a uniform buffer view.");
-			return nullptr;
-		}
-
 		D3D12Buffer* d3d12Buffer = static_cast<D3D12Buffer*>(buffer);
-		ID3D12Resource* resource = d3d12Buffer->getNativeResource();
-		if (resource == nullptr || resource->GetDesc().Dimension != D3D12_RESOURCE_DIMENSION_BUFFER)
-		{
-			KEYH_ASSERT(false, "A valid buffer resource is required to create a uniform buffer view.");
-			return nullptr;
-		}
-		if (d3d12Buffer->getHeapType() == EHeapType::Readback)
-		{
-			KEYH_ASSERT(false, "Readback heap buffers cannot be used as uniform buffer views.");
-			return nullptr;
-		}
-
-		const uint64 resourceWidth = resource->GetDesc().Width;
-		const uint64 alignedSize = (resourceWidth + D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT - 1)
-			& ~(static_cast<uint64>(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT) - 1);
-		if (alignedSize == 0 || alignedSize > UINT32_MAX)
-		{
-			KEYH_ASSERT(false, "Uniform buffer size must fit in a D3D12 constant buffer view.");
-			return nullptr;
-		}
-
-		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle = {};
-		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = {};
-		uint32 descriptorIndex = kInvalidUint32;
-		if (_cbvSrvUavHeap->allocate(cpuHandle, gpuHandle, descriptorIndex) == false)
-			return nullptr;
-
-		D3D12_CONSTANT_BUFFER_VIEW_DESC viewDesc = {};
-		viewDesc.BufferLocation = resource->GetGPUVirtualAddress();
-		viewDesc.SizeInBytes = static_cast<UINT>(alignedSize);
-		_device->CreateConstantBufferView(&viewDesc, cpuHandle);
-
-		Microsoft::WRL::ComPtr<ID3D12Resource> retainedResource = resource;
-		Ptr<IRhiBufferView> bufferView = makePtr<IRhiBufferView, D3D12BufferView>(
-			_cbvSrvUavHeap.get(), keyh::move(retainedResource), descriptorIndex);
-		if (bufferView == nullptr)
-			_cbvSrvUavHeap->free(descriptorIndex);
+		Ptr<IRhiBindlessHandle> bufferView = makePtr<IRhiBindlessHandle, D3D12BufferBindlessHandle>(
+			_device.Get(), _cbvSrvUavHeap.get(), d3d12Buffer
+		);
+		
 		return bufferView;
 	}
 	
@@ -319,6 +281,15 @@ namespace keyh
 		return texture;
 	}
 	
+	Ptr<IRhiBindlessHandle> D3D12Device::createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap)
+	{
+		D3D12Texture* d3d12Texture = static_cast<D3D12Texture*>(texture);
+		Ptr<IRhiBindlessHandle> textureView = makePtr<IRhiBindlessHandle, D3D12TextureBindlessHandle>(
+			_device.Get(), _cbvSrvUavHeap.get(), d3d12Texture, isCubeMap
+		);
+		return textureView;
+	}
+
 	Ptr<IRhiSampler> D3D12Device::createSampler(const RhiStaticSamplerDesc& desc)
 	{
 		Ptr<IRhiSampler> sampler = makePtr<IRhiSampler, D3D12Sampler>(_device.Get(), _samplerHeap.get(), desc);

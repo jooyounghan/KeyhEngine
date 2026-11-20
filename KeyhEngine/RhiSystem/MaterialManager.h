@@ -3,6 +3,7 @@
 namespace keyh
 {
 	class IRhiDevice;
+	class RhiUploadManager;
 	class MaterialGroupManager;
 	class MaterialDataManager;
 	class Material;
@@ -10,7 +11,10 @@ namespace keyh
 	class MaterialManager
 	{
 	public:
-		MaterialManager(IRhiDevice* rhiDevice);
+		MaterialManager(
+			IRhiDevice* rhiDevice
+			, RhiUploadManager* uploadManager
+		);
 		~MaterialManager();
 
 	public:
@@ -19,11 +23,11 @@ namespace keyh
 
 	private:
 		IRhiDevice*						_rhiDevice = nullptr;	
-		Ptr<MaterialGroupManager>		_materialGroupManager;
-		Ptr<MaterialDataManager>		_materialDataManager;
+		RhiUploadManager*				_uploadManager = nullptr;
 
 	private:
-		constexpr static size_t kAlignment = 256;
+		Ptr<MaterialGroupManager>		_materialGroupManager;
+		Ptr<MaterialDataManager>		_materialDataManager;
 
 	public:
 		Ptr<Material> createMaterial(const FlyweightStringA& materialName);

@@ -180,6 +180,20 @@ namespace keyh
 		return RhiUploadTicket(this, _nextFenceValue);
 	}
 
+	void RhiUploadManager::waitForUploads()
+	{
+		if (_completionFence == nullptr)
+			return;
+		// Complete the previous batch so the single copy command list can be reused.
+		if (_nextFenceValue > 1)
+			_completionFence->waitForSignal(kInvalidUint64);
+		submitUploads();
+		KEYH_ASSERT(_pendingUploads.empty() && _pendingTextureUploads.empty(),
+			"All pending uploads must be submitted before their destination resources are destroyed.");
+		if (_nextFenceValue > 1)
+			_completionFence->waitForSignal(kInvalidUint64);
+	}
+
 	void RhiUploadManager::submitUploads()
 	{
 		if (_pendingUploads.empty() && _pendingTextureUploads.empty())

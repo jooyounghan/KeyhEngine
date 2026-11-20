@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "TextureData.h"
+#include "IRhiBindlessHandle.h"
 
 namespace keyh
 {
@@ -173,6 +174,9 @@ namespace keyh
 		return EResourceFormat::Unknown;
 	}
 
+	TextureData::~TextureData()
+	{}
+
 	Ptr<TextureData> TextureData::loadFromFile(
 		const StaticStringA& directory
 		, const utf8* fileName
@@ -313,5 +317,12 @@ namespace keyh
 		memcpy(result->_data.data(), file.getStringBuffer() + dataOffset, static_cast<size_t>(dataSize));
 
 		return result;
+	}
+
+	uint32 TextureData::getTextureIndex()
+	{
+		return isReady() ?
+			_textureBindlessHandle->getBindlessDescriptorIndex()
+			: UINT32_MAX;
 	}
 }

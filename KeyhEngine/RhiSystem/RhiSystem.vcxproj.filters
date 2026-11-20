@@ -237,19 +237,22 @@
     <ClInclude Include="MaterialEnum.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="D3D12BufferView.h">
+    <ClInclude Include="D3D12BufferBindlessHandle.h">
       <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="Material.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
-    <ClInclude Include="IRhiBufferView.h">
+    <ClInclude Include="IRhiBindlessHandle.h">
       <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="IRhiTexture.h">
       <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
     <ClInclude Include="D3D12Texture.h">
+      <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
+    </ClInclude>
+    <ClInclude Include="D3D12TextureBindlessHandle.h">
       <Filter>헤더 파일\RhiObject\Memory\D3D12</Filter>
     </ClInclude>
     <ClInclude Include="MaterialParameterDefinition.h">
@@ -389,7 +392,7 @@
     <ClCompile Include="MaterialEnum.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
-    <ClCompile Include="D3D12BufferView.cpp">
+    <ClCompile Include="D3D12BufferBindlessHandle.cpp">
       <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Buffer.cpp">
@@ -405,6 +408,9 @@
       <Filter>소스 파일\RhiObject\Memory</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Texture.cpp">
+      <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12TextureBindlessHandle.cpp">
       <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Fence.cpp">
@@ -520,6 +526,7 @@
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

@@ -24,9 +24,9 @@ namespace keyh
 		void update(const float deltaTime);
 
 	protected:
-		void*					_mappedSceneConstantBufferData = nullptr;
-		Ptr<IRhiBuffer>			_sceneConstantBuffer;
-		Ptr<IRhiBufferView>		_sceneConstantBufferView;
+		void*						_mappedSceneConstantBufferData = nullptr;
+		Ptr<IRhiBuffer>				_sceneConstantBuffer;
+		Ptr<IRhiBindlessHandle>		_sceneConstantBufferBindlessHandle;
 
 	protected:
 		CameraComponent* _focusCameraComponent = nullptr;

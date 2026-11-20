@@ -15,7 +15,7 @@ namespace keyh
 			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
-		~TextureManager() override = default;
+		~TextureManager() override;
 
 	private:
 		virtual void onResourceLoad(

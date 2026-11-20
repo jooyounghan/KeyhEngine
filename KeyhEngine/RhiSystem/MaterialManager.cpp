@@ -7,12 +7,17 @@
 #include "Material.h"
 
 #include "IRhiBuffer.h"
-#include "IRhiBufferView.h"
+#include "IRhiBindlessHandle.h"
+#include "RhiUploadManager.h"
 
 namespace keyh
 {
-	MaterialManager::MaterialManager(IRhiDevice* rhiDevice)
+	MaterialManager::MaterialManager(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
+	)
 		: _rhiDevice(rhiDevice)
+		, _uploadManager(uploadManager)
 	{
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
 		const Vector<StringViewA> orderedResourcePaths = resourcePathManager.getOrderedResourcePaths();
@@ -45,23 +50,13 @@ namespace keyh
 		}
 
 		const DynamicDataBuffer<byte>& templateMemoryBlock = materialData->getTemplateMemoryBlock();
-		const size_t templateMemorySize = templateMemoryBlock.capacity();
-		const size_t alignedMemorySize = MemoryUtil::align(templateMemorySize, kAlignment);
 
-		RhiBufferDesc rhiBufferDesc;
-		rhiBufferDesc._width = static_cast<uint32>(alignedMemorySize);
-		rhiBufferDesc._dimension = EResourceDimension::Buffer;
+		Ptr<Material> material = makePtr<Material>(_rhiDevice, materialData);
+		material->_uploadTicket = _uploadManager->requestBufferUpload(
+			material->getMaterialBuffer()
+			, templateMemoryBlock.getRawBuffer(), templateMemoryBlock.capacity()
+		);
 
-		Ptr<IRhiBuffer> materialBuffer = _rhiDevice->createBuffer(rhiBufferDesc, EHeapType::Upload);
-		void* mappedData = materialBuffer->map();
-		if (mappedData != nullptr)
-		{
-			memcpy(mappedData, templateMemoryBlock.getRawBuffer(), templateMemorySize);
-			materialBuffer->unmap();
-		}
-
-		Ptr<IRhiBufferView> materialBufferView = _rhiDevice->createUniformBufferView(materialBuffer.get());
-
-		return makePtr<Material>(materialData, keyh::move(materialBuffer), keyh::move(materialBufferView));
+		return material;
 	}
 }

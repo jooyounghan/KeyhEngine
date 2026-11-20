@@ -1,15 +1,18 @@
 ﻿#pragma once
-#include "IRhiTexture.h"
+#include "RhiUploadTicket.h"
 
 namespace keyh
 {
+	class IRhiTexture;
+	class IRhiBindlessHandle;
+
 	class TextureData
 	{
 		friend class TextureManager;
 
 	public:
 		TextureData() = default;
-		~TextureData() = default;
+		~TextureData();
 
 	public:
 		TextureData(const TextureData&) = delete;
@@ -33,7 +36,15 @@ namespace keyh
 		RhiTextureDesc						_textureDesc;
 
 	private:
-		Ptr<IRhiTexture>					_rhiTexture;
+		Ptr<IRhiTexture>				_texture;
+		Ptr<IRhiBindlessHandle>			_textureBindlessHandle;
+		RhiUploadTicket					_uploadTicket;
+
+	public:
+		inline bool isReady() const { return _uploadTicket.isComplete(); }
+
+	public:
+		uint32 getTextureIndex();
 	};
 }
 

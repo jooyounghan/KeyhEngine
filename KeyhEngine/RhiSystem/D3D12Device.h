@@ -37,15 +37,18 @@ namespace keyh
 		virtual bool initialize() override;
 
 	public:
-		virtual Ptr<IRhiCommandQueue>		createCommandQueue(ECommandQueueType commandQueueType) override;
-		virtual Ptr<IRhiCommandPool>		createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) override;
-		virtual Ptr<IRhiSwapChain>			createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) override;
-		virtual Ptr<IRhiBuffer>				createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) override;
-		virtual Ptr<IRhiBufferView>			createUniformBufferView(IRhiBuffer* buffer) override;
-		virtual Ptr<IRhiTexture>			createTexture(const RhiTextureDesc& desc) override;
-		virtual Ptr<IRhiSampler>			createSampler(const RhiStaticSamplerDesc& desc) override;
-		virtual Ptr<IRhiFence>				createFence(const RhiFenceDesc& desc) override;
-		virtual Ptr<IRhiPipelineObject>		createGraphicsPipeline(
+		virtual Ptr<IRhiCommandQueue>			createCommandQueue(ECommandQueueType commandQueueType) override;
+		virtual Ptr<IRhiCommandPool>			createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount = 1) override;
+		virtual Ptr<IRhiSwapChain>				createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue) override;
+		virtual Ptr<IRhiBuffer>					createBuffer(const RhiBufferDesc& desc, EHeapType heapType = EHeapType::Default) override;
+		virtual Ptr<IRhiBindlessHandle>	createBufferBindlessHandle(IRhiBuffer* buffer) override;
+		virtual Ptr<IRhiTexture>				createTexture(const RhiTextureDesc& desc) override;
+		virtual Ptr<IRhiBindlessHandle>	createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap = false) override;
+		virtual Ptr<IRhiSampler>				createSampler(const RhiStaticSamplerDesc& desc) override;
+		virtual Ptr<IRhiFence>					createFence(const RhiFenceDesc& desc) override;
+
+	public:
+		virtual Ptr<IRhiPipelineObject>			createGraphicsPipeline(
 			const PipelineTemplate& pipelineTemplate
 			, const ShaderCache& shaderCache
 			, const RhiRasterizerState& rasterizerState

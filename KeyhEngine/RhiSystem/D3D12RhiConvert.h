@@ -36,6 +36,7 @@ namespace keyh
 		static D3D12_RESOURCE_STATES toD3D12ResourceStates(EResourceState resourceStateFlags);
 		static D3D12_RESOURCE_STATES toD3D12InitialBufferState(const RhiBufferDesc& desc, EHeapType heapType);
 		static D3D12_RESOURCE_DESC toD3D12ResourceDesc(const RhiTextureDesc& desc);
+		static D3D12_SHADER_RESOURCE_VIEW_DESC toD3D12TextureSrvDesc(const RhiTextureDesc& desc, bool isCubeMap);
 		static RhiTextureFootprint toRhiTextureFootprint(
 			const D3D12_PLACED_SUBRESOURCE_FOOTPRINT& footprint, uint32 rowCount, uint64 rowSize);
 		static D3D12_PLACED_SUBRESOURCE_FOOTPRINT toD3D12TextureFootprint(

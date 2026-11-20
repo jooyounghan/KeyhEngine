@@ -156,8 +156,9 @@ int main(int argc, char* argv[])
 
     ShaderCompiler shaderCompiler;
 
-    
-	MaterialManager materialManager(rhiDevice.get());
+    RhiUploadManager uploadManager(rhiDevice.get());
+
+	MaterialManager materialManager(rhiDevice.get(), &uploadManager);
 	ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
 	RhiPipelineManager rhiPipelineManager(
 		rhiDevice.get()
@@ -237,8 +238,6 @@ int main(int argc, char* argv[])
     bool isRunning = true;
     uint64 frameFenceValue = 0;
 	uint64 previousFrameTime = ::GetTickCount64();
-
-	RhiUploadManager uploadManager(rhiDevice.get());
 
     MeshResourceManager meshResourceManager(
 		rhiDevice.get(),

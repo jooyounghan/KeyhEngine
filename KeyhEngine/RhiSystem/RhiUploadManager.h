@@ -38,6 +38,7 @@ namespace keyh
 
 	public:
 		void submitUploads();
+		void waitForUploads();
 
 	private:
 		IRhiDevice* _rhiDevice = nullptr;
