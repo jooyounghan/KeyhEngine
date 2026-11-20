@@ -12,6 +12,8 @@
 #include "IRhiSwapChain.h"
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
+#include "IRhiSampler.h"
+#include "IRhiBindlessHandle.h"
 #include "IRhiDevice.h"
 #include "IRhiBuffer.h"
 #include "IRhiCommandPool.h"
@@ -21,6 +23,7 @@
 
 #include "RhiUploadManager.h"
 #include "MeshResourceManager.h"
+#include "MeshData.h"
 
 #include "TextureManager.h"
 
@@ -29,9 +32,25 @@
 #include "Matrix.h"
 #include "Quaternion.h"
 
-#include <math.h>
-
 using namespace keyh;
+
+static constexpr uint32 kMeshFrameBufferAlignment = 256;
+static constexpr float kMeshSpecularPower = 32.0f;
+
+static constexpr uint32 kWidth = 1280;
+static constexpr uint32 kHeight = 960;
+
+struct MeshFrameData
+{
+    Matrix _viewProjection;
+    float _cameraPosition[3];
+    float _specularPower = kMeshSpecularPower;
+    uint32 _diffuseIndex = kInvalidUint32;
+    uint32 _specularIndex = kInvalidUint32;
+    uint32 _normalIndex = kInvalidUint32;
+    uint32 _samplerIndex = kInvalidUint32;
+};
+KEYH_STATIC_ASSERT(sizeof(MeshFrameData) == 96, "MeshFrameData must match the shader constant buffer layout.");
 
 static const wchar_t* kTestWindowClassName = L"KeyhRhiPipelineTestWindow";
 static float3 gCameraPosition(0.0f, 1.0f, -5.0f);
@@ -135,7 +154,7 @@ static HWND createTestWindow()
         return nullptr;
 
     const DWORD windowStyle = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
-    RECT windowRect = { 0, 0, 640, 480 };
+    RECT windowRect = { 0, 0, static_cast<LONG>(kWidth), static_cast<LONG>(kHeight) };
     if (::AdjustWindowRect(&windowRect, windowStyle, FALSE) == FALSE)
         return nullptr;
 
@@ -183,8 +202,8 @@ static int runMeshExample()
 
     RHISwapChainDesc swapChainDesc;
     swapChainDesc._windowHandle = window;
-    swapChainDesc._width = 640;
-    swapChainDesc._height = 480;
+    swapChainDesc._width = kWidth;
+    swapChainDesc._height = kHeight;
     Ptr<IRhiSwapChain> swapChain = rhiDevice->createSwapChain(swapChainDesc, commandQueue.get());
     if (swapChain == nullptr)
         return 1;
@@ -278,7 +297,51 @@ static int runMeshExample()
         return 1;
     }
 
+    const FlyweightStringA diffuseName("Mesh\\Texture\\Paladin_diffuse");
+    const FlyweightStringA specularName("Mesh\\Texture\\Paladin_specular");
+    const FlyweightStringA normalName("Mesh\\Texture\\Paladin_normal");
+    ResourceHandle<TextureData> diffuseHandle = textureManager.requestResource(diffuseName);
+    ResourceHandle<TextureData> specularHandle = textureManager.requestResource(specularName);
+    ResourceHandle<TextureData> normalHandle = textureManager.requestResource(normalName);
+    if (diffuseHandle.isValid() == false || specularHandle.isValid() == false || normalHandle.isValid() == false)
+        return 1;
+
     uploadManager.waitForUploads();
+    if (diffuseHandle.get()->isReady() == false || specularHandle.get()->isReady() == false
+        || normalHandle.get()->isReady() == false || meshData->getVertexBufferResources().size() < 2
+        || meshData->getVertexBufferResources()[0].isValid() == false
+        || meshData->getVertexBufferResources()[1].isValid() == false
+        || meshData->getIndexBufferResource().isValid() == false)
+        return 1;
+
+    RhiSamplerDesc samplerDesc;
+    samplerDesc._filter = EFilterType::MinMagMipLinear;
+    samplerDesc._addressU = ESamplerAddressMode::Wrap;
+    samplerDesc._addressV = ESamplerAddressMode::Wrap;
+    samplerDesc._addressW = ESamplerAddressMode::Wrap;
+    Ptr<IRhiSampler> sampler = rhiDevice->createSampler(samplerDesc);
+    if (sampler == nullptr || sampler->getBindlessDescriptorIndex() == kInvalidUint32)
+        return 1;
+
+    MeshFrameData frameData;
+    frameData._diffuseIndex = diffuseHandle.get()->getTextureIndex();
+    frameData._specularIndex = specularHandle.get()->getTextureIndex();
+    frameData._normalIndex = normalHandle.get()->getTextureIndex();
+    frameData._samplerIndex = sampler->getBindlessDescriptorIndex();
+    if (frameData._diffuseIndex == kInvalidUint32 || frameData._specularIndex == kInvalidUint32
+        || frameData._normalIndex == kInvalidUint32)
+        return 1;
+
+    RhiBufferDesc frameBufferDesc;
+    frameBufferDesc._dimension = EResourceDimension::Buffer;
+    frameBufferDesc._width = static_cast<uint32>(MemoryUtil::align(sizeof(MeshFrameData), kMeshFrameBufferAlignment));
+    Ptr<IRhiBuffer> frameBuffer = rhiDevice->createBuffer(frameBufferDesc, EHeapType::Upload);
+    if (frameBuffer == nullptr)
+        return 1;
+    Ptr<IRhiBindlessHandle> frameBufferHandle = rhiDevice->createBufferBindlessHandle(frameBuffer.get());
+    if (frameBufferHandle == nullptr || frameBufferHandle->getBindlessDescriptorIndex() == kInvalidUint32)
+        return 1;
+    const uint32 frameBufferIndex = frameBufferHandle->getBindlessDescriptorIndex();
 
     RhiVertexBufferView vertexBufferViews[2] =
 	{
@@ -311,15 +374,25 @@ static int runMeshExample()
         updateCamera(window, deltaTime);
 
         meshResourceManager.update(deltaTime);
+        textureManager.update(deltaTime);
 
         uploadManager.submitUploads();
 
         commandList->begin();
         static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(static_cast<D3D12Device*>(rhiDevice.get())->getCommonRootSignature());
         commandList->setPipeline(pipelineObject);
-        const Matrix viewProjectionMatrix = createViewProjectionMatrix(
-			static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
-		commandList->setPushConstants(0, viewProjectionMatrix.data(), sizeof(Matrix));
+        frameData._viewProjection = createViewProjectionMatrix(
+            static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
+        frameData._cameraPosition[0] = gCameraPosition._x;
+        frameData._cameraPosition[1] = gCameraPosition._y;
+        frameData._cameraPosition[2] = gCameraPosition._z;
+        // Each previous frame has completed before this upload buffer is rewritten.
+        void* frameBufferData = frameBuffer->map();
+        if (frameBufferData == nullptr)
+            return 1;
+        memcpy(frameBufferData, &frameData, sizeof(frameData));
+        frameBuffer->unmap();
+        commandList->setPushConstants(0, &frameBufferIndex, sizeof(frameBufferIndex));
         RhiViewport viewport;
         viewport.width = static_cast<float>(swapChainDesc._width);
         viewport.height = static_cast<float>(swapChainDesc._height);
@@ -597,6 +670,6 @@ int main(int argc, char* argv[])
     ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
     resourcePathManager.initializeResourcePaths();
 
-    /*return runMeshExample();*/
-    return runMaterialTriangleExample();
+    return runMeshExample();
+    //return runMaterialTriangleExample();
 }

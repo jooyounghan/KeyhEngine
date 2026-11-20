@@ -26,7 +26,6 @@ namespace keyh
 	public:
 		virtual void setViewports(const RhiViewport* viewports, uint32 count) = 0;
 		virtual void setScissorRects(const RhiRect* rects, uint32 count) = 0;
-		virtual void setSampler(IRhiSampler* sampler, uint32 slot) = 0;
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) = 0;
 
 	public:

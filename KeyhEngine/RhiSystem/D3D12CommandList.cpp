@@ -158,32 +158,6 @@ namespace keyh
 		_commandList->RSSetScissorRects(count, d3dRects.data());
 	}
 
-	void D3D12CommandList::setSampler(IRhiSampler* sampler, uint32 slot)
-	{
-		if (sampler == nullptr)
-		{
-			return;
-		}
-
-		if (_commandList == nullptr)
-			return;
-		
-		//if (_boundPipeline == nullptr || _boundPipeline->getShaderReflection().containsBinding(EDescriptorType::Sampler, sampler->getDesc()._shaderRegister, sampler->getDesc()._registerSpace) == false)
-		//{
-		//	KEYH_ASSERT(false, "Sampler binding must match a sampler declared in the currently bound shader layout.");
-		//	return;
-		//}
-
-		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler);
-		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle = d3d12Sampler->getGpuHandle();
-		if (_queueType == ECommandQueueType::Direct)
-			_commandList->SetGraphicsRootDescriptorTable(slot, gpuHandle);
-		else if (_queueType == ECommandQueueType::Compute)
-			_commandList->SetComputeRootDescriptorTable(slot, gpuHandle);
-		else
-			KEYH_ASSERT(false, "Sampler binding is not supported on a Copy command list.");
-	}
-
 	void D3D12CommandList::setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount)
 	{
 		if (_queueType != ECommandQueueType::Direct)

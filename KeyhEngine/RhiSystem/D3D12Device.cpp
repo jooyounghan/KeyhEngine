@@ -290,7 +290,7 @@ namespace keyh
 		return textureView;
 	}
 
-	Ptr<IRhiSampler> D3D12Device::createSampler(const RhiStaticSamplerDesc& desc)
+	Ptr<IRhiSampler> D3D12Device::createSampler(const RhiSamplerDesc& desc)
 	{
 		Ptr<IRhiSampler> sampler = makePtr<IRhiSampler, D3D12Sampler>(_device.Get(), _samplerHeap.get(), desc);
 		D3D12Sampler* d3d12Sampler = static_cast<D3D12Sampler*>(sampler.get());

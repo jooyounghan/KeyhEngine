@@ -1,8 +1,11 @@
 ﻿#pragma once
 
+#include "RhiEnum.h"
+#include "IRhiBindlessHandle.h"
+
 namespace keyh
 {
-	struct RhiStaticSamplerDesc
+	struct RhiSamplerDesc
 	{
 		uint32				_shaderRegister = 0;
 		uint32				_registerSpace = 0;
@@ -14,25 +17,17 @@ namespace keyh
 		EShaderStage		_stageFlags = EShaderStage::All;
 	};
 
-	class IRhiSampler
+	class IRhiSampler : public IRhiBindlessHandle
 	{
 	public:
-		IRhiSampler(const RhiStaticSamplerDesc& desc);
-		virtual ~IRhiSampler() = default;
+		IRhiSampler(const RhiSamplerDesc& desc);
+		~IRhiSampler() override = default;
 
 	public:
-		inline size_t getHash() const { return _hashValue; }
-		inline const RhiStaticSamplerDesc& getDesc() const { return _desc; }
+		inline bool isValid() const { return _descriptorIndex != kInvalidUint32; }
+		inline const RhiSamplerDesc& getDesc() const { return _desc; }
 
 	protected:
-		size_t _hashValue = 0;
-		RhiStaticSamplerDesc _desc;
+		RhiSamplerDesc _desc;
 	};
 }
-
-#pragma region FNV1aHash Specializations
-namespace keyh
-{
-	DECLARE_FNV1A_HASH_SPECIALIZATION(RhiStaticSamplerDesc);
-}
-#pragma endregion

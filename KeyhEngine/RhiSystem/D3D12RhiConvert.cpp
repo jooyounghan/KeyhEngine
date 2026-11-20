@@ -267,7 +267,7 @@ namespace keyh
 		return resourceDesc;
 	}
 
-	D3D12_SAMPLER_DESC D3D12RhiConverter::toD3D12SamplerDesc(const RhiStaticSamplerDesc& desc)
+	D3D12_SAMPLER_DESC D3D12RhiConverter::toD3D12SamplerDesc(const RhiSamplerDesc& desc)
 	{
 		D3D12_SAMPLER_DESC samplerDesc = {};
 

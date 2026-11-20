@@ -27,7 +27,7 @@ namespace keyh
 	struct RHISwapChainDesc;
 	struct RhiBufferDesc;
 	struct RhiTextureDesc;
-	struct RhiStaticSamplerDesc;
+	struct RhiSamplerDesc;
 	struct RhiFenceDesc;
 
 	struct RhiAdapterInfo
@@ -58,7 +58,7 @@ namespace keyh
 		virtual Ptr<IRhiBindlessHandle>	createBufferBindlessHandle(IRhiBuffer* buffer) = 0;
 		virtual Ptr<IRhiTexture>				createTexture(const RhiTextureDesc& desc) = 0;
 		virtual Ptr<IRhiBindlessHandle>	createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap = false) = 0;
-		virtual Ptr<IRhiSampler>				createSampler(const RhiStaticSamplerDesc& desc) = 0;
+		virtual Ptr<IRhiSampler>				createSampler(const RhiSamplerDesc& desc) = 0;
 		virtual Ptr<IRhiFence>					createFence(const RhiFenceDesc& desc) = 0;
 
 	public:

@@ -42,7 +42,7 @@ namespace keyh
 		static D3D12_PLACED_SUBRESOURCE_FOOTPRINT toD3D12TextureFootprint(
 			EResourceFormat format, const RhiTextureFootprint& footprint);
 
-		static D3D12_SAMPLER_DESC toD3D12SamplerDesc(const RhiStaticSamplerDesc& desc);
+		static D3D12_SAMPLER_DESC toD3D12SamplerDesc(const RhiSamplerDesc& desc);
 
 		static D3D12_RASTERIZER_DESC toD3D12RasterizerDesc(const RhiRasterizerState& rasterizerState);
 

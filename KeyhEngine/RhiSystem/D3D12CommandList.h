@@ -24,7 +24,6 @@ namespace keyh
 	public:
 		virtual void setViewports(const RhiViewport* viewports, uint32 count) override;
 		virtual void setScissorRects(const RhiRect* rects, uint32 count) override;
-		virtual void setSampler(IRhiSampler* sampler, uint32 slot) override;
 		virtual void setPrimitiveTopology(EPrimitiveTopologyType topology) override;
 
 	public:

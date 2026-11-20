@@ -44,7 +44,7 @@ namespace keyh
 		virtual Ptr<IRhiBindlessHandle>	createBufferBindlessHandle(IRhiBuffer* buffer) override;
 		virtual Ptr<IRhiTexture>				createTexture(const RhiTextureDesc& desc) override;
 		virtual Ptr<IRhiBindlessHandle>	createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap = false) override;
-		virtual Ptr<IRhiSampler>				createSampler(const RhiStaticSamplerDesc& desc) override;
+		virtual Ptr<IRhiSampler>				createSampler(const RhiSamplerDesc& desc) override;
 		virtual Ptr<IRhiFence>					createFence(const RhiFenceDesc& desc) override;
 
 	public:

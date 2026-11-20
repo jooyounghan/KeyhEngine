@@ -44,9 +44,16 @@ namespace keyh
 			resource->_texture.get()
 			, resource->_isCubeMap
 		);
+		if (resource->_textureBindlessHandle == nullptr
+			|| resource->_textureBindlessHandle->getBindlessDescriptorIndex() == kInvalidUint32)
+		{
+			resource->_textureBindlessHandle = nullptr;
+			resource->_texture = nullptr;
+			return;
+		}
 		
 		resource->_uploadTicket = _uploadManager->requestTextureUpload(
-			texture.get()
+			resource->_texture.get()
 			, resource->_data.data()
 			, resource->_subresources
 		);

@@ -22,7 +22,9 @@
         ],
         "Attributes": [
           { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 0 },
-          { "SemanticName": "TEXCOORD", "SemanticIndex": 0, "Location": 1, "Binding": 1, "Format": "R16G16_Float", "Offset": 0 }
+          { "SemanticName": "NORMAL", "SemanticIndex": 0, "Location": 1, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 8 },
+          { "SemanticName": "TANGENT", "SemanticIndex": 0, "Location": 2, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 16 },
+          { "SemanticName": "TEXCOORD", "SemanticIndex": 0, "Location": 3, "Binding": 1, "Format": "R16G16_Float", "Offset": 0 }
         ]
       }
     }
