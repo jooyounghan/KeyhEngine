@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="D3D12BindlessHandle.h" />
     <ClInclude Include="IReflectObjectManager.h" />
     <ClInclude Include="IReflectObjectImporter.h" />
     <ClInclude Include="IReflectObjectImporter.hpp" />
@@ -224,6 +225,7 @@
     <ClInclude Include="ShaderCommon.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="D3D12BindlessHandle.cpp" />
     <ClCompile Include="D3D12RhiConvert.cpp" />
     <ClCompile Include="IReflectObjectLoader.cpp" />
     <ClCompile Include="IReflectObjectManager.cpp" />

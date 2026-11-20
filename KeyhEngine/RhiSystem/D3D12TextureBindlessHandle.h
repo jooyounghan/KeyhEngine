@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IRhiBindlessHandle.h"
+#include "D3D12BindlessHandle.h"
 
 struct ID3D12Resource;
 
@@ -8,7 +8,7 @@ namespace keyh
 	class D3D12GlobalResourceHeap;
 	class D3D12Texture;
 
-	class D3D12TextureBindlessHandle : public IRhiBindlessHandle
+	class D3D12TextureBindlessHandle : public D3D12BindlessHandle
 	{
 	public:
 		D3D12TextureBindlessHandle(
@@ -17,9 +17,6 @@ namespace keyh
 			, D3D12Texture* texture
 			, bool isCubeMap = false
 		);
-		~D3D12TextureBindlessHandle() override;
-
-	private:
-		D3D12GlobalResourceHeap*				_descriptorHeap = nullptr;
+		virtual ~D3D12TextureBindlessHandle() override = default;
 	};
 }

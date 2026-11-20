@@ -1,11 +1,12 @@
 ﻿#pragma once
 #include "IRhiSampler.h"
+#include "D3D12BindlessHandle.h"
 
 namespace keyh
 {
 	class D3D12GlobalResourceHeap;
 
-	class D3D12Sampler : public IRhiSampler
+	class D3D12Sampler : public IRhiSampler, public D3D12BindlessHandle
 	{
 	public:
 		D3D12Sampler(
@@ -13,9 +14,10 @@ namespace keyh
 			, D3D12GlobalResourceHeap* samplerHeap
 			, const RhiSamplerDesc& desc
 		);
-		~D3D12Sampler() override;
+		virtual ~D3D12Sampler() override = default;
 
-	private:
-		D3D12GlobalResourceHeap* _descriptorHeap = nullptr;
+	public:
+		virtual bool isValid() const override { return _descriptorIndex != kInvalidUint32; }
+		virtual uint32 getSamplerIndex() const override { return _descriptorIndex; }
 	};
 }

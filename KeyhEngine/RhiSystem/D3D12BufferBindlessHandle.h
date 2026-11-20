@@ -1,12 +1,12 @@
 ﻿#pragma once
-#include "IRhiBindlessHandle.h"
+#include "D3D12BindlessHandle.h"
 
 namespace keyh
 {
 	class D3D12GlobalResourceHeap;
 	class D3D12Buffer;
 
-	class D3D12BufferBindlessHandle : public IRhiBindlessHandle
+	class D3D12BufferBindlessHandle : public D3D12BindlessHandle
 	{
 	public:
 		D3D12BufferBindlessHandle(
@@ -14,9 +14,6 @@ namespace keyh
 			, D3D12GlobalResourceHeap* descriptorHeap
 			, D3D12Buffer* buffer
 		);
-		virtual ~D3D12BufferBindlessHandle() override;
-
-	private:
-		D3D12GlobalResourceHeap*				_descriptorHeap;
+		virtual ~D3D12BufferBindlessHandle() override = default;
 	};
 }

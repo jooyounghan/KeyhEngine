@@ -10,8 +10,7 @@ namespace keyh
 		, D3D12Texture* texture
 		, bool isCubeMap
 	)
-		: IRhiBindlessHandle()
-		, _descriptorHeap(descriptorHeap)
+		: D3D12BindlessHandle(descriptorHeap)
 	{
 		static constexpr uint32 kCubeFaceCount = 6;
 		if (device == nullptr || descriptorHeap == nullptr || texture == nullptr)
@@ -37,20 +36,10 @@ namespace keyh
 
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle;
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle;
-		if (descriptorHeap->allocate(cpuHandle, gpuHandle, _descriptorIndex) == false)
-		{
-			KEYH_ASSERT(false, "Failed to allocate a descriptor from the resource heap.");
-			descriptorHeap->free(_descriptorIndex);
-		}
+		this->allocateDescriptorIndex(cpuHandle, gpuHandle);
 
 		ID3D12Resource* resource = texture->getNativeResource();
 		const D3D12_SHADER_RESOURCE_VIEW_DESC viewDesc = D3D12RhiConverter::toD3D12TextureSrvDesc(desc, isCubeMap);
 		device->CreateShaderResourceView(resource, &viewDesc, cpuHandle);
-	}
-
-	D3D12TextureBindlessHandle::~D3D12TextureBindlessHandle()
-	{
-		if (_descriptorHeap != nullptr && _descriptorIndex != kInvalidUint32)
-			_descriptorHeap->free(_descriptorIndex);
 	}
 }

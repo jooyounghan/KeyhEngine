@@ -320,14 +320,14 @@ static int runMeshExample()
     samplerDesc._addressV = ESamplerAddressMode::Wrap;
     samplerDesc._addressW = ESamplerAddressMode::Wrap;
     Ptr<IRhiSampler> sampler = rhiDevice->createSampler(samplerDesc);
-    if (sampler == nullptr || sampler->getBindlessDescriptorIndex() == kInvalidUint32)
+    if (sampler == nullptr || sampler->isValid() == false)
         return 1;
 
     MeshFrameData frameData;
     frameData._diffuseIndex = diffuseHandle.get()->getTextureIndex();
     frameData._specularIndex = specularHandle.get()->getTextureIndex();
     frameData._normalIndex = normalHandle.get()->getTextureIndex();
-    frameData._samplerIndex = sampler->getBindlessDescriptorIndex();
+    frameData._samplerIndex = sampler->getSamplerIndex();
     if (frameData._diffuseIndex == kInvalidUint32 || frameData._specularIndex == kInvalidUint32
         || frameData._normalIndex == kInvalidUint32)
         return 1;

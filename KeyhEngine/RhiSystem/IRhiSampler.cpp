@@ -4,8 +4,7 @@
 namespace keyh
 {
 	IRhiSampler::IRhiSampler(const RhiSamplerDesc& desc)
-		: IRhiBindlessHandle()
-		, _desc(desc)
+		: _desc(desc)
 	{
 
 	}

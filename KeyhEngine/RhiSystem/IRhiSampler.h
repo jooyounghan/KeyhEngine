@@ -1,7 +1,5 @@
 ﻿#pragma once
-
 #include "RhiEnum.h"
-#include "IRhiBindlessHandle.h"
 
 namespace keyh
 {
@@ -17,17 +15,20 @@ namespace keyh
 		EShaderStage		_stageFlags = EShaderStage::All;
 	};
 
-	class IRhiSampler : public IRhiBindlessHandle
+	class IRhiSampler
 	{
 	public:
 		IRhiSampler(const RhiSamplerDesc& desc);
-		~IRhiSampler() override = default;
+		virtual ~IRhiSampler() = default;
 
 	public:
-		inline bool isValid() const { return _descriptorIndex != kInvalidUint32; }
 		inline const RhiSamplerDesc& getDesc() const { return _desc; }
 
 	protected:
 		RhiSamplerDesc _desc;
+
+	public:
+		virtual bool isValid() const = 0;
+		virtual uint32 getSamplerIndex() const = 0;
 	};
 }

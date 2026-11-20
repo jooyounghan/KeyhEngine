@@ -11,7 +11,7 @@ namespace keyh
 		, const RhiSamplerDesc& desc
 	)
 		: IRhiSampler(desc)
-		, _descriptorHeap(samplerHeap)
+		, D3D12BindlessHandle(samplerHeap)
 	{
 		if (device == nullptr || samplerHeap == nullptr)
 		{
@@ -21,19 +21,9 @@ namespace keyh
 
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle;
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle;
-		if (samplerHeap->allocate(cpuHandle, gpuHandle, _descriptorIndex) == false)
-		{
-			KEYH_ASSERT(false, "Failed to allocate a descriptor from the resource heap.");
-			samplerHeap->free(_descriptorIndex);
-		}
+		this->allocateDescriptorIndex(cpuHandle, gpuHandle);
 
 		D3D12_SAMPLER_DESC d3d12SamplerDesc = D3D12RhiConverter::toD3D12SamplerDesc(desc);
 		device->CreateSampler(&d3d12SamplerDesc, cpuHandle);
-	}
-
-	D3D12Sampler::~D3D12Sampler()
-	{
-		if (_descriptorHeap != nullptr && _descriptorIndex != kInvalidUint32)
-			_descriptorHeap->free(_descriptorIndex);
 	}
 }
