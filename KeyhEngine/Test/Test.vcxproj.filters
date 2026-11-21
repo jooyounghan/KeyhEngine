@@ -26,9 +26,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Test.props" />
-    <None Include="large_test_object.json" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
 </Project>

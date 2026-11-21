@@ -160,6 +160,7 @@
     <ClInclude Include="EffectConstants.h" />
     <ClInclude Include="EffectData.h" />
     <ClInclude Include="EffectEnum.h" />
+    <ClInclude Include="EffectManager.h" />
     <ClInclude Include="EffectRenderContext.h" />
     <ClInclude Include="EffectResourceManager.h" />
     <ClInclude Include="EmitterData.h" />
@@ -188,6 +189,7 @@
     <ClCompile Include="Actor.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
     <ClCompile Include="EffectData.cpp" />
+    <ClCompile Include="EffectManager.cpp" />
     <ClCompile Include="EffectRenderContext.cpp" />
     <ClCompile Include="EffectResourceManager.cpp" />
     <ClCompile Include="EmitterData.cpp" />

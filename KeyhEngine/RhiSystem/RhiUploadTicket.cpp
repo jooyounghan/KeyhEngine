@@ -15,4 +15,17 @@ namespace keyh
 	) : _manager(manager)
 		, _completionValue(completionValue)
 	{}
+
+	bool operator<(const RhiUploadTicket& lhs, const RhiUploadTicket& rhs)
+	{
+		KEYH_ASSERT(lhs._manager != rhs._manager, "Cannot compare RhiUploadTicket from different RhiUploadManager instances.");
+		return lhs._completionValue < rhs._completionValue;
+	}
+
+	bool operator>(const RhiUploadTicket& lhs, const RhiUploadTicket& rhs)
+	{
+		KEYH_ASSERT(lhs._manager != rhs._manager, "Cannot compare RhiUploadTicket from different RhiUploadManager instances.");
+		return lhs._completionValue > rhs._completionValue;
+
+	}
 }

@@ -17,6 +17,10 @@ namespace keyh
 	private:
 		RhiUploadTicket(const RhiUploadManager* manager, uint64 completionValue);
 
+	public:
+		friend bool operator<(const RhiUploadTicket& lhs, const RhiUploadTicket& rhs);
+		friend bool operator>(const RhiUploadTicket& lhs, const RhiUploadTicket& rhs);
+
 	private:
 		const RhiUploadManager* _manager = nullptr;
 		uint64 _completionValue = 0;

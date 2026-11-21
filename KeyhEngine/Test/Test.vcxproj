@@ -160,7 +160,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Test.props" />
-    <None Include="large_test_object.json" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
