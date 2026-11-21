@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="RhiAsyncUploadResource.h" />
     <ClInclude Include="D3D12BindlessHandle.h" />
     <ClInclude Include="IReflectObjectManager.h" />
     <ClInclude Include="IReflectObjectImporter.h" />
@@ -192,6 +193,7 @@
     <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
     <ClInclude Include="PipelineTemplate.h" />
+    <ClInclude Include="RhiAsyncUploadResource.hpp" />
     <ClInclude Include="RhiPipelineManager.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
@@ -225,6 +227,7 @@
     <ClInclude Include="ShaderCommon.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="RhiAsyncUploadResource.cpp" />
     <ClCompile Include="D3D12BindlessHandle.cpp" />
     <ClCompile Include="D3D12RhiConvert.cpp" />
     <ClCompile Include="IReflectObjectLoader.cpp" />
