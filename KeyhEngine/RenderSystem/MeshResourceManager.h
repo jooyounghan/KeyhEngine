@@ -19,15 +19,15 @@ namespace keyh
 
 	private:
 		template<typename T>
-		bool createVertexBufferResource(
+		bool createVertexBuffer(
 			const Vector<T>& data
 			, uint32 strideInBytes
-			, VertexBufferResource& result
+			, RhiVertexBuffer& result
 		);
 
-		bool createIndexBufferResource(
+		bool createIndexBuffer(
 			const Vector<uint32>& data
-			, IndexBufferResource& result
+			, RhiIndexBuffer& result
 		);
 
 	private:

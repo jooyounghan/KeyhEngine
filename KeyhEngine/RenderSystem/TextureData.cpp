@@ -322,7 +322,7 @@ namespace keyh
 	uint32 TextureData::getTextureIndex()
 	{
 		return isReady() ?
-			_textureBindlessHandle->getBindlessDescriptorIndex()
+			_texture.getResourceView()->getBindlessDescriptorIndex()
 			: UINT32_MAX;
 	}
 }

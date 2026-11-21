@@ -1,27 +1,46 @@
 ﻿#include "RhiSystemPch.h"
 #include "RhiAsyncUploadResource.h"
-#include "RhiEnum.h"
+#include "IRhiBuffer.h"
+#include "IRhiTexture.h"
+#include "IRhiBindlessHandle.h"
 #include "IRhiDevice.h"
 #include "RhiUploadManager.h"
 
 namespace keyh
 {
+	template<>
 	RhiAsyncBindlessBuffer::RhiAsyncUploadResource(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
 		, const RhiBufferDesc& bufferDesc
 		, const void* data
 	)
+		: _uploadManager(uploadManager)
 	{
+		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		{
+			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			return;
+		}
+
 		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-		_resourceView = rhiDevice->createBufferBindlessHandle(_resource.get());		
-		_uploadTicket = uploadManager->requestBufferUpload(
+		if (_resource == nullptr)
+			return;
+		_resourceView = rhiDevice->createBufferBindlessHandle(_resource.get());
+		if (_resourceView == nullptr || _resourceView->getBindlessDescriptorIndex() == kInvalidUint32)
+		{
+			_resourceView = nullptr;
+			_resource = nullptr;
+			return;
+		}
+		_uploadTicket = _uploadManager->requestBufferUpload(
 			_resource.get()
 			, data
 			, bufferDesc._width
 		);
 	}
 
+	template<>
 	RhiAsyncBindlessTexture::RhiAsyncUploadResource(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
@@ -30,16 +49,32 @@ namespace keyh
 		, const void* data
 		, const Vector<RhiTextureSubresourceData>& subresources
 	)
+		: _uploadManager(uploadManager)
 	{
+		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		{
+			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			return;
+		}
+
 		_resource = rhiDevice->createTexture(textureDesc);
+		if (_resource == nullptr)
+			return;
 		_resourceView = rhiDevice->createTextureBindlessHandle(_resource.get(), isCubeMap);
-		_uploadTicket = uploadManager->requestTextureUpload(
+		if (_resourceView == nullptr || _resourceView->getBindlessDescriptorIndex() == kInvalidUint32)
+		{
+			_resourceView = nullptr;
+			_resource = nullptr;
+			return;
+		}
+		_uploadTicket = _uploadManager->requestTextureUpload(
 			_resource.get()
 			, data
 			, subresources
 		);
 	}
 
+	template<>
 	RhiVertexBuffer::RhiAsyncUploadResource(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
@@ -48,8 +83,17 @@ namespace keyh
 		, const uint32 strideInBytes
 		, const uint32 offsetInBytes /*= 0*/
 	)
+		: _uploadManager(uploadManager)
 	{
+		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		{
+			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			return;
+		}
+
 		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		if (_resource == nullptr)
+			return;
 
 		_resourceView = makePtr<RhiVertexBufferView>();
 		_resourceView->_buffer = _resource.get();
@@ -57,13 +101,14 @@ namespace keyh
 		_resourceView->_sizeInBytes = bufferDesc._width;
 		_resourceView->_strideInBytes = strideInBytes;
 
-		_uploadTicket = uploadManager->requestBufferUpload(
+		_uploadTicket = _uploadManager->requestBufferUpload(
 			_resource.get()
 			, data
 			, bufferDesc._width
 		);
 	}
 
+	template<>
 	RhiIndexBuffer::RhiAsyncUploadResource(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
@@ -72,8 +117,17 @@ namespace keyh
 		, const EIndexFormat indexFormat
 		, const uint32 offsetInBytes /*= 0*/
 	)
+		: _uploadManager(uploadManager)
 	{
+		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		{
+			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			return;
+		}
+
 		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		if (_resource == nullptr)
+			return;
 
 		_resourceView = makePtr<RhiIndexBufferView>();
 		_resourceView->_buffer = _resource.get();
@@ -81,10 +135,31 @@ namespace keyh
 		_resourceView->_sizeInBytes = bufferDesc._width;
 		_resourceView->_format = indexFormat;
 
-		_uploadTicket = uploadManager->requestBufferUpload(
+		_uploadTicket = _uploadManager->requestBufferUpload(
 			_resource.get()
 			, data
 			, bufferDesc._width
+		);
+	}
+
+	template<>
+	void RhiAsyncBindlessBuffer::update(
+		const void* data
+		, uint32 sizeInBytes
+		, uint32 destinationOffset
+	)
+	{
+		if (_uploadManager == nullptr || _resource == nullptr || _resourceView == nullptr)
+		{
+			KEYH_ASSERT(false, "Buffer updates require an upload manager and a successfully created resource and view.");
+			return;
+		}
+
+		_uploadTicket = _uploadManager->requestBufferUpload(
+			_resource.get()
+			, data
+			, sizeInBytes
+			, destinationOffset
 		);
 	}
 }

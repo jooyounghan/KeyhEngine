@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "RhiAsyncUploadResource.h"
 
 namespace keyh
 {
@@ -20,13 +21,12 @@ namespace keyh
 		} _sceneConstants;
 
 	public:
-		void initialize(IRhiDevice* rhiDevice);
+		void initialize(IRhiDevice* rhiDevice, RhiUploadManager* uploadManager);
 		void update(const float deltaTime);
+		inline bool isReady() const { return _sceneConstantBuffer.isValid(); }
 
 	protected:
-		void*						_mappedSceneConstantBufferData = nullptr;
-		Ptr<IRhiBuffer>				_sceneConstantBuffer;
-		Ptr<IRhiBindlessHandle>		_sceneConstantBufferBindlessHandle;
+		RhiAsyncBindlessBuffer		_sceneConstantBuffer;
 
 	protected:
 		CameraComponent* _focusCameraComponent = nullptr;

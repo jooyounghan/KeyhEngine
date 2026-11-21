@@ -1,11 +1,8 @@
 ﻿#pragma once
-#include "RhiUploadTicket.h"
+#include "RhiAsyncUploadResource.h"
 
 namespace keyh
 {
-	class IRhiTexture;
-	class IRhiBindlessHandle;
-
 	class TextureData
 	{
 		friend class TextureManager;
@@ -15,12 +12,8 @@ namespace keyh
 		~TextureData();
 
 	public:
-		TextureData(const TextureData&) = delete;
-		TextureData& operator=(const TextureData&) = delete;
-
-	public:
-		TextureData(TextureData&& other) = default;
-		TextureData& operator=(TextureData&& other) = default;
+		REMOVE_COPY(TextureData);
+		DEFAULT_MOVE(TextureData);
 
 	public:
 		static Ptr<TextureData> loadFromFile(
@@ -36,12 +29,10 @@ namespace keyh
 		RhiTextureDesc						_textureDesc;
 
 	private:
-		Ptr<IRhiTexture>				_texture;
-		Ptr<IRhiBindlessHandle>			_textureBindlessHandle;
-		RhiUploadTicket					_uploadTicket;
+		RhiAsyncBindlessTexture	_texture;
 
 	public:
-		inline bool isReady() const { return _uploadTicket.isComplete(); }
+		inline bool isReady() const { return _texture.isValid(); }
 
 	public:
 		uint32 getTextureIndex();

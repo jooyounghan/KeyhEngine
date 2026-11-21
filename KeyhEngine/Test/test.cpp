@@ -308,10 +308,10 @@ static int runMeshExample()
 
     uploadManager.waitForUploads();
     if (diffuseHandle.get()->isReady() == false || specularHandle.get()->isReady() == false
-        || normalHandle.get()->isReady() == false || meshData->getVertexBufferResources().size() < 2
-        || meshData->getVertexBufferResources()[0].isValid() == false
-        || meshData->getVertexBufferResources()[1].isValid() == false
-        || meshData->getIndexBufferResource().isValid() == false)
+        || normalHandle.get()->isReady() == false || meshData->getVertexBuffers().size() < 2
+        || meshData->getVertexBuffers()[0].isValid() == false
+        || meshData->getVertexBuffers()[1].isValid() == false
+        || meshData->getIndexBuffer().isValid() == false)
         return 1;
 
     RhiSamplerDesc samplerDesc;
@@ -345,10 +345,10 @@ static int runMeshExample()
 
     RhiVertexBufferView vertexBufferViews[2] =
 	{
-		meshData->getVertexBufferResources()[0].getBufferView(),
-		meshData->getVertexBufferResources()[1].getBufferView()
+		*meshData->getVertexBuffers()[0].getResourceView(),
+		*meshData->getVertexBuffers()[1].getResourceView()
 	};
-	const RhiIndexBufferView indexBufferView = meshData->getIndexBufferResource().getBufferView();
+	const RhiIndexBufferView indexBufferView = *meshData->getIndexBuffer().getResourceView();
 
     while (isRunning)
     {

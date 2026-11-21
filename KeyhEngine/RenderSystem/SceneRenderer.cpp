@@ -1,22 +1,18 @@
 ﻿#include "RenderSystemPch.h"
 #include "SceneRenderer.h"
-
-#include "IRhiDevice.h"
-#include "IRhiBuffer.h"
-#include "IRhiBindlessHandle.h"
-
 #include "CameraComponent.h"
 
 namespace keyh
 {
 	SceneRenderer::~SceneRenderer()
-	{}
-
-	void SceneRenderer::initialize(IRhiDevice* rhiDevice)
 	{
-		if (rhiDevice == nullptr)
+	}
+
+	void SceneRenderer::initialize(IRhiDevice* rhiDevice, RhiUploadManager* uploadManager)
+	{
+		if (rhiDevice == nullptr || uploadManager == nullptr)
 		{
-			KEYH_ASSERT(false, "RHI device is null.");
+			KEYH_ASSERT(false, "Scene initialization requires an RHI device and upload manager.");
 			return;
 		}
 
@@ -24,13 +20,12 @@ namespace keyh
 		sceneConstantBufferDesc._width = sizeof(SceneConstants);
 		sceneConstantBufferDesc._dimension = EResourceDimension::Buffer;
 
-		_sceneConstantBuffer = rhiDevice->createBuffer(sceneConstantBufferDesc, EHeapType::Upload);
-		_mappedSceneConstantBufferData = _sceneConstantBuffer->map();
-		updateSceneConstants();
-
-		_sceneConstantBufferBindlessHandle = rhiDevice->createBufferBindlessHandle(
-			_sceneConstantBuffer.get()
+		_sceneConstantBuffer = RhiAsyncBindlessBuffer(
+			rhiDevice, uploadManager, sceneConstantBufferDesc, &_sceneConstants
 		);
+
+		if (_focusCameraComponent != nullptr)
+			updateSceneConstants();
 	}
 
 	void SceneRenderer::update(const float deltaTime)
@@ -51,12 +46,12 @@ namespace keyh
 		_sceneConstants._viewProjectionMatrix = _sceneConstants._projectionMatrix * _sceneConstants._viewMatrix;
 		_sceneConstants._viewProjectionInverseMatrix = _sceneConstants._viewProjectionMatrix.inverse();
 
-
-		if (_mappedSceneConstantBufferData == nullptr)
+		if (_sceneConstantBuffer.getResource() == nullptr || _sceneConstantBuffer.getResourceView() == nullptr)
 		{
-			KEYH_ASSERT(false, "Scene constant buffer is not mapped.");
+			KEYH_ASSERT(false, "Initialize the scene constant buffer before updating scene constants.");
 			return;
 		}
-		memcpy(_mappedSceneConstantBufferData, &_sceneConstants, sizeof(SceneConstants));
+
+		_sceneConstantBuffer.update(&_sceneConstants, sizeof(SceneConstants));
 	}
 }

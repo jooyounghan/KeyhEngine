@@ -1,14 +1,15 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshResourceManager.h"
 #include "RhiUploadManager.h"
+#include "IRhiBuffer.h"
 
 namespace keyh
 {
 	template<typename T>
-	bool MeshResourceManager::createVertexBufferResource(
+	bool MeshResourceManager::createVertexBuffer(
 		const Vector<T>& data
 		, uint32 strideInBytes
-		, VertexBufferResource& result
+		, RhiVertexBuffer& result
 	)
 	{
 		if (data.empty() || strideInBytes == 0 || data.size() > UINT32_MAX / sizeof(T))
@@ -23,24 +24,13 @@ namespace keyh
 		bufferDesc._dimension = EResourceDimension::Buffer;
 		bufferDesc._width = sizeInBytes;
 
-		result._buffer = _rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-
-		IRhiBuffer* buffer = result._buffer.get();
-		result._uploadTicket = _uploadManager->requestBufferUpload(
-			buffer
-			, static_cast<const void*>(data.data())
-			, sizeInBytes
-		);
-
-		result._bufferView._buffer = buffer;
-		result._bufferView._sizeInBytes = sizeInBytes;
-		result._bufferView._strideInBytes = strideInBytes;
-		return true;
+		result = RhiVertexBuffer(_rhiDevice, _uploadManager, bufferDesc, data.data(), strideInBytes);
+		return result.getResource() != nullptr && result.getResourceView() != nullptr;
 	}
 
-	bool MeshResourceManager::createIndexBufferResource(
+	bool MeshResourceManager::createIndexBuffer(
 		const Vector<uint32>& data
-		, IndexBufferResource& result
+		, RhiIndexBuffer& result
 	)
 	{
 		if (data.empty() || data.size() > UINT32_MAX / sizeof(uint32))
@@ -55,19 +45,8 @@ namespace keyh
 		bufferDesc._dimension = EResourceDimension::Buffer;
 		bufferDesc._width = sizeInBytes;
 
-		result._buffer = _rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-
-		IRhiBuffer* buffer = result._buffer.get();
-		result._uploadTicket = _uploadManager->requestBufferUpload(
-			buffer
-			, static_cast<const void*>(data.data())
-			, sizeInBytes
-		);
-
-		result._bufferView._buffer = buffer;
-		result._bufferView._sizeInBytes = sizeInBytes;
-		result._bufferView._format = EIndexFormat::UInt32;
-		return true;
+		result = RhiIndexBuffer(_rhiDevice, _uploadManager, bufferDesc, data.data(), EIndexFormat::UInt32);
+		return result.getResource() != nullptr && result.getResourceView() != nullptr;
 	}
 
 	MeshResourceManager::MeshResourceManager(
@@ -87,9 +66,9 @@ namespace keyh
 		, MeshData* resource
 	)
 	{
-		if (_rhiDevice == nullptr || resource == nullptr || resource->_vertices.empty())
+		if (_rhiDevice == nullptr || _uploadManager == nullptr || resource == nullptr || resource->_vertices.empty())
 		{
-			KEYH_ASSERT(false, "Mesh loading requires an RHI device and mesh vertex data.");
+			KEYH_ASSERT(false, "Mesh loading requires an RHI device, upload manager, and mesh vertex data.");
 			return;
 		}
 
@@ -102,19 +81,19 @@ namespace keyh
 			return;
 		}
 
-		Vector<VertexBufferResource> vertexResources;
+		Vector<RhiVertexBuffer> vertexResources;
 
 		// Vertex
-		VertexBufferResource vertexResource;
-		if (createVertexBufferResource(resource->_vertices, sizeof(Vertex), vertexResource) == false)
+		RhiVertexBuffer vertexResource;
+		if (createVertexBuffer(resource->_vertices, sizeof(Vertex), vertexResource) == false)
 			return;
 		vertexResources.push_back(keyh::move(vertexResource));
 
 		// Texture Coordinates
 		if (resource->_textureCoordinates.empty() == false)
 		{
-			VertexBufferResource textureCoordinateResource;
-			if (createVertexBufferResource(resource->_textureCoordinates,
+			RhiVertexBuffer textureCoordinateResource;
+			if (createVertexBuffer(resource->_textureCoordinates,
 				sizeof(TextureCoordinate) * resource->_uvChannelCount, textureCoordinateResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(textureCoordinateResource));
@@ -123,8 +102,8 @@ namespace keyh
 		// Vertex Colors
 		if (resource->_vertexColors.empty() == false)
 		{
-			VertexBufferResource vertexColorResource;
-			if (createVertexBufferResource(resource->_vertexColors,
+			RhiVertexBuffer vertexColorResource;
+			if (createVertexBuffer(resource->_vertexColors,
 				sizeof(VertexColor) * resource->_vertexColorChannelCount, vertexColorResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(vertexColorResource));
@@ -133,23 +112,23 @@ namespace keyh
 		// Bone Weights
 		if (resource->_boneWeights.empty() == false)
 		{
-			VertexBufferResource boneWeightResource;
+			RhiVertexBuffer boneWeightResource;
 			const uint32 strideInBytes = static_cast<uint32>(sizeof(BoneWeight) * (resource->_boneWeights.size() / vertexCount));
-			if (createVertexBufferResource(resource->_boneWeights, strideInBytes, boneWeightResource) == false)
+			if (createVertexBuffer(resource->_boneWeights, strideInBytes, boneWeightResource) == false)
 				return;
 			vertexResources.push_back(keyh::move(boneWeightResource));
 		}
 		
 		// Indices
-		IndexBufferResource indexResource;
+		RhiIndexBuffer indexResource;
 		if (resource->_indices.empty() == false)
 		{
-			if (createIndexBufferResource(resource->_indices, indexResource) == false)
+			if (createIndexBuffer(resource->_indices, indexResource) == false)
 				return;
 		}
 
-		resource->_vertexBufferResources = keyh::move(vertexResources);
-		resource->_indexBufferResource = keyh::move(indexResource);
+		resource->_vertexBuffers = keyh::move(vertexResources);
+		resource->_indexBuffer = keyh::move(indexResource);
 	}
 
 	void MeshResourceManager::onResourceUnload(

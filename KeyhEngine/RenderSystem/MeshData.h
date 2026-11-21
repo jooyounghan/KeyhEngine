@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "RhiUploadTicket.h"
+#include "RhiAsyncUploadResource.h"
 
 namespace keyh
 {
@@ -30,26 +30,6 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(BoneWeight) == 4, "BoneWeight must match the GPU input layout.");
 
-	template<typename T>
-	struct MeshBufferResource
-	{
-		friend class MeshResourceManager;
-
-	private:
-		Ptr<IRhiBuffer>				_buffer;
-		RhiUploadTicket				_uploadTicket;
-
-	private:
-		T							_bufferView;
-
-	public:
-		inline const T& getBufferView() const { return _bufferView; }
-		inline bool isValid() const { return _uploadTicket.isValid() && _uploadTicket.isComplete(); }
-	};
-
-	using VertexBufferResource = MeshBufferResource<RhiVertexBufferView>;
-	using IndexBufferResource = MeshBufferResource<RhiIndexBufferView>;
-
 	class REFLECTIVE(MeshData)
 	{
 		friend class MeshResourceManager;
@@ -60,16 +40,12 @@ namespace keyh
 		~MeshData();
 
 	public:
-		MeshData(const MeshData&) = delete;
-		MeshData& operator=(const MeshData&) = delete;
+		REMOVE_COPY(MeshData);
+		DEFAULT_MOVE(MeshData);
 
 	public:
-		MeshData(MeshData&&) = default;
-		MeshData& operator=(MeshData&&) = default;
-
-	public:
-		inline const Vector<VertexBufferResource>& getVertexBufferResources() const { return _vertexBufferResources; }
-		inline const IndexBufferResource& getIndexBufferResource() const { return _indexBufferResource; }
+		inline const Vector<RhiVertexBuffer>& getVertexBuffers() const { return _vertexBuffers; }
+		inline const RhiIndexBuffer& getIndexBuffer() const { return _indexBuffer; }
 		inline uint8 getUvChannelCount() const { return _uvChannelCount; }
 		inline uint32 getIndexCount() const { return static_cast<uint32>(_indices.size()); }
 
@@ -96,8 +72,8 @@ namespace keyh
 		Vector<Matrix>				_boneMatrices;
 
 	private:
-		Vector<VertexBufferResource>	_vertexBufferResources;
-		IndexBufferResource				_indexBufferResource;
+		Vector<RhiVertexBuffer>		_vertexBuffers;
+		RhiIndexBuffer				_indexBuffer;
 	};
 
 	class MeshDataBuilder
