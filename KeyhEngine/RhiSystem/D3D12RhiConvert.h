@@ -33,7 +33,7 @@ namespace keyh
 		static D3D12_SHADER_BYTECODE toD3D12ShaderBytecode(const DynamicDataBuffer<byte>& shaderBlob);
 
 		static D3D12_RESOURCE_DESC toD3D12ResourceDesc(const RhiBufferDesc& desc);
-		static D3D12_RESOURCE_STATES toD3D12ResourceStates(EResourceState resourceStateFlags);
+		static D3D12_RESOURCE_STATES toD3D12ResourceStates(EResourceStateFlag resourceStateFlags);
 		static D3D12_RESOURCE_STATES toD3D12InitialBufferState(const RhiBufferDesc& desc, EHeapType heapType);
 		static D3D12_RESOURCE_DESC toD3D12ResourceDesc(const RhiTextureDesc& desc);
 		static D3D12_SHADER_RESOURCE_VIEW_DESC toD3D12TextureSrvDesc(const RhiTextureDesc& desc, bool isCubeMap);

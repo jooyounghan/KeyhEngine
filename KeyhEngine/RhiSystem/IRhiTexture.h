@@ -13,7 +13,7 @@ namespace keyh
 		EResourceFormat		_format = EResourceFormat::Unknown;
 		EResourceDimension	_dimension = EResourceDimension::Texture2D;
 		EResourceFlag		_resourceFlags = EResourceFlag::None;
-		EResourceState		_resourceStateFlags = EResourceState::Common;
+		EResourceStateFlag		_resourceStateFlags = EResourceStateFlag::Common;
 
 		bool getLayout(uint32 mipLevel, uint64& rowPitch, uint64& slicePitch) const;
 	};

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 
 namespace keyh
@@ -132,7 +132,7 @@ namespace keyh
         D3D12_RESOURCE_STATES _state = D3D12_RESOURCE_STATE_COMMON;
     };
 
-    struct D3D12ResourceStateInfo : public ResourceStateInfoBase, public EnumFlagTable(EResourceState, ResourceStateInfoBase, EResourceState::Max, D3D12ResourceStateInfo)
+    struct D3D12ResourceStateInfo : public ResourceStateInfoBase, public EnumFlagTable(EResourceStateFlag, ResourceStateInfoBase, EResourceStateFlag::Max, D3D12ResourceStateInfo)
     {
         D3D12ResourceStateInfo() = default;
         D3D12ResourceStateInfo(

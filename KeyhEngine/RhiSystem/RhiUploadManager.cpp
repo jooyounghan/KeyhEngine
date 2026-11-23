@@ -119,7 +119,7 @@ namespace keyh
 			return RhiUploadTicket();
 		}
 
-		if (texture->getDesc()._resourceStateFlags != EResourceState::Common)
+		if (texture->getDesc()._resourceStateFlags != EResourceStateFlag::Common)
 		{
 			KEYH_ASSERT(false, "The source Upload texture must be in Common state before requesting an upload.");
 			return RhiUploadTicket();
@@ -210,7 +210,7 @@ namespace keyh
 		beginResourceBarriers.reserve(_pendingUploads.size());
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			beginResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceState::Common, EResourceState::CopyDest));
+			beginResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceStateFlag::Common, EResourceStateFlag::CopyDest));
 		}
 		commandList->resourceBarrier(beginResourceBarriers.data(), static_cast<uint32>(beginResourceBarriers.size()));
 
@@ -229,7 +229,7 @@ namespace keyh
 		endResourceBarriers.reserve(_pendingUploads.size());
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			endResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceState::CopyDest, EResourceState::Common));
+			endResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceStateFlag::CopyDest, EResourceStateFlag::Common));
 		}
 		commandList->resourceBarrier(endResourceBarriers.data(), static_cast<uint32>(endResourceBarriers.size()));
 

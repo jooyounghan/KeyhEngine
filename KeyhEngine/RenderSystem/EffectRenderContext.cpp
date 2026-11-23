@@ -1,6 +1,7 @@
 ﻿#include "RenderSystemPch.h"
 #include "EffectRenderContext.h"
 
+#include "Emitter.h"
 #include "EmitterData.h"
 
 namespace keyh
@@ -86,9 +87,14 @@ namespace keyh
 
 		_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
 		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
+
+		bufferDesc._width = sizeof(RhiIndirectDrawArguments);
+		bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
+		_indirectRenderCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		_indirectSimulationCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 	}
 
-	void EffectRenderContext::updateEmitterBufferData(const EmitterData& emitterData, const uint32 emitterIndex)
+	void EffectRenderContext::updateEmitterBufferData(const Emitter* emitter, const uint32 emitterIndex)
 	{
 		if (emitterIndex >= kMaxEmitterCount)
 		{
@@ -100,7 +106,8 @@ namespace keyh
 		gpuEmitterData._simulationMaterialBindlessIndex = 0;
 		gpuEmitterData._renderMaterialBindlessIndex = 0;
 
-		const EmitterSpawnData& emitterSpawnData = emitterData._emitterSpawnData;
+		const EmitterData* emitterData = emitter->getEmitterData();
+		const EmitterSpawnData& emitterSpawnData = emitterData->_emitterSpawnData;
 		memcpy(&gpuEmitterData._particleLifeTimeRange, &emitterSpawnData._particleLifeTimeRange, sizeof(gpuEmitterData._particleLifeTimeRange));
 		memcpy(&gpuEmitterData._spawnTimeRange, &emitterSpawnData._spawnTimeRange, sizeof(gpuEmitterData._spawnTimeRange));
 		gpuEmitterData._isInfiniteParticle = emitterSpawnData.isInfiniteParticle() ? 1 : 0;

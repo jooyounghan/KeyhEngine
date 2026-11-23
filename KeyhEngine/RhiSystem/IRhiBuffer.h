@@ -11,7 +11,7 @@ namespace keyh
 		EResourceFormat _format = EResourceFormat::Unknown;
 		EResourceDimension _dimension = EResourceDimension::Unknown;
 		EResourceFlag _resourceFlags = EResourceFlag::None;
-		EResourceState _resourceStateFlags = EResourceState::Common;
+		EResourceStateFlag _resourceStateFlags = EResourceStateFlag::Common;
 
 		uint32 getStride() const;
 	};

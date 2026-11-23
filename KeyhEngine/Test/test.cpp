@@ -29,6 +29,9 @@
 
 #include "EmitterResourceManager.h"
 
+#include "EffectManager.h"
+#include "EffectRenderContext.h"
+
 #include "Matrix.h"
 #include "Quaternion.h"
 
@@ -285,18 +288,6 @@ static int runMeshExample()
     ResourceHandle<MeshData> meshDataHandle = meshResourceManager.requestResource(meshName);
     meshData = meshDataHandle.isValid() ?  meshDataHandle.get() : nullptr;
 
-	FlyweightStringA emitterName("TestEmitter");
-	EmitterData* emitterData = nullptr;
-
-	ResourceHandle<EmitterData> emitterDataHandle = emitterResourceManager.requestResource(emitterName);
-	emitterData = emitterDataHandle.isValid() ? emitterDataHandle.get() : nullptr;
-
-    if (meshData == nullptr)
-    {
-		KEYH_ASSERT_DEV_ARGS(false, "Failed to load mesh resource: %s", meshName.c_str());
-        return 1;
-    }
-
     const FlyweightStringA diffuseName("Mesh\\Texture\\Paladin_diffuse");
     const FlyweightStringA specularName("Mesh\\Texture\\Paladin_specular");
     const FlyweightStringA normalName("Mesh\\Texture\\Paladin_normal");
@@ -408,7 +399,7 @@ static int runMeshExample()
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
         RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
-            backBuffer, EResourceState::Common, EResourceState::RenderTarget);
+            backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
         commandList->resourceBarrier(&beginRenderBarrier, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
         const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
@@ -418,7 +409,7 @@ static int runMeshExample()
             nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
         commandList->drawIndexedInstanced(meshData->getIndexCount(), 1, 0, 0, 0);
         RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
-            backBuffer, EResourceState::RenderTarget, EResourceState::Common);
+            backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
         commandList->resourceBarrier(&endRenderBarrier, 1);
         commandList->end();
 
@@ -630,7 +621,7 @@ static int runMaterialTriangleExample()
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
         RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
-            backBuffer, EResourceState::Common, EResourceState::RenderTarget);
+            backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
         commandList->resourceBarrier(&beginRenderBarrier, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
         const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
@@ -644,7 +635,7 @@ static int runMaterialTriangleExample()
         commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
         commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
         RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
-            backBuffer, EResourceState::RenderTarget, EResourceState::Common);
+            backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
         commandList->resourceBarrier(&endRenderBarrier, 1);
         commandList->end();
 
@@ -662,6 +653,23 @@ static int runMaterialTriangleExample()
     return 0;
 }
 
+static int runEffectExample()
+{
+    RhiBackendManager rhiBackendManager;
+    Ptr<IRhiInstance> rhiInstance = rhiBackendManager.createInstance();
+    if (rhiInstance == nullptr || rhiInstance->initialize() == false)
+        return 1;
+    Ptr<IRhiDevice> rhiDevice = rhiInstance->createHighPerformanceDevice();
+    if (rhiDevice == nullptr)
+        return 1;
+
+    RhiUploadManager uploadManager(rhiDevice.get());
+
+	EffectManager effectManager(rhiDevice.get(), &uploadManager);
+
+    return 0;
+}
+
 int main(int argc, char* argv[])
 {
     CommandLineManager& commandLineManager = CommandLineManager::getInstance();
@@ -672,4 +680,5 @@ int main(int argc, char* argv[])
 
     return runMeshExample();
     //return runMaterialTriangleExample();
+	return runEffectExample();
 }

@@ -163,6 +163,7 @@
     <ClInclude Include="EffectManager.h" />
     <ClInclude Include="EffectRenderContext.h" />
     <ClInclude Include="EffectResourceManager.h" />
+    <ClInclude Include="Emitter.h" />
     <ClInclude Include="EmitterData.h" />
     <ClInclude Include="EmitterResourceManager.h" />
     <ClInclude Include="IComponent.h" />
@@ -192,6 +193,7 @@
     <ClCompile Include="EffectManager.cpp" />
     <ClCompile Include="EffectRenderContext.cpp" />
     <ClCompile Include="EffectResourceManager.cpp" />
+    <ClCompile Include="Emitter.cpp" />
     <ClCompile Include="EmitterData.cpp" />
     <ClCompile Include="EmitterResourceManager.cpp" />
     <ClCompile Include="IComponent.cpp" />

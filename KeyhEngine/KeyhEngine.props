@@ -23,7 +23,8 @@
     <KeyhCommonAppSystemLibrary>$(KeyhCommonOutputDir)AppSystem.lib</KeyhCommonAppSystemLibrary>
     <KeyhCommonSkipReflectCodegen>true</KeyhCommonSkipReflectCodegen>
   </PropertyGroup>
-  <Import Project="$(KeyhCommonIncludeRoot)appsystem\AppSystem.props" />
+  <Import Project="$(KeyhCommonIncludeRoot)appsystem\AppSystem.props"
+          Condition="Exists('$(KeyhCommonIncludeRoot)appsystem\AppSystem.props')" />
   <ItemGroup Condition="Exists('$(KeyhCommonNatvis)')">
     <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>

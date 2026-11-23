@@ -3,7 +3,26 @@
 
 namespace keyh
 {
+	class Emitter;
 	class EmitterData;
+
+	class EmitterContext
+	{
+	public:
+		EmitterContext() = default;
+		~EmitterContext() = default;
+
+	private:
+		Mutex _mutex;
+
+	private:
+		Queue<uint32>	_emitterIndexQueue;
+		const Emitter*	_gpuEmitters[kMaxEmitterCount] = { nullptr };
+
+	public:
+		void allocateEmitter(Emitter* emitter);
+		void deallocateEmitter(const Emitter* emitter);
+	};
 
 	class EffectRenderContext
 	{
@@ -27,6 +46,10 @@ namespace keyh
 		RhiIndexBuffer			_quadIndexBuffer;
 
 	private:
+		Ptr<IRhiBuffer>	_indirectRenderCommandBuffer;
+		Ptr<IRhiBuffer> _indirectSimulationCommandBuffer;
+
+	private:
 		IRhiDevice*			_rhiDevice = nullptr;
 
 	public:
@@ -34,7 +57,18 @@ namespace keyh
 		inline IRhiBuffer* getParticleBuffer() const { return _particleBuffer.get(); }
 
 	public:
-		void updateEmitterBufferData(const EmitterData& emitterData, const uint32 emitterIndex);
+		inline IRhiBuffer* getIndirectRenderCommandBuffer() const { return _indirectRenderCommandBuffer.get(); }
+		inline IRhiBuffer* getIndirectSimulationCommandBuffer() const { return _indirectSimulationCommandBuffer.get(); }
+
+	public:
+		void updateEmitterBufferData(const Emitter* emitter, const uint32 emitterIndex);
+
+	public:
+		void generateIndirectSimulationCommand();
+		void generateIndirectRenderCommand();
+
+	public:
+		
 	};
 }
 

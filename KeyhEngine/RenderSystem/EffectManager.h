@@ -2,7 +2,21 @@
 
 namespace keyh
 {
+	class EffectRenderContext;
+
 	class EffectManager
-	{};
+	{
+	public:
+		EffectManager(
+			IRhiDevice* rhiDevice
+			, RhiUploadManager* uploadManager
+		);
+
+	private:
+		Ptr<EffectRenderContext> _effectRenderContext;
+		
+	public:
+
+	};
 }
 

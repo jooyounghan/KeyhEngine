@@ -263,7 +263,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region ResourceState
-	enum class EResourceState : uint32
+	enum class EResourceStateFlag : uint32
 	{
 		Common                            = 0,
 		VertexAndConstantBuffer           = 1 << 0,
@@ -532,7 +532,7 @@ namespace keyh
 
 #pragma region VertexInputRate
 	KEYH_REFLECT_ENUM
-		enum class EVertexInputRate : uint8
+	enum class EVertexInputRate : uint8
 	{
 		PerVertex,
 		PerInstance,
@@ -540,6 +540,22 @@ namespace keyh
 	};
 #pragma endregion
 
+#pragma region IndirectArgument
+	struct RhiIndirectDispatchArguments
+	{
+		uint32 _threadGroupCountX = 0;
+		uint32 _threadGroupCountY = 0;
+		uint32 _threadGroupCountZ = 0;
+	};
+	
+	struct RhiIndirectDrawArguments
+	{
+		uint32 _vertexCountPerInstance = 0;
+		uint32 _instanceCount = 0;
+		uint32 _startVertexLocation = 0;
+		uint32 _startInstanceLocation = 0;
+	};
+#pragma endregion
 }
 
 #include "generated/RhiEnum.reflect_generated.inl"

@@ -27,12 +27,12 @@ namespace keyh
 				IRhiTexture* _texture;
 			};
 			EResourceBarrierTarget _target       = EResourceBarrierTarget::Buffer;
-			EResourceState         _stateBefore  = EResourceState::Common;
-			EResourceState         _stateAfter   = EResourceState::Common;
+			EResourceStateFlag         _stateBefore  = EResourceStateFlag::Common;
+			EResourceStateFlag         _stateAfter   = EResourceStateFlag::Common;
 			uint32                 _subresource  = 0xFFFFFFFF;
 		} _transition;
 
-		static RhiResourceBarrier transitionBuffer(IRhiBuffer* buffer, EResourceState before, EResourceState after, uint32 subresource = 0xFFFFFFFF)
+		static RhiResourceBarrier transitionBuffer(IRhiBuffer* buffer, EResourceStateFlag before, EResourceStateFlag after, uint32 subresource = 0xFFFFFFFF)
 		{
 			RhiResourceBarrier barrier;
 			barrier._type                       = EResourceBarrierType::Transition;
@@ -44,7 +44,7 @@ namespace keyh
 			return barrier;
 		}
 
-		static RhiResourceBarrier transitionTexture(IRhiTexture* texture, EResourceState before, EResourceState after, uint32 subresource = 0xFFFFFFFF)
+		static RhiResourceBarrier transitionTexture(IRhiTexture* texture, EResourceStateFlag before, EResourceStateFlag after, uint32 subresource = 0xFFFFFFFF)
 		{
 			RhiResourceBarrier barrier;
 			barrier._type                       = EResourceBarrierType::Transition;

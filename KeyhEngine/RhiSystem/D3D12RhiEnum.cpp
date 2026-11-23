@@ -132,22 +132,22 @@ namespace keyh
 
     void D3D12ResourceStateInfo::initializePlatformTable()
     {
-		registerEntry(EResourceState::Common                            , { "Common", D3D12_RESOURCE_STATE_COMMON });
-		registerEntry(EResourceState::VertexAndConstantBuffer           , { "VertexAndConstantBuffer", D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER });
-		registerEntry(EResourceState::IndexBuffer                       , { "IndexBuffer", D3D12_RESOURCE_STATE_INDEX_BUFFER });
-		registerEntry(EResourceState::RenderTarget                      , { "RenderTarget", D3D12_RESOURCE_STATE_RENDER_TARGET });
-		registerEntry(EResourceState::UnorderedAccess                   , { "UnorderedAccess", D3D12_RESOURCE_STATE_UNORDERED_ACCESS });
-		registerEntry(EResourceState::DepthWrite                        , { "DepthWrite", D3D12_RESOURCE_STATE_DEPTH_WRITE });
-		registerEntry(EResourceState::DepthRead                         , { "DepthRead", D3D12_RESOURCE_STATE_DEPTH_READ });
-		registerEntry(EResourceState::NonPixelShaderResource            , { "NonPixelShaderResource", D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE });
-		registerEntry(EResourceState::PixelShaderResource               , { "PixelShaderResource", D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE });
-		registerEntry(EResourceState::StreamOut                         , { "StreamOut", D3D12_RESOURCE_STATE_STREAM_OUT });
-		registerEntry(EResourceState::IndirectArgument                  , { "IndirectArgument", D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT });
-		registerEntry(EResourceState::CopyDest                          , { "CopyDest", D3D12_RESOURCE_STATE_COPY_DEST });
-		registerEntry(EResourceState::CopySource                        , { "CopySource", D3D12_RESOURCE_STATE_COPY_SOURCE });
-		registerEntry(EResourceState::ResolveDest                       , { "ResolveDest", D3D12_RESOURCE_STATE_RESOLVE_DEST });
-		registerEntry(EResourceState::ResolveSource                     , { "ResolveSource", D3D12_RESOURCE_STATE_RESOLVE_SOURCE });
-		registerEntry(EResourceState::RaytracingAccelerationStructure   , { "RaytracingAccelerationStructure", D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE });
+		registerEntry(EResourceStateFlag::Common                            , { "Common", D3D12_RESOURCE_STATE_COMMON });
+		registerEntry(EResourceStateFlag::VertexAndConstantBuffer           , { "VertexAndConstantBuffer", D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER });
+		registerEntry(EResourceStateFlag::IndexBuffer                       , { "IndexBuffer", D3D12_RESOURCE_STATE_INDEX_BUFFER });
+		registerEntry(EResourceStateFlag::RenderTarget                      , { "RenderTarget", D3D12_RESOURCE_STATE_RENDER_TARGET });
+		registerEntry(EResourceStateFlag::UnorderedAccess                   , { "UnorderedAccess", D3D12_RESOURCE_STATE_UNORDERED_ACCESS });
+		registerEntry(EResourceStateFlag::DepthWrite                        , { "DepthWrite", D3D12_RESOURCE_STATE_DEPTH_WRITE });
+		registerEntry(EResourceStateFlag::DepthRead                         , { "DepthRead", D3D12_RESOURCE_STATE_DEPTH_READ });
+		registerEntry(EResourceStateFlag::NonPixelShaderResource            , { "NonPixelShaderResource", D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE });
+		registerEntry(EResourceStateFlag::PixelShaderResource               , { "PixelShaderResource", D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE });
+		registerEntry(EResourceStateFlag::StreamOut                         , { "StreamOut", D3D12_RESOURCE_STATE_STREAM_OUT });
+		registerEntry(EResourceStateFlag::IndirectArgument                  , { "IndirectArgument", D3D12_RESOURCE_STATE_INDIRECT_ARGUMENT });
+		registerEntry(EResourceStateFlag::CopyDest                          , { "CopyDest", D3D12_RESOURCE_STATE_COPY_DEST });
+		registerEntry(EResourceStateFlag::CopySource                        , { "CopySource", D3D12_RESOURCE_STATE_COPY_SOURCE });
+		registerEntry(EResourceStateFlag::ResolveDest                       , { "ResolveDest", D3D12_RESOURCE_STATE_RESOLVE_DEST });
+		registerEntry(EResourceStateFlag::ResolveSource                     , { "ResolveSource", D3D12_RESOURCE_STATE_RESOLVE_SOURCE });
+		registerEntry(EResourceStateFlag::RaytracingAccelerationStructure   , { "RaytracingAccelerationStructure", D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE });
     }
 #pragma endregion
 

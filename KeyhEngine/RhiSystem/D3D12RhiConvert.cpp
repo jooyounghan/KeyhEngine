@@ -214,7 +214,7 @@ namespace keyh
 		return resourceDesc;
 	}
 
-	D3D12_RESOURCE_STATES D3D12RhiConverter::toD3D12ResourceStates(EResourceState resourceStateFlags)
+	D3D12_RESOURCE_STATES D3D12RhiConverter::toD3D12ResourceStates(EResourceStateFlag resourceStateFlags)
 	{
 		D3D12_RESOURCE_STATES states = D3D12_RESOURCE_STATE_COMMON;
 		InfoList infoList = D3D12ResourceStateInfo::getInfoList(resourceStateFlags);
@@ -482,7 +482,7 @@ namespace keyh
 		textureDesc._format = desc._format;
 		textureDesc._dimension = EResourceDimension::Texture2D;
 		textureDesc._resourceFlags = EResourceFlag::RenderTarget;
-		textureDesc._resourceStateFlags = EResourceState::Common;
+		textureDesc._resourceStateFlags = EResourceStateFlag::Common;
 		return textureDesc;
 	}
 
