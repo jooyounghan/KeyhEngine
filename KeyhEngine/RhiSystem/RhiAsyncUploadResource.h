@@ -32,7 +32,7 @@ namespace keyh
 			IRhiDevice* rhiDevice
 			, RhiUploadManager* uploadManager
 			, const RhiBufferDesc& bufferDesc
-			, const void* data
+			, const void* data = nullptr
 		);
 
 		explicit RhiAsyncUploadResource(

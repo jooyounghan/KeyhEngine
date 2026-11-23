@@ -3,6 +3,8 @@
 
 namespace keyh
 {
+	class EmitterData;
+
 	class EffectRenderContext
 	{
 	public:
@@ -13,20 +15,26 @@ namespace keyh
 		~EffectRenderContext() = default;
 
 	private:
-		RhiUploadTicket _uploadTicket;
+		RhiAsyncBindlessBuffer	_emitterBuffer;
+		GpuEmitterData			_emitterBufferData[kMaxEmitterCount];
 
 	private:
-		Ptr<IRhiBuffer> _emitterBuffer;
-		Ptr<IRhiBindlessHandle> _emitterBufferBindlessHandle;
+		Ptr<IRhiBuffer>			_particleBuffer;
+		GpuParticleData			_particleBufferData[kMaxParticleCount];
+
+	private:
+		Vector<RhiVertexBuffer>	_quadVertexBuffers;
+		RhiIndexBuffer			_quadIndexBuffer;
 
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
-		RhiUploadManager*	_uploadManager = nullptr;
 
+	public:
+		inline IRhiBuffer* getEmitterBuffer() const { return _emitterBuffer.getResource(); }
+		inline IRhiBuffer* getParticleBuffer() const { return _particleBuffer.get(); }
 
-
-
-
+	public:
+		void updateEmitterBufferData(const EmitterData& emitterData, const uint32 emitterIndex);
 	};
 }
 

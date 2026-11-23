@@ -1,4 +1,8 @@
 ﻿#pragma once
-class EffectManager
-{};
+
+namespace keyh
+{
+	class EffectManager
+	{};
+}
 

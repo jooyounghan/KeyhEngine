@@ -8,5 +8,14 @@ namespace keyh
 		Cube,
 		Cylinder,
 	};
+
+	KEYH_REFLECT_ENUM
+	enum class EmitterSpawnType : uint8
+	{
+		Quad,
+		Ribbon,
+		Beam,
+		Mesh,
+	};
  }
 #include "generated/EffectEnum.reflect_generated.inl"

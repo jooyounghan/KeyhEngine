@@ -12,7 +12,7 @@
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
 		, const RhiBufferDesc& bufferDesc
-		, const void* data
+		, const void* data /*= nullptr*/
 	)
 	{
 		KEYH_STATIC_ASSERT(false, "RhiAsyncUploadResource<TResource, TView> is not specialized for the given resource and view types.");

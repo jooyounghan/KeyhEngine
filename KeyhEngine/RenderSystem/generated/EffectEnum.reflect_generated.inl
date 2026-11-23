@@ -13,3 +13,13 @@ namespace keyh
 		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnVolumeType, Cylinder)
 	KEYH_REFLECT_ENUM_END(EmitterSpawnVolumeType)
 }
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EmitterSpawnType)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Quad)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Ribbon)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Beam)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Mesh)
+	KEYH_REFLECT_ENUM_END(EmitterSpawnType)
+}

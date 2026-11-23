@@ -13,11 +13,11 @@ namespace keyh
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
 		, const RhiBufferDesc& bufferDesc
-		, const void* data
+		, const void* data /*= nullptr*/
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		if (rhiDevice == nullptr || _uploadManager == nullptr)
 		{
 			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
 			return;
@@ -33,6 +33,10 @@ namespace keyh
 			_resource = nullptr;
 			return;
 		}
+
+		if (data == nullptr)
+			return;
+
 		_uploadTicket = _uploadManager->requestBufferUpload(
 			_resource.get()
 			, data
