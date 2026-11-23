@@ -4,25 +4,7 @@
 namespace keyh
 {
 	class Emitter;
-	class EmitterData;
-
-	class EmitterContext
-	{
-	public:
-		EmitterContext() = default;
-		~EmitterContext() = default;
-
-	private:
-		Mutex _mutex;
-
-	private:
-		Queue<uint32>	_emitterIndexQueue;
-		const Emitter*	_gpuEmitters[kMaxEmitterCount] = { nullptr };
-
-	public:
-		void allocateEmitter(Emitter* emitter);
-		void deallocateEmitter(const Emitter* emitter);
-	};
+	class EmitterContext;
 
 	class EffectRenderContext
 	{
@@ -31,7 +13,10 @@ namespace keyh
 			IRhiDevice* rhiDevice
 			, RhiUploadManager* uploadManager
 		);
-		~EffectRenderContext() = default;
+		~EffectRenderContext();
+
+	private:
+		Ptr<EmitterContext> _emitterContext;
 
 	private:
 		RhiAsyncBindlessBuffer	_emitterBuffer;

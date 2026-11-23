@@ -3,6 +3,7 @@
 
 #include "Emitter.h"
 #include "EmitterData.h"
+#include "EmitterContext.h"
 
 namespace keyh
 {
@@ -76,6 +77,8 @@ namespace keyh
 	)
 		: _rhiDevice(rhiDevice)
 	{
+		_emitterContext = makePtr<EmitterContext>();
+
 		RhiBufferDesc bufferDesc;
 		bufferDesc._dimension = EResourceDimension::Buffer;
 		bufferDesc._width = sizeof(_emitterBufferData);
@@ -92,6 +95,11 @@ namespace keyh
 		bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
 		_indirectRenderCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		_indirectSimulationCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+	}
+
+	EffectRenderContext::~EffectRenderContext()
+	{
+	
 	}
 
 	void EffectRenderContext::updateEmitterBufferData(const Emitter* emitter, const uint32 emitterIndex)
