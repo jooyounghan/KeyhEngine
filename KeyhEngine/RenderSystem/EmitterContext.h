@@ -9,18 +9,21 @@ namespace keyh
 	{
 	public:
 		EmitterContext();
-		~EmitterContext() = default;
+		~EmitterContext();
 
 	private:
 		Mutex _mutex;
 
 	private:
 		Queue<uint32>	_emitterIndexQueue;
-		const Emitter*	_gpuEmitters[kMaxEmitterCount] = { nullptr };
+		Vector<Emitter>	_gpuEmitters;
 
 	public:
-		void allocateEmitter(Emitter* emitter);
+		Emitter* allocateEmitter();
 		void deallocateEmitter(Emitter* emitter);
+
+	public:
+		inline const Vector<Emitter>& getGpuEmitters() const { return _gpuEmitters; }
 	};
 
 }

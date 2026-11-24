@@ -100,6 +100,7 @@ namespace keyh
 	EffectRenderContext::~EffectRenderContext()
 	{
 	
+	
 	}
 
 	void EffectRenderContext::updateEmitterBufferData(const Emitter* emitter, const uint32 emitterIndex)
@@ -126,5 +127,49 @@ namespace keyh
 		gpuEmitterData._spawnType = static_cast<uint32>(emitterSpawnData._spawnType);
 
 		_emitterBuffer.update(&_emitterBufferData[0], sizeof(_emitterBufferData));
+	}
+
+	void EffectRenderContext::generateIndirectSimulationCommand()
+	{
+		const Vector<Emitter>& gpuEmitters = _emitterContext->getGpuEmitters();
+
+		HashMap<FlyweightStringA, Vector<const Emitter*>> simulationMaterialMap;
+		for (const Emitter& emitter : gpuEmitters)
+		{
+			if (emitter.isValid() == false)
+				continue;
+
+			const FlyweightStringA& simulationMaterialName = emitter.getSimulationMaterialName();
+			HashMap<FlyweightStringA, Vector<const Emitter*>>::FindResult findResult = simulationMaterialMap.find(simulationMaterialName);
+			Vector<const Emitter*>* emitterVector = findResult.value();
+			if (findResult.isFound() == false)
+			{
+				emitterVector = &simulationMaterialMap.insert(simulationMaterialName, Vector<const Emitter*>()).value();
+			}
+			emitterVector->push_back(&emitter);
+		}
+
+		for (HashBucket<FlyweightStringA, Vector<const Emitter*>>& bucket : simulationMaterialMap)
+		{
+			const FlyweightStringA& simulationMaterialName = bucket.key();
+			const Vector<const Emitter*>& emitterVector = bucket.value();
+			for (const Emitter* emitter : emitterVector)
+			{
+				uint32 emitterIndex = emitter->getEmitterIndex();
+
+			}
+		}
+
+
+	}
+
+	void EffectRenderContext::generateIndirectRenderCommand()
+	{
+		const Vector<Emitter>& gpuEmitters = _emitterContext->getGpuEmitters();
+		for (const Emitter& emitter : gpuEmitters)
+		{
+			if (emitter.isValid() == false)
+				continue;
+		}	
 	}
 }
