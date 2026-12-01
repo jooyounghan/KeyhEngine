@@ -278,6 +278,7 @@ static int runMeshExample()
 
 	EmitterResourceManager emitterResourceManager(
 		rhiDevice.get(),
+		&uploadManager,
         "Effect\\Emitter",
         ".emitter"
     );
@@ -665,7 +666,16 @@ static int runEffectExample()
 
     RhiUploadManager uploadManager(rhiDevice.get());
 
-	EffectManager effectManager(rhiDevice.get(), &uploadManager);
+    ShaderCompiler shaderCompiler;
+    MaterialManager materialManager(rhiDevice.get(), &uploadManager);
+    ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
+    RhiPipelineManager rhiPipelineManager(
+        rhiDevice.get()
+        , materialManager.getMaterialGroupManager()
+        , &shaderRegistryManager
+    );
+
+	EffectManager effectManager(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
 
     return 0;
 }

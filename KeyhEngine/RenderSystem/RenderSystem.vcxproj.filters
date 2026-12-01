@@ -195,7 +195,7 @@
     <ClInclude Include="Emitter.h">
       <Filter>헤더 파일\Effect</Filter>
     </ClInclude>
-    <ClInclude Include="EmitterContext.h">
+    <ClInclude Include="SpawnPointContext.h">
       <Filter>헤더 파일\Effect</Filter>
     </ClInclude>
   </ItemGroup>
@@ -275,14 +275,17 @@
     <ClCompile Include="Emitter.cpp">
       <Filter>소스 파일\Effect</Filter>
     </ClCompile>
-    <ClCompile Include="EmitterContext.cpp">
-      <Filter>소스 파일\Resource\Data\Effect</Filter>
+    <ClCompile Include="SpawnPointContext.cpp">
+      <Filter>소스 파일\Effect</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

@@ -10,6 +10,7 @@ namespace keyh
 		EffectManager(
 			IRhiDevice* rhiDevice
 			, RhiUploadManager* uploadManager
+			, RhiPipelineManager* pipelineManager
 		);
 
 	private:

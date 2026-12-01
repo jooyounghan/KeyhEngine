@@ -7,8 +7,9 @@ namespace keyh
 	EffectManager::EffectManager(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
+		, RhiPipelineManager* pipelineManager
 	)
 	{
-		_effectRenderContext = makePtr<EffectRenderContext>(rhiDevice, uploadManager);
+		_effectRenderContext = makePtr<EffectRenderContext>(rhiDevice, uploadManager, pipelineManager);
 	}
 }

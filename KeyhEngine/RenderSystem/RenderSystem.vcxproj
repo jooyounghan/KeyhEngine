@@ -164,7 +164,6 @@
     <ClInclude Include="EffectRenderContext.h" />
     <ClInclude Include="EffectResourceManager.h" />
     <ClInclude Include="Emitter.h" />
-    <ClInclude Include="EmitterContext.h" />
     <ClInclude Include="EmitterData.h" />
     <ClInclude Include="EmitterResourceManager.h" />
     <ClInclude Include="IComponent.h" />
@@ -182,6 +181,7 @@
     <ClInclude Include="ResourceLoader.h" />
     <ClInclude Include="ResourceLoader.hpp" />
     <ClInclude Include="SceneRenderer.h" />
+    <ClInclude Include="SpawnPointContext.h" />
     <ClInclude Include="StaticMeshComponent.h" />
     <ClInclude Include="TextureData.h" />
     <ClInclude Include="TextureManager.h" />
@@ -195,7 +195,6 @@
     <ClCompile Include="EffectRenderContext.cpp" />
     <ClCompile Include="EffectResourceManager.cpp" />
     <ClCompile Include="Emitter.cpp" />
-    <ClCompile Include="EmitterContext.cpp" />
     <ClCompile Include="EmitterData.cpp" />
     <ClCompile Include="EmitterResourceManager.cpp" />
     <ClCompile Include="IComponent.cpp" />
@@ -215,6 +214,7 @@
     </ClCompile>
     <ClCompile Include="ResourceLoader.cpp" />
     <ClCompile Include="SceneRenderer.cpp" />
+    <ClCompile Include="SpawnPointContext.cpp" />
     <ClCompile Include="StaticMeshComponent.cpp" />
     <ClCompile Include="TextureData.cpp" />
     <ClCompile Include="TextureManager.cpp" />

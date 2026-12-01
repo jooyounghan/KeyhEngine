@@ -1,6 +1,6 @@
 ﻿#pragma once
-
 #include "EmitterData.h"
+#include "EffectConstants.h"
 #include "ReflectiveResourceLoader.h"
 
 namespace keyh
@@ -12,6 +12,7 @@ namespace keyh
 	public:
 		EmitterResourceManager(
 			IRhiDevice* rhiDevice
+			, RhiUploadManager* uploadManager
 			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
@@ -28,6 +29,20 @@ namespace keyh
 		) override;
 
 	private:
+		Mutex _mutex;
+
+	private:
+		Queue<uint32>	_emitterDataIndexQueue;
+		EmitterDataList _emitterDataList;
+
+	private:
+		RhiAsyncBindlessBuffer	_emitterVariableDataBuffer;
+		EmitterVariableData		_emitterVariableDataList[kMaxEmitterDataCount];
+
+	private:
 		IRhiDevice* _rhiDevice = nullptr;
+
+	public:
+		void updateEmitterDataBuffer();
 	};
 }

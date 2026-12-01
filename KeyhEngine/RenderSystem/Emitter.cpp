@@ -3,10 +3,5 @@
 
 namespace keyh
 {
-	Emitter::Emitter(const uint32 emitterIndex)
-		: _emitterIndex(emitterIndex)
-	{
-	
-	}
 }
 
