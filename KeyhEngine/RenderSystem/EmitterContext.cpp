@@ -132,7 +132,6 @@ namespace keyh
 				blockData._emitterDataIndex = emitterDataIndex;
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
                 blockData._particleBlockOffset = emitter->_emitterBlockIndex;
-				blockData._elapsedTime = emitter->_elapsedTime;
                 emitterBlockOffset++;
 			}
 		}

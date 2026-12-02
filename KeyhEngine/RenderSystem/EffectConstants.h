@@ -60,8 +60,7 @@ namespace keyh
 
 	struct ParticleBlockData
 	{
-		uint16 _emitterDataIndex = kInvalidUint16;
-		uint16 _padding1 = 0;
+		uint32 _padding1 = 0;
 		uint32 _padding2 = 0;
 		uint32 _particleDataOffset = 0;
 		uint32 _particleDataCount = 0;
