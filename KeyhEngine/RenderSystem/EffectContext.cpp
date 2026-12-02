@@ -1,8 +1,6 @@
 ﻿#include "RenderSystemPch.h"
-#include "EffectRenderContext.h"
-
-#include "Emitter.h"
-#include "EmitterData.h"
+#include "EffectContext.h"
+#include "EmitterContext.h"
 
 namespace keyh
 {
@@ -70,7 +68,7 @@ namespace keyh
 		return RhiIndexBuffer(rhiDevice, uploadManager, indexBufferDesc, quadIndices, EIndexFormat::UInt16);
 	};
 
-	EffectRenderContext::EffectRenderContext(
+	EffectContext::EffectContext(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
 		, RhiPipelineManager* pipelineManager
@@ -78,29 +76,19 @@ namespace keyh
 		: _rhiDevice(rhiDevice)
 		, _pipelineManager(pipelineManager)
 	{
-		//_emitterContext = makePtr<EmitterContext>();
+		_emitterContext = makePtr<EmitterContext>(rhiDevice, uploadManager);
 
-		//RhiBufferDesc bufferDesc;
-		//bufferDesc._dimension = EResourceDimension::Buffer;
+		RhiBufferDesc bufferDesc;
+		bufferDesc._dimension = EResourceDimension::Buffer;
+		bufferDesc._width = sizeof(_particleData);
+		_particleDataBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		_particleDataBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
-		//bufferDesc._width = sizeof(_spawnPointBufferData);
-		//_spawnPointBuffer = RhiAsyncBindlessBuffer(rhiDevice, uploadManager, bufferDesc);
-		//_spawnPointBufferPrev = RhiAsyncBindlessBuffer(rhiDevice, uploadManager, bufferDesc);
-
-		//bufferDesc._width = sizeof(_particleBufferData);
-		//_particleBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-		//_particleBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-
-		//_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
-		//_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
-
-		//bufferDesc._width = sizeof(RhiIndirectDrawArguments);
-		//bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
-		//_indirectRenderCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-		//_indirectSimulationCommandBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
+		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
 	}
 
-	EffectRenderContext::~EffectRenderContext()
+	EffectContext::~EffectContext()
 	{
 	
 	

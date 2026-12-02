@@ -4,16 +4,16 @@ namespace keyh
 {
 #pragma region Effect Constants
 	constexpr const size_t kMaxEmitterDataCount = 16;
-	constexpr const size_t kMaxSpawnPointCount = 64;
+	constexpr const size_t kEmitterEntryMutexCount = 4;
+	KEYH_STATIC_ASSERT(kMaxEmitterDataCount% kEmitterEntryMutexCount == 0, "kMaxEmitterDataCount must be divisible by kEmitterEntryMutexCount");
+
+	constexpr const size_t kMaxEmitterCount = 64;
 	constexpr const size_t kMaxParticleCount = 65'536;
 #pragma endregion
 
 #pragma region Effect Alias
 	using EmitterIndex = uint16;
 	using SpawnPointIndex = uint16;
-
-	class EmitterData;
-	using EmitterDataList = StaticArray<EmitterData*, kMaxEmitterDataCount>;
 #pragma endregion
 
 	struct EmitterConstantData
@@ -25,29 +25,19 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) % 16 == 0, "EmitterConstantData must be 16 bytes aligned.");
 
-	struct EmitterVariableData
-	{
-		uint16 _spawnPointOffset = 0;
-		uint16 _spawnPointCount = 0;
-		uint16 _spawnPointOffsetPrev = 0;
-		uint16 _spawnPointCountPrev = 0;
-
-		uint32 _padding1 = 0;
-		uint32 _padding2 = 0;
-	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterVariableData) % 16 == 0, "EmitterVariableData must be 16 bytes aligned.");
-
-	struct SpawnPointData
+	struct EmitterBlockData
 	{
 		float3	_position = float3(0.f);
 		float3	_rotation = float3(0.f);
 		float3	_scale = float3(1.f);
-		float	_spawnRatio = 0;
+		float	_spawnRatio = 0.f;
 
-		uint32	_padding1 = 0;
-		uint32	_padding2 = 0;
+		uint16	_padding = kInvalidUint16;
+		uint16	_emitterDataIndex = kInvalidUint16;
+		uint16	_particleBlockOffset = kInvalidUint16;
+		uint16	_particleBlockOffsetPrev = kInvalidUint16;
 	};
-	KEYH_STATIC_ASSERT(sizeof(SpawnPointData) % 16 == 0, "SpawnPointData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
 
 	struct EmitterSimulationData
 	{

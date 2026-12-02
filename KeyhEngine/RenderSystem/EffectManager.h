@@ -2,7 +2,7 @@
 
 namespace keyh
 {
-	class EffectRenderContext;
+	class EffectContext;
 
 	class EffectManager
 	{
@@ -14,7 +14,7 @@ namespace keyh
 		);
 
 	private:
-		Ptr<EffectRenderContext> _effectRenderContext;
+		Ptr<EffectContext> _effectRenderContext;
 		
 	public:
 

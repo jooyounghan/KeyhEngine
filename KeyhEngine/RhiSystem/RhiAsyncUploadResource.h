@@ -12,6 +12,37 @@ namespace keyh
 	struct RhiTextureDesc;
 	struct RhiTextureSubresourceData;
 
+	class RhiAsyncBuffer
+	{
+	public:
+		RhiAsyncBuffer() = default;
+		RhiAsyncBuffer(
+			IRhiDevice* rhiDevice
+			, RhiUploadManager* uploadManager
+			, const RhiBufferDesc& bufferDesc
+			, const void* data = nullptr
+		);
+		~RhiAsyncBuffer();
+
+	public:
+		REMOVE_COPY(RhiAsyncBuffer);
+		DEFAULT_MOVE(RhiAsyncBuffer);
+
+	public:
+		void update(const void* data, uint32 sizeInBytes, uint32 destinationOffset = 0);
+
+	private:
+		Ptr<IRhiBuffer>	_resource;
+		RhiUploadTicket	_uploadTicket;
+
+	private:
+		RhiUploadManager* _uploadManager = nullptr;
+
+	public:
+		inline IRhiBuffer* getBuffer() const { return _resource.get(); }
+		inline bool isValid() const { return _resource != nullptr && _uploadTicket.isComplete(); }
+	};
+
 	template<typename TResource, typename TView>
 	class RhiAsyncUploadResource
 	{
@@ -20,12 +51,8 @@ namespace keyh
 		~RhiAsyncUploadResource();
 
 	public:
-		RhiAsyncUploadResource(const RhiAsyncUploadResource&) = delete;
-		RhiAsyncUploadResource& operator=(const RhiAsyncUploadResource&) = delete;
-
-	public:
-		RhiAsyncUploadResource(RhiAsyncUploadResource&&) = default;
-		RhiAsyncUploadResource& operator=(RhiAsyncUploadResource&&) = default;
+		REMOVE_COPY(RhiAsyncUploadResource);
+		DEFAULT_MOVE(RhiAsyncUploadResource);
 
 	public:
 		explicit RhiAsyncUploadResource(

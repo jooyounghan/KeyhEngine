@@ -8,6 +8,59 @@
 
 namespace keyh
 {
+	RhiAsyncBuffer::RhiAsyncBuffer(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
+		, const RhiBufferDesc& bufferDesc
+		, const void* data
+	)
+	{
+		if (rhiDevice == nullptr || uploadManager == nullptr)
+		{
+			KEYH_ASSERT(false, "Async resource creation requires a device and upload manager.");
+			return;
+		}
+		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		if (_resource == nullptr)
+			return;
+		if (data == nullptr)
+			return;
+
+		_uploadTicket = uploadManager->requestBufferUpload(
+			_resource.get()
+			, data
+			, bufferDesc._width
+		);
+	}
+
+	RhiAsyncBuffer::~RhiAsyncBuffer()
+	{
+		if (_resource != nullptr && _uploadTicket.isComplete() == false)
+			_uploadManager->waitForUploads();
+	}
+
+	void RhiAsyncBuffer::update(
+		const void* data
+		, uint32 sizeInBytes
+		, uint32 destinationOffset
+	)
+	{
+		if (_uploadManager == nullptr || _resource == nullptr)
+		{
+			KEYH_ASSERT(false, "Buffer updates require an upload manager and a successfully created resource and view.");
+			return;
+		}
+
+		_uploadTicket = _uploadManager->requestBufferUpload(
+			_resource.get()
+			, data
+			, sizeInBytes
+			, destinationOffset
+		);
+	}
+
+
+
 	template<>
 	RhiAsyncBindlessBuffer::RhiAsyncUploadResource(
 		IRhiDevice* rhiDevice

@@ -30,7 +30,8 @@
 #include "EmitterResourceManager.h"
 
 #include "EffectManager.h"
-#include "EffectRenderContext.h"
+#include "EmitterDataIndexer.h"
+#include "EffectContext.h"
 
 #include "Matrix.h"
 #include "Quaternion.h"
@@ -276,9 +277,11 @@ static int runMeshExample()
         ".dds"
     );
 
+	EmitterDataIndexer emitterDataIndexer;
+
 	EmitterResourceManager emitterResourceManager(
 		rhiDevice.get(),
-		&uploadManager,
+		&emitterDataIndexer,
         "Effect\\Emitter",
         ".emitter"
     );

@@ -14,16 +14,29 @@ namespace keyh
 		~Emitter() = default;
 
 	private:
-		uint32 _emitterIndex = kInvalidUint32;
-		uint16 _spawnPointOffset = kInvalidUint16;
-		uint16 _spawnPointCount = kInvalidUint16;
+		struct
+		{
+			bool _isOverride : 1 = false;
+			bool : 7;
+		} _emitterStatus;
+
+	private:
+		uint16 _emitterBlockIndex = kInvalidUint16;
 
 	private:
 		const EmitterData*	_emitterData = nullptr;
 
+	private:
+		Ptr<EmitterData>	_overrideEmitterData;
+
 	public:
-		inline bool isValid() const { return _emitterIndex != kInvalidUint32; }
-		inline const EmitterData* getEmitterData() const { return _emitterData; }
+		inline const float3& getPosition() const { return float3::Zero; }
+		inline const float3& getRotation() const { return float3::Zero; }
+		inline const float3& getScale() const { return float3::One; }
+		inline float getSpawnRatio() const { return 0.f; }
+
+		inline const EmitterData* getEmitterData() const { return _emitterStatus._isOverride ? _overrideEmitterData.get() : _emitterData; }
+
 
 	private:
 		FlyweightStringA _simulationMaterialName;

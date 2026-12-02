@@ -1,6 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "EffectManager.h"
-#include "EffectRenderContext.h"
+#include "EffectContext.h"
 
 namespace keyh
 {
@@ -10,6 +10,6 @@ namespace keyh
 		, RhiPipelineManager* pipelineManager
 	)
 	{
-		_effectRenderContext = makePtr<EffectRenderContext>(rhiDevice, uploadManager, pipelineManager);
+		_effectRenderContext = makePtr<EffectContext>(rhiDevice, uploadManager, pipelineManager);
 	}
 }

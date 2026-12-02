@@ -7,7 +7,7 @@ namespace keyh
 	
 	class REFLECTIVE(EmitterSpawnData)
 	{
-		friend class EffectRenderContext;
+		friend class EffectContext;
 
 		KEYH_REFLECT_DECLARE_BODY(EmitterSpawnData)
 
@@ -37,8 +37,8 @@ namespace keyh
 
 	class REFLECTIVE(EmitterData)
 	{
-		friend class EffectRenderContext;
-		friend class EmitterResourceManager;
+		friend class EffectContext;
+		friend class EmitterDataIndexer;
 
 		KEYH_REFLECT_DECLARE_BODY(EmitterData)
 
@@ -51,6 +51,9 @@ namespace keyh
 
 	private:
 		uint32 _emitterDataIndex = kInvalidUint32;
+
+	public:
+		inline uint32 getEmitterDataIndex() const { return _emitterDataIndex; }
 
 	//private:
 	//	Ptr<Material> _simulationMaterial;
