@@ -124,13 +124,15 @@ namespace keyh
                 emitter->_emitterBlockIndex = emitterBlockOffset;
 
 				EmitterBlockData& blockData = _emitterBlockData[emitterBlockOffset];
-                blockData._position = emitter->getPosition();
-                blockData._rotation = emitter->getRotation();
-                blockData._scale = emitter->getScale();
-				blockData._spawnRatio = emitter->getSpawnRatio();
+                blockData._position = emitter->_position;
+                blockData._rotation = emitter->_rotation;
+                blockData._scale = emitter->_scale;
+				blockData._spawnRatio = emitter->_spawnRatio;
+
 				blockData._emitterDataIndex = emitterDataIndex;
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
                 blockData._particleBlockOffset = emitter->_emitterBlockIndex;
+				blockData._elapsedTime = emitter->_elapsedTime;
                 emitterBlockOffset++;
 			}
 		}

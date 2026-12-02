@@ -21,7 +21,6 @@ namespace keyh
 	private:
 		Ptr<IRhiBuffer>	_particleDataBuffer;
 		Ptr<IRhiBuffer>	_particleDataBufferPrev;
-		ParticleData	_particleData[kMaxParticleCount];
 
 	private:
 		Vector<RhiVertexBuffer>	_quadVertexBuffers;
@@ -29,7 +28,10 @@ namespace keyh
 
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
-		RhiPipelineManager* _pipelineManager = nullptr;		
+		RhiPipelineManager* _pipelineManager = nullptr;
+
+	public:
+		void updateEmitterBlockGPU();
 	};
 }
 

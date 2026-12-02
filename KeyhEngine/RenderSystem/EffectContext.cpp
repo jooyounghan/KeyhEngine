@@ -80,7 +80,7 @@ namespace keyh
 
 		RhiBufferDesc bufferDesc;
 		bufferDesc._dimension = EResourceDimension::Buffer;
-		bufferDesc._width = sizeof(_particleData);
+		bufferDesc._width = sizeof(ParticleData) * kMaxParticleCount;
 		_particleDataBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		_particleDataBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
@@ -91,6 +91,10 @@ namespace keyh
 	EffectContext::~EffectContext()
 	{
 	
+	}
+
+	void EffectContext::updateEmitterBlockGPU()
+	{
 	
 	}
 }

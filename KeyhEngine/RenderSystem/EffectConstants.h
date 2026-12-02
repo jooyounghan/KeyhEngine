@@ -25,20 +25,6 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) % 16 == 0, "EmitterConstantData must be 16 bytes aligned.");
 
-	struct EmitterBlockData
-	{
-		float3	_position = float3(0.f);
-		float3	_rotation = float3(0.f);
-		float3	_scale = float3(1.f);
-		float	_spawnRatio = 0.f;
-
-		uint16	_padding = kInvalidUint16;
-		uint16	_emitterDataIndex = kInvalidUint16;
-		uint16	_particleBlockOffset = kInvalidUint16;
-		uint16	_particleBlockOffsetPrev = kInvalidUint16;
-	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
-
 	struct EmitterSimulationData
 	{
 		// can be packed into a single uint32, but for now we will keep them separate for clarity
@@ -55,6 +41,37 @@ namespace keyh
 		float4 _spawnVolumeParams = float4(0.f);
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterSimulationData) % 16 == 0, "EmitterSimulationData must be 16 bytes aligned.");
+
+	struct EmitterBlockData
+	{
+		float3	_position = float3(0.f);
+		float3	_rotation = float3(0.f);
+		float3	_scale = float3(1.f);
+
+		half	_spawnRatio = half::Zero;
+		half	_timeRatio = half::Zero;
+
+		uint16	_emitterDataIndex = kInvalidUint16;
+		uint16	_particleBlockOffset = kInvalidUint16;
+		uint16	_particleBlockOffsetPrev = kInvalidUint16;
+		uint16	_spawnCount = 0;		
+	};
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
+
+	struct ParticleBlockData
+	{
+		uint16 _emitterDataIndex = kInvalidUint16;
+		uint16 _padding1 = 0;
+		uint32 _padding2 = 0;
+		uint32 _particleDataOffset = 0;
+		uint32 _particleDataCount = 0;
+
+		uint32 _allocatedParticleCount = 0;
+		uint32 _totalParticleCount = 0;
+		uint32 _spawnParticleCount = 0;
+		uint32 _deadParticleCount = 0;
+	};
+	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) % 16 == 0, "ParticleBlockData must be 16 bytes aligned.");
 
 	struct ParticleData
 	{

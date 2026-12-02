@@ -14,6 +14,12 @@ namespace keyh
 		~Emitter() = default;
 
 	private:
+		float3 _position = float3::Zero;
+		float3 _rotation = float3::Zero;
+		float3 _scale = float3::One;
+		half _spawnRatio = half::Zero;
+
+		float _elapsedTime = 0.f;
 		struct
 		{
 			bool _isOverride : 1 = false;
@@ -30,13 +36,7 @@ namespace keyh
 		Ptr<EmitterData>	_overrideEmitterData;
 
 	public:
-		inline const float3& getPosition() const { return float3::Zero; }
-		inline const float3& getRotation() const { return float3::Zero; }
-		inline const float3& getScale() const { return float3::One; }
-		inline float getSpawnRatio() const { return 0.f; }
-
 		inline const EmitterData* getEmitterData() const { return _emitterStatus._isOverride ? _overrideEmitterData.get() : _emitterData; }
-
 
 	private:
 		FlyweightStringA _simulationMaterialName;
