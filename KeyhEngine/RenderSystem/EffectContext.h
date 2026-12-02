@@ -31,7 +31,7 @@ namespace keyh
 		RhiPipelineManager* _pipelineManager = nullptr;
 
 	public:
-		void updateEmitterBlockGPU(IRhiCommandList* commandList);
+		void updateParticleBlockGPU(IRhiCommandList* commandList);
 	};
 }
 

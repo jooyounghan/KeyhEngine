@@ -28,7 +28,7 @@ struct GpuParitcleBlockData
 }
 
 [numthreads(32, 1, 1)]
-void GpuEffectUpdateEmitterBlock(uint3 DTid : SV_DispatchThreadID)
+void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
 {
 
 }

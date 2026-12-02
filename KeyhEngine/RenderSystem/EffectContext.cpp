@@ -93,9 +93,9 @@ namespace keyh
 	
 	}
 
-	void EffectContext::updateEmitterBlockGPU(IRhiCommandList* commandList)
+	void EffectContext::updateParticleBlockGPU(IRhiCommandList* commandList)
 	{
-		static const FlyweightStringA pipelineName("EffectUpdateEmitterBlock");
+		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
 
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
