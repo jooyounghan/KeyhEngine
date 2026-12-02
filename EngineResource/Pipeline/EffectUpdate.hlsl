@@ -31,7 +31,7 @@ RWStructuredBuffer<GpuParitcleBlockData>    _gpuParticleBlockBuffer : register(u
 StructuredBuffer<GpuParitcleBlockData>      _gpuParticleBlockBufferPrev : register(t0);
 StructuredBuffer<GpuEmitterBlockData>       _gpuEmitterBlockBuffer : register(t1);
 
-[numthreads(32, 1, 1)]
+[numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
 {
     if (DTid.x >= kMaxEmitterCount)

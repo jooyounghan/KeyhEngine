@@ -11,6 +11,10 @@ namespace keyh
 	constexpr const size_t kMaxParticleCount = 65'536;
 #pragma endregion
 
+#pragma region ThreadCount
+	static const size_t kParticleBlockUpdateThreadCount = 64;
+#pragma endregion
+
 #pragma region Effect Alias
 	using EmitterIndex = uint16;
 	using SpawnPointIndex = uint16;
