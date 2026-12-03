@@ -19,7 +19,6 @@
 #include "IRhiCommandPool.h"
 #include "IRhiCommandList.h"
 #include "D3D12Device.h"
-#include "D3D12PipelineObject.h"
 #include "D3D12CommandList.h"
 
 #include "RhiUploadManager.h"
@@ -375,8 +374,6 @@ static int runMeshExample()
         uploadManager.submitUploads();
 
         commandList->begin();
-        static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(
-            static_cast<const D3D12PipelineObject*>(pipelineObject)->getNativeRootSignature());
         commandList->setPipeline(pipelineObject);
         frameData._viewProjection = createViewProjectionMatrix(
             static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
@@ -609,8 +606,6 @@ static int runMaterialTriangleExample()
 		uploadManager.submitUploads();
 
         commandList->begin();
-        static_cast<D3D12CommandList*>(commandList)->setGraphicsRootSignature(
-            static_cast<const D3D12PipelineObject*>(pipelineObject1)->getNativeRootSignature());
         commandList->setPipeline(pipelineObject1);
         RhiViewport viewport;
         viewport.width = static_cast<float>(swapChainDesc._width);

@@ -233,16 +233,6 @@ namespace keyh
 		_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
-	void D3D12CommandList::setGraphicsRootSignature(ID3D12RootSignature* rootSignature)
-	{
-		_commandList->SetGraphicsRootSignature(rootSignature);
-	}
-
-	void D3D12CommandList::setComputeRootSignature(ID3D12RootSignature* rootSignature)
-	{
-		_commandList->SetComputeRootSignature(rootSignature);
-	}
-
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
 		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
@@ -270,28 +260,39 @@ namespace keyh
 
 	void D3D12CommandList::setPipeline(const IRhiPipelineObject* pipeline)
 	{
-		if (pipeline == nullptr)
+		if (pipeline == nullptr || _commandList == nullptr)
 		{
-			KEYH_ASSERT(false, "A valid pipeline object is required for D3D12 pipeline binding.");
+			KEYH_ASSERT(false, "A valid pipeline object and command list are required for D3D12 pipeline binding.");
 			return;
 		}
 
-		if (_commandList == nullptr)
-			return;
-
 		const D3D12PipelineObject* d3d12Pipeline = static_cast<const D3D12PipelineObject*>(pipeline);
-		_commandList->SetPipelineState(d3d12Pipeline->getNativePipelineState());
-		
+
+		ID3D12PipelineState* pipelineState = d3d12Pipeline->getNativePipelineState();
+		ID3D12RootSignature* rootSignature = d3d12Pipeline->getNativeRootSignature();
+
+		if (pipelineState == nullptr || rootSignature == nullptr)
+		{
+			KEYH_ASSERT(false, "A D3D12 pipeline must have a valid pipeline state and root signature before binding.");
+			return;
+		}
+
 		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
 		{
-			_boundPipeline = pipeline;
+			_commandList->SetGraphicsRootSignature(rootSignature);
 		}
 		else if (d3d12Pipeline->getType() == ERhiPipelineType::Compute && (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
 		{
-			_boundPipeline = pipeline;
+			_commandList->SetComputeRootSignature(rootSignature);
 		}
 		else
+		{
 			KEYH_ASSERT(false, "Pipeline type is not supported by this command list queue.");
+			return;
+		}
+
+		_commandList->SetPipelineState(pipelineState);
+		_boundPipeline = pipeline;
 	}
 
 	void D3D12CommandList::setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes)

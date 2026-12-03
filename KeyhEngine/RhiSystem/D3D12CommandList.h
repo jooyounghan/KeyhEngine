@@ -45,10 +45,6 @@ namespace keyh
 		virtual void clearDepthStencilView(RhiCpuDescriptorHandle dsvHandle, float depth, uint8_t stencil) override;
 
 	public:
-		void setGraphicsRootSignature(ID3D12RootSignature* rootSignature);
-		void setComputeRootSignature(ID3D12RootSignature* rootSignature);
-
-	public:
 		virtual void drawInstanced(uint32 vertexCountPerInstance, uint32 instanceCount, uint32 startVertexLocation, uint32 startInstanceLocation) override;
 		virtual void drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation) override;
 
