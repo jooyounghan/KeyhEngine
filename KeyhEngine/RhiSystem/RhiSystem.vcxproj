@@ -195,6 +195,7 @@
     <ClInclude Include="PipelineTemplate.h" />
     <ClInclude Include="RhiAsyncUploadResource.hpp" />
     <ClInclude Include="RhiPipelineManager.h" />
+    <ClInclude Include="RhiPipelineResourceLayoutManager.h" />
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiSampler.h" />
@@ -262,6 +263,7 @@
     <ClCompile Include="MaterialManager.cpp" />
     <ClCompile Include="PipelineTemplate.cpp" />
     <ClCompile Include="RhiPipelineManager.cpp" />
+    <ClCompile Include="RhiPipelineResourceLayoutManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
     <ClCompile Include="IRhiSwapChain.cpp" />

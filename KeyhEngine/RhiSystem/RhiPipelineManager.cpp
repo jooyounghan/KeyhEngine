@@ -12,6 +12,7 @@
 #include "RhiDepthStencilStateManager.h"
 #include "RhiInputLayoutStateManager.h"
 #include "RhiRenderTargetStateManager.h"
+#include "RhiPipelineResourceLayoutManager.h"
 
 namespace keyh
 {
@@ -52,6 +53,7 @@ namespace keyh
 		_depthStencilStateManager = makePtr<RhiDepthStencilStateManager>(pipelineTemplateDirectories);
 		_inputLayoutStateManager = makePtr<RhiInputLayoutStateManager>(pipelineTemplateDirectories);
 		_renderTargetStateManager = makePtr<RhiRenderTargetStateManager>(pipelineTemplateDirectories);
+		_pipelineResourceLayoutManager = makePtr<RhiPipelineResourceLayoutManager>(pipelineTemplateDirectories);
 
 		importReflectObjectFiles<PipelineTemplateRegistry>(
 			kPipelineTemplateRegistryFileName
@@ -75,6 +77,9 @@ namespace keyh
 			const RhiDepthStencilState* depthStencilState = _depthStencilStateManager->getDepthStencilState(pipelineTemplate->getDepthStencilStateName());
 			const RhiInputLayoutState* inputLayoutState = _inputLayoutStateManager->getInputLayoutState(pipelineTemplate->getInputLayoutName());
 			const RhiRenderTargetState* renderTargetState = _renderTargetStateManager->getRenderTargetState(pipelineTemplate->getRenderTargetStateName());
+			const RhiPipelineResourceLayout* pipelineResourceLayout = _pipelineResourceLayoutManager->getPipelineResourceLayout(
+				pipelineTemplate->getPipelineResourceLayoutName()
+			);
 
 			if (pipelineType == ERhiPipelineType::Graphics)
 			{
@@ -83,7 +88,8 @@ namespace keyh
 					|| depthStencilState == nullptr
 					|| inputLayoutState == nullptr
 					|| renderTargetState == nullptr
-					)
+					|| pipelineResourceLayout == nullptr
+				)
 				{
 					KEYH_ASSERT_DEV_ARGS(false, "Failed to create pipeline template: %s", templateName.c_str());
 					continue;

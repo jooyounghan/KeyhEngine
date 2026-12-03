@@ -3,36 +3,68 @@
 
 namespace keyh
 {
-	struct RhiPushConstantRange
+	struct REFLECTIVE(RhiPushConstantRange)
 	{
+		KEYH_REFLECT_DECLARE_BODY(RhiPushConstantRange)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "Slot")
 		uint32 _slot = kInvalidUint32;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderStage")
 		EShaderStage _shaderStage = EShaderStage::Count;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderRegister")
 		uint32 _shaderRegister = 0;
+		KEYH_REFLECT_PROPERTY(PropertyName = "RegisterSpace")
 		uint32 _registerSpace = 0;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ValueCount")
 		uint32 _valueCount = 0;
+
+		bool isValid() const;
 	};
 
-	struct RhiPipelineResourceBinding
+	struct REFLECTIVE(RhiPipelineResourceBinding)
 	{
+		KEYH_REFLECT_DECLARE_BODY(RhiPipelineResourceBinding)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "Slot")
 		uint32 _slot = kInvalidUint32;
+		KEYH_REFLECT_PROPERTY(PropertyName = "DescriptorType")
 		EDescriptorType _descriptorType = EDescriptorType::Count;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderStage")
 		EShaderStage _shaderStage = EShaderStage::Count;
+		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderRegister")
 		uint32 _shaderRegister = 0;
+		KEYH_REFLECT_PROPERTY(PropertyName = "RegisterSpace")
 		uint32 _registerSpace = 0;
+
+		bool isValid() const;
 	};
 
-	class RhiPipelineResourceLayout
+	class REFLECTIVE(RhiPipelineResourceLayout)
 	{
-	private:
+		KEYH_REFLECT_DECLARE_BODY(RhiPipelineResourceLayout)
+
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "Bindings")
 		Vector<RhiPipelineResourceBinding> _bindings;
+		KEYH_REFLECT_PROPERTY(PropertyName = "PushConstantRanges")
 		Vector<RhiPushConstantRange> _pushConstantRanges;
+
+	private:
+		static bool isValid(const RhiPipelineResourceBinding& binding);
+		static bool isValid(const RhiPushConstantRange& range);
+
+	private:
 		bool containsSlot(uint32 slot) const;
+
 
 	public:
 		void addBinding(const RhiPipelineResourceBinding& binding);
 		void addPushConstantRange(const RhiPushConstantRange& range);
+		bool validate() const;
 		const Vector<RhiPipelineResourceBinding>& getBindings() const { return _bindings; }
 		const Vector<RhiPushConstantRange>& getPushConstantRanges() const { return _pushConstantRanges; }
 		bool isEmpty() const { return _bindings.empty() && _pushConstantRanges.empty(); }
 	};
 }
+
+#include "generated/RhiPipelineResourceLayout.reflect_generated.inl"

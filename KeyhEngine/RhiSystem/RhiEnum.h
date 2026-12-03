@@ -287,6 +287,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region DescriptorType
+	KEYH_REFLECT_ENUM
     enum class EDescriptorType : uint8
     {
 		Unknown,

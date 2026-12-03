@@ -1,0 +1,13 @@
+﻿{
+  "PipelineResourceLayouts": [
+    {
+      "Key": "TestLayout",
+      "Value": {
+        "Bindings": [],
+        "PushConstantRanges": [
+          { "Slot": 0, "ShaderStage": "All", "ShaderRegister": 0, "RegisterSpace": 0, "ValueCount": 16 }
+        ]
+      }
+    }
+  ]
+}

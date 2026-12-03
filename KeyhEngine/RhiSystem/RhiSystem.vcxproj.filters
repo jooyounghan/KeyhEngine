@@ -312,6 +312,9 @@
     <ClInclude Include="RhiPipelineManager.h">
       <Filter>헤더 파일\Pipeline</Filter>
     </ClInclude>
+    <ClInclude Include="RhiPipelineResourceLayoutManager.h">
+      <Filter>헤더 파일\Pipeline</Filter>
+    </ClInclude>
     <ClInclude Include="RhiBlendStateManager.h">
       <Filter>헤더 파일\Pipeline\State</Filter>
     </ClInclude>
@@ -480,6 +483,9 @@
       <Filter>소스 파일\Manager\ReflectObjectManager</Filter>
     </ClCompile>
     <ClCompile Include="RhiPipelineManager.cpp">
+      <Filter>소스 파일\Pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="RhiPipelineResourceLayoutManager.cpp">
       <Filter>소스 파일\Pipeline</Filter>
     </ClCompile>
     <ClCompile Include="RhiBlendStateManager.cpp">

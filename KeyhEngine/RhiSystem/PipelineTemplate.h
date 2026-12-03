@@ -10,28 +10,31 @@ namespace keyh
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Type")
-			ERhiPipelineType _type = ERhiPipelineType::Graphics;
+		ERhiPipelineType _type = ERhiPipelineType::Graphics;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "ShaderRegistry")
-			FlyweightStringA _shaderRegistryName;
+		FlyweightStringA _shaderRegistryName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "RasterizerState")
-			FlyweightStringA _rasterizerStateName;
+		FlyweightStringA _rasterizerStateName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "RenderTargetState")
-			FlyweightStringA _renderTargetStateName;
+		FlyweightStringA _renderTargetStateName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "BlendState")
-			FlyweightStringA _blendStateName;
+		FlyweightStringA _blendStateName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "DepthStencilState")
-			FlyweightStringA _depthStencilStateName;
+		FlyweightStringA _depthStencilStateName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "InputLayout")
-			FlyweightStringA _inputLayoutName;
+		FlyweightStringA _inputLayoutName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "Topology")
-			EPrimitiveTopologyType _primitiveTopologyType;
+		EPrimitiveTopologyType _primitiveTopologyType;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "PipelineResourceLayout")
+		FlyweightStringA _pipelineResourceLayoutName;
 
 	public:
 		inline ERhiPipelineType			getType() const { return _type; }
@@ -42,6 +45,7 @@ namespace keyh
 		inline const FlyweightStringA&	getDepthStencilStateName() const { return _depthStencilStateName; }
 		inline const FlyweightStringA&	getInputLayoutName() const { return _inputLayoutName; }
 		inline EPrimitiveTopologyType	getPrimitiveTopologyType() const { return _primitiveTopologyType; }
+		inline const FlyweightStringA& getPipelineResourceLayoutName() const { return _pipelineResourceLayoutName; }
 	};
 }
 

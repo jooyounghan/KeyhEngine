@@ -14,6 +14,7 @@ namespace keyh
 	class RhiDepthStencilStateManager;
 	class RhiInputLayoutStateManager;
 	class RhiRenderTargetStateManager;
+	class RhiPipelineResourceLayoutManager;
 
 	using PipelineTemplateMap = HashMap<FlyweightStringA, Ptr<PipelineTemplate>>;
 	class REFLECTIVE(PipelineTemplateRegistry)
@@ -64,6 +65,7 @@ namespace keyh
 		Ptr<RhiDepthStencilStateManager>	_depthStencilStateManager;
 		Ptr<RhiInputLayoutStateManager>		_inputLayoutStateManager;
 		Ptr<RhiRenderTargetStateManager>	_renderTargetStateManager;
+		Ptr<RhiPipelineResourceLayoutManager> _pipelineResourceLayoutManager;
 	};
 }
 

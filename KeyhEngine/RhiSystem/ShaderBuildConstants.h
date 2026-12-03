@@ -8,6 +8,7 @@ namespace keyh
 
 	constexpr const utf8 kShaderRegistryFileName[] = "ShaderRegistry";
 	constexpr const utf8 kPipelineTemplateRegistryFileName[] = "PipelineTemplateRegistry";
+	constexpr const utf8 kPipelineResourceLayoutRegistryFileName[] = "PipelineResourceLayoutRegistry";
 	constexpr const utf8 kMaterialGroupRegistryFileName[] = "MaterialGroupRegistry";
 	constexpr const utf8 kRasterizerStateRegistryFileName[] = "RasterizerStateRegistry";
 	constexpr const utf8 kRenderTargetStateRegistryFileName[] = "RenderTargetStateRegistry";
