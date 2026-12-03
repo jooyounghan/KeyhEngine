@@ -40,7 +40,7 @@ namespace keyh
 
 	void RhiPipelineResourceLayout::addBinding(const RhiPipelineResourceBinding& binding)
 	{
-		if (isValid(binding) == false)
+		if (binding.isValid() == false)
 		{
 			KEYH_ASSERT(false, "A pipeline resource binding requires a valid slot, shader stage, and one buffer descriptor.");
 			return;

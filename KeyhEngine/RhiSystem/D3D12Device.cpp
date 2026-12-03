@@ -15,96 +15,11 @@
 #include "D3D12Fence.h"
 #include "D3D12PipelineObject.h"
 #include "D3D12GlobalResourceHeap.h"
+#include "D3D12RootSignatureManager.h"
 #include "RhiPipelineResourceLayout.h"
 
 namespace keyh
 {
-	bool D3D12Device::createRootSignature(
-		const RhiPipelineResourceLayout& layout,
-		Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature)
-	{
-		const Vector<RhiPipelineResourceBinding>& bindings = layout.getBindings();
-		const Vector<RhiPushConstantRange>& pushConstantRanges = layout.getPushConstantRanges();
-		const uint32 parameterCount = static_cast<uint32>(bindings.size() + pushConstantRanges.size());
-
-		Vector<D3D12_ROOT_PARAMETER1> rootParameters;
-		Vector<bool> occupiedSlots;
-		rootParameters.resize(parameterCount);
-		occupiedSlots.resize(parameterCount);
-
-		for (const RhiPipelineResourceBinding& binding : bindings)
-		{
-			if (binding._slot >= parameterCount || occupiedSlots[binding._slot] != false)
-			{
-				KEYH_ASSERT(false, "A D3D12 root descriptor requires a unique, contiguous slot.");
-				return false;
-			}
-			D3D12_ROOT_PARAMETER1 parameter = {};
-			parameter.ParameterType = D3D12RhiConverter::toD3D12RootDescriptorType(binding._descriptorType);
-			parameter.Descriptor.ShaderRegister = binding._shaderRegister;
-			parameter.Descriptor.RegisterSpace = binding._registerSpace;
-			parameter.Descriptor.Flags = D3D12_ROOT_DESCRIPTOR_FLAG_NONE;
-			parameter.ShaderVisibility = D3D12ShaderStageInfo::getInfo(binding._shaderStage)._visibility;
-			rootParameters[binding._slot] = parameter;
-			occupiedSlots[binding._slot] = true;
-		}
-
-		for (const RhiPushConstantRange& range : pushConstantRanges)
-		{
-			if (range._slot >= parameterCount || occupiedSlots[range._slot] != false || range._valueCount == 0)
-			{
-				KEYH_ASSERT(false, "D3D12 root constants require a unique, contiguous slot and at least one 32-bit value.");
-				return false;
-			}
-
-			D3D12_ROOT_PARAMETER1 parameter = {};
-			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-			parameter.Constants.ShaderRegister = range._shaderRegister;
-			parameter.Constants.RegisterSpace = range._registerSpace;
-			parameter.Constants.Num32BitValues = range._valueCount;
-			parameter.ShaderVisibility = D3D12ShaderStageInfo::getInfo(range._shaderStage)._visibility;
-			rootParameters[range._slot] = parameter;
-			occupiedSlots[range._slot] = true;
-		}
-
-		for (uint32 slot = 0; slot < parameterCount; ++slot)
-		{
-			if (occupiedSlots[slot] == false)
-			{
-				KEYH_ASSERT(false, "D3D12 root parameter slots must be contiguous from zero.");
-				return false;
-			}
-		}
-
-		D3D12_VERSIONED_ROOT_SIGNATURE_DESC rootSignatureDesc = {};
-		rootSignatureDesc.Version = D3D_ROOT_SIGNATURE_VERSION_1_1;
-		rootSignatureDesc.Desc_1_1.NumParameters = static_cast<UINT>(rootParameters.size());
-		rootSignatureDesc.Desc_1_1.pParameters = rootParameters.empty() == false ? rootParameters.data() : nullptr;
-		rootSignatureDesc.Desc_1_1.NumStaticSamplers = 0;
-		rootSignatureDesc.Desc_1_1.pStaticSamplers = nullptr;
-		rootSignatureDesc.Desc_1_1.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT
-			| D3D12_ROOT_SIGNATURE_FLAG_CBV_SRV_UAV_HEAP_DIRECTLY_INDEXED
-			| D3D12_ROOT_SIGNATURE_FLAG_SAMPLER_HEAP_DIRECTLY_INDEXED;
-
-		Microsoft::WRL::ComPtr<ID3DBlob> serializedRootSignature;
-		Microsoft::WRL::ComPtr<ID3DBlob> errorBlob;
-		HRESULT result = D3D12SerializeVersionedRootSignature(&rootSignatureDesc, &serializedRootSignature, &errorBlob);
-		if (FAILED(result) || serializedRootSignature == nullptr)
-		{
-			KEYH_ASSERT_ARGS(false, "Failed to serialize D3D12 root signature. HRESULT: 0x%X", result);
-			return false;
-		}
-
-		result = _device->CreateRootSignature(0, serializedRootSignature->GetBufferPointer(),
-			serializedRootSignature->GetBufferSize(), IID_PPV_ARGS(rootSignature.GetAddressOf()));
-		if (FAILED(result) || rootSignature == nullptr)
-		{
-			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 root signature. HRESULT: 0x%X", result);
-			return false;
-		}
-		return true;
-	}
-
 	bool D3D12Device::initialize()
 	{
 		constexpr D3D_FEATURE_LEVEL featureLevels[] = {
@@ -129,32 +44,17 @@ namespace keyh
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 device. HRESULT: 0x%X", hr);
 			return false;
 		}
+		_rootSignatureManager = makePtr<D3D12RootSignatureManager>(_device.Get());
 
 		_cbvSrvUavHeap = makePtr<D3D12GlobalResourceHeap>(_device.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 		_samplerHeap = makePtr<D3D12GlobalResourceHeap>(_device.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 256);
 		if (_cbvSrvUavHeap == nullptr || _samplerHeap == nullptr
 			|| _cbvSrvUavHeap->isValid() == false || _samplerHeap->isValid() == false)
 			return false;
-		
-		RhiPipelineResourceLayout commonPipelineResourceLayout;
-		RhiPushConstantRange commonPushConstantRange;
-		commonPushConstantRange._slot = 0;
-		commonPushConstantRange._shaderStage = EShaderStage::All;
-		commonPushConstantRange._shaderRegister = 0;
-		commonPushConstantRange._registerSpace = 0;
-		commonPushConstantRange._valueCount = 16;
-
-		commonPipelineResourceLayout.addPushConstantRange(commonPushConstantRange);
-		
-		if (createRootSignature(commonPipelineResourceLayout, _commonRootSignature) == false)
-		{
-			KEYH_ASSERT(false, "Failed to create common root signature for D3D12 device.");
-			return false;
-		}
 
 		return true;
 	}
-	
+
 	D3D12Device::D3D12Device(Microsoft::WRL::ComPtr<IDXGIAdapter4> adapter)
 		: _adapter(adapter)
 	{
@@ -170,6 +70,9 @@ namespace keyh
 			KEYH_ASSERT_ARGS(false, "Failed to retrieve DXGI factory from adapter. HRESULT: 0x%X", result);
 		}
 	}
+
+	D3D12Device::~D3D12Device()
+	{}
 
 	Ptr<IRhiCommandQueue> D3D12Device::createCommandQueue(ECommandQueueType commandQueueType)
 	{
@@ -207,7 +110,7 @@ namespace keyh
 			return nullptr;
 		return commandPool;
 	}
-	
+
 	Ptr<IRhiSwapChain> D3D12Device::createSwapChain(const RHISwapChainDesc& desc, IRhiCommandQueue* presentQueue)
 	{
 		Ptr<IRhiSwapChain> swapChain = makePtr<IRhiSwapChain, D3D12SwapChain>(_device.Get(), _factory.Get(), desc, presentQueue);
@@ -216,7 +119,7 @@ namespace keyh
 			return nullptr;
 		return swapChain;
 	}
-	
+
 	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 	{
 		if (_device == nullptr || static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
@@ -238,10 +141,10 @@ namespace keyh
 		Ptr<IRhiBindlessHandle> bufferView = makePtr<IRhiBindlessHandle, D3D12BufferBindlessHandle>(
 			_device.Get(), _cbvSrvUavHeap.get(), d3d12Buffer
 		);
-		
+
 		return bufferView;
 	}
-	
+
 	Ptr<IRhiTexture> D3D12Device::createTexture(const RhiTextureDesc& desc)
 	{
 		if (_device == nullptr)
@@ -255,7 +158,7 @@ namespace keyh
 			return nullptr;
 		return texture;
 	}
-	
+
 	Ptr<IRhiBindlessHandle> D3D12Device::createTextureBindlessHandle(IRhiTexture* texture, bool isCubeMap)
 	{
 		D3D12Texture* d3d12Texture = static_cast<D3D12Texture*>(texture);
@@ -273,7 +176,7 @@ namespace keyh
 			return nullptr;
 		return sampler;
 	}
-	
+
 	Ptr<IRhiFence> D3D12Device::createFence(const RhiFenceDesc& desc)
 	{
 		Ptr<IRhiFence> fence = makePtr<IRhiFence, D3D12Fence>(_device.Get(), desc);
@@ -282,10 +185,11 @@ namespace keyh
 			return nullptr;
 		return fence;
 	}
-	
+
 	Ptr<IRhiPipelineObject> D3D12Device::createGraphicsPipeline(
 		const PipelineTemplate& pipelineTemplate
 		, const ShaderCache& shaderCache
+		, const RhiPipelineResourceLayout& pipelineResourceLayout
 		, const RhiRasterizerState& rasterizerState
 		, const RhiBlendState& blendState
 		, const RhiDepthStencilState& depthStencilState
@@ -300,11 +204,28 @@ namespace keyh
 			return nullptr;
 		}
 
+		if (_rootSignatureManager == nullptr)
+		{
+			KEYH_ASSERT(false, "Initialize the D3D12 device before creating a pipeline.");
+			return nullptr;
+		}
+
+		ID3D12RootSignature* rootSignature = _rootSignatureManager->getOrCreateRootSignature(
+			pipelineTemplate.getPipelineResourceLayoutName()
+			, pipelineResourceLayout
+		);
+
+		if (rootSignature == nullptr)
+		{
+			KEYH_ASSERT_DEV(false, "Failed to create root signature for pipeline.");
+			return nullptr;
+		}
+
 		D3D12GraphicsPipelineStateDesc pipelineStateDesc = {};
 
 		D3D12RhiConverter::toD3D12GraphicsPipelineStateDesc(
 			&shaderCache
-			, _commonRootSignature.Get()
+			, rootSignature
 			, pipelineTemplate.getPrimitiveTopologyType()
 			, rasterizerState
 			, blendState
@@ -323,12 +244,14 @@ namespace keyh
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType
 			, shaderCache
+			, rootSignature
 			, keyh::move(nativePipelineState)
 		);
 	}
 	Ptr<IRhiPipelineObject> D3D12Device::createComputePipeline(
 		const PipelineTemplate& pipelineTemplate
 		, const ShaderCache& shaderCache
+		, const RhiPipelineResourceLayout& pipelineResourceLayout
 	)
 	{
 		ERhiPipelineType pipelineType = pipelineTemplate.getType();
@@ -337,10 +260,23 @@ namespace keyh
 			KEYH_ASSERT(false, "Unsupported pipeline type.");
 			return nullptr;
 		}
+		if (_rootSignatureManager == nullptr)
+		{
+			KEYH_ASSERT(false, "Initialize the D3D12 device before creating a pipeline.");
+			return nullptr;
+		}
+		
+		ID3D12RootSignature* rootSignature = _rootSignatureManager->getOrCreateRootSignature(
+			pipelineTemplate.getPipelineResourceLayoutName()
+			, pipelineResourceLayout
+		);
+		
+		if (rootSignature == nullptr)
+			return nullptr;
 
 		D3D12_COMPUTE_PIPELINE_STATE_DESC desc = D3D12RhiConverter::toD3D12ComputePipelineStateDesc(
 			&shaderCache,
-			nullptr
+			rootSignature
 		);
 
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> nativePipelineState;
@@ -352,6 +288,7 @@ namespace keyh
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType
 			, shaderCache
+			, rootSignature
 			, keyh::move(nativePipelineState)
 		);
 	}

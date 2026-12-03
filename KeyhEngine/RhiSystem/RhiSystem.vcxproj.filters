@@ -207,6 +207,9 @@
     <ClInclude Include="D3D12Device.h">
       <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
+    <ClInclude Include="D3D12RootSignatureManager.h">
+      <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
+    </ClInclude>
     <ClInclude Include="D3D12Instance.h">
       <Filter>헤더 파일\RhiObject\Device\D3D12</Filter>
     </ClInclude>
@@ -525,6 +528,9 @@
       <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12Device.cpp">
+      <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
+    </ClCompile>
+    <ClCompile Include="D3D12RootSignatureManager.cpp">
       <Filter>소스 파일\RhiObject\Device\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="D3D12GlobalResourceHeap.cpp">

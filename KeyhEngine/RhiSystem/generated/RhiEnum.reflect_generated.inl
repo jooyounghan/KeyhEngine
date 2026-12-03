@@ -48,6 +48,20 @@ namespace keyh
 
 namespace keyh
 {
+	KEYH_REFLECT_ENUM_BEGIN(EDescriptorType)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, Unknown)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, UniformBuffer)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, StorageBufferReadOnly)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, StorageBufferReadWrite)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, SampledImage)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, StorageImage)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, Sampler)
+		KEYH_REFLECT_ENUM_VALUE(EDescriptorType, Count)
+	KEYH_REFLECT_ENUM_END(EDescriptorType)
+}
+
+namespace keyh
+{
 	KEYH_REFLECT_ENUM_BEGIN(EShaderStage)
 		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Compute)
 		KEYH_REFLECT_ENUM_VALUE(EShaderStage, Vertex)

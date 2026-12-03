@@ -168,6 +168,7 @@
     <ClInclude Include="D3D12CommandPool.h" />
     <ClInclude Include="D3D12CommandQueue.h" />
     <ClInclude Include="D3D12Device.h" />
+    <ClInclude Include="D3D12RootSignatureManager.h" />
     <ClInclude Include="D3D12Fence.h" />
     <ClInclude Include="D3D12GlobalResourceHeap.h" />
     <ClInclude Include="D3D12PipelineObject.h" />
@@ -241,6 +242,7 @@
     <ClCompile Include="D3D12CommandPool.cpp" />
     <ClCompile Include="D3D12CommandQueue.cpp" />
     <ClCompile Include="D3D12Device.cpp" />
+    <ClCompile Include="D3D12RootSignatureManager.cpp" />
     <ClCompile Include="D3D12Fence.cpp" />
     <ClCompile Include="D3D12MemoryHeap.cpp" />
     <ClCompile Include="D3D12Sampler.cpp" />

@@ -65,6 +65,7 @@ namespace keyh
 		virtual Ptr<IRhiPipelineObject> createGraphicsPipeline(
 			const PipelineTemplate& pipelineTemplate
 			, const ShaderCache& shaderCache
+			, const RhiPipelineResourceLayout& pipelineResourceLayout
 			, const RhiRasterizerState& rasterizerState
 			, const RhiBlendState& blendState
 			, const RhiDepthStencilState& depthStencilState
@@ -74,6 +75,7 @@ namespace keyh
 		virtual Ptr<IRhiPipelineObject>	createComputePipeline(
 			const PipelineTemplate& pipelineTemplate
 			, const ShaderCache& shaderCache
+			, const RhiPipelineResourceLayout& pipelineResourceLayout
 		) = 0;
 
 	public:

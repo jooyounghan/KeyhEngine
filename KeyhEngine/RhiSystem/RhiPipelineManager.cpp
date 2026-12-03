@@ -47,6 +47,11 @@ namespace keyh
 		, _materialGroupManager(materialGroupManager)
 		, _shaderRegistryManager(shaderRegistryManager)
 	{
+		if (_rhiDevice == nullptr)
+		{
+			KEYH_ASSERT(false, "An RHI device is required before creating pipelines.");
+			return;
+		}
 		const Vector<StaticStringA>& pipelineTemplateDirectories = ShaderRegistryManager::getShaderDirectories();
 		_rasterizerStateManager = makePtr<RhiRasterizerStateManager>(pipelineTemplateDirectories);
 		_blendStateManager = makePtr<RhiBlendStateManager>(pipelineTemplateDirectories);
@@ -88,7 +93,6 @@ namespace keyh
 					|| depthStencilState == nullptr
 					|| inputLayoutState == nullptr
 					|| renderTargetState == nullptr
-					|| pipelineResourceLayout == nullptr
 				)
 				{
 					KEYH_ASSERT_DEV_ARGS(false, "Failed to create pipeline template: %s", templateName.c_str());
@@ -128,6 +132,7 @@ namespace keyh
 					pipelineObject = _rhiDevice->createGraphicsPipeline(
 						*pipelineTemplate.get()
 						, *shaderCache
+						, *pipelineResourceLayout
 						, *rasterizerState
 						, *blendState
 						, *depthStencilState
@@ -140,6 +145,7 @@ namespace keyh
 					pipelineObject = _rhiDevice->createComputePipeline(
 						*pipelineTemplate.get()
 						, *shaderCache
+						, *pipelineResourceLayout
 					);
 				}
 				else

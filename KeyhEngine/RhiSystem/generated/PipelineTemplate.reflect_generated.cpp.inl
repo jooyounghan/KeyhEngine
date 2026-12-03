@@ -76,6 +76,14 @@ namespace keyh
 			[](const PipelineTemplate& obj) -> const EPrimitiveTopologyType& { return obj._primitiveTopologyType; }
 		);
 
+		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
+			FlyweightStringA("PipelineResourceLayout"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._pipelineResourceLayoutName; },
+			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._pipelineResourceLayoutName; }
+		);
+
 		return metaObject;
 	}
 }

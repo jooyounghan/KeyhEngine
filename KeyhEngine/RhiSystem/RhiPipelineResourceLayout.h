@@ -50,10 +50,6 @@ namespace keyh
 		Vector<RhiPushConstantRange> _pushConstantRanges;
 
 	private:
-		static bool isValid(const RhiPipelineResourceBinding& binding);
-		static bool isValid(const RhiPushConstantRange& range);
-
-	private:
 		bool containsSlot(uint32 slot) const;
 
 
