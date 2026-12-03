@@ -1,10 +1,11 @@
-#pragma once
+﻿#pragma once
 #include "RhiEnum.h"
 
 namespace keyh
 {
 	struct RhiPushConstantRange
 	{
+		uint32 _slot = kInvalidUint32;
 		EShaderStage _shaderStage = EShaderStage::Count;
 		uint32 _shaderRegister = 0;
 		uint32 _registerSpace = 0;
@@ -13,11 +14,11 @@ namespace keyh
 
 	struct RhiPipelineResourceBinding
 	{
+		uint32 _slot = kInvalidUint32;
 		EDescriptorType _descriptorType = EDescriptorType::Count;
 		EShaderStage _shaderStage = EShaderStage::Count;
 		uint32 _shaderRegister = 0;
 		uint32 _registerSpace = 0;
-		uint32 _bindCount = 0;
 	};
 
 	class RhiPipelineResourceLayout
@@ -25,6 +26,7 @@ namespace keyh
 	private:
 		Vector<RhiPipelineResourceBinding> _bindings;
 		Vector<RhiPushConstantRange> _pushConstantRanges;
+		bool containsSlot(uint32 slot) const;
 
 	public:
 		void addBinding(const RhiPipelineResourceBinding& binding);

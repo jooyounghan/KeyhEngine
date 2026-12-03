@@ -28,12 +28,6 @@ namespace keyh
 		for (const RhiPipelineResourceBinding& binding : layout.getBindings())
 		{
 			D3D12_DESCRIPTOR_RANGE_TYPE rangeType = D3D12RhiConverter::toD3D12DescriptorRangeType(binding._descriptorType);
-			if (binding._bindCount == 0)
-			{
-				KEYH_ASSERT(false, "Shader resource layout contains an unsupported descriptor type or zero descriptor count.");
-				return false;
-			}
-
 			Vector<D3D12_DESCRIPTOR_RANGE1>& ranges = rangeType == D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER
 				? samplerRanges : resourceRanges;
 			bool isDuplicate = false;
@@ -43,11 +37,6 @@ namespace keyh
 					&& existingRange.BaseShaderRegister == binding._shaderRegister
 					&& existingRange.RegisterSpace == binding._registerSpace)
 				{
-					if (existingRange.NumDescriptors != binding._bindCount)
-					{
-						KEYH_ASSERT(false, "Duplicate shader bindings must use the same descriptor count.");
-						return false;
-					}
 					isDuplicate = true;
 					break;
 				}
@@ -57,7 +46,7 @@ namespace keyh
 
 			D3D12_DESCRIPTOR_RANGE1 range = {};
 			range.RangeType = rangeType;
-			range.NumDescriptors = binding._bindCount;
+			range.NumDescriptors = 1;
 			range.BaseShaderRegister = binding._shaderRegister;
 			range.RegisterSpace = binding._registerSpace;
 			range.Flags = D3D12_DESCRIPTOR_RANGE_FLAG_NONE;
@@ -164,6 +153,7 @@ namespace keyh
 		
 		RhiPipelineResourceLayout commonPipelineResourceLayout;
 		RhiPushConstantRange commonPushConstantRange;
+		commonPushConstantRange._slot = 0;
 		commonPushConstantRange._shaderStage = EShaderStage::All;
 		commonPushConstantRange._shaderRegister = 0;
 		commonPushConstantRange._registerSpace = 0;
