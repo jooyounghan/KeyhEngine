@@ -103,23 +103,19 @@ namespace keyh
 		return result;
 	}
 
-	D3D12_DESCRIPTOR_RANGE_TYPE D3D12RhiConverter::toD3D12DescriptorRangeType(EDescriptorType descriptorType)
+	D3D12_ROOT_PARAMETER_TYPE D3D12RhiConverter::toD3D12RootDescriptorType(EDescriptorType descriptorType)
 	{
 		switch (descriptorType)
 		{
 		case EDescriptorType::UniformBuffer:
-			return D3D12_DESCRIPTOR_RANGE_TYPE_CBV; 
+			return D3D12_ROOT_PARAMETER_TYPE_CBV;
 		case EDescriptorType::StorageBufferReadOnly:
-		case EDescriptorType::SampledImage: 
-			return D3D12_DESCRIPTOR_RANGE_TYPE_SRV; 
+			return D3D12_ROOT_PARAMETER_TYPE_SRV;
 		case EDescriptorType::StorageBufferReadWrite:
-		case EDescriptorType::StorageImage: 
-			return D3D12_DESCRIPTOR_RANGE_TYPE_UAV; 
-		case EDescriptorType::Sampler: 
-			return D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER; 
-		default: 
-			KEYH_ASSERT_DEV_ARGS(false, "Unsupported descriptor type for D3D12 conversion: %u", static_cast<uint32>(descriptorType));
-			return D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+			return D3D12_ROOT_PARAMETER_TYPE_UAV;
+		default:
+			KEYH_ASSERT(false, "Only buffer descriptor types can be converted to D3D12 root descriptors.");
+			return D3D12_ROOT_PARAMETER_TYPE_CBV;
 		}
 	}
 

@@ -151,22 +151,6 @@ namespace keyh
     }
 #pragma endregion
 
-#pragma region DescriptorType
-    D3D12DescriptorTypeInfo::D3D12DescriptorTypeInfo(const char* name, D3D12_DESCRIPTOR_RANGE_TYPE type)
-		: DescriptorTypeInfoBase{ name, type }
-    {}
-
-    void D3D12DescriptorTypeInfo::initializePlatformTable()
-    {
-		registerEntry(EDescriptorType::UniformBuffer             , { "UniformBuffer", D3D12_DESCRIPTOR_RANGE_TYPE_CBV });
-		registerEntry(EDescriptorType::StorageBufferReadOnly     , { "StorageBufferReadOnly", D3D12_DESCRIPTOR_RANGE_TYPE_SRV });
-		registerEntry(EDescriptorType::StorageBufferReadWrite    , { "StorageBufferReadWrite", D3D12_DESCRIPTOR_RANGE_TYPE_UAV });
-		registerEntry(EDescriptorType::SampledImage              , { "SampledImage", D3D12_DESCRIPTOR_RANGE_TYPE_SRV });
-		registerEntry(EDescriptorType::StorageImage              , { "StorageImage", D3D12_DESCRIPTOR_RANGE_TYPE_UAV });
-		registerEntry(EDescriptorType::Sampler                   , { "Sampler", D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER });
-    }
-#pragma endregion
-
 #pragma region ShaderStage
     D3D12ShaderStageInfo::D3D12ShaderStageInfo(const char* name, D3D12_SHADER_VISIBILITY visibility)
 		: ShaderStageInfoBase{ name, visibility }

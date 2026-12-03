@@ -143,24 +143,6 @@ namespace keyh
     };
 #pragma endregion
 
-#pragma region DescriptorType
-    struct DescriptorTypeInfoBase
-    {
-        FlyweightStringA            _name;
-        D3D12_DESCRIPTOR_RANGE_TYPE _type = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-    };
-
-    struct D3D12DescriptorTypeInfo : public DescriptorTypeInfoBase, public EnumTable(EDescriptorType, DescriptorTypeInfoBase, EDescriptorType::Count, D3D12DescriptorTypeInfo)
-    {
-        D3D12DescriptorTypeInfo() = default;
-        D3D12DescriptorTypeInfo(
-            const char* name,
-            D3D12_DESCRIPTOR_RANGE_TYPE type
-        );
-        static void initializePlatformTable();
-    };
-#pragma endregion
-
 #pragma region ShaderStage
     struct ShaderStageInfoBase
     {

@@ -23,62 +23,37 @@ namespace keyh
 		const RhiPipelineResourceLayout& layout,
 		Microsoft::WRL::ComPtr<ID3D12RootSignature>& rootSignature)
 	{
-		Vector<D3D12_DESCRIPTOR_RANGE1> resourceRanges;
-		Vector<D3D12_DESCRIPTOR_RANGE1> samplerRanges;
-		for (const RhiPipelineResourceBinding& binding : layout.getBindings())
-		{
-			D3D12_DESCRIPTOR_RANGE_TYPE rangeType = D3D12RhiConverter::toD3D12DescriptorRangeType(binding._descriptorType);
-			Vector<D3D12_DESCRIPTOR_RANGE1>& ranges = rangeType == D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER
-				? samplerRanges : resourceRanges;
-			bool isDuplicate = false;
-			for (const D3D12_DESCRIPTOR_RANGE1& existingRange : ranges)
-			{
-				if (existingRange.RangeType == rangeType
-					&& existingRange.BaseShaderRegister == binding._shaderRegister
-					&& existingRange.RegisterSpace == binding._registerSpace)
-				{
-					isDuplicate = true;
-					break;
-				}
-			}
-			if (isDuplicate)
-				continue;
-
-			D3D12_DESCRIPTOR_RANGE1 range = {};
-			range.RangeType = rangeType;
-			range.NumDescriptors = 1;
-			range.BaseShaderRegister = binding._shaderRegister;
-			range.RegisterSpace = binding._registerSpace;
-			range.Flags = D3D12_DESCRIPTOR_RANGE_FLAG_NONE;
-			range.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
-			ranges.push_back(range);
-		}
+		const Vector<RhiPipelineResourceBinding>& bindings = layout.getBindings();
+		const Vector<RhiPushConstantRange>& pushConstantRanges = layout.getPushConstantRanges();
+		const uint32 parameterCount = static_cast<uint32>(bindings.size() + pushConstantRanges.size());
 
 		Vector<D3D12_ROOT_PARAMETER1> rootParameters;
-		rootParameters.reserve(2 + layout.getPushConstantRanges().size());
-		if (resourceRanges.empty() == false)
+		Vector<bool> occupiedSlots;
+		rootParameters.resize(parameterCount);
+		occupiedSlots.resize(parameterCount);
+
+		for (const RhiPipelineResourceBinding& binding : bindings)
 		{
-			D3D12_ROOT_PARAMETER1 parameter = {};
-			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(resourceRanges.size());
-			parameter.DescriptorTable.pDescriptorRanges = resourceRanges.data();
-			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-			rootParameters.push_back(parameter);
-		}
-		if (samplerRanges.empty() == false)
-		{
-			D3D12_ROOT_PARAMETER1 parameter = {};
-			parameter.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-			parameter.DescriptorTable.NumDescriptorRanges = static_cast<UINT>(samplerRanges.size());
-			parameter.DescriptorTable.pDescriptorRanges = samplerRanges.data();
-			parameter.ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
-			rootParameters.push_back(parameter);
-		}
-		for (const RhiPushConstantRange& range : layout.getPushConstantRanges())
-		{
-			if (range._valueCount == 0)
+			if (binding._slot >= parameterCount || occupiedSlots[binding._slot] != false)
 			{
-				KEYH_ASSERT(false, "Push constant ranges require a shader stage and at least one 32-bit value.");
+				KEYH_ASSERT(false, "A D3D12 root descriptor requires a unique, contiguous slot.");
+				return false;
+			}
+			D3D12_ROOT_PARAMETER1 parameter = {};
+			parameter.ParameterType = D3D12RhiConverter::toD3D12RootDescriptorType(binding._descriptorType);
+			parameter.Descriptor.ShaderRegister = binding._shaderRegister;
+			parameter.Descriptor.RegisterSpace = binding._registerSpace;
+			parameter.Descriptor.Flags = D3D12_ROOT_DESCRIPTOR_FLAG_NONE;
+			parameter.ShaderVisibility = D3D12ShaderStageInfo::getInfo(binding._shaderStage)._visibility;
+			rootParameters[binding._slot] = parameter;
+			occupiedSlots[binding._slot] = true;
+		}
+
+		for (const RhiPushConstantRange& range : pushConstantRanges)
+		{
+			if (range._slot >= parameterCount || occupiedSlots[range._slot] != false || range._valueCount == 0)
+			{
+				KEYH_ASSERT(false, "D3D12 root constants require a unique, contiguous slot and at least one 32-bit value.");
 				return false;
 			}
 
@@ -88,7 +63,17 @@ namespace keyh
 			parameter.Constants.RegisterSpace = range._registerSpace;
 			parameter.Constants.Num32BitValues = range._valueCount;
 			parameter.ShaderVisibility = D3D12ShaderStageInfo::getInfo(range._shaderStage)._visibility;
-			rootParameters.push_back(parameter);
+			rootParameters[range._slot] = parameter;
+			occupiedSlots[range._slot] = true;
+		}
+
+		for (uint32 slot = 0; slot < parameterCount; ++slot)
+		{
+			if (occupiedSlots[slot] == false)
+			{
+				KEYH_ASSERT(false, "D3D12 root parameter slots must be contiguous from zero.");
+				return false;
+			}
 		}
 
 		D3D12_VERSIONED_ROOT_SIGNATURE_DESC rootSignatureDesc = {};

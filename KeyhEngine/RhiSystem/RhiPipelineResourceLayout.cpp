@@ -20,10 +20,12 @@ namespace keyh
 
 	void RhiPipelineResourceLayout::addBinding(const RhiPipelineResourceBinding& binding)
 	{
-		if (binding._slot == kInvalidUint32 || binding._shaderStage == EShaderStage::Count
+		if (binding._slot == kInvalidUint32
+			|| static_cast<uint8>(binding._shaderStage) >= static_cast<uint8>(EShaderStage::Count)
 			|| (binding._descriptorType != EDescriptorType::UniformBuffer
-				&& binding._descriptorType != EDescriptorType::StorageBufferReadOnly
-				&& binding._descriptorType != EDescriptorType::StorageBufferReadWrite))
+			&& binding._descriptorType != EDescriptorType::StorageBufferReadOnly
+			&& binding._descriptorType != EDescriptorType::StorageBufferReadWrite)
+		)
 		{
 			KEYH_ASSERT(false, "A pipeline resource binding requires a valid slot, shader stage, and one buffer descriptor.");
 			return;
@@ -38,7 +40,10 @@ namespace keyh
 
 	void RhiPipelineResourceLayout::addPushConstantRange(const RhiPushConstantRange& range)
 	{
-		if (range._slot == kInvalidUint32 || range._shaderStage == EShaderStage::Count || range._valueCount == 0)
+		if (range._slot == kInvalidUint32
+			|| static_cast<uint8>(range._shaderStage) >= static_cast<uint8>(EShaderStage::Count) 
+			|| range._valueCount == 0
+		)
 		{
 			KEYH_ASSERT(false, "A push constant range requires a valid slot, shader stage, and at least one 32-bit value.");
 			return;

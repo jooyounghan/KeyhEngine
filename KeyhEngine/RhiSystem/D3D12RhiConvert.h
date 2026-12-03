@@ -24,7 +24,7 @@ namespace keyh
 
 	struct D3D12RhiConverter
 	{
-		static D3D12_DESCRIPTOR_RANGE_TYPE toD3D12DescriptorRangeType(EDescriptorType descriptorType);
+		static D3D12_ROOT_PARAMETER_TYPE toD3D12RootDescriptorType(EDescriptorType descriptorType);
 		static EDescriptorType				toRhiDescriptorType(const D3D12_SHADER_INPUT_BIND_DESC& bindingDesc);
 
 		static D3D12_HEAP_FLAGS	toD3D12HeapFlags(const RhiHeapDesc& desc);
