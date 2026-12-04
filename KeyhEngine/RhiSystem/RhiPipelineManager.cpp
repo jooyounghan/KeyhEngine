@@ -42,7 +42,7 @@ namespace keyh
 		, const MaterialGroupManager* materialGroupManager
 		, const ShaderRegistryManager* shaderRegistryManager
 	)
-		: JsonReflectObjectLoader(ShaderRegistryManager::getShaderDirectories())
+		: JsonReflectObjectLoader(getPipelineDirectories())
 		, _rhiDevice(rhiDevice)
 		, _materialGroupManager(materialGroupManager)
 		, _shaderRegistryManager(shaderRegistryManager)
@@ -52,7 +52,7 @@ namespace keyh
 			KEYH_ASSERT(false, "An RHI device is required before creating pipelines.");
 			return;
 		}
-		const Vector<StaticStringA>& pipelineTemplateDirectories = ShaderRegistryManager::getShaderDirectories();
+		const Vector<StaticStringA>& pipelineTemplateDirectories = getPipelineDirectories();
 		_rasterizerStateManager = makePtr<RhiRasterizerStateManager>(pipelineTemplateDirectories);
 		_blendStateManager = makePtr<RhiBlendStateManager>(pipelineTemplateDirectories);
 		_depthStencilStateManager = makePtr<RhiDepthStencilStateManager>(pipelineTemplateDirectories);
@@ -175,6 +175,22 @@ namespace keyh
 
 	RhiPipelineManager::~RhiPipelineManager()
 	{}
+
+	const Vector<StaticStringA>& RhiPipelineManager::getPipelineDirectories()
+	{
+		static Vector<StaticStringA> _pipelineDirectories;
+		if (_pipelineDirectories.empty())
+		{
+			CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+			const StaticStringA& enginePath = commandLineManager.getCommandLineArgument("EngineResourcePath");
+
+			StaticBufferA<kMaxPathLength> enginePathBuffer;
+			enginePathBuffer.format("%s\\Pipeline", enginePath.c_str());
+			_pipelineDirectories.push_back(StaticStringA(enginePathBuffer.getBuffer(), enginePathBuffer.size()));
+		}
+
+		return _pipelineDirectories;
+	}
 
 	void RhiPipelineManager::processImportedReflectObject(
 		const StaticStringA& directoryPath

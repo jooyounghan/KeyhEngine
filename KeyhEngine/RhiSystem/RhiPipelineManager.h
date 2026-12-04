@@ -40,6 +40,9 @@ namespace keyh
 		);
 		~RhiPipelineManager() override;
 
+	public:
+		static const Vector<StaticStringA>& getPipelineDirectories();
+
 	private:
 		void processImportedReflectObject(
 			const StaticStringA& directoryPath

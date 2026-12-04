@@ -66,7 +66,6 @@ namespace keyh
 		MaterialGroupTable::ConstFindResult findResult = _materialGroupTable.find(groupName);
 		if (findResult.isFound() == false)
 		{
-			KEYH_ASSERT_DEV_ARGS(false, "Material group not found[%s]", groupName.c_str());
 			static const Vector<FlyweightStringA> emptyVector;
 			return emptyVector;
 		}

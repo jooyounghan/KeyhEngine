@@ -19,3 +19,5 @@ Type Variable;
 
 #define DEFINE_MATERIAL_BIT_FLAG_PARAMETER(materialType, bitFlagGroupName, bitFlagName, bitIndex) \
 bool get##bitFlagName(materialType material) { return (material.bitFlagGroupName & (1u << (bitIndex))) != 0u; }
+
+static const uint kInvalidUint16 = 0xFFFFu;

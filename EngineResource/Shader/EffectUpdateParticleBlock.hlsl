@@ -12,20 +12,20 @@ struct GpuEmitterBlockData
     uint16_t	_particleBlockOffset;
     uint16_t	_particleBlockOffsetPrev;
     uint16_t	_spawnCount;	
-}
+};
 
 struct GpuParitcleBlockData
 {
-    uint32      _padding1;
-    uint32      _padding2;
-    uint32      _particleDataOffset;
-    uint32      _particleDataCount;
+    uint      _padding1;
+    uint      _padding2;
+    uint      _particleDataOffset;
+    uint      _particleDataCount;
 
-    uint32      _allocatedParticleCount;
-    uint32      _totalParticleCount;
-    uint32      _spawnParticleCount;
-    uint32      _deadParticleCount;
-}
+    uint      _allocatedParticleCount;
+    uint      _totalParticleCount;
+    uint      _spawnParticleCount;
+    uint      _deadParticleCount;
+};
 
 RWStructuredBuffer<GpuParitcleBlockData>    _gpuParticleBlockBuffer : register(u0);
 StructuredBuffer<GpuParitcleBlockData>      _gpuParticleBlockBufferPrev : register(t0);
@@ -38,16 +38,18 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
         return;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockBuffer[DTid.x];
-    const uint destinationOffset = emitterBlock._particleBlockOffset;
 
-    if (destinationOffset == kInvalidUint16)
+    const uint prevOffset = emitterBlock._particleBlockOffsetPrev;
+    const uint currentOffset = emitterBlock._particleBlockOffset;
+
+    if (currentOffset == kInvalidUint16)
         return;
 
     GpuParitcleBlockData blockData;
 
-    if (emitterBlock._particleBlockOffsetPrev != kInvalidUint16)
+    if (prevOffset != kInvalidUint16)
     {
-        blockData = _gpuParticleBlockBufferPrev[emitter._particleBlockOffsetPrev];
+        blockData = _gpuParticleBlockBufferPrev[prevOffset];
     }
     else
     {
@@ -60,5 +62,5 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
     blockData._spawnParticleCount = 0;
     blockData._deadParticleCount = 0;
 
-    _gpuParticleBlockBuffer[destinationOffset] = blockData;
+    _gpuParticleBlockBuffer[currentOffset] = blockData;
 }

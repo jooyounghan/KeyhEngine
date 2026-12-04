@@ -18,7 +18,7 @@ namespace keyh
 			const StaticStringA& enginePath = commandLineManager.getCommandLineArgument("EngineResourcePath");
 
 			StaticBufferA<kMaxPathLength> enginePathBuffer;
-			enginePathBuffer.format("%s\\Pipeline", enginePath.c_str());
+			enginePathBuffer.format("%s\\Shader", enginePath.c_str());
 			_shaderDirectories.push_back(StaticStringA(enginePathBuffer.getBuffer(), enginePathBuffer.size()));
 		}
 
