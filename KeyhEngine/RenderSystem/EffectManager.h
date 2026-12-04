@@ -3,6 +3,7 @@
 namespace keyh
 {
 	class EffectContext;
+	class EmitterContext;
 
 	class EffectManager
 	{
@@ -14,10 +15,12 @@ namespace keyh
 		);
 
 	private:
-		Ptr<EffectContext> _effectRenderContext;
-		
+		Ptr<EffectContext>	_effectContext;
+		Ptr<EmitterContext> _emitterContext;
+
 	public:
-		EffectContext* getEffectRenderContext() const { return _effectRenderContext.get(); }
+		EffectContext* getEffectContext() const { return _effectContext.get(); }
+		EmitterContext* getEmitterContext() const { return _emitterContext.get(); }
 	};
 }
 

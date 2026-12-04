@@ -16,9 +16,6 @@ namespace keyh
 		~EffectContext();
 
 	private:
-		Ptr<EmitterContext> _emitterContext;
-
-	private:
 		Ptr<IRhiBuffer>	_particleDataBuffer;
 		Ptr<IRhiBuffer>	_particleDataBufferPrev;
 
@@ -29,12 +26,6 @@ namespace keyh
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
 		RhiPipelineManager* _pipelineManager = nullptr;
-
-	public:
-		void updateParticleBlockGPU(IRhiCommandList* commandList);
-
-	public:
-		void swapBuffers();
 	};
 }
 

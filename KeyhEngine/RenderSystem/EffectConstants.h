@@ -20,6 +20,16 @@ namespace keyh
 	using SpawnPointIndex = uint16;
 #pragma endregion
 
+#pragma region Effect Enmm
+	enum class EmitterSpawnStatus : uint32
+	{
+		None = 0,
+		IsInfinite = 1 << 0,
+		IsInfiniteParticle = 1 << 1,
+		IsFirstSpawnDelayed = 1 << 2,
+	};
+#pragma endregion
+
 	struct EmitterConstantData
 	{
 		uint32 _simulationMaterialBindlessIndex = 0;
@@ -29,22 +39,25 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) % 16 == 0, "EmitterConstantData must be 16 bytes aligned.");
 
-	struct EmitterSimulationData
+	struct EmitterSpawnData
 	{
-		// can be packed into a single uint32, but for now we will keep them separate for clarity
-		uint32 _particleLifeTimeRange = 0;
-		uint32 _spawnTimeRange = 0;
-		uint32 _isInfiniteParticle = 0;
-		uint32 _isInfiniteLoop = 0;
+		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
+		half				_spawnCountMin = half::Zero;
+		half				_spawnCountMax = half::Zero;
 
-		uint32 _loopTime = 0;
-		uint32 _spawnVolumeType = 0;
-		uint32 _spawnType = 0;
-		uint32 _padding1 = 0;
+		half				_particleLifeTimeMin = half::Zero;
+		half				_particleLifeTimeMax = half::Zero;
+		half				_spawnTimeMin = half::Zero;
+		half 				_spawnTimeMax = half::Zero;
 
-		float4 _spawnVolumeParams = float4(0.f);
+		half				_spawnDelayMin = half::Zero;
+		half				_spawnDelayMax = half::Zero;
+		uint16				_loopCount = 0;
+		uint16				_spawnVolumeType_spawnType = 0;
+
+		half4				_spawnVolumeParams = half4::Zero;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterSimulationData) % 16 == 0, "EmitterSimulationData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterSpawnData) % 16 == 0, "EmitterSpawnData must be 16 bytes aligned.");
 
 	struct EmitterBlockData
 	{
@@ -54,11 +67,10 @@ namespace keyh
 
 		half	_spawnRatio = half::Zero;
 		half	_timeRatio = half::Zero;
-
+		half	_elapsedTime = half::Zero;		
 		uint16	_emitterDataIndex = kInvalidUint16;
 		uint16	_particleBlockOffset = kInvalidUint16;
 		uint16	_particleBlockOffsetPrev = kInvalidUint16;
-		uint16	_spawnCount = 0;		
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
 

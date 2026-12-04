@@ -9,7 +9,9 @@ namespace keyh
     EmitterContext::EmitterContext(
         IRhiDevice* rhiDevice
         , RhiUploadManager* uploadManager
+		, RhiPipelineManager* pipelineManager
     )
+		: _pipelineManager(pipelineManager)
     {
 		RhiBufferDesc bufferDesc;
         bufferDesc._dimension = EResourceDimension::Buffer;
@@ -17,8 +19,8 @@ namespace keyh
         bufferDesc._width = sizeof(_emitterConstantData);
         _emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
-		bufferDesc._width = sizeof(_emitterSimulationData);
-		_emitterSimulationDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+		bufferDesc._width = sizeof(_emitterSpawnData);
+		_emitterSpawnDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
 		bufferDesc._width = sizeof(_emitterBlockData);
         _emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
@@ -117,7 +119,7 @@ namespace keyh
 				emitterConstantData._renderMaterialBindlessIndex = kInvalidUint32/*emitterData->getRenderMaterialBindlessIndex()*/;
 				emitterConstantData._simulationMaterialBindlessIndex = kInvalidUint32/*emitterData->getSimulationMaterialBindlessIndex()*/;
 
-                EmitterSimulationData& emitterSimulationData = _emitterSimulationData[emitterDataIndex];
+                EmitterSpawnData& emitterSpawnData = _emitterSpawnData[emitterDataIndex];
 
 				needToUpdateEmitterDataBuffer = true;
                 entry._isInitialized = true;
@@ -150,12 +152,62 @@ namespace keyh
 		if (needToUpdateEmitterDataBuffer)
 		{
 			_emitterConstantDataBuffer.update(_emitterConstantData, sizeof(_emitterConstantData));
-			_emitterSimulationDataBuffer.update(_emitterSimulationData, sizeof(_emitterSimulationData));
+			_emitterSpawnDataBuffer.update(_emitterSpawnData, sizeof(_emitterSpawnData));
 		}
 
 		_emitterBlockBuffer.update(_emitterBlockData, sizeof(_emitterBlockData));
     }
-    
+
+    void EmitterContext::updateParticleBlockGpu(IRhiCommandList* commandList)
+    {
+		if (commandList == nullptr || _pipelineManager == nullptr)
+		{
+			KEYH_ASSERT(false, "Particle block updates require a command list, managers.");
+			return;
+		}
+		if (commandList->getQueueType() != ECommandQueueType::Direct
+			&& commandList->getQueueType() != ECommandQueueType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle block updates require a Direct or Compute command list.");
+			return;
+		}
+
+		IRhiBuffer* emitterBlockBuffer = _emitterBlockBuffer.getBuffer();
+		if (emitterBlockBuffer == nullptr || emitterBlockBuffer->isValid() == false)
+		{
+			KEYH_ASSERT(false, "Particle block updates require an uploaded emitter block buffer.");
+			return;
+		}
+
+		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
+		IRhiBuffer* particleBlockBufferPrev = _particleBlockBufferPrev.get();
+		if (particleBlockBuffer == nullptr || particleBlockBufferPrev == nullptr
+			|| particleBlockBuffer->isValid() == false || particleBlockBufferPrev->isValid() == false)
+		{
+			KEYH_ASSERT(false, "Particle block updates require valid particle block buffers.");
+			return;
+		}
+
+		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
+		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
+
+		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
+		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle block updates require the EffectUpdateParticleBlock compute pipeline.");
+			return;
+		}
+
+		commandList->begin();
+		commandList->setPipeline(pipelineObject);
+		commandList->setPipelineResourceBuffer(0, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(1, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->dispatch(groupCount, 1, 1);
+		commandList->end();
+    }
+
     void EmitterContext::swapBuffers()
     {
         MemoryUtil::swap(_particleBlockBuffer, _particleBlockBufferPrev);

@@ -86,7 +86,6 @@ namespace keyh
 			KEYH_ASSERT(false, "Effect context creation requires a device and pipeline manager.");
 			return;
 		}
-		_emitterContext = makePtr<EmitterContext>(rhiDevice, uploadManager);
 
 		RhiBufferDesc bufferDesc;
 		bufferDesc._dimension = EResourceDimension::Buffer;
@@ -101,63 +100,5 @@ namespace keyh
 	EffectContext::~EffectContext()
 	{
 	
-	}
-
-	void EffectContext::updateParticleBlockGPU(IRhiCommandList* commandList)
-	{
-		if (commandList == nullptr || _emitterContext == nullptr || _pipelineManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Particle block updates require a command list, managers.");
-			return;
-		}
-		if (commandList->getQueueType() != ECommandQueueType::Direct
-			&& commandList->getQueueType() != ECommandQueueType::Compute)
-		{
-			KEYH_ASSERT(false, "Particle block updates require a Direct or Compute command list.");
-			return;
-		}
-
-		_emitterContext->updateEmitterBuffer();
-
-		IRhiBuffer* emitterBlockBuffer = _emitterContext->getEmitterBlockBuffer();
-		if (emitterBlockBuffer == nullptr || emitterBlockBuffer->isValid() == false)
-		{
-			KEYH_ASSERT(false, "Particle block updates require an uploaded emitter block buffer.");
-			return;
-		}
-
-		IRhiBuffer* particleBlockBuffer = _emitterContext->getParticleBlockBuffer();
-		IRhiBuffer* particleBlockBufferPrev = _emitterContext->getParticleBlockBufferPrev();
-		if (particleBlockBuffer == nullptr || particleBlockBufferPrev == nullptr
-			|| particleBlockBuffer->isValid() == false || particleBlockBufferPrev->isValid() == false)
-		{
-			KEYH_ASSERT(false, "Particle block updates require valid particle block buffers.");
-			return;
-		}
-
-		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
-		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
-
-		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
-		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
-		{
-			KEYH_ASSERT(false, "Particle block updates require the EffectUpdateParticleBlock compute pipeline.");
-			return;
-		}
-
-		commandList->begin();
-		commandList->setPipeline(pipelineObject);
-		commandList->setPipelineResourceBuffer(0, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(1, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
-		commandList->dispatch(groupCount, 1, 1);
-		commandList->end();
-	}
-	
-	void EffectContext::swapBuffers()
-	{
-		if (_emitterContext != nullptr)
-			_emitterContext->swapBuffers();
 	}
 }

@@ -22,6 +22,7 @@ namespace keyh
         EmitterContext(
             IRhiDevice* rhiDevice
             , RhiUploadManager* uploadManager
+            , RhiPipelineManager* pipelineManager
         );
         ~EmitterContext();
 
@@ -37,8 +38,8 @@ namespace keyh
 		RhiAsyncBuffer          _emitterConstantDataBuffer;
 		EmitterConstantData     _emitterConstantData[kMaxEmitterDataCount];
         
-		RhiAsyncBuffer	        _emitterSimulationDataBuffer;
-		EmitterSimulationData   _emitterSimulationData[kMaxEmitterDataCount];
+		RhiAsyncBuffer	        _emitterSpawnDataBuffer;
+        EmitterSpawnData        _emitterSpawnData[kMaxEmitterDataCount];
 
     private:
         RhiAsyncBuffer      _emitterBlockBuffer;
@@ -52,14 +53,20 @@ namespace keyh
 		void updateEmitterBuffer();
 
     public:
+        void updateParticleBlockGpu(IRhiCommandList* commandList);
+
+    public:
 		void swapBuffers();
 
     public:
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
-		inline IRhiBuffer* getEmitterSimulationDataBuffer() const { return _emitterSimulationDataBuffer.getBuffer(); }
+		inline IRhiBuffer* getEmitterSpawnDataBuffer() const { return _emitterSpawnDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockBuffer() const { return _emitterBlockBuffer.getBuffer(); }
 		inline IRhiBuffer* getParticleBlockBuffer() const { return _particleBlockBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockBufferPrev() const { return _particleBlockBufferPrev.get(); }
+
+    private:
+        RhiPipelineManager* _pipelineManager = nullptr;
     };
 
 }

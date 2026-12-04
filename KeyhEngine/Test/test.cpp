@@ -31,6 +31,7 @@
 #include "EffectManager.h"
 #include "EmitterDataIndexer.h"
 #include "EffectContext.h"
+#include "EmitterContext.h"
 
 #include "Matrix.h"
 #include "Quaternion.h"
@@ -700,7 +701,8 @@ static int runEffectExample()
         return 1;
 
     EffectManager effectManager(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
-    EffectContext* effectContext = effectManager.getEffectRenderContext();
+    EffectContext* effectContext = effectManager.getEffectContext();
+	EmitterContext* emitterContext = effectManager.getEmitterContext();
 
     ::ShowWindow(window, SW_SHOW);
     ::UpdateWindow(window);
@@ -723,9 +725,11 @@ static int runEffectExample()
         if (isRunning == false)
             break;
 
+        emitterContext->swapBuffers();
+        emitterContext->updateEmitterBuffer();
         uploadManager.submitUploads();
-
-        effectContext->updateParticleBlockGPU(commandList);
+        uploadManager.waitForUploads();
+        emitterContext->updateParticleBlockGpu(commandList);
 
         ++frameFenceValue;
         const IRhiCommandList* commandLists[] = { commandList };
