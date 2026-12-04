@@ -30,9 +30,12 @@ namespace keyh
 	public:
 		inline const RhiBufferDesc& getDesc() const { return _desc; }
 		inline EHeapType getHeapType() const { return _heapType; }
+		inline EResourceStateFlag getResourceState() const { return _resourceState; }
+		inline void setResourceState(EResourceStateFlag state) { _resourceState = state; }
 
 	protected:
 		RhiBufferDesc _desc;
 		EHeapType _heapType = EHeapType::Default;
+		EResourceStateFlag _resourceState = EResourceStateFlag::Common;
 	};
 }

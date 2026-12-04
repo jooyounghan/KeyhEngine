@@ -92,6 +92,7 @@ namespace keyh
 	{
 		if (_commandList)
 		{
+			recoverResourceStates();
 			const HRESULT result = _commandList->Close();
 			if (FAILED(result))
 				KEYH_ASSERT_ARGS(false, "Failed to end D3D12 command list recording. HRESULT: 0x%X", result);
@@ -330,7 +331,13 @@ namespace keyh
 			KEYH_ASSERT(false, "Push constants are not supported for the bound pipeline and command queue combination.");
 	}
 
-	void D3D12CommandList::setPipelineResourceBuffer(uint32 slot, IRhiBuffer* buffer, uint64 offsetInBytes)
+	void D3D12CommandList::setPipelineResourceBuffer(
+		uint32 slot
+		, IRhiBuffer* buffer
+		, EResourceStateFlag targetResourceState
+		, EResourceStateFlag recoverResourceState
+		, uint64 offsetInBytes
+	)
 	{
 		if (_commandList == nullptr)
 		{
@@ -409,6 +416,28 @@ namespace keyh
 		{
 			KEYH_ASSERT(false, "The requested resource slot must declare a root CBV, SRV, or UAV buffer.");
 			return;
+		}
+
+		if ((_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType != ECommandQueueType::Direct)
+			|| (_boundPipeline->getType() == ERhiPipelineType::Compute
+				&& _queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute))
+		{
+			KEYH_ASSERT(false, "A root buffer descriptor requires a compatible graphics or compute pipeline and command queue.");
+			return;
+		}
+		if (targetResourceState != recoverResourceState)
+		{
+			if (trackResourceStateRecovery(buffer, recoverResourceState) == false)
+				return;
+		}
+
+		if (buffer->getResourceState() != targetResourceState)
+		{
+			const RhiResourceBarrier barrier = RhiResourceBarrier::transitionBuffer(
+				buffer, buffer->getResourceState(), targetResourceState
+			);
+			resourceBarrier(&barrier, 1);
+			buffer->setResourceState(targetResourceState);
 		}
 
 		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)

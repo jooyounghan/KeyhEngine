@@ -13,5 +13,6 @@ namespace keyh
 	IRhiBuffer::IRhiBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 		: _desc(desc)
 		, _heapType(heapType)
+		, _resourceState(desc._resourceStateFlags)
 	{}
 }

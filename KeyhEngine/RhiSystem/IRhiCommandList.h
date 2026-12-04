@@ -31,7 +31,13 @@ namespace keyh
 	public:
 		virtual void setPipeline(const IRhiPipelineObject* pipeline) = 0;
 		virtual void setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes) = 0;
-		virtual void setPipelineResourceBuffer(uint32 slot, IRhiBuffer* buffer, uint64 offsetInBytes = 0) = 0;
+		virtual void setPipelineResourceBuffer(
+			uint32 slot
+			, IRhiBuffer* buffer
+			, EResourceStateFlag targetResourceState = EResourceStateFlag::Common
+			, EResourceStateFlag recoverResourceState = EResourceStateFlag::Common
+			, uint64 offsetInBytes = 0
+		) = 0;
 
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) = 0;
@@ -58,7 +64,20 @@ namespace keyh
 		inline ECommandQueueType getQueueType() const { return _queueType; }
 
 	protected:
+		struct ResourceStateRecovery
+		{
+			IRhiBuffer* _buffer = nullptr;
+			EResourceStateFlag _state = EResourceStateFlag::Common;
+		};
+		Vector<ResourceStateRecovery> _resourceStateRecoveries;
+
+		bool trackResourceStateRecovery(IRhiBuffer* buffer, EResourceStateFlag state);
+		void recoverResourceStates();
+
+	protected:
 		ECommandQueueType _queueType;
+
+	protected:
 		const IRhiPipelineObject* _boundPipeline = nullptr;
 	};
 }

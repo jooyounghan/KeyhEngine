@@ -29,7 +29,13 @@ namespace keyh
 	public:
 		virtual void setPipeline(const IRhiPipelineObject* pipeline) override;
 		virtual void setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes) override;
-		virtual void setPipelineResourceBuffer(uint32 slot, IRhiBuffer* buffer, uint64 offsetInBytes = 0) override;
+		virtual void setPipelineResourceBuffer(
+			uint32 slot
+			, IRhiBuffer* buffer
+			, EResourceStateFlag targetResourceState = EResourceStateFlag::Common
+			, EResourceStateFlag recoverResourceState = EResourceStateFlag::Common
+			, uint64 offsetInBytes = 0
+		) override;
 
 	public:
 		virtual void setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count) override;

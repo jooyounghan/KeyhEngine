@@ -146,26 +146,12 @@ namespace keyh
 		}
 
 		commandList->begin();
-		const RhiResourceBarrier beginBarriers[] =
-		{
-			RhiResourceBarrier::transitionBuffer(particleBlockBuffer, EResourceStateFlag::Common, EResourceStateFlag::UnorderedAccess),
-			RhiResourceBarrier::transitionBuffer(particleBlockBufferPrev, EResourceStateFlag::Common, EResourceStateFlag::NonPixelShaderResource),
-			RhiResourceBarrier::transitionBuffer(emitterBlockBuffer, EResourceStateFlag::Common, EResourceStateFlag::NonPixelShaderResource)
-		};
-		commandList->resourceBarrier(beginBarriers, 3);
 		commandList->setPipeline(pipelineObject);
-		commandList->setPipelineResourceBuffer(0, particleBlockBuffer);
-		commandList->setPipelineResourceBuffer(1, particleBlockBufferPrev);
-		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer);
+		commandList->setPipelineResourceBuffer(0, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(1, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(groupCount, 1, 1);
-		const RhiResourceBarrier endBarriers[] =
-		{
-			RhiResourceBarrier::transitionBuffer(particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common),
-			RhiResourceBarrier::transitionBuffer(particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common),
-			RhiResourceBarrier::transitionBuffer(emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common)
-		};
-		commandList->resourceBarrier(endBarriers, 3);
 		commandList->end();
 	}
 	
