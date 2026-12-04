@@ -99,9 +99,11 @@ namespace keyh
 #if defined KEYH_SHADER_COMPILER_ENABLED
 			bool needImportRawFile = isRawFileImportRequired(
 				shaderCacheFilePath.c_str()
-				, materialFilePath.c_str()
+				, shaderFilePath.c_str()
 				, _forceRebuildEnabled
 			);
+			if (needImportRawFile == false && materialFilePath.empty() == false)
+				needImportRawFile = isRawFileImportRequired(shaderCacheFilePath.c_str(), materialFilePath.c_str(), false);
 
 			if (needImportRawFile)
 			{

@@ -44,13 +44,22 @@ namespace keyh
         RhiAsyncBuffer      _emitterBlockBuffer;
 		EmitterBlockData    _emitterBlockData[kMaxEmitterCount];
 
+    private:
+        Ptr<IRhiBuffer>	_particleBlockBuffer;
+        Ptr<IRhiBuffer>	_particleBlockBufferPrev;
+
     public:
 		void updateEmitterBuffer();
+
+    public:
+		void swapBuffers();
 
     public:
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterSimulationDataBuffer() const { return _emitterSimulationDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockBuffer() const { return _emitterBlockBuffer.getBuffer(); }
+		inline IRhiBuffer* getParticleBlockBuffer() const { return _particleBlockBuffer.get(); }
+		inline IRhiBuffer* getParticleBlockBufferPrev() const { return _particleBlockBufferPrev.get(); }
     };
 
 }

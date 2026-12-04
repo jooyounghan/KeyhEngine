@@ -4,6 +4,7 @@
 namespace keyh
 {
 	class IRhiBuffer;
+	class ShaderCache;
 
 	struct REFLECTIVE(RhiPushConstantRange)
 	{
@@ -61,6 +62,7 @@ namespace keyh
 		void addBinding(const RhiPipelineResourceBinding& binding);
 		void addPushConstantRange(const RhiPushConstantRange& range);
 		bool validate() const;
+		bool validateShaderBindings(const ShaderCache& shaderCache) const;
 		const RhiPipelineResourceBinding* getBinding(uint32 slot) const;
 		const RhiPushConstantRange* getPushConstantRange(uint32 slot) const;
 		const Vector<RhiPipelineResourceBinding>& getBindings() const { return _bindings; }

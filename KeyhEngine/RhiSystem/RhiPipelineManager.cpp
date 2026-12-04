@@ -77,17 +77,27 @@ namespace keyh
 			}
 			
 			ERhiPipelineType pipelineType = pipelineTemplate->getType();
-			const RhiRasterizerState* rasterizerState = _rasterizerStateManager->getRasterizerState(pipelineTemplate->getRasterizerStateName());
-			const RhiBlendState* blendState = _blendStateManager->getBlendState(pipelineTemplate->getBlendStateName());
-			const RhiDepthStencilState* depthStencilState = _depthStencilStateManager->getDepthStencilState(pipelineTemplate->getDepthStencilStateName());
-			const RhiInputLayoutState* inputLayoutState = _inputLayoutStateManager->getInputLayoutState(pipelineTemplate->getInputLayoutName());
-			const RhiRenderTargetState* renderTargetState = _renderTargetStateManager->getRenderTargetState(pipelineTemplate->getRenderTargetStateName());
+			const RhiRasterizerState* rasterizerState = nullptr;
+			const RhiBlendState* blendState = nullptr;
+			const RhiDepthStencilState* depthStencilState = nullptr;
+			const RhiInputLayoutState* inputLayoutState = nullptr;
+			const RhiRenderTargetState* renderTargetState = nullptr;
 			const RhiPipelineResourceLayout* pipelineResourceLayout = _pipelineResourceLayoutManager->getPipelineResourceLayout(
 				pipelineTemplate->getPipelineResourceLayoutName()
 			);
+			if (pipelineResourceLayout == nullptr)
+			{
+				KEYH_ASSERT_DEV_ARGS(false, "Pipeline resource layout not found: %s", templateName.c_str());
+				continue;
+			}
 
 			if (pipelineType == ERhiPipelineType::Graphics)
 			{
+				rasterizerState = _rasterizerStateManager->getRasterizerState(pipelineTemplate->getRasterizerStateName());
+				blendState = _blendStateManager->getBlendState(pipelineTemplate->getBlendStateName());
+				depthStencilState = _depthStencilStateManager->getDepthStencilState(pipelineTemplate->getDepthStencilStateName());
+				inputLayoutState = _inputLayoutStateManager->getInputLayoutState(pipelineTemplate->getInputLayoutName());
+				renderTargetState = _renderTargetStateManager->getRenderTargetState(pipelineTemplate->getRenderTargetStateName());
 				if (rasterizerState == nullptr
 					|| blendState == nullptr
 					|| depthStencilState == nullptr
@@ -123,6 +133,11 @@ namespace keyh
 				if (shaderCache == nullptr)
 				{
 					KEYH_ASSERT_DEV_ARGS(false, "Failed to create pipeline object for shader ID: %zu", static_cast<size_t>(shaderId));
+					continue;
+				}
+				if (pipelineResourceLayout->validateShaderBindings(*shaderCache) == false)
+				{
+					KEYH_ASSERT_DEV_ARGS(false, "Shader bindings do not match the resource layout for pipeline '%s', shader ID: %zu", templateName.c_str(), static_cast<size_t>(shaderId));
 					continue;
 				}
 

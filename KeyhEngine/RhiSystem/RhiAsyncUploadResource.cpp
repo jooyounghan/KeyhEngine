@@ -14,6 +14,7 @@ namespace keyh
 		, const RhiBufferDesc& bufferDesc
 		, const void* data
 	)
+		: _uploadManager(uploadManager)
 	{
 		if (rhiDevice == nullptr || uploadManager == nullptr)
 		{

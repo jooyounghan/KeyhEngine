@@ -560,6 +560,7 @@ namespace keyh
 		}
 
 		psoDesc.pRootSignature = rootSignature;
+		psoDesc.CS = toD3D12ShaderBytecode(shaderBlob->getShaderBlob());
 		psoDesc.NodeMask = 0;
 		psoDesc.CachedPSO = {};
 		psoDesc.Flags = D3D12_PIPELINE_STATE_FLAG_NONE;

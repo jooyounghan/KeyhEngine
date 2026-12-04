@@ -27,6 +27,14 @@
         "Topology": "Triangle",
         "PipelineResourceLayout": "TestLayout"
       }
+    },
+    {
+      "Key": "EffectUpdateParticleBlock",
+      "Value": {
+        "Type": "Compute",
+        "ShaderRegistry": "EffectUpdateParticleBlock",
+        "PipelineResourceLayout": "EffectUpdateParticleBlockLayout"
+      }
     }
   ]
 }

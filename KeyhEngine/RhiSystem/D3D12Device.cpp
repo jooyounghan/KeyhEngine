@@ -281,10 +281,15 @@ namespace keyh
 		);
 
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> nativePipelineState;
-		_device->CreateComputePipelineState(
+		const HRESULT result = _device->CreateComputePipelineState(
 			&desc,
 			IID_PPV_ARGS(&nativePipelineState)
 		);
+		if (FAILED(result) || nativePipelineState == nullptr)
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 compute pipeline state. HRESULT: 0x%X", result);
+			return nullptr;
+		}
 
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType

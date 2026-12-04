@@ -159,6 +159,7 @@ namespace keyh
     void D3D12ShaderStageInfo::initializePlatformTable()
     {
         registerEntry(EShaderStage::All             , { "All", D3D12_SHADER_VISIBILITY_ALL } );
+		registerEntry(EShaderStage::Compute         , { "Compute", D3D12_SHADER_VISIBILITY_ALL });
 		registerEntry(EShaderStage::Vertex          , { "Vertex",  D3D12_SHADER_VISIBILITY_VERTEX });
 		registerEntry(EShaderStage::Pixel           , { "Pixel", D3D12_SHADER_VISIBILITY_PIXEL });
 		registerEntry(EShaderStage::Hull            , { "Hull", D3D12_SHADER_VISIBILITY_HULL });

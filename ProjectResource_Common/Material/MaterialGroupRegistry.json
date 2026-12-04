@@ -1,14 +1,10 @@
-{
+﻿{
   "MaterialGroupTable": [
     {
       "Key": "TestPipeline",
       "Value": [
         "TestMaterial_1"
       ]
-    },
-    {
-      "Key": "MeshTestPipeline",
-      "Value": []
     }
   ]
 }

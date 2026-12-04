@@ -32,6 +32,9 @@ namespace keyh
 
 	public:
 		void updateParticleBlockGPU(IRhiCommandList* commandList);
+
+	public:
+		void swapBuffers();
 	};
 }
 

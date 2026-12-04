@@ -10,6 +10,17 @@
           { "Slot": 0, "ShaderStage": "All", "ShaderRegister": 0, "RegisterSpace": 0, "ValueCount": 16 }
         ]
       }
+    },
+    {
+      "Key": "EffectUpdateParticleBlockLayout",
+      "Value": {
+        "Bindings": [
+          { "Slot": 0, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 }
+        ],
+        "PushConstantRanges": []
+      }
     }
   ]
 }

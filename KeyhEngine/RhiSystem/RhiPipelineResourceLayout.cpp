@@ -1,6 +1,7 @@
 ﻿#include "RhiSystemPch.h"
 #include "RhiPipelineResourceLayout.h"
 #include "IRhiBuffer.h"
+#include "ShaderCache.h"
 
 namespace keyh
 {
@@ -103,6 +104,53 @@ namespace keyh
 			if (range.isValid() == false || range._slot >= slotCount || occupiedSlots[range._slot] != false)
 				return false;
 			occupiedSlots[range._slot] = true;
+		}
+		return true;
+	}
+
+	bool RhiPipelineResourceLayout::validateShaderBindings(const ShaderCache& shaderCache) const
+	{
+		for (uint8 shaderStageIndex = 0; shaderStageIndex < static_cast<uint8>(EShaderStage::All); ++shaderStageIndex)
+		{
+			const EShaderStage shaderStage = static_cast<EShaderStage>(shaderStageIndex);
+			const ShaderBlob* shaderBlob = shaderCache.getShaderBlob(shaderStage);
+			if (shaderBlob == nullptr)
+				continue;
+
+			const Vector<RhiShaderResourceBinding>& shaderBindings = shaderBlob->getShaderReflection().getBindings();
+			for (const RhiShaderResourceBinding& shaderBinding : shaderBindings)
+			{
+				if (shaderBinding._bindCount != 1)
+					return false;
+
+				bool isMatched = false;
+				for (const RhiPipelineResourceBinding& binding : _bindings)
+				{
+					if ((binding._shaderStage == EShaderStage::All || binding._shaderStage == shaderStage)
+						&& binding._descriptorType == shaderBinding._descriptorType
+						&& binding._shaderRegister == shaderBinding._shaderRegister
+						&& binding._registerSpace == shaderBinding._registerSpace)
+					{
+						isMatched = true;
+						break;
+					}
+				}
+				if (isMatched == false && shaderBinding._descriptorType == EDescriptorType::UniformBuffer)
+				{
+					for (const RhiPushConstantRange& range : _pushConstantRanges)
+					{
+						if ((range._shaderStage == EShaderStage::All || range._shaderStage == shaderStage)
+							&& range._shaderRegister == shaderBinding._shaderRegister
+							&& range._registerSpace == shaderBinding._registerSpace)
+						{
+							isMatched = true;
+							break;
+						}
+					}
+				}
+				if (isMatched == false)
+					return false;
+			}
 		}
 		return true;
 	}

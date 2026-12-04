@@ -22,6 +22,11 @@ namespace keyh
 
 		bufferDesc._width = sizeof(_emitterBlockData);
         _emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+
+        bufferDesc._width = sizeof(ParticleBlockData) * kMaxEmitterCount;
+        bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
+        _particleBlockBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+        _particleBlockBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
     }
 
     EmitterContext::~EmitterContext()
@@ -115,11 +120,17 @@ namespace keyh
                 EmitterSimulationData& emitterSimulationData = _emitterSimulationData[emitterDataIndex];
 
 				needToUpdateEmitterDataBuffer = true;
+                entry._isInitialized = true;
             }
 
 
 			for (Emitter* emitter : entry._emitterList)
 			{
+				if (emitterBlockOffset >= kMaxEmitterCount)
+				{
+					KEYH_ASSERT(false, "The registered emitter count exceeds the particle block capacity.");
+					return;
+				}
 				const uint16 prevBlockOffset = emitter->_emitterBlockIndex;
                 emitter->_emitterBlockIndex = emitterBlockOffset;
 
@@ -143,5 +154,10 @@ namespace keyh
 		}
 
 		_emitterBlockBuffer.update(_emitterBlockData, sizeof(_emitterBlockData));
+    }
+    
+    void EmitterContext::swapBuffers()
+    {
+        MemoryUtil::swap(_particleBlockBuffer, _particleBlockBufferPrev);
     }
 }

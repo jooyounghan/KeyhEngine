@@ -158,6 +158,7 @@ namespace keyh
 		arguments.push_back(shaderCompileVersionW.c_str());
 
 		arguments.push_back(useDebugOption ? DXC_ARG_DEBUG : DXC_ARG_OPTIMIZATION_LEVEL3);
+		arguments.push_back(L"-enable-16bit-types");
 
 		IDxcIncludeHandler* includeHandler = _defaultIncludeHandler.Get();
 
