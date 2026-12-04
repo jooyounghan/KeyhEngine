@@ -13,7 +13,6 @@
 #include "IRhiFence.h"
 #include "IRhiTexture.h"
 #include "IRhiSampler.h"
-#include "IRhiBindlessHandle.h"
 #include "IRhiDevice.h"
 #include "IRhiBuffer.h"
 #include "IRhiCommandPool.h"
@@ -333,11 +332,6 @@ static int runMeshExample()
     Ptr<IRhiBuffer> frameBuffer = rhiDevice->createBuffer(frameBufferDesc, EHeapType::Upload);
     if (frameBuffer == nullptr)
         return 1;
-    Ptr<IRhiBindlessHandle> frameBufferHandle = rhiDevice->createBufferBindlessHandle(frameBuffer.get());
-    if (frameBufferHandle == nullptr || frameBufferHandle->getBindlessDescriptorIndex() == kInvalidUint32)
-        return 1;
-    const uint32 frameBufferIndex = frameBufferHandle->getBindlessDescriptorIndex();
-
     RhiVertexBufferView vertexBufferViews[2] =
 	{
 		*meshData->getVertexBuffers()[0].getResourceView(),
@@ -386,7 +380,7 @@ static int runMeshExample()
             return 1;
         memcpy(frameBufferData, &frameData, sizeof(frameData));
         frameBuffer->unmap();
-        commandList->setPushConstants(0, &frameBufferIndex, sizeof(frameBufferIndex));
+        commandList->setPipelineResourceBuffer(1, frameBuffer.get());
         RhiViewport viewport;
         viewport.width = static_cast<float>(swapChainDesc._width);
         viewport.height = static_cast<float>(swapChainDesc._height);

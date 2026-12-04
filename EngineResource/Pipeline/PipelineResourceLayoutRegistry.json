@@ -3,7 +3,9 @@
     {
       "Key": "TestLayout",
       "Value": {
-        "Bindings": [],
+        "Bindings": [
+          { "Slot": 1, "DescriptorType": "UniformBuffer", "ShaderStage": "All", "ShaderRegister": 1, "RegisterSpace": 0 }
+        ],
         "PushConstantRanges": [
           { "Slot": 0, "ShaderStage": "All", "ShaderRegister": 0, "RegisterSpace": 0, "ValueCount": 16 }
         ]

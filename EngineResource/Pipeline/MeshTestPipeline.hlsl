@@ -1,9 +1,5 @@
 ﻿#include "Common/ShaderCommon.hlsl"
 
-BEGIN_PUSH_CONSTANT()
-    DEFINE_PUSH_CONSTANT_PARAMETER(uint, frameBufferIndex)
-END_PUSH_CONSTANT()
-
 struct MeshFrameData
 {
     column_major float4x4 _viewProjection;
@@ -14,6 +10,8 @@ struct MeshFrameData
     uint _normalIndex;
     uint _samplerIndex;
 };
+
+ConstantBuffer<MeshFrameData> frame : register(b1);
 
 static const float kNormalizeEpsilon = 0.000001f;
 static const float kAmbientStrength = 0.15f;
@@ -57,7 +55,6 @@ float3 linearToSrgb(float3 color)
 
 VS_OUTPUT VSMain(VS_INPUT input)
 {
-    ConstantBuffer<MeshFrameData> frame = ResourceDescriptorHeap[frameBufferIndex];
     VS_OUTPUT output;
     // This example renders the mesh with an identity world transform.
     output._position = mul(frame._viewProjection, input._position);
@@ -72,7 +69,6 @@ VS_OUTPUT VSMain(VS_INPUT input)
 
 float4 PSMain(VS_OUTPUT input) : SV_TARGET
 {
-    ConstantBuffer<MeshFrameData> frame = ResourceDescriptorHeap[frameBufferIndex];
     Texture2D<float4> diffuseTexture = ResourceDescriptorHeap[frame._diffuseIndex];
     Texture2D<float4> specularTexture = ResourceDescriptorHeap[frame._specularIndex];
     Texture2D<float4> normalTexture = ResourceDescriptorHeap[frame._normalIndex];
