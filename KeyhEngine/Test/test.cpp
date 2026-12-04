@@ -670,7 +670,73 @@ static int runEffectExample()
         , &shaderRegistryManager
     );
 
-	EffectManager effectManager(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
+    HWND window = createTestWindow();
+    if (window == nullptr)
+        return 1;
+
+    Ptr<IRhiCommandQueue> commandQueue = rhiDevice->createCommandQueue(ECommandQueueType::Direct);
+    if (commandQueue == nullptr)
+        return 1;
+
+    RHISwapChainDesc swapChainDesc;
+    swapChainDesc._windowHandle = window;
+    swapChainDesc._width = 640;
+    swapChainDesc._height = 480;
+    Ptr<IRhiSwapChain> swapChain = rhiDevice->createSwapChain(swapChainDesc, commandQueue.get());
+    if (swapChain == nullptr)
+        return 1;
+
+    RhiFenceDesc fenceDesc;
+    Ptr<IRhiFence> completionFence = rhiDevice->createFence(fenceDesc);
+    if (completionFence == nullptr)
+        return 1;
+
+    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct);
+    if (commandPool == nullptr)
+        return 1;
+
+    IRhiCommandList* commandList = commandPool->requestCommandList();
+    if (commandList == nullptr)
+        return 1;
+
+    EffectManager effectManager(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
+    EffectContext* effectContext = effectManager.getEffectRenderContext();
+
+    ::ShowWindow(window, SW_SHOW);
+    ::UpdateWindow(window);
+    bool isRunning = true;
+    uint64 frameFenceValue = 0;
+
+    while (isRunning)
+    {
+        MSG message = {};
+        while (::PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
+        {
+            if (message.message == WM_QUIT)
+            {
+                isRunning = false;
+                break;
+            }
+            ::TranslateMessage(&message);
+            ::DispatchMessageW(&message);
+        }
+        if (isRunning == false)
+            break;
+
+        uploadManager.submitUploads();
+
+        effectContext->updateParticleBlockGPU(commandList);
+
+        ++frameFenceValue;
+        const IRhiCommandList* commandLists[] = { commandList };
+        commandQueue->executeCommandLists(commandLists, 1, completionFence.get(), frameFenceValue);
+        completionFence->waitForSignal(kInvalidUint64);
+        swapChain->present();
+    }
+
+    commandPool->returnCommandList(commandList, completionFence.get(), frameFenceValue);
+    if (::IsWindow(window) != FALSE)
+        ::DestroyWindow(window);
 
     return 0;
 }
@@ -683,7 +749,7 @@ int main(int argc, char* argv[])
     ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
     resourcePathManager.initializeResourcePaths();
 
-    return runMeshExample();
+    //return runMeshExample();
     //return runMaterialTriangleExample();
 	return runEffectExample();
 }

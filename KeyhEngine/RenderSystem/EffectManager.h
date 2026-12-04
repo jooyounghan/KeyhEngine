@@ -17,7 +17,7 @@ namespace keyh
 		Ptr<EffectContext> _effectRenderContext;
 		
 	public:
-
+		EffectContext* getEffectRenderContext() const { return _effectRenderContext.get(); }
 	};
 }
 
