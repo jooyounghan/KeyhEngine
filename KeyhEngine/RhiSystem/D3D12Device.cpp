@@ -244,6 +244,7 @@ namespace keyh
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType
 			, shaderCache
+			, &pipelineResourceLayout
 			, rootSignature
 			, keyh::move(nativePipelineState)
 		);
@@ -288,6 +289,7 @@ namespace keyh
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType
 			, shaderCache
+			, &pipelineResourceLayout
 			, rootSignature
 			, keyh::move(nativePipelineState)
 		);

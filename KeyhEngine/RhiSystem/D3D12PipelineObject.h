@@ -12,6 +12,7 @@ namespace keyh
 		explicit D3D12PipelineObject(
 			ERhiPipelineType type
 			, const ShaderCache& shaderCache
+			, const RhiPipelineResourceLayout* pipelineResourceLayout
 			, ID3D12RootSignature* rootSignature
 			, Microsoft::WRL::ComPtr<ID3D12PipelineState>&& pipelineState
 		);

@@ -1,5 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "RhiPipelineResourceLayout.h"
+#include "IRhiBuffer.h"
 
 namespace keyh
 {
@@ -14,6 +15,14 @@ namespace keyh
 			&& _valueCount != 0;
 	}
 
+	bool RhiPushConstantRange::validate(const void* data, uint32 sizeInBytes) const
+	{
+		return data != nullptr
+			&& sizeInBytes != 0
+			&& sizeInBytes % sizeof(uint32) == 0
+			&& sizeInBytes / sizeof(uint32) <= _valueCount;
+	}
+
 	bool RhiPipelineResourceBinding::isValid() const
 	{
 		return _slot != kInvalidUint32
@@ -21,6 +30,15 @@ namespace keyh
 			&& (_descriptorType == EDescriptorType::UniformBuffer
 				|| _descriptorType == EDescriptorType::StorageBufferReadOnly
 				|| _descriptorType == EDescriptorType::StorageBufferReadWrite);
+	}
+
+	bool RhiPipelineResourceBinding::validate(const IRhiBuffer* buffer, uint64 offsetInBytes) const
+	{
+		if (buffer == nullptr || buffer->isValid() == false)
+			return false;
+
+		const RhiBufferDesc& desc = buffer->getDesc();
+		return desc._dimension == EResourceDimension::Buffer && offsetInBytes < desc._width;
 	}
 
 	bool RhiPipelineResourceLayout::containsSlot(uint32 slot) const
@@ -87,6 +105,26 @@ namespace keyh
 			occupiedSlots[range._slot] = true;
 		}
 		return true;
+	}
+
+	const RhiPipelineResourceBinding* RhiPipelineResourceLayout::getBinding(uint32 slot) const
+	{
+		for (const RhiPipelineResourceBinding& binding : _bindings)
+		{
+			if (binding._slot == slot)
+				return &binding;
+		}
+		return nullptr;
+	}
+
+	const RhiPushConstantRange* RhiPipelineResourceLayout::getPushConstantRange(uint32 slot) const
+	{
+		for (const RhiPushConstantRange& range : _pushConstantRanges)
+		{
+			if (range._slot == slot)
+				return &range;
+		}
+		return nullptr;
 	}
 }
 

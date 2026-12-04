@@ -48,6 +48,14 @@ namespace keyh
 		) override;
 
 	private:
+		Ptr<RhiRasterizerStateManager>		_rasterizerStateManager;
+		Ptr<RhiBlendStateManager>			_blendStateManager;
+		Ptr<RhiDepthStencilStateManager>	_depthStencilStateManager;
+		Ptr<RhiInputLayoutStateManager>		_inputLayoutStateManager;
+		Ptr<RhiRenderTargetStateManager>	_renderTargetStateManager;
+		Ptr<RhiPipelineResourceLayoutManager> _pipelineResourceLayoutManager;
+
+	private:
 		PipelineTemplateMap _pipelineTemplates;
 		PipelineObjectMap	_pipelineObjects;
 
@@ -58,14 +66,6 @@ namespace keyh
 		IRhiDevice*							_rhiDevice = nullptr;
 		const ShaderRegistryManager*		_shaderRegistryManager = nullptr;
 		const MaterialGroupManager*			_materialGroupManager = nullptr;
-
-	private:
-		Ptr<RhiRasterizerStateManager>		_rasterizerStateManager;
-		Ptr<RhiBlendStateManager>			_blendStateManager;
-		Ptr<RhiDepthStencilStateManager>	_depthStencilStateManager;
-		Ptr<RhiInputLayoutStateManager>		_inputLayoutStateManager;
-		Ptr<RhiRenderTargetStateManager>	_renderTargetStateManager;
-		Ptr<RhiPipelineResourceLayoutManager> _pipelineResourceLayoutManager;
 	};
 }
 

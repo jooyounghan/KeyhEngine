@@ -7,6 +7,7 @@
 #include "D3D12RhiConvert.h"
 #include "D3D12Buffer.h"
 #include "D3D12Texture.h"
+#include "RhiPipelineResourceLayout.h"
 
 namespace keyh
 {
@@ -297,16 +298,29 @@ namespace keyh
 
 	void D3D12CommandList::setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes)
 	{
-		if (_commandList == nullptr || data == nullptr || sizeInBytes == 0 || sizeInBytes % sizeof(uint32) != 0)
+		if (_commandList == nullptr)
 		{
-			KEYH_ASSERT(false, "Push constant data must be non-empty and contain whole 32-bit values.");
+			KEYH_ASSERT(false, "A valid D3D12 command list is required before setting push constants.");
 			return;
 		}
-		if (_boundPipeline == nullptr)
+		if (_boundPipeline == nullptr || _boundPipeline->getPipelineResourceLayout() == nullptr)
 		{
-			KEYH_ASSERT(false, "A pipeline must be bound before setting push constants.");
+			KEYH_ASSERT(false, "Bind a pipeline with a resource layout before setting push constants.");
 			return;
 		}
+		const RhiPipelineResourceLayout* layout = _boundPipeline->getPipelineResourceLayout();
+		const RhiPushConstantRange* range = layout->getPushConstantRange(rootParameterIndex);
+		if (range == nullptr)
+		{
+			KEYH_ASSERT(false, "The bound pipeline must declare a push constant range at the requested slot.");
+			return;
+		}
+		if (range->validate(data, sizeInBytes) == false)
+		{
+			KEYH_ASSERT(false, "Push constant data must be non-empty, 32-bit aligned in size, and fit the declared value count.");
+			return;
+		}
+
 		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
 			_commandList->SetGraphicsRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
 		else if (_boundPipeline->getType() == ERhiPipelineType::Compute
@@ -314,6 +328,110 @@ namespace keyh
 			_commandList->SetComputeRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
 		else
 			KEYH_ASSERT(false, "Push constants are not supported for the bound pipeline and command queue combination.");
+	}
+
+	void D3D12CommandList::setPipelineResourceBuffer(uint32 slot, IRhiBuffer* buffer, uint64 offsetInBytes)
+	{
+		if (_commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "A valid D3D12 command list is required before binding a pipeline resource buffer.");
+			return;
+		}
+		if (_boundPipeline == nullptr || _boundPipeline->getPipelineResourceLayout() == nullptr)
+		{
+			KEYH_ASSERT(false, "Bind a pipeline with a resource layout before setting a pipeline resource buffer.");
+			return;
+		}
+
+		const RhiPipelineResourceLayout* layout = _boundPipeline->getPipelineResourceLayout();
+		const RhiPipelineResourceBinding* binding = layout->getBinding(slot);
+		if (binding == nullptr)
+		{
+			KEYH_ASSERT(false, "The bound pipeline must declare a buffer binding at the requested resource slot.");
+			return;
+		}
+		if (binding->validate(buffer, offsetInBytes) == false)
+		{
+			KEYH_ASSERT(false, "A pipeline resource buffer must be valid and its offset must be within the buffer.");
+			return;
+		}
+
+		const RhiBufferDesc& desc = buffer->getDesc();
+		if (desc._format != EResourceFormat::Unknown)
+		{
+			KEYH_ASSERT(false, "D3D12 root buffer descriptors require an untyped buffer resource.");
+			return;
+		}
+
+		const D3D12Buffer* d3d12Buffer = static_cast<const D3D12Buffer*>(buffer);
+		ID3D12Resource* resource = d3d12Buffer->getNativeResource();
+		if (resource == nullptr)
+		{
+			KEYH_ASSERT(false, "A native D3D12 buffer resource is required for a root descriptor.");
+			return;
+		}
+
+		const D3D12_GPU_VIRTUAL_ADDRESS baseAddress = resource->GetGPUVirtualAddress();
+		if (baseAddress == 0 || offsetInBytes > kInvalidUint64 - baseAddress)
+		{
+			KEYH_ASSERT(false, "A pipeline resource buffer must have a valid GPU virtual address.");
+			return;
+		}
+		const D3D12_GPU_VIRTUAL_ADDRESS address = baseAddress + offsetInBytes;
+
+		if (binding->_descriptorType == EDescriptorType::UniformBuffer)
+		{
+			if (address % D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT != 0)
+			{
+				KEYH_ASSERT(false, "A root constant buffer address must be aligned to 256 bytes.");
+				return;
+			}
+		}
+		else if (binding->_descriptorType == EDescriptorType::StorageBufferReadOnly)
+		{
+			if (address % sizeof(uint32) != 0
+				|| (static_cast<uint32>(desc._resourceFlags) & static_cast<uint32>(EResourceFlag::DenyShaderResource)) != 0)
+			{
+				KEYH_ASSERT(false, "A root shader resource buffer requires a 4-byte aligned address and shader resource access.");
+				return;
+			}
+		}
+		else if (binding->_descriptorType == EDescriptorType::StorageBufferReadWrite)
+		{
+			if (address % sizeof(uint32) != 0
+				|| (static_cast<uint32>(desc._resourceFlags) & static_cast<uint32>(EResourceFlag::UnorderedAccess)) == 0)
+			{
+				KEYH_ASSERT(false, "A root unordered access buffer requires a 4-byte aligned address and unordered access support.");
+				return;
+			}
+		}
+		else
+		{
+			KEYH_ASSERT(false, "The requested resource slot must declare a root CBV, SRV, or UAV buffer.");
+			return;
+		}
+
+		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+		{
+			if (binding->_descriptorType == EDescriptorType::UniformBuffer)
+				_commandList->SetGraphicsRootConstantBufferView(slot, address);
+			else if (binding->_descriptorType == EDescriptorType::StorageBufferReadOnly)
+				_commandList->SetGraphicsRootShaderResourceView(slot, address);
+			else
+				_commandList->SetGraphicsRootUnorderedAccessView(slot, address);
+		}
+		else if (_boundPipeline->getType() == ERhiPipelineType::Compute
+			&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
+		{
+			if (binding->_descriptorType == EDescriptorType::UniformBuffer)
+				_commandList->SetComputeRootConstantBufferView(slot, address);
+			else if (binding->_descriptorType == EDescriptorType::StorageBufferReadOnly)
+				_commandList->SetComputeRootShaderResourceView(slot, address);
+			else
+				_commandList->SetComputeRootUnorderedAccessView(slot, address);
+		}
+		else
+			KEYH_ASSERT(false, "A root buffer descriptor requires a compatible graphics or compute pipeline and command queue.");
 	}
 
 	void D3D12CommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
