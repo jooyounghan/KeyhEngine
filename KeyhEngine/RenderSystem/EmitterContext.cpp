@@ -12,6 +12,7 @@ namespace keyh
 		, RhiPipelineManager* pipelineManager
     )
 		: _pipelineManager(pipelineManager)
+		, _emitterIndexGenerator(kMaxEmitterCount)
     {
 		RhiBufferDesc bufferDesc;
         bufferDesc._dimension = EResourceDimension::Buffer;
@@ -123,9 +124,8 @@ namespace keyh
 				emitterConstantData._renderMaterialBindlessIndex = kInvalidUint32/*emitterData->getRenderMaterialBindlessIndex()*/;
 				emitterConstantData._simulationMaterialBindlessIndex = kInvalidUint32/*emitterData->getSimulationMaterialBindlessIndex()*/;
 
-				EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterDataIndex];
-
 				needToUpdateEmitterConstantDataBuffer = true;
+				entry._isInitialized = true;
             }
 
 
@@ -137,8 +137,13 @@ namespace keyh
 					return;
 				}
 
-				if (entry._isInitialized == false)
+				if (emitter->isAllocated() == false)
 				{
+					emitter->_emitterIndex = _emitterIndexGenerator.allocateIndex();
+
+					const uint32 emitterIndex = emitter->_emitterIndex.getIndex();
+
+					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
 
 					needToUpdateEmitterBlockConstantBuffer = true;
 				}
@@ -157,7 +162,6 @@ namespace keyh
                 emitterBlockOffset++;
 			}
 
-			entry._isInitialized = true;
 		}
 
 		if (needToUpdateEmitterConstantDataBuffer)

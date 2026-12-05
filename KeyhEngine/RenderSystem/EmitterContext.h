@@ -30,6 +30,9 @@ namespace keyh
         EmitterEntryList     _emitterEntryList;
 		MutexList			 _emitterEntryMutexList;
 
+    private:
+		DeallocateSafeIndexGenerator _emitterIndexGenerator;
+
     public:
 		void registerEmitter(Emitter* emitter);
 		void unregisterEmitter(Emitter* emitter);

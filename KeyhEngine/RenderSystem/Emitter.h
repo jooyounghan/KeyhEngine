@@ -28,8 +28,10 @@ namespace keyh
 		} _emitterStatus;
 
 	private:
-		uint16 _emitterBlockConstantDataIndex = kInvalidUint16;
-		uint16 _emitterBlockDataIndex = kInvalidUint16;
+		DeallocateSafeIndexHandle	_emitterIndex;
+
+	private:
+		uint16						_emitterBlockDataIndex = kInvalidUint16;
 
 	private:
 		const EmitterData*	_emitterData = nullptr;
@@ -38,6 +40,7 @@ namespace keyh
 		Ptr<EmitterData>	_overrideEmitterData;
 
 	public:
+		inline bool isAllocated() const { return _emitterIndex.getIndex() != kInvalidUint32; }
 		inline const EmitterData* getEmitterData() const { return _emitterStatus._isOverride ? _overrideEmitterData.get() : _emitterData; }
 
 	private:

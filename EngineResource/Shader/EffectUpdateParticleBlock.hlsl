@@ -13,7 +13,7 @@ struct GpuEmitterSpawnData
 
     float16_t	_spawnDelay;
     uint16_t	_loopCount;
-}
+};
 
 struct GpuEmitterBlockData
 {
