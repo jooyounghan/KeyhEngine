@@ -56,6 +56,7 @@ namespace keyh
 			IRhiBuffer*		_defaultBuffer = nullptr;
 			uint64			_sizeInBytes = 0;
 			uint64			_destinationOffset = 0;
+			uint64			_stagingBufferOffset = 0;
 		};
 		Vector<BufferUploadRequest>	_pendingUploads;
 
@@ -75,6 +76,13 @@ namespace keyh
 		Vector<SubmittedUpload> _submittedUploads;
 
 	private:
+		Ptr<IRhiBuffer>		_stagingBuffer;
+		byte*				_stagingBufferMappedData = nullptr;
+		uint64				_stagingBufferCapacity = 0;
+		uint64				_stagingBufferHead = 0;
+
+	private:
+		bool allocateStagingBuffer(uint64 sizeInBytes, Ptr<IRhiBuffer>& temporaryBuffer, uint64& offset);
 		bool isUploadComplete(uint64 completionValue) const;
 		void reclaimCompletedUploads();
 	};

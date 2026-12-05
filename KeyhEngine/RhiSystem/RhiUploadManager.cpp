@@ -11,6 +11,8 @@
 
 namespace keyh
 {
+	static constexpr uint64 kRhiStagingBufferPoolSize = 1024 * 1024;
+
 	RhiUploadManager::RhiUploadManager(IRhiDevice* rhiDevice)
 		: _rhiDevice(rhiDevice)
 	{
@@ -22,6 +24,19 @@ namespace keyh
 			RhiFenceDesc fenceDesc;
 			fenceDesc._initialValue = 0;
 			_completionFence = _rhiDevice->createFence(fenceDesc);
+
+			RhiBufferDesc stagingBufferDesc;
+			stagingBufferDesc._dimension = EResourceDimension::Buffer;
+			stagingBufferDesc._width = static_cast<uint32>(kRhiStagingBufferPoolSize);
+			_stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
+			if (_stagingBuffer != nullptr && _stagingBuffer->isValid())
+			{
+				_stagingBufferMappedData = static_cast<byte*>(_stagingBuffer->map());
+				if (_stagingBufferMappedData != nullptr)
+					_stagingBufferCapacity = kRhiStagingBufferPoolSize;
+				else
+					_stagingBuffer = nullptr;
+			}
 		}
 	}
 
@@ -30,6 +45,9 @@ namespace keyh
 		if (_completionFence != nullptr && _nextFenceValue > 1
 			&& _completionFence->getCompletedValue() < _nextFenceValue - 1)
 			_completionFence->waitForSignal(kInvalidUint64);
+		if (_stagingBufferMappedData != nullptr && _stagingBuffer != nullptr)
+			_stagingBuffer->unmap();
+		_stagingBufferMappedData = nullptr;
 	}
 
 	RhiUploadTicket RhiUploadManager::requestBufferUpload(
@@ -79,18 +97,18 @@ namespace keyh
 		}
 
 		BufferUploadRequest request;
-
-		RhiBufferDesc stagingBufferDesc;
-		stagingBufferDesc._dimension = EResourceDimension::Buffer;
-		stagingBufferDesc._width = static_cast<uint32>(sizeInBytes);
-		request._stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
-		if (request._stagingBuffer == nullptr || request._stagingBuffer->isValid() == false)
+		if (allocateStagingBuffer(sizeInBytes, request._stagingBuffer, request._stagingBufferOffset) == false)
 			return RhiUploadTicket();
-		void* mappedData = request._stagingBuffer->map();
-		if (mappedData == nullptr)
-			return RhiUploadTicket();
-		memcpy(mappedData, data, static_cast<size_t>(sizeInBytes));
-		request._stagingBuffer->unmap();
+		if (request._stagingBuffer != nullptr)
+		{
+			void* mappedData = request._stagingBuffer->map();
+			if (mappedData == nullptr)
+				return RhiUploadTicket();
+			memcpy(mappedData, data, static_cast<size_t>(sizeInBytes));
+			request._stagingBuffer->unmap();
+		}
+		else
+			memcpy(_stagingBufferMappedData + request._stagingBufferOffset, data, static_cast<size_t>(sizeInBytes));
 
 		request._defaultBuffer = defaultBuffer;
 		request._sizeInBytes = sizeInBytes;
@@ -146,7 +164,6 @@ namespace keyh
 		stagingDesc._dimension = EResourceDimension::Buffer;
 		stagingDesc._width = static_cast<uint32>(uploadSize);
 		request._stagingBuffer = _rhiDevice->createBuffer(stagingDesc, EHeapType::Upload);
-
 		if (request._stagingBuffer == nullptr || request._stagingBuffer->isValid() == false)
 			return RhiUploadTicket();
 
@@ -194,6 +211,8 @@ namespace keyh
 		if (_nextFenceValue > 1)
 			_completionFence->waitForSignal(kInvalidUint64);
 		reclaimCompletedUploads();
+		if (_pendingUploads.empty() && _pendingTextureUploads.empty())
+			_stagingBufferHead = 0;
 	}
 
 	void RhiUploadManager::submitUploads()
@@ -219,11 +238,13 @@ namespace keyh
 
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
+			IRhiBuffer* stagingBuffer = request._stagingBuffer != nullptr ? request._stagingBuffer.get() : _stagingBuffer.get();
+			const uint64 stagingBufferOffset = request._stagingBuffer != nullptr ? 0 : request._stagingBufferOffset;
 			commandList->copyBuffer(
 				request._defaultBuffer
 				, request._destinationOffset
-				, request._stagingBuffer.get()
-				, 0
+				, stagingBuffer
+				, stagingBufferOffset
 				, request._sizeInBytes
 			);
 		}
@@ -256,21 +277,61 @@ namespace keyh
 
 		for (BufferUploadRequest& request : _pendingUploads)
 		{
-			SubmittedUpload submitted;
-			submitted._stagingBuffer = keyh::move(request._stagingBuffer);
-			submitted._completionValue = completionValue;
-			_submittedUploads.push_back(keyh::move(submitted));
+			if (request._stagingBuffer != nullptr)
+			{
+				SubmittedUpload submitted;
+				submitted._stagingBuffer = keyh::move(request._stagingBuffer);
+				submitted._completionValue = completionValue;
+				_submittedUploads.push_back(keyh::move(submitted));
+			}
 		}
 		for (TextureUploadRequest& request : _pendingTextureUploads)
 		{
-			SubmittedUpload submitted;
-			submitted._stagingBuffer = keyh::move(request._stagingBuffer);
-			submitted._completionValue = completionValue;
-			_submittedUploads.push_back(keyh::move(submitted));
+			if (request._stagingBuffer != nullptr)
+			{
+				SubmittedUpload submitted;
+				submitted._stagingBuffer = keyh::move(request._stagingBuffer);
+				submitted._completionValue = completionValue;
+				_submittedUploads.push_back(keyh::move(submitted));
+			}
 		}
 		_pendingUploads.clear();
 		_pendingTextureUploads.clear();
 		return;
+	}
+
+	bool RhiUploadManager::allocateStagingBuffer(
+		uint64 sizeInBytes
+		, Ptr<IRhiBuffer>& temporaryBuffer
+		, uint64& offset
+	)
+	{
+		temporaryBuffer = nullptr;
+		offset = 0;
+		if (sizeInBytes == 0 || sizeInBytes > UINT32_MAX)
+			return false;
+
+		if (_stagingBuffer != nullptr && _stagingBufferMappedData != nullptr && sizeInBytes <= _stagingBufferCapacity)
+		{
+			if (_stagingBufferHead > _stagingBufferCapacity)
+			{
+				KEYH_ASSERT(false, "The staging buffer pool head must remain within the pool capacity.");
+				return false;
+			}
+
+			if (sizeInBytes <= _stagingBufferCapacity - _stagingBufferHead)
+			{
+				offset = _stagingBufferHead;
+				_stagingBufferHead += sizeInBytes;
+				return true;
+			}
+		}
+
+		RhiBufferDesc stagingBufferDesc;
+		stagingBufferDesc._dimension = EResourceDimension::Buffer;
+		stagingBufferDesc._width = static_cast<uint32>(sizeInBytes);
+		temporaryBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
+		return temporaryBuffer != nullptr && temporaryBuffer->isValid();
 	}
 
 	void RhiUploadManager::reclaimCompletedUploads()
