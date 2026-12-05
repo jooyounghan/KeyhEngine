@@ -187,15 +187,18 @@ namespace keyh
 		// Complete the previous batch so the single copy command list can be reused.
 		if (_nextFenceValue > 1)
 			_completionFence->waitForSignal(kInvalidUint64);
+
 		submitUploads();
 		KEYH_ASSERT(_pendingUploads.empty() && _pendingTextureUploads.empty(),
 			"All pending uploads must be submitted before their destination resources are destroyed.");
 		if (_nextFenceValue > 1)
 			_completionFence->waitForSignal(kInvalidUint64);
+		reclaimCompletedUploads();
 	}
 
 	void RhiUploadManager::submitUploads()
 	{
+		reclaimCompletedUploads();
 		if (_pendingUploads.empty() && _pendingTextureUploads.empty())
 			return;
 
@@ -270,23 +273,23 @@ namespace keyh
 		return;
 	}
 
-	//void RhiUploadManager::reclaimCompletedUploads()
-	//{
-	//	if (_completionFence == nullptr)
-	//		return;
-	//	const uint64 completedValue = _completionFence->getCompletedValue();
-	//	size_t remainingCount = 0;
-	//	for (size_t index = 0; index < _submittedUploads.size(); ++index)
-	//	{
-	//		if (_submittedUploads[index]._completionValue > completedValue)
-	//		{
-	//			if (remainingCount != index)
-	//				_submittedUploads[remainingCount] = keyh::move(_submittedUploads[index]);
-	//			++remainingCount;
-	//		}
-	//	}
-	//	_submittedUploads.resize(remainingCount);
-	//}
+	void RhiUploadManager::reclaimCompletedUploads()
+	{
+		if (_completionFence == nullptr)
+			return;
+		const uint64 completedValue = _completionFence->getCompletedValue();
+		size_t remainingCount = 0;
+		for (size_t index = 0; index < _submittedUploads.size(); ++index)
+		{
+			if (_submittedUploads[index]._completionValue > completedValue)
+			{
+				if (remainingCount != index)
+					_submittedUploads[remainingCount] = keyh::move(_submittedUploads[index]);
+				++remainingCount;
+			}
+		}
+		_submittedUploads.resize(remainingCount);
+	}
 
 	bool RhiUploadManager::isUploadComplete(uint64 completionValue) const
 	{

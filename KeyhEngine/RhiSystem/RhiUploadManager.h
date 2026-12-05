@@ -76,6 +76,6 @@ namespace keyh
 
 	private:
 		bool isUploadComplete(uint64 completionValue) const;
-		//void reclaimCompletedUploads();
+		void reclaimCompletedUploads();
 	};
 }
