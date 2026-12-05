@@ -1,18 +1,17 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterResourceManager.h"
-#include "EmitterDataIndexer.h"
+#include "EffectConstants.h"
 
 namespace keyh
 {
 	EmitterResourceManager::EmitterResourceManager(
 		IRhiDevice* rhiDevice
-		, EmitterDataIndexer* emitterDataIndexer
 		, const utf8* relativePath
 		, const utf8* fileExtension
 	)
 		: ReflectiveResourceLoader<EmitterData>(relativePath, fileExtension)
 		, _rhiDevice(rhiDevice)
-		, _emitterDataIndexer(emitterDataIndexer)
+		, _emitterDataIndexGenerator(kMaxEmitterDataCount)
 	{
 
 	}
@@ -22,7 +21,7 @@ namespace keyh
 		, EmitterData* resource
 	)
 	{
-		_emitterDataIndexer->allocateEmitterData(resource);
+		resource->_emitterDataIndex = _emitterDataIndexGenerator.allocateIndex();
 	}
 
 	void EmitterResourceManager::onResourceUnload(
@@ -30,6 +29,6 @@ namespace keyh
 		, EmitterData* resource
 	)
 	{
-		_emitterDataIndexer->deallocateEmitterData(resource);
+		_emitterDataIndexGenerator.deallocateIndex(resource->_emitterDataIndex);
 	}
 }

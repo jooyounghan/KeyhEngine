@@ -4,23 +4,15 @@
 struct GpuEmitterSpawnData
 {
     uint        _spawnStatus;
+    
     float16_t	_spawnCountMin;
     float16_t	_spawnCountMax;
 
-    float16_t	_particleLifeTimeMin;
-    float16_t	_particleLifeTimeMax;
-    float16_t	_spawnTimeMin;
-    float16_t 	_spawnTimeMax;
+    float16_t	_particleLifeTime;
+    float16_t	_spawnTime;
 
-    float16_t	_spawnDelayMin;
-    float16_t	_spawnDelayMax;
+    float16_t	_spawnDelay;
     uint16_t	_loopCount;
-    uint16_t	_spawnVolumeType_spawnType;
-
-    float16_t _spawnVolumeParam1;
-    float16_t _spawnVolumeParam2;
-    float16_t _spawnVolumeParam3;
-    float16_t _spawnVolumeParam4;
 }
 
 struct GpuEmitterBlockData
@@ -31,8 +23,10 @@ struct GpuEmitterBlockData
 
     float16_t	_spawnRatio;
     float16_t	_timeRatio;
+
     float16_t	_elapsedTime;
     uint16_t	_emitterDataIndex;
+
     uint16_t	_particleBlockOffset;
     uint16_t	_particleBlockOffsetPrev;
 };

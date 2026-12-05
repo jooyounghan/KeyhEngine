@@ -103,6 +103,12 @@
     <Filter Include="헤더 파일\Effect">
       <UniqueIdentifier>{e4976cae-1156-4182-9542-ec764cbb7cc0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="소스 파일\Utility">
+      <UniqueIdentifier>{778efcb1-6935-466c-bfb3-9367f341dbec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Utility">
+      <UniqueIdentifier>{5a6ddc68-5421-4324-b22c-126c461c27ea}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="RenderSystemPch.h">
@@ -198,9 +204,6 @@
     <ClInclude Include="EmitterContext.h">
       <Filter>헤더 파일\Effect</Filter>
     </ClInclude>
-    <ClInclude Include="EmitterDataIndexer.h">
-      <Filter>헤더 파일\Effect</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RenderSystemPch.cpp">
@@ -281,14 +284,12 @@
     <ClCompile Include="EmitterContext.cpp">
       <Filter>소스 파일\Effect</Filter>
     </ClCompile>
-    <ClCompile Include="EmitterDataIndexer.cpp">
-      <Filter>소스 파일\Effect</Filter>
-    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

@@ -20,6 +20,7 @@ namespace keyh
 		half _spawnRatio = half::Zero;
 
 		float _elapsedTime = 0.f;
+
 		struct
 		{
 			bool _isOverride : 1 = false;
@@ -27,7 +28,8 @@ namespace keyh
 		} _emitterStatus;
 
 	private:
-		uint16 _emitterBlockIndex = kInvalidUint16;
+		uint16 _emitterBlockConstantDataIndex = kInvalidUint16;
+		uint16 _emitterBlockDataIndex = kInvalidUint16;
 
 	private:
 		const EmitterData*	_emitterData = nullptr;

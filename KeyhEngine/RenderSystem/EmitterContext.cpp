@@ -19,8 +19,8 @@ namespace keyh
         bufferDesc._width = sizeof(_emitterConstantData);
         _emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
-		bufferDesc._width = sizeof(_emitterSpawnData);
-		_emitterSpawnDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+		bufferDesc._width = sizeof(_emitterBlockConstantData);
+		_emitterBlockConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
 		bufferDesc._width = sizeof(_emitterBlockData);
         _emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
@@ -37,7 +37,8 @@ namespace keyh
     void EmitterContext::registerEmitter(Emitter * emitter)
     {
         const EmitterData* data = emitter->getEmitterData();
-        const uint32_t index = data->getEmitterDataIndex();
+        const SafeIndexHandle& indexHandle = data->getEmitterDataIndex();
+		const uint32 index = indexHandle.getIndex();
         const uint32_t mutexIndex = index % kEmitterEntryMutexCount;
 
         Mutex& mutex = _emitterEntryMutexList[mutexIndex];
@@ -59,7 +60,8 @@ namespace keyh
     void EmitterContext::unregisterEmitter(Emitter* emitter)
     {
         const EmitterData* data = emitter->getEmitterData();
-        const uint32_t index = data->getEmitterDataIndex();
+        const SafeIndexHandle& indexHandle = data->getEmitterDataIndex();
+        const uint32 index = indexHandle.getIndex();
         const uint32_t mutexIndex = index % kEmitterEntryMutexCount;
 
         Mutex& mutex = _emitterEntryMutexList[mutexIndex];
@@ -102,7 +104,9 @@ namespace keyh
 
     void EmitterContext::updateEmitterBuffer()
     {
-		bool needToUpdateEmitterDataBuffer = false;
+		bool needToUpdateEmitterConstantDataBuffer = false;
+		bool needToUpdateEmitterBlockConstantBuffer = false;
+
         uint16 emitterBlockOffset = 0;
 
         for (uint32 emitterDataIndex = 0; emitterDataIndex < kMaxEmitterDataCount; ++emitterDataIndex)
@@ -119,10 +123,9 @@ namespace keyh
 				emitterConstantData._renderMaterialBindlessIndex = kInvalidUint32/*emitterData->getRenderMaterialBindlessIndex()*/;
 				emitterConstantData._simulationMaterialBindlessIndex = kInvalidUint32/*emitterData->getSimulationMaterialBindlessIndex()*/;
 
-                EmitterSpawnData& emitterSpawnData = _emitterSpawnData[emitterDataIndex];
+				EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterDataIndex];
 
-				needToUpdateEmitterDataBuffer = true;
-                entry._isInitialized = true;
+				needToUpdateEmitterConstantDataBuffer = true;
             }
 
 
@@ -133,8 +136,15 @@ namespace keyh
 					KEYH_ASSERT(false, "The registered emitter count exceeds the particle block capacity.");
 					return;
 				}
-				const uint16 prevBlockOffset = emitter->_emitterBlockIndex;
-                emitter->_emitterBlockIndex = emitterBlockOffset;
+
+				if (entry._isInitialized == false)
+				{
+
+					needToUpdateEmitterBlockConstantBuffer = true;
+				}
+
+				const uint16 prevBlockOffset = emitter->_emitterBlockDataIndex;
+                emitter->_emitterBlockDataIndex = emitterBlockOffset;
 
 				EmitterBlockData& blockData = _emitterBlockData[emitterBlockOffset];
                 blockData._position = emitter->_position;
@@ -142,17 +152,22 @@ namespace keyh
                 blockData._scale = emitter->_scale;
 				blockData._spawnRatio = emitter->_spawnRatio;
 
-				blockData._emitterDataIndex = emitterDataIndex;
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
-                blockData._particleBlockOffset = emitter->_emitterBlockIndex;
+                blockData._particleBlockOffset = emitter->_emitterBlockDataIndex;
                 emitterBlockOffset++;
 			}
+
+			entry._isInitialized = true;
 		}
 
-		if (needToUpdateEmitterDataBuffer)
+		if (needToUpdateEmitterConstantDataBuffer)
 		{
 			_emitterConstantDataBuffer.update(_emitterConstantData, sizeof(_emitterConstantData));
-			_emitterSpawnDataBuffer.update(_emitterSpawnData, sizeof(_emitterSpawnData));
+		}
+
+		if (needToUpdateEmitterBlockConstantBuffer)
+		{
+			_emitterBlockConstantDataBuffer.update(_emitterBlockConstantData, sizeof(_emitterBlockConstantData));
 		}
 
 		_emitterBlockBuffer.update(_emitterBlockData, sizeof(_emitterBlockData));

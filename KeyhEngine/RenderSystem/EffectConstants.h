@@ -39,25 +39,27 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) % 16 == 0, "EmitterConstantData must be 16 bytes aligned.");
 
-	struct EmitterSpawnData
+	struct EmitterBlockConstantData
 	{
 		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
-		half				_spawnCountMin = half::Zero;
-		half				_spawnCountMax = half::Zero;
 
-		half				_particleLifeTimeMin = half::Zero;
-		half				_particleLifeTimeMax = half::Zero;
-		half				_spawnTimeMin = half::Zero;
-		half 				_spawnTimeMax = half::Zero;
+		half		_spawnCountMin = half::Zero;
+		half		_spawnCountMax = half::Zero;
 
-		half				_spawnDelayMin = half::Zero;
-		half				_spawnDelayMax = half::Zero;
-		uint16				_loopCount = 0;
-		uint16				_spawnVolumeType_spawnType = 0;
+		half		_particleLifeTime = half::Zero;
+		half		_spawnTime = half::Zero;
 
-		half4				_spawnVolumeParams = half4::Zero;
+		half		_spawnDelay = half::Zero;
+		uint16		_loopCount = 0;
+
+		uint16		_emitterDataIndex = kInvalidUint16;
+		uint16		_padding0 = 0;
+
+		uint32		_padding1 = 0;
+		uint32		_padding2 = 0;
+		uint32		_padding3 = 0;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterSpawnData) % 16 == 0, "EmitterSpawnData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) % 16 == 0, "EmitterBlockConstantData must be 16 bytes aligned.");
 
 	struct EmitterBlockData
 	{
@@ -67,8 +69,9 @@ namespace keyh
 
 		half	_spawnRatio = half::Zero;
 		half	_timeRatio = half::Zero;
-		half	_elapsedTime = half::Zero;		
-		uint16	_emitterDataIndex = kInvalidUint16;
+
+		float	_elapsedTime = 0.f;		
+
 		uint16	_particleBlockOffset = kInvalidUint16;
 		uint16	_particleBlockOffsetPrev = kInvalidUint16;
 	};

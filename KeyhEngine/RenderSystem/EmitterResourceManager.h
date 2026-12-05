@@ -11,7 +11,6 @@ namespace keyh
 	public:
 		EmitterResourceManager(
 			IRhiDevice* rhiDevice
-			, EmitterDataIndexer* emitterDataIndexer
 			, const utf8* relativePath
 			, const utf8* fileExtension
 		);
@@ -29,6 +28,6 @@ namespace keyh
 
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
-		EmitterDataIndexer* _emitterDataIndexer = nullptr;
+		SafeIndexGenerator	_emitterDataIndexGenerator;
 	};
 }

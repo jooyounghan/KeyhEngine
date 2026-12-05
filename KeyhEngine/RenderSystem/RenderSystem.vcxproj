@@ -166,7 +166,6 @@
     <ClInclude Include="Emitter.h" />
     <ClInclude Include="EmitterContext.h" />
     <ClInclude Include="EmitterData.h" />
-    <ClInclude Include="EmitterDataIndexer.h" />
     <ClInclude Include="EmitterResourceManager.h" />
     <ClInclude Include="IComponent.h" />
     <ClInclude Include="Level.h" />
@@ -198,7 +197,6 @@
     <ClCompile Include="Emitter.cpp" />
     <ClCompile Include="EmitterContext.cpp" />
     <ClCompile Include="EmitterData.cpp" />
-    <ClCompile Include="EmitterDataIndexer.cpp" />
     <ClCompile Include="EmitterResourceManager.cpp" />
     <ClCompile Include="IComponent.cpp" />
     <ClCompile Include="Level.cpp" />

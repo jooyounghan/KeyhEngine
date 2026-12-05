@@ -38,22 +38,26 @@ namespace keyh
 	class REFLECTIVE(EmitterData)
 	{
 		friend class EffectContext;
-		friend class EmitterDataIndexer;
+		friend class EmitterResourceManager;
 
 		KEYH_REFLECT_DECLARE_BODY(EmitterData)
 
 	public:
 		~EmitterData();
 
+	public:
+		REMOVE_COPY(EmitterData);
+		DEFAULT_MOVE(EmitterData);
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY();
 		EmitterSpawnData _emitterSpawnData;	
 
 	private:
-		uint32 _emitterDataIndex = kInvalidUint32;
+		SafeIndexHandle _emitterDataIndex;
 
 	public:
-		inline uint32 getEmitterDataIndex() const { return _emitterDataIndex; }
+		inline const SafeIndexHandle& getEmitterDataIndex() const { return _emitterDataIndex; }
 
 	//private:
 	//	Ptr<Material> _simulationMaterial;

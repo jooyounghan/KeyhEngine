@@ -13,7 +13,7 @@
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>$(KeyhCommonReflectSystemLibrary);$(KeyhCommonCommonBaseLibrary);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>$(KeyhCommonReflectSystemLibrary);$(KeyhCommonCommonBaseLibrary);$(KeyhCommonAppSystemLibrary);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)' == 'Win32' or '$(Platform)' == 'x64'">
