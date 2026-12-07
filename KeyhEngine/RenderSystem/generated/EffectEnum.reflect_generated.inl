@@ -17,9 +17,17 @@ namespace keyh
 namespace keyh
 {
 	KEYH_REFLECT_ENUM_BEGIN(EmitterSpawnType)
-		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Quad)
-		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Ribbon)
-		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Beam)
-		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, Mesh)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, SpawnByTime)
+		KEYH_REFLECT_ENUM_VALUE(EmitterSpawnType, SpawnByDistance)
 	KEYH_REFLECT_ENUM_END(EmitterSpawnType)
+}
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EmitterGeometryType)
+		KEYH_REFLECT_ENUM_VALUE(EmitterGeometryType, Quad)
+		KEYH_REFLECT_ENUM_VALUE(EmitterGeometryType, Ribbon)
+		KEYH_REFLECT_ENUM_VALUE(EmitterGeometryType, Beam)
+		KEYH_REFLECT_ENUM_VALUE(EmitterGeometryType, Mesh)
+	KEYH_REFLECT_ENUM_END(EmitterGeometryType)
 }

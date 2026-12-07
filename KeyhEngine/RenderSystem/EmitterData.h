@@ -7,19 +7,31 @@ namespace keyh
 	
 	class REFLECTIVE(EmitterSpawnData)
 	{
-		friend class EffectContext;
+		friend class EmitterContext;
 
 		KEYH_REFLECT_DECLARE_BODY(EmitterSpawnData)
 
 	REFLECT_PRIVATE :
+		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnCount")
+		half2 _spawnCountRange = half2(0.f);
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "ParticleLifeTime")
 		half2 _particleLifeTimeRange = half2(0.f);
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnTime")
 		half2 _spawnTimeRange = half2(0.f);
 
+		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnDelay")
+		half2 _spawnDelayRange = half2(0.f);
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "LoopTime")
-		uint8 _loopTime = 0;
+		uint8 _loopCount = 0;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnType")
+		EmitterSpawnType _spawnType = EmitterSpawnType::SpawnByTime;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "GeometryType")
+		EmitterGeometryType _geometryType = EmitterGeometryType::Quad;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnVolumeType")
 		EmitterSpawnVolumeType _spawnVolumeType = EmitterSpawnVolumeType::Sphere;
@@ -27,12 +39,9 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnVolumeParams")
 		float4 _spawnVolumeParams = float4(0.f);
 
-		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnType")
-		EmitterSpawnType _spawnType = EmitterSpawnType::Quad;
-
 	public:
 		inline bool isInfiniteParticle() const { return _particleLifeTimeRange._x == half::Zero && _particleLifeTimeRange._y == half::Zero; }
-		inline bool isInfiniteLoop() const { return _loopTime == 0; }
+		inline bool isInfiniteLoop() const { return _loopCount == 0; }
 	};
 
 	class REFLECTIVE(EmitterData)
@@ -57,7 +66,11 @@ namespace keyh
 		SafeIndexHandle _emitterDataIndex;
 
 	public:
+		inline const EmitterSpawnData& getEmitterSpawnData() const { return _emitterSpawnData; }
+
+	public:
 		inline const SafeIndexHandle& getEmitterDataIndex() const { return _emitterDataIndex; }
+
 
 	//private:
 	//	Ptr<Material> _simulationMaterial;

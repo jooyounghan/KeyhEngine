@@ -38,15 +38,15 @@ namespace keyh
 		void unregisterEmitter(Emitter* emitter);
 
     private:
-		RhiAsyncBuffer          _emitterConstantDataBuffer;
-		EmitterConstantData     _emitterConstantData[kMaxEmitterDataCount];
+		RhiAsyncBuffer              _emitterConstantDataBuffer;
+		EmitterConstantData         _emitterConstantData[kMaxEmitterDataCount];
         
     private:
         RhiAsyncBuffer	            _emitterBlockConstantDataBuffer;
         EmitterBlockConstantData    _emitterBlockConstantData[kMaxEmitterCount];
 
-        RhiAsyncBuffer      _emitterBlockBuffer;
-		EmitterBlockData    _emitterBlockData[kMaxEmitterCount];
+        RhiAsyncBuffer              _emitterBlockBuffer;
+		EmitterBlockData            _emitterBlockData[kMaxEmitterCount];
 
     private:
         Ptr<IRhiBuffer>	_particleBlockBuffer;

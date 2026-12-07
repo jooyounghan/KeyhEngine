@@ -110,13 +110,15 @@ namespace keyh
 
         uint16 emitterBlockOffset = 0;
 
-        for (uint32 emitterDataIndex = 0; emitterDataIndex < kMaxEmitterDataCount; ++emitterDataIndex)
+        for (uint16 emitterDataIndex = 0; emitterDataIndex < kMaxEmitterDataCount; ++emitterDataIndex)
 		{
 			EmitterEntry& entry = _emitterEntryList[emitterDataIndex];
 
 			const EmitterData* emitterData = entry._emitterData;
             if (emitterData == nullptr)
 				continue;
+
+			const EmitterSpawnData& emitterSpawnData = emitterData->getEmitterSpawnData();
 
             if (entry._isInitialized == false)
             {
@@ -144,6 +146,21 @@ namespace keyh
 					const uint32 emitterIndex = emitter->_emitterIndex.getIndex();
 
 					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
+					emitterBlockConstantData._spawnStatus;
+
+					emitterBlockConstantData._spawnCountMin = emitterSpawnData._spawnCountRange._x;
+					emitterBlockConstantData._spawnCountMax = emitterSpawnData._spawnCountRange._y;
+
+					emitterBlockConstantData._particleLifeTimeMin = emitterSpawnData._particleLifeTimeRange._x;
+					emitterBlockConstantData._particleLifeTimeMax = emitterSpawnData._particleLifeTimeRange._y;
+
+					emitterBlockConstantData._spawnTime = RandomUtil::generateHalf(emitterSpawnData._spawnTimeRange._x, emitterSpawnData._spawnTimeRange._y);
+					emitterBlockConstantData._spawnDelay = RandomUtil::generateHalf(emitterSpawnData._spawnDelayRange._x, emitterSpawnData._spawnDelayRange._y);
+
+					emitterBlockConstantData._loopCount_spawnType =
+						(static_cast<uint8>(emitterSpawnData._loopCount) << 8) |
+						(static_cast<uint8>(emitterSpawnData._spawnType));
+					emitterBlockConstantData._emitterDataIndex = emitterDataIndex;
 
 					needToUpdateEmitterBlockConstantBuffer = true;
 				}
@@ -161,7 +178,6 @@ namespace keyh
                 blockData._particleBlockOffset = emitter->_emitterBlockDataIndex;
                 emitterBlockOffset++;
 			}
-
 		}
 
 		if (needToUpdateEmitterConstantDataBuffer)
@@ -191,10 +207,15 @@ namespace keyh
 			return;
 		}
 
-		IRhiBuffer* emitterBlockBuffer = _emitterBlockBuffer.getBuffer();
-		if (emitterBlockBuffer == nullptr || emitterBlockBuffer->isValid() == false)
+		IRhiBuffer* emitterConstantData =				_emitterConstantDataBuffer.getBuffer();
+		IRhiBuffer* emitterBlockConstantDataBuffer =	_emitterBlockConstantDataBuffer.getBuffer();
+		IRhiBuffer* emitterBlockBuffer	=				_emitterBlockBuffer.getBuffer();
+
+		if (emitterConstantData == nullptr || emitterConstantData->isValid() == false
+			|| emitterBlockConstantDataBuffer == nullptr || emitterBlockConstantDataBuffer->isValid() == false
+			|| emitterBlockBuffer == nullptr || emitterBlockBuffer->isValid() == false)
 		{
-			KEYH_ASSERT(false, "Particle block updates require an uploaded emitter block buffer.");
+			KEYH_ASSERT(false, "Particle block updates require valid emitter buffers.");
 			return;
 		}
 
@@ -219,9 +240,12 @@ namespace keyh
 
 		commandList->begin();
 		commandList->setPipeline(pipelineObject);
-		commandList->setPipelineResourceBuffer(0, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(1, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+
+		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(1, emitterBlockConstantDataBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(3, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(4, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();

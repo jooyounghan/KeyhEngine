@@ -12,18 +12,23 @@ void exportEmitterData()
 	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Effect");
 
 	keyh::EmitterData emitterData;
-	emitterData._emitterSpawnData._spawnVolumeType = keyh::EmitterSpawnVolumeType::Cylinder;
-	emitterData._emitterSpawnData._spawnVolumeParams = keyh::float4(1.f, 2.f, 3.f, 4.f);
-	emitterData._emitterSpawnData._particleLifeTimeRange = keyh::half2(1.f, 2.f);
-	emitterData._emitterSpawnData._spawnTimeRange = keyh::half2(3.f, 4.f);
-	emitterData._emitterSpawnData._loopTime = 5;
+
+	EmitterSpawnData& emitterSpawnData = emitterData._emitterSpawnData;
+	emitterSpawnData._spawnCountRange = half2(3.f, 4.f);
+	emitterSpawnData._particleLifeTimeRange = half2(1.f, 5.f);
+	emitterSpawnData._spawnTimeRange = half2(3.f, 4.f);
+	emitterSpawnData._spawnDelayRange = half2(1.f, 2.f);
+	emitterSpawnData._loopCount = 5;
+	emitterSpawnData._spawnType = EmitterSpawnType::SpawnByTime;
+	emitterSpawnData._geometryType = EmitterGeometryType::Quad;
+	emitterSpawnData._spawnVolumeType = keyh::EmitterSpawnVolumeType::Cylinder;
+	emitterSpawnData._spawnVolumeParams = keyh::float4(1.f, 2.f, 3.f, 4.f);
 
 	StaticBufferA<kMaxPathLength> effectFilePathBuffer;
 	effectFilePathBuffer.format("%s\\%s.emitter", exportDirectory.c_str(), "TestEmitter");
 
 	StaticBufferA<kMaxPathLength> jsonEffectFilePathBuffer;
 	jsonEffectFilePathBuffer.format("%s\\%s.json", exportDirectory.c_str(), "TestEmitter");
-
 
 	ReflectSerializer::serializeToBinary(effectFilePathBuffer.getBuffer(), &emitterData);
 	ReflectSerializer::serializeToJson(jsonEffectFilePathBuffer.getBuffer(), &emitterData);

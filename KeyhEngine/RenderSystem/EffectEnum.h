@@ -12,6 +12,13 @@ namespace keyh
 	KEYH_REFLECT_ENUM
 	enum class EmitterSpawnType : uint8
 	{
+		SpawnByTime,
+		SpawnByDistance,
+	};
+
+	KEYH_REFLECT_ENUM
+	enum class EmitterGeometryType : uint8
+	{
 		Quad,
 		Ribbon,
 		Beam,
