@@ -18,10 +18,10 @@ namespace keyh
 		void update(const float deltaTime);
 
 	private:
-		float3	_position = float3::Zero;
-		float3	_rotation = float3::Zero;
-		float3	_scale = float3::One;
-		half	_spawnRatio = half::Zero;
+		float3	_position	= float3::Zero;
+		float3	_rotation	= float3::Zero;
+		float3	_scale		= float3::One;
+		float	_spawnRatio	= 1.f;
 
 	private:
 		struct
@@ -32,9 +32,11 @@ namespace keyh
 
 	public:
 		float _elapsedTime = 0.f;
-	
+		float _accumulatedDistance = 0.f;
+
 	public:
 		inline float getElapsedTime() const { return _elapsedTime; }
+		inline float getAccumulatedDistance() const { return _accumulatedDistance; }
 
 	private:
 		DeallocateSafeIndexHandle	_emitterIndex;

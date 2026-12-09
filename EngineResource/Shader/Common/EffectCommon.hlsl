@@ -65,21 +65,22 @@ struct GpuEmitterBlockData
 {
 // 0    =============================
     float3	    _position;
-    float3	    _positionPrev;
-
     float3	    _rotation;
     float3	    _scale;
-// 48   =============================
-    float16_t	_spawnRatio;
-    float16_t	_padding1;
 
+    float   	_spawnRatio;
     float	    _elapsedTime;
 
     uint16_t	_particleBlockOffset;
     uint16_t	_particleBlockOffsetPrev;
+// 48   =============================
 
     uint16_t    _emitterBlockConstantIndex;
     uint16_t    _emitterBlockStatus;
+
+    float	    _padding1;
+    float	    _padding2;
+    float	    _padding3;
 // 64   =============================
 };
 

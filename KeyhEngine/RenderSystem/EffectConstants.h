@@ -72,20 +72,21 @@ namespace keyh
 	struct EmitterBlockData
 	{
 		float3				_position		= float3(0.f);
-		float3				_positionPrev	= float3(0.f);
 		float3				_rotation		= float3(0.f);
 		float3				_scale			= float3(1.f);
 
-		half				_spawnRatio		= half::Zero;
-		half				_padding1		= half::Zero;
-
-		float				_elapsedTime	= 0.f;		
+		float				_spawnRatio		= 0.f;
+		float				_elapsedTime	= 0.f;
 
 		uint16				_particleBlockOffset		= kInvalidUint16;
 		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
 
 		uint16				_emitterBlockConstantIndex	= 0;
 		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
+
+		float				_padding1 = 0.f;
+		float				_padding2 = 0.f;
+		float				_padding3 = 0.f;
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
 

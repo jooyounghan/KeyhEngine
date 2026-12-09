@@ -179,20 +179,23 @@ namespace keyh
                 emitter->_emitterBlockDataIndex = emitterBlockOffset;
 
 				EmitterBlockData& blockData = _emitterBlockData[emitterBlockOffset];
- 				blockData._positionPrev = blockData._position;
 				blockData._position = emitter->_position;
                 blockData._rotation = emitter->_rotation;
                 blockData._scale = emitter->_scale;
 
 				blockData._spawnRatio = emitter->_spawnRatio;
-
-				blockData._elapsedTime = emitter->getElapsedTime();
-
+				if (emitterSpawnData._spawnType == EmitterSpawnType::SpawnByTime)
+				{
+					blockData._elapsedTime = emitter->getElapsedTime();
+				}
+				else
+				{
+					blockData._elapsedTime = emitter->getAccumulatedDistance();
+				}
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
                 blockData._particleBlockOffset = emitterBlockOffset;
 
 				blockData._emitterBlockConstantIndex = emitter->_emitterIndex.getIndex();
-
 				blockData._emitterBlockStatus = EmitterBlockStatus::None;
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
 
