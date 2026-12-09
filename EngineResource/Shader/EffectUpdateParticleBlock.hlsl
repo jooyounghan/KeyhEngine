@@ -1,66 +1,6 @@
 ﻿#include "Common/ShaderCommon.hlsl"
 #include "Common/EffectCommon.hlsl"
 
-struct GpuEmitterConstantData
-{
-    uint        _simulationMaterialBindlessIndex;
-    uint        _renderMaterialBindlessIndex;
-    uint        _padding1;
-    uint        _padding2;
-};
-
-struct GpuEmitterBlockConstantData
-{
-    uint        _spawnStatus;
-
-    float16_t	_spawnCountMin;
-    float16_t	_spawnCountMax;
-
-    float16_t	_particleLifeTimeMin;
-    float16_t	_particleLifeTimeMax;
-
-    float16_t	_spawnTime;
-    float16_t	_spawnDelay;
-
-    uint16_t	_loopCount_spawnType;
-    uint16_t	_emitterDataIndex;
-    
-    uint16_t    _geometryType_spawnVolumeType;
-    uint16_t    _padding1;
-    uint16_t    _padding2;
-    uint16_t    _padding3;
-};
-
-struct GpuEmitterBlockData
-{
-    float3	    _position;
-    float3	    _positionPrev;
-
-    float3	    _rotation;
-    float3	    _scale;
-
-    float16_t	_spawnRatio;
-    float16_t	_timeRatio;
-
-    float	    _elapsedTime;
-
-    uint16_t	_particleBlockOffset;
-    uint16_t	_particleBlockOffsetPrev;
-};
-
-struct GpuParitcleBlockData
-{
-    uint      _padding1;
-    uint      _padding2;
-    uint      _particleDataOffset;
-    uint      _particleDataCount;
-
-    uint      _allocatedParticleCount;
-    uint      _totalParticleCount;
-    uint      _spawnParticleCount;
-    uint      _deadParticleCount;
-};
-
 StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
 StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t1);
 StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t2);
@@ -74,29 +14,56 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
         return;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[DTid.x];
-
     const uint prevOffset = emitterBlock._particleBlockOffsetPrev;
     const uint currentOffset = emitterBlock._particleBlockOffset;
 
     if (currentOffset == kInvalidUint16)
         return;
 
-    GpuParitcleBlockData blockData;
+    const uint emitterBlockConstantIndex = emitterBlock._emitterBlockConstantIndex;
+    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlockConstantIndex];
+
+    GpuParitcleBlockData particleBlockData;
 
     if (prevOffset != kInvalidUint16)
     {
-        blockData = _gpuParticleBlockDataBufferPrev[prevOffset];
+        particleBlockData = _gpuParticleBlockDataBufferPrev[prevOffset];
     }
     else
     {
-        blockData._allocatedParticleCount = 0/**/;
-        blockData._totalParticleCount = 0;
+        particleBlockData._spawnSequence = 0;
     }
 
-    blockData._particleDataOffset = 0;
-    blockData._particleDataCount = 0;
-    blockData._spawnParticleCount = 0;
-    blockData._deadParticleCount = 0;
+    const uint prevAllocatedParticleCount = particleBlockData._allocatedParticleCount;
+    particleBlockData._allocatedParticleCount = emitterBlockConstant._limitParticleCount;
+    
+    const uint totalParticleCount = min(particleBlockData._allocatedParticleCount, particleBlockData._totalParticleCount);
+    particleBlockData._totalParticleCount = 0;
 
-    _gpuParticleBlockDataBuffer[currentOffset] = blockData;
+    const uint deadParticleCount = max(0, particleBlockData._deadParticleCount - max(0, prevAllocatedParticleCount - particleBlockData._allocatedParticleCount));
+    particleBlockData._deadParticleCount = 0;
+    
+    particleBlockData._spawnParticleCount = 0;
+
+    const uint aliveParticleCount = totalParticleCount - deadParticleCount;
+
+    const bool isFirstSpawnDelay = emitterBlockConstant._spawnStatus & EmitterSpawnStatus_IsFirstSpawnDelayed;
+    const float elapsedTime = emitterBlock._elapsedTime - (isFirstSpawnDelay ? emitterBlockConstant._spawnDelay : 0.f);
+
+    if (elapsedTime > 0.f)
+    {
+        const float spawnInterval = emitterBlockConstant._spawnTerm + emitterBlockConstant._spawnDelay;
+
+        const uint prevSpawnSequence = particleBlockData._spawnSequence;
+        const uint currentSpawnSequence = uint(elapsedTime / spawnInterval) + 1;
+        particleBlockData._spawnSequence = currentSpawnSequence;
+
+        const uint spawnCount = (prevSpawnSequence != currentSpawnSequence ? emitterBlockConstant._spawnCountMin : 0);
+        const uint spawnableCount = particleBlockData._allocatedParticleCount - aliveParticleCount;
+        particleBlockData._spawnParticleCount = max(0, min(spawnableCount, spawnCount));
+    }
+
+    particleBlockData._totalParticleCount = aliveParticleCount + particleBlockData._spawnParticleCount;
+
+    _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;
 }

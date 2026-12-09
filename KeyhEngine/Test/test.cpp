@@ -31,6 +31,8 @@
 #include "EffectManager.h"
 #include "EffectContext.h"
 #include "EmitterContext.h"
+#include "EmitterData.h"
+#include "Emitter.h"
 
 #include "Matrix.h"
 #include "Quaternion.h"
@@ -274,13 +276,6 @@ static int runMeshExample()
         &uploadManager,
         "",
         ".dds"
-    );
-
-
-	EmitterResourceManager emitterResourceManager(
-		rhiDevice.get(),
-        "Effect\\Emitter",
-        ".emitter"
     );
 
 	FlyweightStringA meshName("Paladin_J_Nordstrom");
@@ -701,11 +696,25 @@ static int runEffectExample()
     EffectContext* effectContext = effectManager.getEffectContext();
 	EmitterContext* emitterContext = effectManager.getEmitterContext();
 
+    EmitterResourceManager emitterResourceManager(
+        rhiDevice.get(),
+        "Effect\\Emitter",
+        ".emitter"
+    );
+
+    ResourceHandle<EmitterData> emitterDataHandle = emitterResourceManager.requestResource("TestEmitter");
+
+    Emitter emitter;
+    emitter.initialize(emitterDataHandle.get());
+
+    emitterContext->registerEmitter(&emitter);
+
     ::ShowWindow(window, SW_SHOW);
     ::UpdateWindow(window);
     bool isRunning = true;
     uint64 frameFenceValue = 0;
 
+    uint64 previousFrameTime = ::GetTickCount64();
     while (isRunning)
     {
         MSG message = {};
@@ -721,6 +730,15 @@ static int runEffectExample()
         }
         if (isRunning == false)
             break;
+
+
+        const uint64 currentFrameTime = ::GetTickCount64();
+        float deltaTime = static_cast<float>(currentFrameTime - previousFrameTime) * 0.001f;
+        previousFrameTime = currentFrameTime;
+        if (deltaTime > 0.1f)
+            deltaTime = 0.1f;
+
+        emitter.update(deltaTime);
 
         emitterContext->swapBuffers();
         emitterContext->updateEmitterBuffer();

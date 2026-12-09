@@ -23,10 +23,16 @@ namespace keyh
 #pragma region Effect Enmm
 	enum class EmitterSpawnStatus : uint32
 	{
-		None = 0,
-		IsInfinite = 1 << 0,
-		IsInfiniteParticle = 1 << 1,
-		IsFirstSpawnDelayed = 1 << 2,
+		None				= 0,
+		IsInfinite			= 1 << 0,
+		IsInfiniteParticle	= 1 << 1,
+		IsFirstSpawnDelayed	= 1 << 2,
+	};
+
+	enum class EmitterBlockStatus : uint16	
+	{
+		None				= 0,
+		IsInitialized		= 1 << 0,
 	};
 #pragma endregion
 
@@ -43,41 +49,43 @@ namespace keyh
 	{
 		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
 
-		half		_spawnCountMin = half::Zero;
-		half		_spawnCountMax = half::Zero;
+		half				_spawnCountMin = half::Zero;
+		half				_spawnCountMax = half::Zero;
 
-		half		_particleLifeTimeMin = half::Zero;
-		half		_particleLifeTimeMax = half::Zero;
+		half				_particleLifeTimeMin = half::Zero;
+		half				_particleLifeTimeMax = half::Zero;
 
-		half		_spawnTime = half::Zero;
-		half		_spawnDelay = half::Zero;
+		half				_spawnTime = half::Zero;
+		half				_spawnDelay = half::Zero;
 
-		uint16		_loopCount_spawnType = 0;
-		uint16		_emitterDataIndex = kInvalidUint16;
+		half				_spawnTerm = half::Zero;
+		uint16				_emitterConstantDataIndex = kInvalidUint16;
 
-		uint16		_geometryType_spawnVolumeType = 0;
-		uint16		_padding1 = 0;
-		uint32		_padding2 = 0;
-		uint32		_padding3 = 0;
+		uint16				_loopCount_spawnType = 0;
+		uint16				_geometryType_spawnVolumeType = 0;
+
+		uint32				_limitParticleCount = 0;
+		uint32				_padding2 = 0;
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) % 16 == 0, "EmitterBlockConstantData must be 16 bytes aligned.");
 
 	struct EmitterBlockData
 	{
-		float3	_position		= float3(0.f);
-		float3	_positionPrev	= float3(0.f);
-		float3	_rotation		= float3(0.f);
-		float3	_scale			= float3(1.f);
+		float3				_position		= float3(0.f);
+		float3				_positionPrev	= float3(0.f);
+		float3				_rotation		= float3(0.f);
+		float3				_scale			= float3(1.f);
 
-		half	_spawnRatio = half::Zero;
-		half	_timeRatio = half::Zero;
+		half				_spawnRatio		= half::Zero;
+		half				_padding1		= half::Zero;
 
-		float	_elapsedTime = 0.f;		
+		float				_elapsedTime	= 0.f;		
 
-		uint16	_particleBlockOffset = kInvalidUint16;
-		uint16	_particleBlockOffsetPrev = kInvalidUint16;
+		uint16				_particleBlockOffset		= kInvalidUint16;
+		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
 
-		uint32	_padding1 = 0;
+		uint16				_emitterBlockConstantIndex	= 0;
+		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
 
@@ -85,8 +93,8 @@ namespace keyh
 	{
 		uint32 _padding1 = 0;
 		uint32 _padding2 = 0;
+		uint32 _padding3 = 0;
 		uint32 _particleDataOffset = 0;
-		uint32 _particleDataCount = 0;
 
 		uint32 _allocatedParticleCount = 0;
 		uint32 _totalParticleCount = 0;

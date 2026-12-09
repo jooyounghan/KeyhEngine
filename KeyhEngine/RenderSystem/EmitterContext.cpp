@@ -139,14 +139,16 @@ namespace keyh
 					return;
 				}
 
-				if (emitter->isAllocated() == false)
+				if (emitter->isAllocated() == false || emitterSpawnData.isDirty())
 				{
 					emitter->_emitterIndex = _emitterIndexGenerator.allocateIndex();
 
 					const uint32 emitterIndex = emitter->_emitterIndex.getIndex();
 
 					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
-					emitterBlockConstantData._spawnStatus;
+
+					emitterBlockConstantData._spawnStatus = EmitterSpawnStatus::None;
+					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsInfinite, emitterSpawnData.isInfiniteLoop());
 
 					emitterBlockConstantData._spawnCountMin = emitterSpawnData._spawnCountRange._x;
 					emitterBlockConstantData._spawnCountMax = emitterSpawnData._spawnCountRange._y;
@@ -157,10 +159,18 @@ namespace keyh
 					emitterBlockConstantData._spawnTime = RandomUtil::generateHalf(emitterSpawnData._spawnTimeRange._x, emitterSpawnData._spawnTimeRange._y);
 					emitterBlockConstantData._spawnDelay = RandomUtil::generateHalf(emitterSpawnData._spawnDelayRange._x, emitterSpawnData._spawnDelayRange._y);
 
+					emitterBlockConstantData._spawnTerm = RandomUtil::generateHalf(emitterSpawnData._spawnTermRange._x, emitterSpawnData._spawnTermRange._y);
+					emitterBlockConstantData._emitterConstantDataIndex = emitterDataIndex;
+
 					emitterBlockConstantData._loopCount_spawnType =
 						(static_cast<uint8>(emitterSpawnData._loopCount) << 8) |
 						(static_cast<uint8>(emitterSpawnData._spawnType));
-					emitterBlockConstantData._emitterDataIndex = emitterDataIndex;
+
+					emitterBlockConstantData._geometryType_spawnVolumeType =
+						(static_cast<uint8>(emitterSpawnData._geometryType) << 8) |
+						(static_cast<uint8>(emitterSpawnData._spawnVolumeType));
+
+					emitterBlockConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
 
 					needToUpdateEmitterBlockConstantBuffer = true;
 				}
@@ -169,13 +179,23 @@ namespace keyh
                 emitter->_emitterBlockDataIndex = emitterBlockOffset;
 
 				EmitterBlockData& blockData = _emitterBlockData[emitterBlockOffset];
-                blockData._position = emitter->_position;
+ 				blockData._positionPrev = blockData._position;
+				blockData._position = emitter->_position;
                 blockData._rotation = emitter->_rotation;
                 blockData._scale = emitter->_scale;
+
 				blockData._spawnRatio = emitter->_spawnRatio;
 
+				blockData._elapsedTime = emitter->getElapsedTime();
+
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
-                blockData._particleBlockOffset = emitter->_emitterBlockDataIndex;
+                blockData._particleBlockOffset = emitterBlockOffset;
+
+				blockData._emitterBlockConstantIndex = emitter->_emitterIndex.getIndex();
+
+				blockData._emitterBlockStatus = EmitterBlockStatus::None;
+				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
+
                 emitterBlockOffset++;
 			}
 		}

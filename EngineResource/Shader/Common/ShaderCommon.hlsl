@@ -21,3 +21,4 @@ Type Variable;
 bool get##bitFlagName(materialType material) { return (material.bitFlagGroupName & (1u << (bitIndex))) != 0u; }
 
 static const uint kInvalidUint16 = 0xFFFFu;
+static const uint kInvalidUint32 = 0xFFFFFFFFu;

@@ -37,6 +37,22 @@ namespace keyh
 		);
 
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
+			FlyweightStringA("SpawnTerm"),
+			FlyweightStringA::Empty,
+			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](EmitterSpawnData& obj) -> half2& { return obj._spawnTermRange; },
+			[](const EmitterSpawnData& obj) -> const half2& { return obj._spawnTermRange; }
+		);
+
+		metaObject.addReflectProperty<EmitterSpawnData, bool>(
+			FlyweightStringA("IsFirstSpawnDelayed"),
+			FlyweightStringA::Empty,
+			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](EmitterSpawnData& obj) -> bool& { return obj._isFirstSpawnDelayed; },
+			[](const EmitterSpawnData& obj) -> const bool& { return obj._isFirstSpawnDelayed; }
+		);
+
+		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("SpawnDelay"),
 			FlyweightStringA::Empty,
 			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },

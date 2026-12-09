@@ -21,6 +21,12 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnTime")
 		half2 _spawnTimeRange = half2(0.f);
 
+		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnTerm")
+		half2 _spawnTermRange = half2(0.f);
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "IsFirstSpawnDelayed")
+		bool _isFirstSpawnDelayed = false;
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "SpawnDelay")
 		half2 _spawnDelayRange = half2(0.f);
 
@@ -42,6 +48,15 @@ namespace keyh
 	public:
 		inline bool isInfiniteParticle() const { return _particleLifeTimeRange._x == half::Zero && _particleLifeTimeRange._y == half::Zero; }
 		inline bool isInfiniteLoop() const { return _loopCount == 0; }
+
+	public:
+		uint32 calcLimitParticleCount() const;
+
+	private:
+		bool _isDirty = false;
+
+	public:
+		inline bool isDirty() const { return _isDirty; }
 	};
 
 	class REFLECTIVE(EmitterData)

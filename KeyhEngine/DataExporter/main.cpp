@@ -9,7 +9,7 @@ using namespace keyh;
 
 void exportEmitterData()
 {
-	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Effect");
+	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Effect\\Emitter");
 
 	keyh::EmitterData emitterData;
 
@@ -18,6 +18,7 @@ void exportEmitterData()
 	emitterSpawnData._particleLifeTimeRange = half2(1.f, 5.f);
 	emitterSpawnData._spawnTimeRange = half2(3.f, 4.f);
 	emitterSpawnData._spawnDelayRange = half2(1.f, 2.f);
+	emitterSpawnData._spawnTermRange = half2(0.5f, 1.f);
 	emitterSpawnData._loopCount = 5;
 	emitterSpawnData._spawnType = EmitterSpawnType::SpawnByTime;
 	emitterSpawnData._geometryType = EmitterGeometryType::Quad;
@@ -32,6 +33,8 @@ void exportEmitterData()
 
 	ReflectSerializer::serializeToBinary(effectFilePathBuffer.getBuffer(), &emitterData);
 	ReflectSerializer::serializeToJson(jsonEffectFilePathBuffer.getBuffer(), &emitterData);
+
+	printf("TestEmitter export completed successfully.\n");
 }
 
 void exportFbxFiles()
@@ -66,7 +69,7 @@ int main()
 {
 
 	exportEmitterData();
-	exportFbxFiles();
+	//exportFbxFiles();
 
 	return 0;
 }
