@@ -1,4 +1,4 @@
-static const uint kMaxEmitterDataCount = 16;
+﻿static const uint kMaxEmitterDataCount = 16;
 static const uint kEmitterEntryMutexCount = 4;
 static const uint kMaxEmitterCount = 64;
 static const uint kMaxParticleCount = 65536;
@@ -48,18 +48,27 @@ struct GpuEmitterBlockConstantData
     float16_t   _spawnTermMin;
     float16_t   _spawnTermMax;
 
+    float16_t   _spawnDelayMin;
+    float16_t   _spawnDelayMax;
+// 16   =============================
+
+    float16_t	_padding1;
+    float16_t	_spawnTime;
+
     float16_t	_particleLifeTimeMin;
     float16_t	_particleLifeTimeMax;
 
-    float16_t	_spawnTime;
-    float16_t	_spawnDelay;
-// 16   =============================
     uint16_t	_loopCount_spawnType;
     uint16_t    _geometryType_spawnVolumeType;
 
     uint        _limitParticleCount;
-    uint        _emitterRandomSeed;
 // 32   =============================
+
+    uint        _emitterRandomSeed;
+    uint        _padding2;
+    uint        _padding3;
+    uint        _padding4;
+// 48   =============================
 };
 
 struct GpuEmitterBlockData
@@ -79,8 +88,8 @@ struct GpuEmitterBlockData
     uint16_t    _emitterBlockConstantIndex;
     uint16_t    _emitterBlockStatus;
 
-    float	    _padding1;
-    float	    _padding2;
+    float       _padding1;
+    float       _padding2;
     float	    _padding3;
 // 64   =============================
 };

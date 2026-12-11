@@ -8,6 +8,55 @@ StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : regi
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t3);
 RWStructuredBuffer<GpuParitcleBlockData>        _gpuParticleBlockDataBuffer : register(u0);
 
+uint updateParticleBatchCount(
+    const float elapsedTime
+    , const float spawnTermMin
+    , const float spawnTermMax
+    , const float spawnDelayMin
+    , const float spawnDelayMax
+    , const uint spawnCountMin
+    , const uint spawnCountMax
+    , const uint randomSeed
+    , const bool condition
+    , inout uint sequence
+    , inout float lastBatchTime
+)
+{
+    uint particleCount = 0;
+    while (condition)
+    {
+        const float batchCheckTime = elapsedTime - lastBatchTime;
+        const float spawnTerm = generateRandomFloat(
+            spawnTermMin
+            , spawnTermMax
+            , randomSeed
+            , sequence
+        );
+        const float spawnDelay = generateRandomFloat(
+            spawnDelayMin
+            , spawnDelayMax
+            , randomSeed
+            , sequence
+        );
+        const float batchInterval = spawnTerm + spawnDelay;
+
+        if (batchCheckTime < batchInterval)
+            break;
+
+        particleCount += generateRandomUint(
+            spawnCountMin
+            , spawnCountMax
+            , randomSeed
+            , sequence
+        );
+
+        lastBatchTime += batchInterval;
+        sequence++;
+    }
+
+    return particleCount;
+}
+
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
 {
@@ -35,77 +84,56 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
         particleBlockData._spawnSequence = 0;
         particleBlockData._reclaimSequence = 0;
         particleBlockData._lastSpawnTime = 0;
-        particleBlockData._lastReclaimTime = 0;
+        particleBlockData._lastReclaimTime = emitterBlockConstant._particleLifeTimeMax;
         particleBlockData._totalParticleCount = 0;
     }
 
     const bool isFirstSpawnDelay = emitterBlockConstant._spawnStatus & EmitterSpawnStatus_IsFirstSpawnDelayed;
-    const float elapsedTime = emitterBlock._elapsedTime - (isFirstSpawnDelay ? emitterBlockConstant._spawnDelay : 0.f);
+    const float firstSpawnDelay = generateRandomFloat(
+        emitterBlockConstant._spawnDelayMin
+        , emitterBlockConstant._spawnDelayMax
+        , emitterBlockConstant._emitterRandomSeed
+        , kRandomSequenceSalt
+    );
+    const float elapsedTime = emitterBlock._elapsedTime - (isFirstSpawnDelay ? firstSpawnDelay : 0.f);
+    const bool isInfiniteParticle = emitterBlockConstant._spawnStatus & EmitterSpawnStatus_IsInfiniteParticle;
 
     uint reclaimParticleCount = 0;
     uint spawnParticleCount = 0;
-
+    
     if (elapsedTime > 0.f)
     {
-        // Check Reclaim Count
-        while (true)
-        {
-            const float reclaimCheckTime = elapsedTime - particleBlockData._lastReclaimTime;
-            const float spawnTerm = generateRandomFloat(
-                emitterBlockConstant._spawnTermMin
-                , emitterBlockConstant._spawnTermMax
-                , emitterBlockConstant._emitterRandomSeed
-                , particleBlockData._reclaimSequence                
-            );
+        reclaimParticleCount = updateParticleBatchCount(
+            elapsedTime
+            , emitterBlockConstant._spawnTermMin
+            , emitterBlockConstant._spawnTermMax
+            , emitterBlockConstant._spawnDelayMin
+            , emitterBlockConstant._spawnDelayMax
+            , emitterBlockConstant._spawnCountMin
+            , emitterBlockConstant._spawnCountMax
+            , emitterBlockConstant._emitterRandomSeed
+            , isInfiniteParticle == false
+            , particleBlockData._reclaimSequence
+            , particleBlockData._lastReclaimTime
+        );
 
-            const float reclaimInterval = spawnTerm + emitterBlockConstant._spawnDelay + emitterBlockConstant._particleLifeTimeMax;
-
-            if (reclaimCheckTime < reclaimInterval)
-                break;
-
-            const uint spawnedCount = generateRandomUint(
-                emitterBlockConstant._spawnCountMin,
-                emitterBlockConstant._spawnCountMax,
-                emitterBlockConstant._emitterRandomSeed,
-                particleBlockData._reclaimSequence
-            );
-
-            particleBlockData._lastReclaimTime += reclaimInterval;
-            particleBlockData._reclaimSequence++;
-            reclaimParticleCount += spawnedCount;
-        }
-
-        // Check Spawn Count
-        while (true)
-        {
-            const float spawnCheckTime = elapsedTime - particleBlockData._lastSpawnTime;
-            const float spawnTerm = generateRandomFloat(
-                emitterBlockConstant._spawnTermMin
-                , emitterBlockConstant._spawnTermMax
-                , emitterBlockConstant._emitterRandomSeed
-                , particleBlockData._spawnSequence
-            );
-
-            const float spawnInterval = spawnTerm + emitterBlockConstant._spawnDelay;
-
-            if (spawnCheckTime < spawnInterval)
-                break;
-
-            const uint spawnCount = generateRandomUint(
-                emitterBlockConstant._spawnCountMin,
-                emitterBlockConstant._spawnCountMax,
-                emitterBlockConstant._emitterRandomSeed,
-                particleBlockData._spawnSequence
-            );
-
-            particleBlockData._lastSpawnTime += spawnInterval;
-            particleBlockData._spawnSequence++;
-            spawnParticleCount += spawnCount;
-        }
+        spawnParticleCount = updateParticleBatchCount(
+            elapsedTime
+            , emitterBlockConstant._spawnTermMin
+            , emitterBlockConstant._spawnTermMax
+            , emitterBlockConstant._spawnDelayMin
+            , emitterBlockConstant._spawnDelayMax
+            , emitterBlockConstant._spawnCountMin
+            , emitterBlockConstant._spawnCountMax
+            , emitterBlockConstant._emitterRandomSeed
+            , true
+            , particleBlockData._spawnSequence
+            , particleBlockData._lastSpawnTime
+        );
     }
 
     const uint remainCount = particleBlockData._totalParticleCount - reclaimParticleCount;
-    spawnParticleCount = min(spawnParticleCount, 100 - remainCount); //emitterBlockConstant._limitParticleCount
+    spawnParticleCount = min(spawnParticleCount, max(emitterBlockConstant._limitParticleCount - remainCount, 0));
     particleBlockData._totalParticleCount = remainCount + spawnParticleCount;
 
     _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;

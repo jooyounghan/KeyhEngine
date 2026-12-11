@@ -1,4 +1,6 @@
-﻿uint generateRandomUint(uint randomSeed)
+﻿static const uint kRandomSequenceSalt = 0x02E5BE93u;
+
+uint generateRandomUint(uint randomSeed)
 {
     uint value = randomSeed + 0x9E3779B9u;
     value ^= value << 13;
@@ -9,7 +11,9 @@
 
 uint generateRandomUint(uint min, uint max, uint randomSeed)
 {
-    return min + (generateRandomUint(randomSeed) % (max - min));
+    const uint randomValue = generateRandomUint(randomSeed);
+    const uint range = max - min + 1;
+    return min + (randomValue % range);
 }
 
 uint generateRandomUint(uint min, uint max, uint randomSeed1, uint randomSeed2)

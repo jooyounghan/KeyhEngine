@@ -150,18 +150,22 @@ namespace keyh
 					emitterBlockConstantData._emitterConstantDataIndex = emitterDataIndex;
 					emitterBlockConstantData._spawnStatus = EmitterSpawnStatus::None;
 					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsInfinite, emitterSpawnData.isInfiniteLoop());
+					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsInfiniteParticle, emitterSpawnData.isInfiniteParticle());
+					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsFirstSpawnDelayed, emitterSpawnData._isFirstSpawnDelayed);
 
 					emitterBlockConstantData._spawnCountMin = emitterSpawnData._spawnCountRange._x;
 					emitterBlockConstantData._spawnCountMax = emitterSpawnData._spawnCountRange._y;
 
+					emitterBlockConstantData._spawnTermMIn = emitterSpawnData._spawnTermRange._x;
+					emitterBlockConstantData._spawnTermMax = emitterSpawnData._spawnTermRange._y;
+
+					emitterBlockConstantData._spawnDelayMin = emitterSpawnData._spawnDelayRange._x;
+					emitterBlockConstantData._spawnDelayMax = emitterSpawnData._spawnDelayRange._y;
+
 					emitterBlockConstantData._spawnTime = RandomUtil::generateHalf(emitterSpawnData._spawnTimeRange._x, emitterSpawnData._spawnTimeRange._y);
-					emitterBlockConstantData._spawnDelay = RandomUtil::generateHalf(emitterSpawnData._spawnDelayRange._x, emitterSpawnData._spawnDelayRange._y);
 
 					emitterBlockConstantData._particleLifeTimeMin = emitterSpawnData._particleLifeTimeRange._x;
 					emitterBlockConstantData._particleLifeTimeMax = emitterSpawnData._particleLifeTimeRange._y;
-
-					emitterBlockConstantData._spawnTermMIn = emitterSpawnData._spawnTermRange._x;
-					emitterBlockConstantData._spawnTermMax = emitterSpawnData._spawnTermRange._y;
 
 					emitterBlockConstantData._loopCount_spawnType =
 						(static_cast<uint8>(emitterSpawnData._loopCount) << 8) |

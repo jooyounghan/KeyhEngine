@@ -47,6 +47,7 @@ namespace keyh
 
 	struct EmitterBlockConstantData
 	{
+		// 0    =============================
 		uint16				_emitterConstantDataIndex = kInvalidUint16;
 		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
 
@@ -56,22 +57,33 @@ namespace keyh
 		half				_spawnTermMIn = half::Zero;
 		half				_spawnTermMax = half::Zero;
 
+		half				_spawnDelayMin = half::Zero;
+		half				_spawnDelayMax = half::Zero;
+		// 16   =============================
+
+		half				_padding1 = half::Zero;
+		half				_spawnTime = half::Zero;
+
 		half				_particleLifeTimeMin = half::Zero;
 		half				_particleLifeTimeMax = half::Zero;
-
-		half				_spawnTime = half::Zero;
-		half				_spawnDelay = half::Zero;
 
 		uint16				_loopCount_spawnType = 0;
 		uint16				_geometryType_spawnVolumeType = 0;
 
 		uint32				_limitParticleCount = 0;
+		// 32   =============================
+
 		uint32				_emitterRandomSeed = 0;
+		uint32				_padding2 = 0;
+		uint32				_padding3 = 0;
+		uint32				_padding4 = 0;
+		// 48   =============================
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) % 16 == 0, "EmitterBlockConstantData must be 16 bytes aligned.");
 
 	struct EmitterBlockData
 	{
+		// 0    =============================
 		float3				_position		= float3(0.f);
 		float3				_rotation		= float3(0.f);
 		float3				_scale			= float3(1.f);
@@ -81,6 +93,7 @@ namespace keyh
 
 		uint16				_particleBlockOffset		= kInvalidUint16;
 		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
+		// 48   =============================
 
 		uint16				_emitterBlockConstantIndex	= 0;
 		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
@@ -88,20 +101,23 @@ namespace keyh
 		float				_padding1 = 0.f;
 		float				_padding2 = 0.f;
 		float				_padding3 = 0.f;
+		// 64   =============================
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
 
 	struct ParticleBlockData
 	{
+		// 0    =============================
 		uint32	_spawnSequence = 0;
 		uint32	_reclaimSequence = 0;
 		float	_lastSpawnTime = 0.f;
 		float	_lastReclaimTime = 0.f;
-		
-		uint32	_allocatedParticleCount = 0;
+		// 16   =============================		
 		uint32	_totalParticleCount = 0;
-		uint32	_spawnParticleCount = 0;
-		uint32	_deadParticleCount = 0;
+		uint32	_padding1 = 0;
+		uint32	_padding2 = 0;
+		uint32	_padding3 = 0;
+		// 32   =============================
 	};
 	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) % 16 == 0, "ParticleBlockData must be 16 bytes aligned.");
 
