@@ -12,6 +12,14 @@ namespace keyh
 	{
 		ReflectMetaObject metaObject;
 
+		metaObject.addReflectProperty<ShaderEntryPoint, FlyweightStringA>(
+			FlyweightStringA("FileName"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](ShaderEntryPoint& obj) -> FlyweightStringA& { return obj._shaderFileName; },
+			[](const ShaderEntryPoint& obj) -> const FlyweightStringA& { return obj._shaderFileName; }
+		);
+
 		metaObject.addReflectProperty<ShaderEntryPoint, EShaderStage>(
 			FlyweightStringA("Stage"),
 			FlyweightStringA::Empty,

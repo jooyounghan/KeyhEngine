@@ -26,7 +26,7 @@ namespace keyh
 	class REFLECTIVE(ShaderCache)
 	{
 #if defined KEYH_SHADER_COMPILER_ENABLED
-		friend class ShaderRegistryManager;
+		friend class ShaderCacheManager;
 #endif
 
 		KEYH_REFLECT_DECLARE_BODY(ShaderCache)

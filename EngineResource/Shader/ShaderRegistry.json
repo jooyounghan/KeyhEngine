@@ -3,21 +3,21 @@
     {
       "Key": "TestPipeline",
       "Value": [
-        { "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
-        { "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
+        { "FileName": "TestPipeline", "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
+        { "FileName": "TestPipeline", "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
       ]
     },
     {
       "Key": "MeshTestPipeline",
       "Value": [
-        { "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
-        { "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
+        { "FileName": "MeshTestPipeline", "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
+        { "FileName": "MeshTestPipeline", "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
       ]
     },
     {
       "Key": "EffectUpdateParticleBlock",
       "Value": [
-        { "Stage": "Compute", "EntryPoint": "GpuEffectUpdateParticleBlock", "CompileVersion": "cs_6_6" }
+        { "FileName": "EffectUpdate", "Stage": "Compute", "EntryPoint": "GpuEffectUpdateParticleBlock", "CompileVersion": "cs_6_6" }
       ]
     }
   ]

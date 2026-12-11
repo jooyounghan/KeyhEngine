@@ -49,21 +49,21 @@ namespace keyh
 	};
 
 	static Vector<ShaderReference> collectShaderReferences(
-		const FlyweightStringA& shaderName
+		const FlyweightStringA& shaderEntryName
 		, const MaterialGroupManager* materialGroupManager
 	)
 	{
 		Vector<ShaderReference> shaderReferences;
-		const Vector<FlyweightStringA>& materialNames = materialGroupManager->getMaterialNames(shaderName);
+		const Vector<FlyweightStringA>& materialNames = materialGroupManager->getMaterialNames(shaderEntryName);
 		if (materialNames.empty())
 		{
-			shaderReferences.emplace_back(shaderName);
+			shaderReferences.emplace_back(shaderEntryName);
 		}
 		else
 		{
 			for (const FlyweightStringA& materialName : materialNames)
 			{
-				shaderReferences.emplace_back(shaderName, materialName);
+				shaderReferences.emplace_back(shaderEntryName, materialName);
 			}
 		}
 		return shaderReferences;
@@ -71,17 +71,13 @@ namespace keyh
 
 	void ShaderCacheManager::importShaderCache(
 		const StaticStringA& directoryPath
-		, const FlyweightStringA& shaderName
+		, const FlyweightStringA& shaderEntryName
 		, const Vector<ShaderEntryPoint>& shaderEntryPoints
 	)
 	{
-		Vector<ShaderReference> shaderReferences = collectShaderReferences(shaderName, _materialGroupManager);
+		Vector<ShaderReference> shaderReferences = collectShaderReferences(shaderEntryName, _materialGroupManager);
 		for (const ShaderReference& shaderReference : shaderReferences)
 		{
-			const FlyweightStringA& shaderName = shaderReference._shaderName;
-			const StaticStringA shaderFilePath = IReflectObjectManager::getRawFilePath(directoryPath.c_str(), shaderName.c_str(), kShaderExtension);
-			const StringViewA shaderFilePathView = StringViewA(shaderFilePath.c_str(), shaderFilePath.length());
-
 			const StringViewA shaderIncludePathView = StringViewA(directoryPath.c_str(), directoryPath.length());
 
 			StaticStringA materialFilePath = StaticStringA::Empty;
@@ -98,13 +94,32 @@ namespace keyh
 
 			Ptr<ShaderCache> shaderCache = makePtr<ShaderCache>();
 #if defined KEYH_SHADER_COMPILER_ENABLED
-			bool needImportRawFile = isRawFileImportRequired(
-				shaderCacheFilePath.c_str()
-				, shaderFilePath.c_str()
-				, _forceRebuildEnabled
-			);
+			// Check if ShaderCache needs to be rebuilt
+			const StaticStringA shaderRegistryPath = IReflectObjectManager::getRawFilePath(directoryPath.c_str(), kShaderRegistryFileName, kJsonExtension);
+			bool needImportRawFile = isRawFileImportRequired(shaderCacheFilePath.c_str(), shaderRegistryPath.c_str(), _forceRebuildEnabled);
+
+			// Check if Material file has changed			
 			if (needImportRawFile == false && materialFilePath.empty() == false)
 				needImportRawFile = isRawFileImportRequired(shaderCacheFilePath.c_str(), materialFilePath.c_str(), false);
+
+			if (needImportRawFile == false)
+			{
+				HashSet<StaticStringA> shaderFilePaths;
+				for (const ShaderEntryPoint& shaderEntryPoint : shaderEntryPoints)
+				{
+					const StaticStringA shaderFilePath = IReflectObjectManager::getRawFilePath(directoryPath.c_str(), shaderEntryPoint._shaderFileName.c_str(), kShaderExtension);
+
+					HashSet<StaticStringA>::Hasher hasher;
+					size_t hash = hasher(shaderFilePath);
+
+					HashSet<StaticStringA>::FindResult findResult = shaderFilePaths.find(shaderFilePath, &hash);
+					if (findResult.isFound() == false)
+					{
+						shaderFilePaths.insert(shaderFilePath, &hash);
+						needImportRawFile = isRawFileImportRequired(shaderCacheFilePath.c_str(), shaderFilePath.c_str(), false);
+					}
+				}
+			}
 
 			if (needImportRawFile)
 			{
@@ -117,6 +132,8 @@ namespace keyh
 				// Compile Shader and Serialize as ShaderCache
 				for (const ShaderEntryPoint& shaderEntryPoint : shaderEntryPoints)
 				{
+					const StaticStringA shaderFilePath = IReflectObjectManager::getRawFilePath(directoryPath.c_str(), shaderEntryPoint._shaderFileName.c_str(), kShaderExtension);
+					const StringViewA shaderFilePathView = StringViewA(shaderFilePath.c_str(), shaderFilePath.length());
 					const FlyweightStringA& entryPointName = shaderEntryPoint._entryPointName;
 					const FlyweightStringA& shaderCompileversion = shaderEntryPoint._shaderCompileVersion;
 

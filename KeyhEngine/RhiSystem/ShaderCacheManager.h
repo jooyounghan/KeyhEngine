@@ -35,7 +35,7 @@ namespace keyh
 	public:
 		void importShaderCache(
 			const StaticStringA& directoryPath
-			, const FlyweightStringA& shaderName
+			, const FlyweightStringA& shaderEntryName
 			, const Vector<ShaderEntryPoint>& shaderEntryPoints
 		);
 

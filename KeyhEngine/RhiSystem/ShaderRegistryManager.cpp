@@ -61,12 +61,11 @@ namespace keyh
 		const ShaderEntryPointMap& shaderEntryPointMap = shaderRegistry->getShaderEntryPointMap();
 		for (const HashBucket<FlyweightStringA, Vector<ShaderEntryPoint>>& bucket : shaderEntryPointMap)
 		{
-			const FlyweightStringA& shaderName = bucket.key();
+			const FlyweightStringA& shaderEntryName = bucket.key();
 			const Vector<ShaderEntryPoint>& shaderEntryPoints = bucket.value();
-
 			_shaderCacheManager->importShaderCache(
 				directoryPath
-				, shaderName
+				, shaderEntryName
 				, shaderEntryPoints
 			);
 		}

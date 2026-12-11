@@ -6,15 +6,18 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_BODY(ShaderEntryPoint)
 
-			REFLECT_PRIVATE:
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "FileName")
+		FlyweightStringA _shaderFileName;
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "Stage")
-			EShaderStage _shaderStage;
+		EShaderStage _shaderStage;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "EntryPoint")
-			FlyweightStringA _entryPointName;
+		FlyweightStringA _entryPointName;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "CompileVersion")
-			FlyweightStringA _shaderCompileVersion;
+		FlyweightStringA _shaderCompileVersion;
 	};
 }
 #include "generated/ShaderEntryPoint.reflect_generated.inl"
