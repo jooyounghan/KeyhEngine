@@ -5,6 +5,7 @@
 
 #include "ShaderCache.h"
 #include "ShaderCompiler.h"
+#include "ShaderEntryPoint.h"
 #include "RhiBackendManager.h"
 #include "MaterialGroupManager.h"
 

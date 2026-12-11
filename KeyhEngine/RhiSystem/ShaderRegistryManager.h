@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "RhiEnum.h"
 #include "ShaderCommon.h"
+#include "ShaderEntryPoint.h"
 #include "IReflectObjectLoader.h"
 
 namespace keyh

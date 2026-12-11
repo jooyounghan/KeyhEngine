@@ -218,6 +218,7 @@
     <ClInclude Include="ShaderBuildConstants.h" />
     <ClInclude Include="ShaderCache.h" />
     <ClInclude Include="ShaderCacheManager.h" />
+    <ClInclude Include="ShaderEntryPoint.h" />
     <ClInclude Include="ShaderRegistryManager.h" />
     <ClInclude Include="ShaderCompiler.h" />
     <ClInclude Include="MaterialDefinition.h" />
@@ -289,6 +290,7 @@
     <ClCompile Include="RhiUploadTicket.cpp" />
     <ClCompile Include="ShaderCache.cpp" />
     <ClCompile Include="ShaderCacheManager.cpp" />
+    <ClCompile Include="ShaderEntryPoint.cpp" />
     <ClCompile Include="ShaderRegistryManager.cpp" />
     <ClCompile Include="ShaderCompiler.cpp" />
     <ClCompile Include="MaterialDefinition.cpp" />

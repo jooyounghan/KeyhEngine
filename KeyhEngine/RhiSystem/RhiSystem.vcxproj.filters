@@ -372,6 +372,9 @@
     <ClInclude Include="RhiAsyncUploadResource.hpp">
       <Filter>헤더 파일\RhiObject\Bindless</Filter>
     </ClInclude>
+    <ClInclude Include="ShaderEntryPoint.h">
+      <Filter>헤더 파일\Shader</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RhiSystemPch.cpp">
@@ -566,11 +569,15 @@
     <ClCompile Include="RhiAsyncUploadResource.cpp">
       <Filter>소스 파일\RhiObject\Bindless</Filter>
     </ClCompile>
+    <ClCompile Include="ShaderEntryPoint.cpp">
+      <Filter>소스 파일\Shader</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RhiSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
