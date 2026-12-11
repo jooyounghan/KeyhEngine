@@ -12,6 +12,7 @@ namespace keyh
 			return;
 		}
 		_emitterData = emitterData;
+		_emitterRandomSeed = RandomUtil::generateUInt32();
 	}
 
 	void Emitter::update(const float deltaTime)

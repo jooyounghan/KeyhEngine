@@ -56,6 +56,12 @@ namespace keyh
 		FlyweightStringA _simulationMaterialName;
 		FlyweightStringA _renderMaterialName;
 
+	private:
+		uint32 _emitterRandomSeed;
+
+	public:
+		inline uint32 getEmitterRandomSeed() const { return _emitterRandomSeed; }
+
 	public:
 		inline const FlyweightStringA& getSimulationMaterialName() const { return _simulationMaterialName; }
 		inline const FlyweightStringA& getRenderMaterialName() const { return _renderMaterialName; }

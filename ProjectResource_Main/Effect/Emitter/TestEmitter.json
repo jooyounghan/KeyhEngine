@@ -5,7 +5,6 @@
     "SpawnTime": [3.0,4.0],
     "SpawnTerm": [0.500,1.0],
     "SpawnDelay": [1.0,2.0],
-    "LoopTime": 5,
     "SpawnVolumeType": "Cylinder",
     "SpawnVolumeParams": [1.0,2.0,3.0,4.0]
   }

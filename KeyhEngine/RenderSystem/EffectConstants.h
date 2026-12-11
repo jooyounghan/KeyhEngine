@@ -21,7 +21,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region Effect Enmm
-	enum class EmitterSpawnStatus : uint32
+	enum class EmitterSpawnStatus : uint16
 	{
 		None				= 0,
 		IsInfinite			= 1 << 0,
@@ -47,10 +47,14 @@ namespace keyh
 
 	struct EmitterBlockConstantData
 	{
+		uint16				_emitterConstantDataIndex = kInvalidUint16;
 		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
 
 		half				_spawnCountMin = half::Zero;
 		half				_spawnCountMax = half::Zero;
+
+		half				_spawnTermMIn = half::Zero;
+		half				_spawnTermMax = half::Zero;
 
 		half				_particleLifeTimeMin = half::Zero;
 		half				_particleLifeTimeMax = half::Zero;
@@ -58,14 +62,11 @@ namespace keyh
 		half				_spawnTime = half::Zero;
 		half				_spawnDelay = half::Zero;
 
-		half				_spawnTerm = half::Zero;
-		uint16				_emitterConstantDataIndex = kInvalidUint16;
-
 		uint16				_loopCount_spawnType = 0;
 		uint16				_geometryType_spawnVolumeType = 0;
 
 		uint32				_limitParticleCount = 0;
-		uint32				_padding2 = 0;
+		uint32				_emitterRandomSeed = 0;
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) % 16 == 0, "EmitterBlockConstantData must be 16 bytes aligned.");
 
@@ -92,15 +93,15 @@ namespace keyh
 
 	struct ParticleBlockData
 	{
-		uint32 _padding1 = 0;
-		uint32 _padding2 = 0;
-		uint32 _padding3 = 0;
-		uint32 _particleDataOffset = 0;
-
-		uint32 _allocatedParticleCount = 0;
-		uint32 _totalParticleCount = 0;
-		uint32 _spawnParticleCount = 0;
-		uint32 _deadParticleCount = 0;
+		uint32	_spawnSequence = 0;
+		uint32	_reclaimSequence = 0;
+		float	_lastSpawnTime = 0.f;
+		float	_lastReclaimTime = 0.f;
+		
+		uint32	_allocatedParticleCount = 0;
+		uint32	_totalParticleCount = 0;
+		uint32	_spawnParticleCount = 0;
+		uint32	_deadParticleCount = 0;
 	};
 	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) % 16 == 0, "ParticleBlockData must be 16 bytes aligned.");
 

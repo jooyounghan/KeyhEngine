@@ -19,7 +19,7 @@ void exportEmitterData()
 	emitterSpawnData._spawnTimeRange = half2(3.f, 4.f);
 	emitterSpawnData._spawnDelayRange = half2(1.f, 2.f);
 	emitterSpawnData._spawnTermRange = half2(0.5f, 1.f);
-	emitterSpawnData._loopCount = 5;
+	emitterSpawnData._loopCount = 0;
 	emitterSpawnData._spawnType = EmitterSpawnType::SpawnByTime;
 	emitterSpawnData._geometryType = EmitterGeometryType::Quad;
 	emitterSpawnData._spawnVolumeType = keyh::EmitterSpawnVolumeType::Cylinder;
