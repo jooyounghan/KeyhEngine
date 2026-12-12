@@ -15,21 +15,31 @@ namespace keyh
 		, _emitterIndexGenerator(kMaxEmitterCount)
     {
 		RhiBufferDesc bufferDesc;
-        bufferDesc._dimension = EResourceDimension::Buffer;
 
-        bufferDesc._width = sizeof(_emitterConstantData);
-        _emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+		// Constant Buffer
+		{
+	        bufferDesc._dimension = EResourceDimension::Buffer;
+			bufferDesc._width = sizeof(_emitterConstantData);
+			_emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
-		bufferDesc._width = sizeof(_emitterBlockConstantData);
-		_emitterBlockConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+			bufferDesc._width = sizeof(_emitterBlockConstantData);
+			_emitterBlockConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
-		bufferDesc._width = sizeof(_emitterBlockData);
-        _emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+			bufferDesc._width = sizeof(_emitterBlockData);
+			_emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+		}
 
-        bufferDesc._width = sizeof(ParticleBlockData) * kMaxEmitterCount;
-        bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
-        _particleBlockBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
-        _particleBlockBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		// UAV
+		{
+			bufferDesc._resourceFlags = EResourceFlag::UnorderedAccess;
+
+			bufferDesc._width = sizeof(ParticleBlockData) * kMaxEmitterCount;
+			_particleBlockBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			_particleBlockBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+
+			bufferDesc._width = sizeof(uint32);
+			_particleBlockOffsetCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+		}
     }
 
     EmitterContext::~EmitterContext()
@@ -257,9 +267,15 @@ namespace keyh
 			return;
 		}
 
+		IRhiBuffer* particleBlockOffsetCounterBuffer = _particleBlockOffsetCounterBuffer.get();
+		if (particleBlockOffsetCounterBuffer == nullptr || particleBlockOffsetCounterBuffer->isValid() == false)
+		{
+			KEYH_ASSERT(false, "Particle block updates require valid particle block counter buffer.");
+			return;
+		}
+
 		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
-
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
 		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
 		{
@@ -267,15 +283,40 @@ namespace keyh
 			return;
 		}
 
-		commandList->begin();
-		commandList->setPipeline(pipelineObject);
+		static const FlyweightStringA clearPipelineName("EffectClearParticleBlockCounter");
+		static const ShaderID clearShaderId = ShaderTag::getShaderID(clearPipelineName);
+		const IRhiPipelineObject* clearPipelineObject = _pipelineManager->getPipelineObject(clearShaderId);
+		if (clearPipelineObject == nullptr || clearPipelineObject->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle block updates require the EffectClearParticleBlockCounter compute pipeline.");
+			return;
+		}
 
+		commandList->begin();
+
+		commandList->setPipeline(clearPipelineObject);
+		commandList->setPipelineResourceBuffer(0, emitterBlockConstantDataBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(1, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(2, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(3, particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->dispatch(groupCount, 1, 1);
+		const RhiResourceBarrier clearBarriers[] = {
+			RhiResourceBarrier::transitionBuffer(particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common),
+			RhiResourceBarrier::transitionBuffer(particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common)
+		};
+
+		commandList->resourceBarrier(clearBarriers, 2);
+		particleBlockBuffer->setResourceState(EResourceStateFlag::Common);
+		particleBlockOffsetCounterBuffer->setResourceState(EResourceStateFlag::Common);
+
+		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(1, emitterBlockConstantDataBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(3, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(4, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->setPipelineResourceBuffer(5, particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();
     }

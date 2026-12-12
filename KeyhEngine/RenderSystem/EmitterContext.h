@@ -52,6 +52,9 @@ namespace keyh
         Ptr<IRhiBuffer>	_particleBlockBuffer;
         Ptr<IRhiBuffer>	_particleBlockBufferPrev;
 
+    private:
+        Ptr<IRhiBuffer> _particleBlockOffsetCounterBuffer;
+
     public:
 		void updateEmitterBuffer();
 

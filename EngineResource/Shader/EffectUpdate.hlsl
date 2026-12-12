@@ -1,4 +1,5 @@
-﻿#include "Common/ShaderCommon.hlsl"
+﻿
+#include "Common/ShaderCommon.hlsl"
 #include "Common/RandomCommon.hlsl"
 #include "Common/EffectCommon.hlsl"
 
@@ -7,6 +8,7 @@ StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuff
 StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t2);
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t3);
 RWStructuredBuffer<GpuParitcleBlockData>        _gpuParticleBlockDataBuffer : register(u0);
+RWStructuredBuffer<uint>                        _gpuParticleBlockCounterBuffer : register(u1);
 
 uint updateParticleBatchCount(
     const float elapsedTime
@@ -74,19 +76,10 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
     const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlockConstantIndex];
 
     GpuParitcleBlockData particleBlockData;
-
     if (prevOffset != kInvalidUint16)
-    {
         particleBlockData = _gpuParticleBlockDataBufferPrev[prevOffset];
-    }
     else
-    {
-        particleBlockData._spawnSequence = 0;
-        particleBlockData._reclaimSequence = 0;
-        particleBlockData._lastSpawnTime = 0;
-        particleBlockData._lastReclaimTime = emitterBlockConstant._particleLifeTimeMax;
-        particleBlockData._totalParticleCount = 0;
-    }
+        particleBlockData = _gpuParticleBlockDataBuffer[currentOffset];
 
     const bool isFirstSpawnDelay = emitterBlockConstant._spawnStatus & EmitterSpawnStatus_IsFirstSpawnDelayed;
     const float firstSpawnDelay = generateRandomFloat(
@@ -135,6 +128,37 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
     const uint remainCount = particleBlockData._totalParticleCount - reclaimParticleCount;
     spawnParticleCount = min(spawnParticleCount, max(emitterBlockConstant._limitParticleCount - remainCount, 0));
     particleBlockData._totalParticleCount = remainCount + spawnParticleCount;
+    particleBlockData._particleDataOffsetPrev = particleBlockData._particleDataOffset;
 
+    const uint alignedTotalParticleCount = ((particleBlockData._totalParticleCount + kParticleUpdateGroupThreadCount - 1) / kParticleUpdateGroupThreadCount) * kParticleUpdateGroupThreadCount;
+    InterlockedAdd(_gpuParticleBlockCounterBuffer[0], alignedTotalParticleCount, particleBlockData._particleDataOffset);
+    _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;
+}
+
+[numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
+void GpuEffectClearParticleBlockCounter(uint3 DTid : SV_DispatchThreadID)
+{
+    if (DTid.x == 0)
+        _gpuParticleBlockCounterBuffer[0] = 0;
+
+    if (DTid.x >= kMaxEmitterCount)
+        return;
+
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[DTid.x];
+    const uint currentOffset = emitterBlock._particleBlockOffset;
+    if (currentOffset == kInvalidUint16)
+        return;
+
+    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterBlockConstantIndex];
+    
+    GpuParitcleBlockData particleBlockData;
+    particleBlockData._spawnSequence = 0;
+    particleBlockData._reclaimSequence = 0;
+    particleBlockData._lastSpawnTime = 0;
+    particleBlockData._lastReclaimTime = emitterBlockConstant._particleLifeTimeMax;
+    particleBlockData._totalParticleCount = 0;
+    particleBlockData._particleDataOffsetPrev = 0;
+    particleBlockData._particleDataOffset = 0;
+    particleBlockData._padding3 = 0;
     _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;
 }

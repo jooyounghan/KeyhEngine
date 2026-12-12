@@ -29,6 +29,14 @@
       }
     },
     {
+      "Key": "EffectClearParticleBlockCounter",
+      "Value": {
+        "Type": "Compute",
+        "ShaderRegistry": "EffectClearParticleBlockCounter",
+        "PipelineResourceLayout": "EffectClearParticleBlockCounterLayout"
+      }
+    },
+    {
       "Key": "EffectUpdateParticleBlock",
       "Value": {
         "Type": "Compute",

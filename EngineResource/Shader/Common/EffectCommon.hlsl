@@ -4,6 +4,7 @@ static const uint kMaxEmitterCount = 64;
 static const uint kMaxParticleCount = 65536;
 
 static const uint kParticleBlockUpdateThreadCount = 64;
+static const uint kParticleUpdateGroupThreadCount = 32;
 
 static const uint EmitterSpawnStatus_None                       = 0;
 static const uint EmitterSpawnStatus_IsInfinite                 = 1 << 0;
@@ -103,8 +104,8 @@ struct GpuParitcleBlockData
     float       _lastReclaimTime;
 // 16   =============================
     uint        _totalParticleCount;
-    uint        _padding1;
-    uint        _padding2;
+    uint        _particleDataOffsetPrev;
+    uint        _particleDataOffset;
     uint        _padding3;
 // 32   =============================
 };

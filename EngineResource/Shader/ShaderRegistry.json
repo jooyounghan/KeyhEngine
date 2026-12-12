@@ -15,6 +15,12 @@
       ]
     },
     {
+      "Key": "EffectClearParticleBlockCounter",
+      "Value": [
+        { "FileName": "EffectUpdate", "Stage": "Compute", "EntryPoint": "GpuEffectClearParticleBlockCounter", "CompileVersion": "cs_6_6" }
+      ]
+    },
+    {
       "Key": "EffectUpdateParticleBlock",
       "Value": [
         { "FileName": "EffectUpdate", "Stage": "Compute", "EntryPoint": "GpuEffectUpdateParticleBlock", "CompileVersion": "cs_6_6" }

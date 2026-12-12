@@ -13,6 +13,7 @@ namespace keyh
 
 #pragma region ThreadCount
 	static const size_t kParticleBlockUpdateThreadCount = 64;
+	static const size_t kParticleUpdateGroupThreadCount = 32;
 #pragma endregion
 
 #pragma region Effect Alias
