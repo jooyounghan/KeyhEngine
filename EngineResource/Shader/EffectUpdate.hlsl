@@ -136,7 +136,7 @@ void GpuEffectUpdateParticleBlock(uint3 DTid : SV_DispatchThreadID)
 }
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
-void GpuEffectClearParticleBlockCounter(uint3 DTid : SV_DispatchThreadID)
+void GpuEffectClearParticleBlock(uint3 DTid : SV_DispatchThreadID)
 {
     if (DTid.x == 0)
         _gpuParticleBlockCounterBuffer[0] = 0;

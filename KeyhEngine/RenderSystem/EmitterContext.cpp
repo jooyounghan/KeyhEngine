@@ -283,12 +283,12 @@ namespace keyh
 			return;
 		}
 
-		static const FlyweightStringA clearPipelineName("EffectClearParticleBlockCounter");
+		static const FlyweightStringA clearPipelineName("EffectClearParticleBlock");
 		static const ShaderID clearShaderId = ShaderTag::getShaderID(clearPipelineName);
 		const IRhiPipelineObject* clearPipelineObject = _pipelineManager->getPipelineObject(clearShaderId);
 		if (clearPipelineObject == nullptr || clearPipelineObject->getType() != ERhiPipelineType::Compute)
 		{
-			KEYH_ASSERT(false, "Particle block updates require the EffectClearParticleBlockCounter compute pipeline.");
+			KEYH_ASSERT(false, "Particle block updates require the EffectClearParticleBlock compute pipeline.");
 			return;
 		}
 

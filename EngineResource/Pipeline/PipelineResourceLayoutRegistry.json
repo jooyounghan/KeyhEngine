@@ -26,7 +26,7 @@
       }
     },
     {
-      "Key": "EffectClearParticleBlockCounterLayout",
+      "Key": "EffectClearParticleBlockLayout",
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 },
