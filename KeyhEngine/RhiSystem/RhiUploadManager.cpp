@@ -7,7 +7,7 @@
 #include "IRhiFence.h"
 #include "IRhiBuffer.h"
 #include "IRhiTexture.h"
-#include "RhiResourceBarrier.h"
+#include "RhiResourceTransition.h"
 
 namespace keyh
 {
@@ -228,13 +228,13 @@ namespace keyh
 
 		commandList->begin();
 
-		Vector<RhiResourceBarrier> beginResourceBarriers;
-		beginResourceBarriers.reserve(_pendingUploads.size());
+		Vector<RhiResourceTransition> beginResourceTransitions;
+		beginResourceTransitions.reserve(_pendingUploads.size());
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			beginResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceStateFlag::Common, EResourceStateFlag::CopyDest));
+			beginResourceTransitions.push_back(RhiResourceTransition::transitionBuffer(request._defaultBuffer, EResourceStateFlag::Common, EResourceStateFlag::CopyDest));
 		}
-		commandList->resourceBarrier(beginResourceBarriers.data(), static_cast<uint32>(beginResourceBarriers.size()));
+		commandList->transitionResources(beginResourceTransitions.data(), static_cast<uint32>(beginResourceTransitions.size()));
 
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
@@ -249,13 +249,13 @@ namespace keyh
 			);
 		}
 
-		Vector<RhiResourceBarrier> endResourceBarriers;
-		endResourceBarriers.reserve(_pendingUploads.size());
+		Vector<RhiResourceTransition> endResourceTransitions;
+		endResourceTransitions.reserve(_pendingUploads.size());
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
-			endResourceBarriers.push_back(RhiResourceBarrier::transitionBuffer(request._defaultBuffer, EResourceStateFlag::CopyDest, EResourceStateFlag::Common));
+			endResourceTransitions.push_back(RhiResourceTransition::transitionBuffer(request._defaultBuffer, EResourceStateFlag::CopyDest, EResourceStateFlag::Common));
 		}
-		commandList->resourceBarrier(endResourceBarriers.data(), static_cast<uint32>(endResourceBarriers.size()));
+		commandList->transitionResources(endResourceTransitions.data(), static_cast<uint32>(endResourceTransitions.size()));
 
 		// Copy queues access Common textures using implicit promotion and decay.
 		for (const TextureUploadRequest& request : _pendingTextureUploads)

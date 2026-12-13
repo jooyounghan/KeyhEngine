@@ -1,10 +1,10 @@
 ﻿#pragma once
 #include "RhiEnum.h"
-#include "RhiResourceBarrier.h"
 
 namespace keyh
 {
 	class IRhiSampler;
+	struct RhiResourceTransition;
 	class IRhiPipelineObject;
 	class IRhiBuffer;
 	class IRhiTexture;
@@ -46,7 +46,8 @@ namespace keyh
 		virtual void copyBufferToTexture(IRhiTexture* destination, uint32 subresource, IRhiBuffer* source, const RhiTextureFootprint& footprint) = 0;
 
 	public:
-		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) = 0;
+		virtual void transitionResources(const RhiResourceTransition* transitions, uint32 count) = 0;
+		virtual void unorderedAccessBarrier(IRhiBuffer* const* buffers, uint32 count) = 0;
 
 	public:
 		virtual void setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount) = 0;

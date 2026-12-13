@@ -2,6 +2,7 @@
 #include "D3D12RhiConvert.h"
 #include "IRhiTexture.h"
 
+#include "RhiResourceTransition.h"
 #include "RhiRasterizerStateManager.h"
 #include "RhiBlendStateManager.h"
 #include "RhiDepthStencilStateManager.h"
@@ -426,29 +427,36 @@ namespace keyh
 		return d3dView;
 	}
 	
-	D3D12_RESOURCE_BARRIER D3D12RhiConverter::toD3D12ResourceBarrier(const RhiResourceBarrier& barrier)
+	D3D12_RESOURCE_BARRIER D3D12RhiConverter::toD3D12ResourceTransition(const RhiResourceTransition& transition)
 	{
-		KEYH_ASSERT(barrier._type == EResourceBarrierType::Transition, "Only Transition barriers are currently supported.");
-
 		ID3D12Resource* pResource = nullptr;
-		if (barrier._transition._target == EResourceBarrierTarget::Buffer && barrier._transition._buffer != nullptr)
+		if (transition._target == EResourceTransitionTarget::Buffer && transition._buffer != nullptr)
 		{
-			pResource = static_cast<D3D12Buffer*>(barrier._transition._buffer)->getNativeResource();
+			pResource = static_cast<D3D12Buffer*>(transition._buffer)->getNativeResource();
 		}
-		else if (barrier._transition._target == EResourceBarrierTarget::Texture && barrier._transition._texture != nullptr)
+		else if (transition._target == EResourceTransitionTarget::Texture && transition._texture != nullptr)
 		{
-			pResource = static_cast<D3D12Texture*>(barrier._transition._texture)->getNativeResource();
+			pResource = static_cast<D3D12Texture*>(transition._texture)->getNativeResource();
 		}
 
 		KEYH_ASSERT(pResource != nullptr, "Resource barrier target must have a valid native resource.");
 
 		D3D12_RESOURCE_BARRIER d3dBarrier = {};
-		d3dBarrier.Type = D3D12ResourceBarrierTypeInfo::getInfo(barrier._type)._barrierType;
+		d3dBarrier.Type = D3D12ResourceBarrierTypeInfo::getInfo(EResourceBarrierType::Transition)._barrierType;
 		d3dBarrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
 		d3dBarrier.Transition.pResource = pResource;
-		d3dBarrier.Transition.StateBefore = toD3D12ResourceStates(barrier._transition._stateBefore);
-		d3dBarrier.Transition.StateAfter = toD3D12ResourceStates(barrier._transition._stateAfter);
-		d3dBarrier.Transition.Subresource = barrier._transition._subresource;
+		d3dBarrier.Transition.StateBefore = toD3D12ResourceStates(transition._stateBefore);
+		d3dBarrier.Transition.StateAfter = toD3D12ResourceStates(transition._stateAfter);
+		d3dBarrier.Transition.Subresource = transition._subresource;
+		return d3dBarrier;
+	}
+
+	D3D12_RESOURCE_BARRIER D3D12RhiConverter::toD3D12UnorderedAccessBarrier(IRhiBuffer* buffer)
+	{
+		D3D12_RESOURCE_BARRIER d3dBarrier = {};
+		d3dBarrier.Type = D3D12ResourceBarrierTypeInfo::getInfo(EResourceBarrierType::UnorderedAccess)._barrierType;
+		d3dBarrier.Flags = D3D12_RESOURCE_BARRIER_FLAG_NONE;
+		d3dBarrier.UAV.pResource = static_cast<D3D12Buffer*>(buffer)->getNativeResource();
 		return d3dBarrier;
 	}
 	

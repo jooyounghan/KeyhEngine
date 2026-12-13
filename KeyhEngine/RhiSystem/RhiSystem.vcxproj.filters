@@ -291,7 +291,7 @@
     <ClInclude Include="MaterialData.h">
       <Filter>헤더 파일\Material\Layout</Filter>
     </ClInclude>
-    <ClInclude Include="RhiResourceBarrier.h">
+    <ClInclude Include="RhiResourceTransition.h">
       <Filter>헤더 파일\RhiObject\Common</Filter>
     </ClInclude>
     <ClInclude Include="IReflectObjectImporter.h">

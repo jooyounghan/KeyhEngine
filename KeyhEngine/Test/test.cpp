@@ -17,6 +17,7 @@
 #include "IRhiBuffer.h"
 #include "IRhiCommandPool.h"
 #include "IRhiCommandList.h"
+#include "RhiResourceTransition.h"
 #include "D3D12Device.h"
 #include "D3D12CommandList.h"
 
@@ -388,9 +389,9 @@ static int runMeshExample()
 
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
-        RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
+        RhiResourceTransition beginRenderTransition = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
-        commandList->resourceBarrier(&beginRenderBarrier, 1);
+        commandList->transitionResources(&beginRenderTransition, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
         const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
         commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
@@ -398,9 +399,9 @@ static int runMeshExample()
         static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(
             nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
         commandList->drawIndexedInstanced(meshData->getIndexCount(), 1, 0, 0, 0);
-        RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
+        RhiResourceTransition endRenderTransition = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
-        commandList->resourceBarrier(&endRenderBarrier, 1);
+        commandList->transitionResources(&endRenderTransition, 1);
         commandList->end();
 
         ++frameFenceValue;
@@ -609,9 +610,9 @@ static int runMaterialTriangleExample()
         commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
         const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
         IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
-        RhiResourceBarrier beginRenderBarrier = RhiResourceBarrier::transitionTexture(
+        RhiResourceTransition beginRenderTransition = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
-        commandList->resourceBarrier(&beginRenderBarrier, 1);
+        commandList->transitionResources(&beginRenderTransition, 1);
         const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
         const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
         commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
@@ -623,9 +624,9 @@ static int runMaterialTriangleExample()
         const uint32 materialIndex2 = material2->getMaterialIndex();
         commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
         commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
-        RhiResourceBarrier endRenderBarrier = RhiResourceBarrier::transitionTexture(
+        RhiResourceTransition endRenderTransition = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
-        commandList->resourceBarrier(&endRenderBarrier, 1);
+        commandList->transitionResources(&endRenderTransition, 1);
         commandList->end();
 
         ++frameFenceValue;

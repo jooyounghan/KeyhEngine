@@ -3,7 +3,9 @@
 
 namespace keyh
 {
+	class IRhiBuffer;
 	class ShaderCache;
+	struct RhiResourceTransition;
 	struct RhiRasterizerState;
 	struct RhiRenderTargetBlendState;
 	struct RhiBlendState;
@@ -61,7 +63,8 @@ namespace keyh
 
 		static D3D12_VERTEX_BUFFER_VIEW toD3D12VertexBufferView(const RhiVertexBufferView& view);
 
-		static D3D12_RESOURCE_BARRIER toD3D12ResourceBarrier(const RhiResourceBarrier& barrier);
+		static D3D12_RESOURCE_BARRIER toD3D12ResourceTransition(const RhiResourceTransition& transition);
+		static D3D12_RESOURCE_BARRIER toD3D12UnorderedAccessBarrier(IRhiBuffer* buffer);
 
 		static DXGI_SWAP_CHAIN_DESC1 toDXGISwapChainDesc1(const RHISwapChainDesc& desc);
 

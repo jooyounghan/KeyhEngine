@@ -44,7 +44,8 @@ namespace keyh
 		virtual void copyBufferToTexture(IRhiTexture* destination, uint32 subresource, IRhiBuffer* source, const RhiTextureFootprint& footprint) override;
 
 	public:
-		virtual void resourceBarrier(const RhiResourceBarrier* barriers, uint32 count) override;
+		virtual void transitionResources(const RhiResourceTransition* transitions, uint32 count) override;
+		virtual void unorderedAccessBarrier(IRhiBuffer* const* buffers, uint32 count) override;
 
 	public:
 		virtual void setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount) override;

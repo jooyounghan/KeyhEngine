@@ -7,6 +7,7 @@
 #include "D3D12RhiConvert.h"
 #include "D3D12Buffer.h"
 #include "D3D12Texture.h"
+#include "RhiResourceTransition.h"
 #include "RhiPipelineResourceLayout.h"
 
 namespace keyh
@@ -433,10 +434,10 @@ namespace keyh
 
 		if (buffer->getResourceState() != targetResourceState)
 		{
-			const RhiResourceBarrier barrier = RhiResourceBarrier::transitionBuffer(
+			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(
 				buffer, buffer->getResourceState(), targetResourceState
 			);
-			resourceBarrier(&barrier, 1);
+			transitionResources(&transition, 1);
 			buffer->setResourceState(targetResourceState);
 		}
 
@@ -619,22 +620,47 @@ namespace keyh
 		_commandList->CopyTextureRegion(&target, 0, 0, 0, &origin, nullptr);
 	}
 
-	void D3D12CommandList::resourceBarrier(const RhiResourceBarrier* barriers, uint32 count)
+	void D3D12CommandList::transitionResources(const RhiResourceTransition* transitions, uint32 count)
 	{
 		if (count == 0)
 		{
 			return;
 		}
-		if (_commandList == nullptr || barriers == nullptr)
+		if (_commandList == nullptr || transitions == nullptr)
 		{
-			KEYH_ASSERT(false, "Barrier data and a valid command list are required when recording resource barriers.");
+			KEYH_ASSERT(false, "Resource transitions require valid transition data and a command list.");
 			return;
 		}
 
 		Vector<D3D12_RESOURCE_BARRIER> d3dBarriers;
 		d3dBarriers.resize(count);
-		for (uint32 barrierIndex = 0; barrierIndex < count; ++barrierIndex)
-			d3dBarriers[barrierIndex] = D3D12RhiConverter::toD3D12ResourceBarrier(barriers[barrierIndex]);
+		for (uint32 transitionIndex = 0; transitionIndex < count; ++transitionIndex)
+			d3dBarriers[transitionIndex] = D3D12RhiConverter::toD3D12ResourceTransition(transitions[transitionIndex]);
+		_commandList->ResourceBarrier(count, d3dBarriers.data());
+	}
+
+	void D3D12CommandList::unorderedAccessBarrier(IRhiBuffer* const* buffers, uint32 count)
+	{
+		if (count == 0)
+			return;
+		if (_commandList == nullptr || buffers == nullptr)
+		{
+			KEYH_ASSERT(false, "Unordered access barriers require valid buffers and a command list.");
+			return;
+		}
+
+		Vector<D3D12_RESOURCE_BARRIER> d3dBarriers;
+		d3dBarriers.resize(count);
+		for (uint32 index = 0; index < count; ++index)
+		{
+			if (buffers[index] == nullptr || buffers[index]->isValid() == false
+				|| buffers[index]->getResourceState() != EResourceStateFlag::UnorderedAccess)
+			{
+				KEYH_ASSERT(false, "Unordered access barriers require valid buffers in the UnorderedAccess state.");
+				return;
+			}
+			d3dBarriers[index] = D3D12RhiConverter::toD3D12UnorderedAccessBarrier(buffers[index]);
+		}
 		_commandList->ResourceBarrier(count, d3dBarriers.data());
 	}
 }

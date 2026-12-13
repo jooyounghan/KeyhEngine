@@ -301,14 +301,9 @@ namespace keyh
 		commandList->setPipelineResourceBuffer(3, particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(groupCount, 1, 1);
-		const RhiResourceBarrier clearBarriers[] = {
-			RhiResourceBarrier::transitionBuffer(particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common),
-			RhiResourceBarrier::transitionBuffer(particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common)
-		};
 
-		commandList->resourceBarrier(clearBarriers, 2);
-		particleBlockBuffer->setResourceState(EResourceStateFlag::Common);
-		particleBlockOffsetCounterBuffer->setResourceState(EResourceStateFlag::Common);
+		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, particleBlockOffsetCounterBuffer };
+		commandList->unorderedAccessBarrier(clearedBuffers, 2);
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);

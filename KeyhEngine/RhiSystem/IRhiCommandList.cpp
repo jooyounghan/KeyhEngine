@@ -1,6 +1,7 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "IRhiCommandList.h"
 #include "IRhiBuffer.h"
+#include "RhiResourceTransition.h"
 
 namespace keyh
 {
@@ -30,19 +31,19 @@ namespace keyh
 
 	void IRhiCommandList::recoverResourceStates()
 	{
-		Vector<RhiResourceBarrier> barriers;
-		barriers.reserve(_resourceStateRecoveries.size());
+		Vector<RhiResourceTransition> transitions;
+		transitions.reserve(_resourceStateRecoveries.size());
 		for (uint32 index = 0; index < static_cast<uint32>(_resourceStateRecoveries.size()); ++index)
 		{
 			ResourceStateRecovery& recovery = _resourceStateRecoveries[index];
 			if (recovery._buffer == nullptr || recovery._buffer->getResourceState() == recovery._state)
 				continue;
-			barriers.push_back(RhiResourceBarrier::transitionBuffer(
+			transitions.push_back(RhiResourceTransition::transitionBuffer(
 				recovery._buffer, recovery._buffer->getResourceState(), recovery._state));
 			recovery._buffer->setResourceState(recovery._state);
 		}
 		_resourceStateRecoveries.clear();
-		resourceBarrier(barriers.data(), static_cast<uint32>(barriers.size()));
+		transitionResources(transitions.data(), static_cast<uint32>(transitions.size()));
 	}
 }
 

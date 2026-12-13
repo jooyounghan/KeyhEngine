@@ -210,7 +210,7 @@
     <ClInclude Include="RhiRenderTargetStateManager.h" />
     <ClInclude Include="RhiSystemPch.h" />
     <ClInclude Include="RhiEnum.h" />
-    <ClInclude Include="RhiResourceBarrier.h" />
+    <ClInclude Include="RhiResourceTransition.h" />
     <ClInclude Include="RhiUploadManager.h" />
     <ClInclude Include="RhiUploadTicket.h" />
     <ClInclude Include="RhiShaderReflection.h" />

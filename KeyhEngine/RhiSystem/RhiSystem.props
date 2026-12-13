@@ -9,7 +9,7 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceBarrier.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiPipelineObject.h;RhiPipelineManager.h;IRhiDevice.h;IRhiFence.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;IReflectObjectLoader.h;IReflectObjectImporter.h;RhiUploadManager.h;RhiUploadTicket.h;RhiAsyncUploadResource.h</ForcedIncludeFiles>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceTransition.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiPipelineObject.h;RhiPipelineManager.h;IRhiDevice.h;IRhiFence.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;IReflectObjectLoader.h;IReflectObjectImporter.h;RhiUploadManager.h;RhiUploadTicket.h;RhiAsyncUploadResource.h</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
