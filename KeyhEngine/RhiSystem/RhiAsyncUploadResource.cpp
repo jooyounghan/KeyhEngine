@@ -16,11 +16,8 @@ namespace keyh
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || uploadManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Async resource creation requires a device and upload manager.");
-			return;
-		}
+		KEYH_ASSERT(rhiDevice != nullptr, "Async buffer creation requires an RHI device.");
+		KEYH_ASSERT(_uploadManager != nullptr, "Async buffer creation requires an upload manager.");
 		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		if (_resource == nullptr)
 			return;
@@ -46,9 +43,9 @@ namespace keyh
 		, uint32 destinationOffset
 	)
 	{
-		if (_uploadManager == nullptr || _resource == nullptr)
+		if (_resource == nullptr)
 		{
-			KEYH_ASSERT(false, "Buffer updates require an upload manager and a successfully created resource and view.");
+			KEYH_ASSERT(false, "Initialize the buffer successfully before requesting an update.");
 			return;
 		}
 
@@ -71,11 +68,8 @@ namespace keyh
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || _uploadManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
-			return;
-		}
+		KEYH_ASSERT(rhiDevice != nullptr, "Async resource creation requires an RHI device.");
+		KEYH_ASSERT(_uploadManager != nullptr, "Async resource creation requires an upload manager.");
 
 		_resource = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		if (_resource == nullptr)
@@ -109,9 +103,11 @@ namespace keyh
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		KEYH_ASSERT(rhiDevice != nullptr, "Async resource creation requires an RHI device.");
+		KEYH_ASSERT(_uploadManager != nullptr, "Async resource creation requires an upload manager.");
+		if (data == nullptr)
 		{
-			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			KEYH_ASSERT(false, "Async texture and vertex/index buffer creation requires source data.");
 			return;
 		}
 
@@ -143,9 +139,11 @@ namespace keyh
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		KEYH_ASSERT(rhiDevice != nullptr, "Async resource creation requires an RHI device.");
+		KEYH_ASSERT(_uploadManager != nullptr, "Async resource creation requires an upload manager.");
+		if (data == nullptr)
 		{
-			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			KEYH_ASSERT(false, "Async texture and vertex/index buffer creation requires source data.");
 			return;
 		}
 
@@ -177,9 +175,11 @@ namespace keyh
 	)
 		: _uploadManager(uploadManager)
 	{
-		if (rhiDevice == nullptr || _uploadManager == nullptr || data == nullptr)
+		KEYH_ASSERT(rhiDevice != nullptr, "Async resource creation requires an RHI device.");
+		KEYH_ASSERT(_uploadManager != nullptr, "Async resource creation requires an upload manager.");
+		if (data == nullptr)
 		{
-			KEYH_ASSERT(false, "Async resource creation requires a device, upload manager, and source data.");
+			KEYH_ASSERT(false, "Async texture and vertex/index buffer creation requires source data.");
 			return;
 		}
 
@@ -207,9 +207,9 @@ namespace keyh
 		, uint32 destinationOffset
 	)
 	{
-		if (_uploadManager == nullptr || _resource == nullptr || _resourceView == nullptr)
+		if (_resource == nullptr || _resourceView == nullptr)
 		{
-			KEYH_ASSERT(false, "Buffer updates require an upload manager and a successfully created resource and view.");
+			KEYH_ASSERT(false, "Initialize the buffer successfully before requesting an update.");
 			return;
 		}
 

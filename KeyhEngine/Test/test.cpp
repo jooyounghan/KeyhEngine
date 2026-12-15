@@ -269,7 +269,8 @@ static int runMeshExample()
 		rhiDevice.get(),
         &uploadManager,
         "Mesh",
-        ".mesh"
+        ".mesh",
+        &materialManager
     );
 
 	TextureManager textureManager(
@@ -700,7 +701,8 @@ static int runEffectExample()
     EmitterResourceManager emitterResourceManager(
         rhiDevice.get(),
         "Effect\\Emitter",
-        ".emitter"
+        ".emitter",
+        &materialManager
     );
 
     ResourceHandle<EmitterData> emitterDataHandle = emitterResourceManager.requestResource("TestEmitter");

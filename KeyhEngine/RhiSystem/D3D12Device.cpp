@@ -45,6 +45,7 @@ namespace keyh
 			return false;
 		}
 		_rootSignatureManager = makePtr<D3D12RootSignatureManager>(_device.Get());
+		KEYH_ASSERT(_rootSignatureManager != nullptr, "D3D12 device initialization requires a root signature manager.");
 
 		_cbvSrvUavHeap = makePtr<D3D12GlobalResourceHeap>(_device.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
 		_samplerHeap = makePtr<D3D12GlobalResourceHeap>(_device.Get(), D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, 256);
@@ -204,11 +205,6 @@ namespace keyh
 			return nullptr;
 		}
 
-		if (_rootSignatureManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Initialize the D3D12 device before creating a pipeline.");
-			return nullptr;
-		}
 
 		ID3D12RootSignature* rootSignature = _rootSignatureManager->getOrCreateRootSignature(
 			pipelineTemplate.getPipelineResourceLayoutName()
@@ -259,11 +255,6 @@ namespace keyh
 		if (pipelineType != ERhiPipelineType::Compute)
 		{
 			KEYH_ASSERT(false, "Unsupported pipeline type.");
-			return nullptr;
-		}
-		if (_rootSignatureManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Initialize the D3D12 device before creating a pipeline.");
 			return nullptr;
 		}
 		

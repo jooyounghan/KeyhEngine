@@ -50,6 +50,9 @@ namespace keyh
 
 	void MaterialDefinition::postDeserialize()
 	{
+		_materialBitFlagViewDescs.clear();
+		_materialParameterViewDescs.clear();
+		_templateMemoryBlock.reset();
 		uint32 totalSize = static_cast<uint32>(_materialBitFlagDefinitions.size() * sizeof(uint32));
 
 		// Convert MaterialBitFlagDefinitions To MaterialBitFlagViewDescs
@@ -86,6 +89,10 @@ namespace keyh
 		// Set templateMemoryBlock with Default Values
 		_templateMemoryBlock.allocate(totalSize);
 		byte* templateMemoryBlockBuffer = _templateMemoryBlock.getBuffer();
+
+		if (totalSize != 0)
+			memset(templateMemoryBlockBuffer, 0, totalSize);
+
 		_templateMemoryBlock.write(templateMemoryBlockBuffer, totalSize);
 
 		for (uint32 groupIndex = 0; groupIndex < _materialBitFlagDefinitions.size(); ++groupIndex)

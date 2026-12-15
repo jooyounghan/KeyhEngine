@@ -11,6 +11,7 @@ namespace keyh
 		: IRhiTexture(desc)
 		, _device(device)
 	{
+		KEYH_ASSERT(_device != nullptr, "D3D12Texture requires a device at construction.");
 		D3D12_HEAP_PROPERTIES heapProperties = {};
 		heapProperties.Type = D3D12HeapTypeInfo::getInfo(EHeapType::Default)._heapType;
 		heapProperties.CPUPageProperty = D3D12_CPU_PAGE_PROPERTY_UNKNOWN;
@@ -42,6 +43,7 @@ namespace keyh
 		: IRhiTexture(desc)
 		, _resource(keyh::move(resource))
 	{
+		KEYH_ASSERT(_resource != nullptr, "D3D12Texture requires a resource when wrapping an existing texture.");
 		HRESULT hr = _resource->GetDevice(IID_PPV_ARGS(&_device));
 		if (FAILED(hr))
 		{

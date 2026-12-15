@@ -10,7 +10,8 @@ namespace keyh
 		: _device(device)
 		, IRhiMemoryHeap(desc)
 	{
-		if (_device == nullptr || desc._size == 0
+		KEYH_ASSERT(_device != nullptr, "D3D12MemoryHeap requires a device at construction.");
+		if (desc._size == 0
 			|| static_cast<uint8>(desc._heapType) >= static_cast<uint8>(EHeapType::Count))
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device, valid heap type, and nonzero memory heap size are required.");
@@ -46,7 +47,7 @@ namespace keyh
 
 	Ptr<IRhiBuffer> D3D12MemoryHeap::createBuffer(const RhiBufferDesc& desc)
 	{
-		if (_heap == nullptr || _device == nullptr)
+		if (_heap == nullptr)
 			return nullptr;
 
 		uint32 alignedOffset = 0;
@@ -63,7 +64,7 @@ namespace keyh
 
 	Ptr<IRhiBuffer> D3D12MemoryHeap::createPlacedBuffer(const RhiBufferDesc& desc, uint32 offset)
 	{
-		if (_heap == nullptr || _device == nullptr)
+		if (_heap == nullptr)
 			return nullptr;
 
 		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);
@@ -93,7 +94,7 @@ namespace keyh
 
 	Ptr<IRhiTexture> D3D12MemoryHeap::createTexture(const RhiTextureDesc& desc)
 	{
-		if (_heap == nullptr || _device == nullptr)
+		if (_heap == nullptr)
 			return nullptr;
 
 		uint32 alignedOffset = 0;
@@ -110,7 +111,7 @@ namespace keyh
 
 	Ptr<IRhiTexture> D3D12MemoryHeap::createPlacedTexture(const RhiTextureDesc& desc, uint32 offset)
 	{
-		if (_heap == nullptr || _device == nullptr)
+		if (_heap == nullptr)
 			return nullptr;
 
 		const D3D12_RESOURCE_DESC resourceDesc = D3D12RhiConverter::toD3D12ResourceDesc(desc);

@@ -17,9 +17,9 @@ namespace keyh
 		, const RhiPipelineResourceLayout& layout
 	)
 	{
-		if (_device == nullptr || layout.validate() == false)
+		if (layout.validate() == false)
 		{
-			KEYH_ASSERT(false, "A D3D12 device and valid pipeline resource layout are required to create a root signature.");
+			KEYH_ASSERT(false, "Root signature creation requires a valid pipeline resource layout.");
 			return nullptr;
 		}
 

@@ -16,37 +16,34 @@ namespace keyh
 	RhiUploadManager::RhiUploadManager(IRhiDevice* rhiDevice)
 		: _rhiDevice(rhiDevice)
 	{
-		if (_rhiDevice != nullptr)
-		{
-			_commandQueue = _rhiDevice->createCommandQueue(ECommandQueueType::Copy);
-			_commandPool = _rhiDevice->createCommandPool(ECommandQueueType::Copy, 1);
-			
-			RhiFenceDesc fenceDesc;
-			fenceDesc._initialValue = 0;
-			_completionFence = _rhiDevice->createFence(fenceDesc);
+		KEYH_ASSERT(_rhiDevice != nullptr, "RhiUploadManager requires an RHI device at construction.");
+		_commandQueue = _rhiDevice->createCommandQueue(ECommandQueueType::Copy);
+		KEYH_ASSERT(_commandQueue != nullptr, "RhiUploadManager requires a successfully created copy queue.");
+		_commandPool = _rhiDevice->createCommandPool(ECommandQueueType::Copy, 1);
+		KEYH_ASSERT(_commandPool != nullptr, "RhiUploadManager requires a successfully created copy command pool.");
 
-			RhiBufferDesc stagingBufferDesc;
-			stagingBufferDesc._dimension = EResourceDimension::Buffer;
-			stagingBufferDesc._width = static_cast<uint32>(kRhiStagingBufferPoolSize);
-			_stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
-			if (_stagingBuffer != nullptr && _stagingBuffer->isValid())
-			{
-				_stagingBufferMappedData = static_cast<byte*>(_stagingBuffer->map());
-				if (_stagingBufferMappedData != nullptr)
-					_stagingBufferCapacity = kRhiStagingBufferPoolSize;
-				else
-					_stagingBuffer = nullptr;
-			}
-		}
+		RhiFenceDesc fenceDesc;
+		fenceDesc._initialValue = 0;
+		_completionFence = _rhiDevice->createFence(fenceDesc);
+		KEYH_ASSERT(_completionFence != nullptr, "RhiUploadManager requires a successfully created completion fence.");
+
+		RhiBufferDesc stagingBufferDesc;
+		stagingBufferDesc._dimension = EResourceDimension::Buffer;
+		stagingBufferDesc._width = static_cast<uint32>(kRhiStagingBufferPoolSize);
+		_stagingBuffer = _rhiDevice->createBuffer(stagingBufferDesc, EHeapType::Upload);
+		KEYH_ASSERT(_stagingBuffer != nullptr, "RhiUploadManager requires a successfully created staging buffer.");
+		KEYH_ASSERT(_stagingBuffer->isValid(), "RhiUploadManager requires a valid staging buffer.");
+		_stagingBufferMappedData = static_cast<byte*>(_stagingBuffer->map());
+		KEYH_ASSERT(_stagingBufferMappedData != nullptr, "Map the staging buffer successfully during RhiUploadManager construction.");
+		_stagingBufferCapacity = kRhiStagingBufferPoolSize;
 	}
 
 	RhiUploadManager::~RhiUploadManager()
 	{
-		if (_completionFence != nullptr && _nextFenceValue > 1
+		if (_nextFenceValue > 1
 			&& _completionFence->getCompletedValue() < _nextFenceValue - 1)
 			_completionFence->waitForSignal(kInvalidUint64);
-		if (_stagingBufferMappedData != nullptr && _stagingBuffer != nullptr)
-			_stagingBuffer->unmap();
+		_stagingBuffer->unmap();
 		_stagingBufferMappedData = nullptr;
 	}
 
@@ -57,12 +54,6 @@ namespace keyh
 		, uint64 destinationOffset
 	)
 	{
-		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr)
-		{
-			KEYH_ASSERT(false, "Buffer uploads require an initialized RHI device, copy queue, command pool, completion fence, and staging buffer.");
-			return RhiUploadTicket();
-		}
-
 		if (defaultBuffer == nullptr)
 		{
 			KEYH_ASSERT(false, "The source Upload buffer must not be null.");
@@ -125,12 +116,6 @@ namespace keyh
 		, const Vector<RhiTextureSubresourceData>& subresources
 	)
 	{
-		if (_rhiDevice == nullptr || _commandQueue == nullptr || _commandPool == nullptr || _completionFence == nullptr)
-		{
-			KEYH_ASSERT(false, "Texture uploads require an initialized RHI device, copy queue, command pool, completion fence, and staging buffer.");
-			return RhiUploadTicket();
-		}
-
 		if (texture == nullptr)
 		{
 			KEYH_ASSERT(false, "The source Upload texture must not be null.");
@@ -199,8 +184,6 @@ namespace keyh
 
 	void RhiUploadManager::waitForUploads()
 	{
-		if (_completionFence == nullptr)
-			return;
 		// Complete the previous batch so the single copy command list can be reused.
 		if (_nextFenceValue > 1)
 			_completionFence->waitForSignal(kInvalidUint64);
@@ -230,8 +213,12 @@ namespace keyh
 
 		Vector<RhiResourceTransition> beginResourceTransitions;
 		beginResourceTransitions.reserve(_pendingUploads.size());
+		HashSet<IRhiBuffer*> transitionedBuffers;
 		for (const BufferUploadRequest& request : _pendingUploads)
 		{
+			if (transitionedBuffers.find(request._defaultBuffer).isFound())
+				continue;
+			transitionedBuffers.insert(request._defaultBuffer);
 			beginResourceTransitions.push_back(RhiResourceTransition::transitionBuffer(request._defaultBuffer, EResourceStateFlag::Common, EResourceStateFlag::CopyDest));
 		}
 		commandList->transitionResources(beginResourceTransitions.data(), static_cast<uint32>(beginResourceTransitions.size()));
@@ -250,10 +237,10 @@ namespace keyh
 		}
 
 		Vector<RhiResourceTransition> endResourceTransitions;
-		endResourceTransitions.reserve(_pendingUploads.size());
-		for (const BufferUploadRequest& request : _pendingUploads)
+		endResourceTransitions.reserve(beginResourceTransitions.size());
+		for (const RhiResourceTransition& transition : beginResourceTransitions)
 		{
-			endResourceTransitions.push_back(RhiResourceTransition::transitionBuffer(request._defaultBuffer, EResourceStateFlag::CopyDest, EResourceStateFlag::Common));
+			endResourceTransitions.push_back(RhiResourceTransition::transitionBuffer(transition._buffer, EResourceStateFlag::CopyDest, EResourceStateFlag::Common));
 		}
 		commandList->transitionResources(endResourceTransitions.data(), static_cast<uint32>(endResourceTransitions.size()));
 
@@ -311,7 +298,7 @@ namespace keyh
 		if (sizeInBytes == 0 || sizeInBytes > UINT32_MAX)
 			return false;
 
-		if (_stagingBuffer != nullptr && _stagingBufferMappedData != nullptr && sizeInBytes <= _stagingBufferCapacity)
+		if (sizeInBytes <= _stagingBufferCapacity)
 		{
 			if (_stagingBufferHead > _stagingBufferCapacity)
 			{
@@ -336,8 +323,6 @@ namespace keyh
 
 	void RhiUploadManager::reclaimCompletedUploads()
 	{
-		if (_completionFence == nullptr)
-			return;
 		const uint64 completedValue = _completionFence->getCompletedValue();
 		size_t remainingCount = 0;
 		for (size_t index = 0; index < _submittedUploads.size(); ++index)
@@ -355,6 +340,6 @@ namespace keyh
 	bool RhiUploadManager::isUploadComplete(uint64 completionValue) const
 	{
 		return completionValue != 0 && completionValue < _nextFenceValue
-			&& _completionFence.get() != nullptr && _completionFence->getCompletedValue() >= completionValue;
+			&& _completionFence->getCompletedValue() >= completionValue;
 	}
 }

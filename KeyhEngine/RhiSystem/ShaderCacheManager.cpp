@@ -23,7 +23,8 @@ namespace keyh
 		, _materialGroupManager(materialGroupManager)
 		, _shaderCompiler(shaderCompiler)
 	{
-
+		KEYH_ASSERT(_materialGroupManager != nullptr, "ShaderCacheManager requires a material group manager at construction.");
+		KEYH_ASSERT(_shaderCompiler != nullptr, "ShaderCacheManager requires a shader compiler at construction.");
 	}
 
 	ShaderCacheManager::~ShaderCacheManager()

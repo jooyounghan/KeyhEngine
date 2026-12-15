@@ -31,6 +31,10 @@ namespace keyh
 
 	public:
 		Ptr<Material> createMaterial(const FlyweightStringA& materialName);
+
+	public:
+		bool prepareMaterial(Material* material) const;
+		bool initializeMaterialGpuData(Material* material) const;
 	};
 
 }

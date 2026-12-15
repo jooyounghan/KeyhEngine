@@ -1,5 +1,7 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshResourceManager.h"
+#include "Material.h"
+#include "MaterialManager.h"
 #include "RhiUploadManager.h"
 #include "IRhiBuffer.h"
 
@@ -54,11 +56,16 @@ namespace keyh
 		, RhiUploadManager* uploadManager
 		, const utf8* relativePath
 		, const utf8* fileExtension
+		, MaterialManager* materialManager
 	)
 		: ReflectiveResourceLoader<MeshData>(relativePath, fileExtension)
+		, _materialManager(materialManager)
 		, _rhiDevice(rhiDevice)
 		, _uploadManager(uploadManager)
 	{
+		KEYH_ASSERT(_rhiDevice != nullptr, "MeshResourceManager requires an RHI device at construction.");
+		KEYH_ASSERT(_uploadManager != nullptr, "MeshResourceManager requires an upload manager at construction.");
+		KEYH_ASSERT(_materialManager != nullptr, "MeshResourceManager requires a material manager at construction.");
 	}
 
 	void MeshResourceManager::onResourceLoad(
@@ -66,9 +73,17 @@ namespace keyh
 		, MeshData* resource
 	)
 	{
-		if (_rhiDevice == nullptr || _uploadManager == nullptr || resource == nullptr || resource->_vertices.empty())
+		if (resource == nullptr || resource->_vertices.empty())
 		{
-			KEYH_ASSERT(false, "Mesh loading requires an RHI device, upload manager, and mesh vertex data.");
+			KEYH_ASSERT(false, "Mesh loading requires a non-null resource with vertex data.");
+			return;
+		}
+
+		if (resource->_material != nullptr
+			&& _materialManager->prepareMaterial(resource->_material.get()) == false
+			&& _materialManager->initializeMaterialGpuData(resource->_material.get()) == false)
+		{
+			KEYH_ASSERT_DEV(false, "Mesh material loading requires a valid base material.");
 			return;
 		}
 

@@ -19,6 +19,9 @@ namespace keyh
 		: _rhiDevice(rhiDevice)
 		, _uploadManager(uploadManager)
 	{
+		KEYH_ASSERT(_rhiDevice != nullptr, "MaterialManager requires an RHI device at construction.");
+		KEYH_ASSERT(_uploadManager != nullptr, "MaterialManager requires an upload manager at construction.");
+
 		ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
 		const Vector<StringViewA> orderedResourcePaths = resourcePathManager.getOrderedResourcePaths();
 
@@ -40,22 +43,53 @@ namespace keyh
 	{
 	}
 
-	Ptr<Material> MaterialManager::createMaterial(const FlyweightStringA& materialName)
+	bool MaterialManager::prepareMaterial(Material* material) const
 	{
-		const MaterialData* materialData = _materialDataManager->getMaterialData(materialName);
+		if (material == nullptr)
+			return false;
+
+		const MaterialData* materialData = _materialDataManager->getMaterialData(material->_materialName);
 		if (materialData == nullptr)
+			return false;
+
+		if (material->_materialData != nullptr && material->_materialData != materialData)
 		{
-			KEYH_ASSERT_DEV_ARGS(false, "MaterialData not found[%s]", materialName.c_str());
-			return nullptr;
+			KEYH_ASSERT(false, "Material '%s' has already been prepared with a different material data.", material._materialName.c_str());
+			return false;
 		}
 
-		const DynamicDataBuffer<byte>& templateMemoryBlock = materialData->getTemplateMemoryBlock();
+		material->_materialData = materialData;
+		return material->applyParameters();
+	}
 
-		Ptr<Material> material = makePtr<Material>(_rhiDevice, materialData);
-		material->_uploadTicket = _uploadManager->requestBufferUpload(
-			material->getMaterialBuffer()
-			, templateMemoryBlock.getRawBuffer(), templateMemoryBlock.capacity()
+	bool MaterialManager::initializeMaterialGpuData(Material* material) const
+	{
+		if (material == nullptr)
+			return false;
+
+		if (material->_materialBindlessBuffer.getResource() != nullptr)
+			return true;
+
+		RhiBufferDesc desc;
+		desc._dimension = EResourceDimension::Buffer;
+		desc._width = static_cast<uint32>(MemoryUtil::align(material->_cpuMaterialMemoryBlock.size(), kMaterialAlignment));
+
+		material->_materialBindlessBuffer = RhiAsyncBindlessBuffer(
+			_rhiDevice, _uploadManager, desc
+			, material->_cpuMaterialMemoryBlock.getRawBuffer()
 		);
+
+		return material->_materialBindlessBuffer.getResource() != nullptr
+			&& material->_materialBindlessBuffer.getResourceView() != nullptr;
+	}
+
+	Ptr<Material> MaterialManager::createMaterial(const FlyweightStringA& materialName)
+	{
+		Ptr<Material> material = makePtr<Material>();
+		material->setMaterialName(materialName);
+
+		if (prepareMaterial(material.get()) == false)
+			return nullptr;
 
 		return material;
 	}

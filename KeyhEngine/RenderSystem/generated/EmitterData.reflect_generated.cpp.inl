@@ -112,11 +112,27 @@ namespace keyh
 		ReflectMetaObject metaObject;
 
 		metaObject.addReflectProperty<EmitterData, EmitterSpawnData>(
-			FlyweightStringA("_emitterSpawnData"),
+			FlyweightStringA("EmitterSpawnData"),
 			FlyweightStringA::Empty,
 			[](const EmitterSpawnData& value) -> bool { return ReflectPropertyPolicy<EmitterSpawnData>::isDefault(value); },
 			[](EmitterData& obj) -> EmitterSpawnData& { return obj._emitterSpawnData; },
 			[](const EmitterData& obj) -> const EmitterSpawnData& { return obj._emitterSpawnData; }
+		);
+
+		metaObject.addReflectProperty<EmitterData, Ptr<Material>>(
+			FlyweightStringA("SimulationMaterial"),
+			FlyweightStringA::Empty,
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](EmitterData& obj) -> Ptr<Material>& { return obj._simulationMaterial; },
+			[](const EmitterData& obj) -> const Ptr<Material>& { return obj._simulationMaterial; }
+		);
+
+		metaObject.addReflectProperty<EmitterData, Ptr<Material>>(
+			FlyweightStringA("RenderMaterial"),
+			FlyweightStringA::Empty,
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](EmitterData& obj) -> Ptr<Material>& { return obj._renderMaterial; },
+			[](const EmitterData& obj) -> const Ptr<Material>& { return obj._renderMaterial; }
 		);
 
 		return metaObject;

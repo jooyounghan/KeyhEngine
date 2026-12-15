@@ -190,6 +190,7 @@
     <ClInclude Include="IRhiFence.h" />
     <ClInclude Include="IRhiPipelineObject.h" />
     <ClInclude Include="Material.h" />
+    <ClInclude Include="MaterialParameter.h" />
     <ClInclude Include="MaterialGroupManager.h" />
     <ClInclude Include="MaterialDataManager.h" />
     <ClInclude Include="MaterialManager.h" />
@@ -261,6 +262,7 @@
     <ClCompile Include="IRhiFence.cpp" />
     <ClCompile Include="IRhiPipelineObject.cpp" />
     <ClCompile Include="Material.cpp" />
+    <ClCompile Include="MaterialParameter.cpp" />
     <ClCompile Include="MaterialGroupManager.cpp" />
     <ClCompile Include="MaterialDataManager.cpp" />
     <ClCompile Include="MaterialManager.cpp" />

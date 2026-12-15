@@ -6,11 +6,14 @@ namespace keyh
 {
 	D3D12BindlessHandle::D3D12BindlessHandle(D3D12GlobalResourceHeap* descriptorHeap)
 		: _descriptorHeap(descriptorHeap)
-	{}
+	{
+		KEYH_ASSERT(_descriptorHeap != nullptr, "D3D12 bindless handles require a descriptor heap at construction.");
+		KEYH_ASSERT(_descriptorHeap->isValid(), "Initialize the descriptor heap before creating a D3D12 bindless handle.");
+	}
 
 	D3D12BindlessHandle::~D3D12BindlessHandle()
 	{
-		if (_descriptorHeap != nullptr && _descriptorIndex != kInvalidUint32)
+		if (_descriptorIndex != kInvalidUint32)
 			_descriptorHeap->free(_descriptorIndex);
 	}
 
@@ -19,12 +22,6 @@ namespace keyh
 		, D3D12_GPU_DESCRIPTOR_HANDLE& gpuHandle
 	)
 	{
-		if (_descriptorHeap == nullptr)
-		{
-			KEYH_ASSERT(false, "Descriptor heap is not initialized.");
-			return;
-		}
-
 		if (_descriptorHeap->allocate(cpuHandle, gpuHandle, _descriptorIndex) == false)
 		{
 			KEYH_ASSERT(false, "Failed to allocate a descriptor from the resource heap.");

@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterData.h"
+#include "Material.h"
 
 namespace keyh
 {
@@ -55,6 +56,16 @@ namespace keyh
 			return kInvalidUint32;
 
 		return static_cast<uint32>(limitParticleCount);
+	}
+
+	void EmitterData::setSimulationMaterial(Ptr<Material> material)
+	{
+		_simulationMaterial = keyh::move(material);
+	}
+
+	void EmitterData::setRenderMaterial(Ptr<Material> material)
+	{
+		_renderMaterial = keyh::move(material);
 	}
 
 	EmitterData::~EmitterData()

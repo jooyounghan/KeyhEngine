@@ -16,7 +16,8 @@ namespace keyh
 		, _rhiDevice(rhiDevice)
 		, _uploadManager(uploadManager)
 	{
-	
+		KEYH_ASSERT(_rhiDevice != nullptr, "TextureManager requires an RHI device at construction.");
+		KEYH_ASSERT(_uploadManager != nullptr, "TextureManager requires an upload manager at construction.");
 	}
 	TextureManager::~TextureManager()
 	{
@@ -27,9 +28,9 @@ namespace keyh
 		, TextureData* resource
 	)
 	{
-		if (_rhiDevice == nullptr || _uploadManager == nullptr || resource == nullptr || resource->_data.empty())
+		if (resource == nullptr || resource->_data.empty())
 		{
-			KEYH_ASSERT(false, "Texture loading requires a device, upload manager, and texture payload.");
+			KEYH_ASSERT(false, "Texture loading requires a non-null resource with texture payload.");
 			return;
 		}
 

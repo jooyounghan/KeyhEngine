@@ -83,7 +83,7 @@ namespace keyh
 
 	public:
 		inline T* get() const { return _resource; }
-		inline bool isValid() const { return _resource != nullptr && _resourceLoader != nullptr; }
+		inline bool isValid() const { return _resource != nullptr; }
 
 	private:
 		T*					_resource = nullptr;

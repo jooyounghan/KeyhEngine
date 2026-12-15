@@ -10,12 +10,14 @@ namespace keyh
 		: _resource(resource)
 		, _resourceName(resourceName)
 		, _resourceLoader(resourceLoader)
-	{}
+	{
+		KEYH_ASSERT(_resourceLoader != nullptr, "ResourceHandle requires its resource loader at construction.");
+	}
 
 	template<typename T>
 	ResourceHandle<T>::~ResourceHandle()
 	{
-		if (_resource != nullptr && _resourceLoader != nullptr)
+		if (_resource != nullptr)
 			_resourceLoader->releaseResource(_resourceName);
 	}
 

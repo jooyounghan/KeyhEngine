@@ -261,6 +261,9 @@
     <ClInclude Include="Material.h">
       <Filter>헤더 파일\Material</Filter>
     </ClInclude>
+    <ClInclude Include="MaterialParameter.h">
+      <Filter>헤더 파일\Material</Filter>
+    </ClInclude>
     <ClInclude Include="IRhiTexture.h">
       <Filter>헤더 파일\RhiObject\Memory</Filter>
     </ClInclude>
@@ -435,6 +438,9 @@
       <Filter>소스 파일\RhiObject\Memory\D3D12</Filter>
     </ClCompile>
     <ClCompile Include="Material.cpp">
+      <Filter>소스 파일\Material</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialParameter.cpp">
       <Filter>소스 파일\Material</Filter>
     </ClCompile>
     <ClCompile Include="IRhiTexture.cpp">

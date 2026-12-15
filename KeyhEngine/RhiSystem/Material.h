@@ -1,47 +1,60 @@
 ﻿#pragma once
-#include "RhiUploadTicket.h"
+#include "MaterialParameter.h"
+#include "RhiAsyncUploadResource.h"
 
 namespace keyh
 {
 	class MaterialData;
+	class MaterialManager;
+	class MaterialParameterUpdateDesc;
 
-	class Material
+	static constexpr size_t kMaterialAlignment = 256;
+
+	class REFLECTIVE(Material)
 	{
+		KEYH_REFLECT_DECLARE_BODY(Material)
 		friend class MaterialManager;
 
 	public:
-		explicit Material(
-			IRhiDevice* rhiDevice,
-			const MaterialData* materialData 
-		);
 		~Material();
+		REMOVE_COPY(Material);
+		DEFAULT_MOVE(Material);
 
-	public:
-		Material(const Material&) = delete;
-		Material& operator=(const Material&) = delete;
-
-	public:
-		Material(Material&&) = default;
-		Material& operator=(Material&&) = default;
-
-	private:
-		const MaterialData* _materialData;
-
-	private:
-		// need to check thread safety if render thread and game thread access this memory block at the same time
-		DynamicDataBuffer<byte> _cpuMaterialMemoryBlock;
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialName")
+		FlyweightStringA _materialName;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Parameters")
+		Vector<MaterialParameter> _parameters;
+		KEYH_REFLECT_PROPERTY(PropertyName = "BitFlags")
+		Vector<MaterialBitFlag> _bitFlags;
 
 	private:
-		RhiUploadTicket					_uploadTicket;
-		Ptr<IRhiBuffer>					_materialBuffer;
-		Ptr<IRhiBindlessHandle>			_materialBufferBindlessHandle;
+		inline void setMaterialName(const FlyweightStringA & materialName) { _materialName = materialName; }
+
+	private:
+		bool isParameterCompatible(const MaterialParameter& parameter) const;
+		bool isBitFlagCompatible(const FlyweightStringA& bitFlagName) const;
+
+	private:
+		const MaterialData*			_materialData = nullptr;
+		DynamicDataBuffer<byte>		_cpuMaterialMemoryBlock;
+		RhiAsyncBindlessBuffer		_materialBindlessBuffer;
 
 	public:
-		inline IRhiBuffer* getMaterialBuffer() const { return _materialBuffer.get(); }
 		inline const MaterialData* getMaterialData() const { return _materialData; }
+		inline const FlyweightStringA& getMaterialName() const { return _materialName; }
+		uint32 getMaterialIndex() const;
 
 	public:
-		uint32 getMaterialIndex() const;
+		// Call on the resource/update thread; reflection edits require applyParameters().
+		bool updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc);
+		bool updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value);
+		bool resetMaterialParameter(const FlyweightStringA& parameterName);
+		bool resetMaterialBitFlag(const FlyweightStringA& bitFlagName);
+		bool applyParameters();
+
+	private:
+		bool rebuildMemoryBlock();
 	};
 }
-
+#include "generated/Material.reflect_generated.inl"

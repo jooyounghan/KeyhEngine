@@ -47,11 +47,9 @@ namespace keyh
 		, _materialGroupManager(materialGroupManager)
 		, _shaderRegistryManager(shaderRegistryManager)
 	{
-		if (_rhiDevice == nullptr)
-		{
-			KEYH_ASSERT(false, "An RHI device is required before creating pipelines.");
-			return;
-		}
+		KEYH_ASSERT(_rhiDevice != nullptr, "RhiPipelineManager requires an RHI device at construction.");
+		KEYH_ASSERT(_materialGroupManager != nullptr, "RhiPipelineManager requires a material group manager at construction.");
+		KEYH_ASSERT(_shaderRegistryManager != nullptr, "RhiPipelineManager requires a shader registry manager at construction.");
 		const Vector<StaticStringA>& pipelineTemplateDirectories = getPipelineDirectories();
 		_rasterizerStateManager = makePtr<RhiRasterizerStateManager>(pipelineTemplateDirectories);
 		_blendStateManager = makePtr<RhiBlendStateManager>(pipelineTemplateDirectories);

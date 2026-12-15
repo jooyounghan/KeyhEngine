@@ -11,7 +11,7 @@ namespace keyh
 	)
 		: D3D12BindlessHandle(descriptorHeap)
 	{
-		if (device == nullptr || descriptorHeap == nullptr || buffer == nullptr)
+		if (device == nullptr || buffer == nullptr)
 		{
 			KEYH_ASSERT(false, "An initialized D3D12 device, descriptor heap, and resource are required to create a buffer view.");
 			return;

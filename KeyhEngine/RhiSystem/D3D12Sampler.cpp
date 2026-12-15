@@ -13,11 +13,7 @@ namespace keyh
 		: IRhiSampler(desc)
 		, D3D12BindlessHandle(samplerHeap)
 	{
-		if (device == nullptr || samplerHeap == nullptr)
-		{
-			KEYH_ASSERT(false, "An initialized D3D12 device and sampler descriptor heap are required.");
-			return;
-		}
+		KEYH_ASSERT(device != nullptr, "D3D12 sampler creation requires a device.");
 
 		D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle;
 		D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle;

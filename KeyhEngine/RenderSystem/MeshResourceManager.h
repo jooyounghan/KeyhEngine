@@ -4,6 +4,7 @@
 
 namespace keyh
 {
+	class MaterialManager;
 	class RhiUploadManager;
 
 	class MeshResourceManager : public ReflectiveResourceLoader<MeshData>
@@ -14,6 +15,7 @@ namespace keyh
 			, RhiUploadManager* uploadManager
 			, const utf8* relativePath
 			, const utf8* fileExtension
+			, MaterialManager* materialManager
 		);
 		~MeshResourceManager() override = default;
 
@@ -44,6 +46,7 @@ namespace keyh
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
 		RhiUploadManager*	_uploadManager = nullptr;
+		MaterialManager*	_materialManager = nullptr;
 	};
 }
 

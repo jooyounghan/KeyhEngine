@@ -1,4 +1,4 @@
-#include "RhiSystemPch.h"
+﻿#include "RhiSystemPch.h"
 #include "IRhiCommandPool.h"
 #include "IRhiCommandList.h"
 #include "IRhiFence.h"
@@ -80,12 +80,6 @@ namespace keyh
 				continue;
 
 			IRhiFence* completionFence = _completionFences[commandListIndex];
-			if (completionFence == nullptr)
-			{
-				KEYH_ASSERT(false, "Pending command list must retain a valid completion fence until GPU completion.");
-				continue;
-			}
-
 			if (completionFence->getCompletedValue() < _completionValues[commandListIndex])
 				continue;
 

@@ -14,7 +14,9 @@ namespace keyh
 		, uint64 completionValue
 	) : _manager(manager)
 		, _completionValue(completionValue)
-	{}
+	{
+		KEYH_ASSERT(_manager != nullptr, "Upload tickets require an upload manager when caching a completion value.");
+	}
 
 	bool operator<(const RhiUploadTicket& lhs, const RhiUploadTicket& rhs)
 	{

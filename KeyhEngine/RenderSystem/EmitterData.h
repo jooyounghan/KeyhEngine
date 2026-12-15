@@ -74,7 +74,7 @@ namespace keyh
 		DEFAULT_MOVE(EmitterData);
 
 	REFLECT_PRIVATE:
-		KEYH_REFLECT_PROPERTY();
+		KEYH_REFLECT_PROPERTY(PropertyName = "EmitterSpawnData");
 		EmitterSpawnData _emitterSpawnData;	
 
 	private:
@@ -87,13 +87,19 @@ namespace keyh
 		inline const SafeIndexHandle& getEmitterDataIndex() const { return _emitterDataIndex; }
 
 
-	//private:
-	//	Ptr<Material> _simulationMaterial;
-	//	Ptr<Material> _renderMaterial;
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "SimulationMaterial")
+		Ptr<Material> _simulationMaterial;
+		KEYH_REFLECT_PROPERTY(PropertyName = "RenderMaterial")
+		Ptr<Material> _renderMaterial;
 
-	//public:
-	//	inline Material* getSimulationMaterial() const { return _simulationMaterial.get(); }
-	//	inline Material* getRenderMaterial() const { return _renderMaterial.get(); }
+	public:
+		inline Material* getSimulationMaterial() const { return _simulationMaterial.get(); }
+		inline Material* getRenderMaterial() const { return _renderMaterial.get(); }
+
+	public:
+		void setSimulationMaterial(Ptr<Material> material);
+		void setRenderMaterial(Ptr<Material> material);
 	};
 }
 

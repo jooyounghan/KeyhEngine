@@ -13,7 +13,7 @@ namespace keyh
 		: D3D12BindlessHandle(descriptorHeap)
 	{
 		static constexpr uint32 kCubeFaceCount = 6;
-		if (device == nullptr || descriptorHeap == nullptr || texture == nullptr)
+		if (device == nullptr || texture == nullptr)
 		{
 			KEYH_ASSERT(false, "Texture SRV creation requires an initialized device, descriptor heap, and texture.");
 			return;

@@ -24,8 +24,8 @@ namespace keyh
 		inline const DynamicDataBuffer<byte>& getTemplateMemoryBlock() const { return _templateMemoryBlock; }
 
 	public:
-		void updateMaterialBitFlag(const FlyweightStringA & bitFlagName, bool value);
-		void updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc);
+		inline const MaterialBitFlagViews& getBitFlagViews() const { return _materialBitFlagViews; }
+		inline const MaterialParameterViews& getParameterViews() const { return _materialParameterViews; }
 	};
 }
 #include "generated/MaterialData.reflect_generated.inl"

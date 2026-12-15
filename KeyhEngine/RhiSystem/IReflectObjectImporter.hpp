@@ -61,7 +61,7 @@ namespace keyh
 #if defined KEYH_DEV
 				= FileUtil::getFileList(reflectObjectDirectory.c_str(), rawExtenstion);
 #else
-				= FileUtil::getFileList(reflectObjectDirectory.c_str(), binaryExtension);
+				= FileUtil::getFileList(getBinaryDirectoryPath(reflectObjectDirectory.c_str()).c_str(), binaryExtension);
 #endif
 			for (const FileEntry& fileEntry : fileEntries)
 			{

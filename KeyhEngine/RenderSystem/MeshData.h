@@ -3,6 +3,8 @@
 
 namespace keyh
 {
+	class Material;
+
 	struct Vertex
 	{
 		half4 _position;
@@ -46,6 +48,7 @@ namespace keyh
 	public:
 		inline const Vector<RhiVertexBuffer>& getVertexBuffers() const { return _vertexBuffers; }
 		inline const RhiIndexBuffer& getIndexBuffer() const { return _indexBuffer; }
+		inline Material* getMaterial() const { return _material.get(); }
 		inline uint8 getUvChannelCount() const { return _uvChannelCount; }
 		inline uint32 getIndexCount() const { return static_cast<uint32>(_indices.size()); }
 
@@ -71,6 +74,9 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY()
 		Vector<Matrix>				_boneMatrices;
 
+		KEYH_REFLECT_PROPERTY(PropertyName = "Material")
+		Ptr<Material> _material;
+
 	private:
 		Vector<RhiVertexBuffer>		_vertexBuffers;
 		RhiIndexBuffer				_indexBuffer;
@@ -79,6 +85,7 @@ namespace keyh
 	class MeshDataBuilder
 	{
 	public:
+		void setMaterial(Ptr<Material> material);
 		inline void setUvChannelCount(uint8 channelCount) { _meshData._uvChannelCount = channelCount; }
 		inline void setVertexColorChannelCount(uint8 channelCount) { _meshData._vertexColorChannelCount = channelCount; }
 

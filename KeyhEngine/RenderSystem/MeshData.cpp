@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshData.h"
+#include "Material.h"
 #include "IRhiBuffer.h"
 #include "IBuffer.h"
 #include "ReflectionUtil.h"
@@ -10,6 +11,11 @@ namespace keyh
 
 	MeshData::~MeshData()
 	{
+	}
+
+	void MeshDataBuilder::setMaterial(Ptr<Material> material)
+	{
+		_meshData._material = keyh::move(material);
 	}
 
 	MeshData MeshDataBuilder::build()

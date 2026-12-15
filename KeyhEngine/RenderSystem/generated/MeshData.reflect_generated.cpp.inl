@@ -76,6 +76,14 @@ namespace keyh
 			[](const MeshData& obj) -> const Vector<Matrix>& { return obj._boneMatrices; }
 		);
 
+		metaObject.addReflectProperty<MeshData, Ptr<Material>>(
+			FlyweightStringA("Material"),
+			FlyweightStringA::Empty,
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](MeshData& obj) -> Ptr<Material>& { return obj._material; },
+			[](const MeshData& obj) -> const Ptr<Material>& { return obj._material; }
+		);
+
 		return metaObject;
 	}
 }

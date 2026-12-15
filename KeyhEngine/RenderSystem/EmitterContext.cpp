@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterContext.h"
+#include "IRhiBuffer.h"
 
 #include "Emitter.h"
 #include "EmitterData.h"
@@ -14,6 +15,10 @@ namespace keyh
 		: _pipelineManager(pipelineManager)
 		, _emitterIndexGenerator(kMaxEmitterCount)
     {
+		KEYH_ASSERT(rhiDevice != nullptr, "EmitterContext requires an RHI device at construction.");
+		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
+		KEYH_ASSERT(_pipelineManager != nullptr, "EmitterContext requires a pipeline manager at construction.");
+
 		RhiBufferDesc bufferDesc;
 
 		// Constant Buffer
@@ -234,9 +239,9 @@ namespace keyh
 
     void EmitterContext::updateParticleBlockGpu(IRhiCommandList* commandList)
     {
-		if (commandList == nullptr || _pipelineManager == nullptr)
+		if (commandList == nullptr)
 		{
-			KEYH_ASSERT(false, "Particle block updates require a command list, managers.");
+			KEYH_ASSERT(false, "Particle block updates require a non-null command list.");
 			return;
 		}
 		if (commandList->getQueueType() != ECommandQueueType::Direct
@@ -250,30 +255,9 @@ namespace keyh
 		IRhiBuffer* emitterBlockConstantDataBuffer =	_emitterBlockConstantDataBuffer.getBuffer();
 		IRhiBuffer* emitterBlockBuffer	=				_emitterBlockBuffer.getBuffer();
 
-		if (emitterConstantData == nullptr || emitterConstantData->isValid() == false
-			|| emitterBlockConstantDataBuffer == nullptr || emitterBlockConstantDataBuffer->isValid() == false
-			|| emitterBlockBuffer == nullptr || emitterBlockBuffer->isValid() == false)
-		{
-			KEYH_ASSERT(false, "Particle block updates require valid emitter buffers.");
-			return;
-		}
-
 		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
 		IRhiBuffer* particleBlockBufferPrev = _particleBlockBufferPrev.get();
-		if (particleBlockBuffer == nullptr || particleBlockBufferPrev == nullptr
-			|| particleBlockBuffer->isValid() == false || particleBlockBufferPrev->isValid() == false)
-		{
-			KEYH_ASSERT(false, "Particle block updates require valid particle block buffers.");
-			return;
-		}
-
 		IRhiBuffer* particleBlockOffsetCounterBuffer = _particleBlockOffsetCounterBuffer.get();
-		if (particleBlockOffsetCounterBuffer == nullptr || particleBlockOffsetCounterBuffer->isValid() == false)
-		{
-			KEYH_ASSERT(false, "Particle block updates require valid particle block counter buffer.");
-			return;
-		}
-
 		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);

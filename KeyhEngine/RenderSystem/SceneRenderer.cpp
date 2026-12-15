@@ -24,6 +24,9 @@ namespace keyh
 			rhiDevice, uploadManager, sceneConstantBufferDesc, &_sceneConstants
 		);
 
+		KEYH_ASSERT(_sceneConstantBuffer.getResource() != nullptr && _sceneConstantBuffer.getResourceView() != nullptr,
+			"SceneRenderer requires a successfully created scene constant buffer during initialization.");
+
 		if (_focusCameraComponent != nullptr)
 			updateSceneConstants();
 	}
@@ -33,24 +36,18 @@ namespace keyh
 		updateSceneConstants();
 	}
 
+	void SceneRenderer::setFocusCameraComponent(CameraComponent* cameraComponent)
+	{
+		KEYH_ASSERT(cameraComponent != nullptr, "Set a non-null focus camera before updating scene constants.");
+		_focusCameraComponent = cameraComponent;
+	}
+
 	void SceneRenderer::updateSceneConstants()
 	{
-		if (_focusCameraComponent == nullptr)
-		{
-			KEYH_ASSERT(false, "Focus camera component is null.");
-			return;
-		}
-
 		_sceneConstants._viewMatrix = _focusCameraComponent->getViewMatrix();
 		_sceneConstants._projectionMatrix = _focusCameraComponent->getProjectionMatrix(16.0f / 9.0f);
 		_sceneConstants._viewProjectionMatrix = _sceneConstants._projectionMatrix * _sceneConstants._viewMatrix;
 		_sceneConstants._viewProjectionInverseMatrix = _sceneConstants._viewProjectionMatrix.inverse();
-
-		if (_sceneConstantBuffer.getResource() == nullptr || _sceneConstantBuffer.getResourceView() == nullptr)
-		{
-			KEYH_ASSERT(false, "Initialize the scene constant buffer before updating scene constants.");
-			return;
-		}
 
 		_sceneConstantBuffer.update(&_sceneConstants, sizeof(SceneConstants));
 	}

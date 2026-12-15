@@ -24,10 +24,12 @@ namespace keyh
 		, _samplerHeap(samplerHeap)
 	{
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		if (_device == nullptr)
+		KEYH_ASSERT(_device != nullptr, "D3D12 command lists require a device at construction.");
+		if (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
 		{
-			KEYH_ASSERT(false, "An initialized D3D12 device is required before command list creation.");
-			return;
+			KEYH_ASSERT(_cbvSrvUavHeap != nullptr, "Shader command lists require a resource descriptor heap at construction.");
+			KEYH_ASSERT(_samplerHeap != nullptr, "Shader command lists require a sampler descriptor heap at construction.");
+			KEYH_ASSERT(_cbvSrvUavHeap->isValid() && _samplerHeap->isValid(), "Initialize shader-visible descriptor heaps before creating a shader command list.");
 		}
 
 		HRESULT result = _device->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
@@ -74,13 +76,6 @@ namespace keyh
 
 		if (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
 		{
-			if (_cbvSrvUavHeap == nullptr || _samplerHeap == nullptr
-				|| _cbvSrvUavHeap->getNativeHeap() == nullptr || _samplerHeap->getNativeHeap() == nullptr)
-			{
-				KEYH_ASSERT(false, "Shader-visible D3D12 descriptor heaps must be initialized before command list recording.");
-				return;
-			}
-
 			ID3D12DescriptorHeap* descriptorHeaps[] = {
 				_cbvSrvUavHeap->getNativeHeap(),
 				_samplerHeap->getNativeHeap()

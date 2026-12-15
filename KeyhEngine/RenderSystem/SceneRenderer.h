@@ -32,7 +32,7 @@ namespace keyh
 		CameraComponent* _focusCameraComponent = nullptr;
 
 	public:
-		inline void setFocusCameraComponent(CameraComponent* cameraComponent) { _focusCameraComponent = cameraComponent; }
+		void setFocusCameraComponent(CameraComponent* cameraComponent);
 		inline CameraComponent* getFocusCameraComponent() const { return _focusCameraComponent; }
 
 	protected:

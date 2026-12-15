@@ -81,11 +81,9 @@ namespace keyh
 		: _rhiDevice(rhiDevice)
 		, _pipelineManager(pipelineManager)
 	{
-		if (_rhiDevice == nullptr || _pipelineManager == nullptr)
-		{
-			KEYH_ASSERT(false, "Effect context creation requires a device and pipeline manager.");
-			return;
-		}
+		KEYH_ASSERT(_rhiDevice != nullptr, "EffectContext requires an RHI device at construction.");
+		KEYH_ASSERT(uploadManager != nullptr, "EffectContext requires an upload manager at construction.");
+		KEYH_ASSERT(_pipelineManager != nullptr, "EffectContext requires a pipeline manager at construction.");
 
 		RhiBufferDesc bufferDesc;
 		bufferDesc._dimension = EResourceDimension::Buffer;
