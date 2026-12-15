@@ -54,7 +54,7 @@ namespace keyh
 
 		if (material->_materialData != nullptr && material->_materialData != materialData)
 		{
-			KEYH_ASSERT(false, "Material '%s' has already been prepared with a different material data.", material._materialName.c_str());
+			KEYH_ASSERT_ARGS(false, "Material '%s' has already been prepared with a different material data.", material->_materialName.c_str());
 			return false;
 		}
 

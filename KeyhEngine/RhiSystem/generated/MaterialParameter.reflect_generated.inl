@@ -12,5 +12,47 @@ namespace keyh
 
 namespace keyh
 {
+	template<> ReflectMetaObject ReflectObject<MaterialIntParameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialIntParameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialInt2Parameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialInt2Parameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialFloatParameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialFloatParameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialFloat2Parameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialFloat2Parameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialFloat3Parameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialFloat3Parameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialFloat4Parameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialFloat4Parameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<MaterialTexturePathParameter>::initializeMetaObject();
+	template<> struct ReflectParentType<MaterialTexturePathParameter> { using Type = MaterialParameter; };
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<MaterialBitFlag>::initializeMetaObject();
 }

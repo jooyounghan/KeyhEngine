@@ -35,7 +35,7 @@ namespace keyh
 			&& _materialManager->initializeMaterialGpuData(resource->_simulationMaterial.get()) == false
 		)
 		{
-			KEYH_ASSERT(false, "Failed to initialize GPU data for simulation material '%s' of emitter resource '%s'.",
+			KEYH_ASSERT_ARGS(false, "Failed to initialize GPU data for simulation material '%s' of emitter resource '%s'.",
 				resource->_simulationMaterial->getMaterialName().c_str()
 				, resourceName.c_str()
 			);
@@ -47,7 +47,7 @@ namespace keyh
 			&& _materialManager->initializeMaterialGpuData(resource->_renderMaterial.get()) == false
 			)
 		{
-			KEYH_ASSERT(false, "Failed to initialize GPU data for render material '%s' of emitter resource '%s'.",
+			KEYH_ASSERT_ARGS(false, "Failed to initialize GPU data for render material '%s' of emitter resource '%s'.",
 				resource->_renderMaterial->getMaterialName().c_str()
 				, resourceName.c_str()
 			);

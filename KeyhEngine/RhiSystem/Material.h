@@ -6,7 +6,6 @@ namespace keyh
 {
 	class MaterialData;
 	class MaterialManager;
-	class MaterialParameterUpdateDesc;
 
 	static constexpr size_t kMaterialAlignment = 256;
 
@@ -24,7 +23,7 @@ namespace keyh
 		KEYH_REFLECT_PROPERTY(PropertyName = "MaterialName")
 		FlyweightStringA _materialName;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Parameters")
-		Vector<MaterialParameter> _parameters;
+		OwnerVector<MaterialParameter> _parameters;
 		KEYH_REFLECT_PROPERTY(PropertyName = "BitFlags")
 		Vector<MaterialBitFlag> _bitFlags;
 
@@ -32,7 +31,7 @@ namespace keyh
 		inline void setMaterialName(const FlyweightStringA & materialName) { _materialName = materialName; }
 
 	private:
-		bool isParameterCompatible(const MaterialParameter& parameter) const;
+		bool isParameterCompatible(const MaterialParameter* parameter) const;
 		bool isBitFlagCompatible(const FlyweightStringA& bitFlagName) const;
 
 	private:
@@ -47,7 +46,8 @@ namespace keyh
 
 	public:
 		// Call on the resource/update thread; reflection edits require applyParameters().
-		bool updateMaterialParameter(const MaterialParameterUpdateDesc& updateDesc);
+		// Takes ownership of the typed parameter returned by a MaterialParameter factory.
+		bool updateMaterialParameter(Ptr<MaterialParameter> parameter);
 		bool updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value);
 		bool resetMaterialParameter(const FlyweightStringA& parameterName);
 		bool resetMaterialBitFlag(const FlyweightStringA& bitFlagName);

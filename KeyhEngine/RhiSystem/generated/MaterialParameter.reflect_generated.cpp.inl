@@ -20,28 +20,137 @@ namespace keyh
 			[](const MaterialParameter& obj) -> const FlyweightStringA& { return obj._name; }
 		);
 
-		metaObject.addReflectProperty<MaterialParameter, MaterialParameterType>(
-			FlyweightStringA("Type"),
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialIntParameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialIntParameter, int32>(
+			FlyweightStringA("Value"),
 			FlyweightStringA::Empty,
-			[](const MaterialParameterType& value) -> bool { return ReflectPropertyPolicy<MaterialParameterType>::isDefault(value); },
-			[](MaterialParameter& obj) -> MaterialParameterType& { return obj._type; },
-			[](const MaterialParameter& obj) -> const MaterialParameterType& { return obj._type; }
+			[](const int32& value) -> bool { return ReflectPropertyPolicy<int32>::isDefault(value); },
+			[](MaterialIntParameter& obj) -> int32& { return obj._value; },
+			[](const MaterialIntParameter& obj) -> const int32& { return obj._value; }
 		);
 
-		metaObject.addReflectProperty<MaterialParameter, Vector<int32>>(
-			FlyweightStringA("IntValues"),
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialInt2Parameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialInt2Parameter, int2>(
+			FlyweightStringA("Value"),
 			FlyweightStringA::Empty,
-			[](const Vector<int32>& value) -> bool { return ReflectPropertyPolicy<Vector<int32>>::isDefault(value); },
-			[](MaterialParameter& obj) -> Vector<int32>& { return obj._intValues; },
-			[](const MaterialParameter& obj) -> const Vector<int32>& { return obj._intValues; }
+			[](const int2& value) -> bool { return ReflectPropertyPolicy<int2>::isDefault(value); },
+			[](MaterialInt2Parameter& obj) -> int2& { return obj._value; },
+			[](const MaterialInt2Parameter& obj) -> const int2& { return obj._value; }
 		);
 
-		metaObject.addReflectProperty<MaterialParameter, Vector<float>>(
-			FlyweightStringA("FloatValues"),
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialFloatParameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialFloatParameter, float>(
+			FlyweightStringA("Value"),
 			FlyweightStringA::Empty,
-			[](const Vector<float>& value) -> bool { return ReflectPropertyPolicy<Vector<float>>::isDefault(value); },
-			[](MaterialParameter& obj) -> Vector<float>& { return obj._floatValues; },
-			[](const MaterialParameter& obj) -> const Vector<float>& { return obj._floatValues; }
+			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](MaterialFloatParameter& obj) -> float& { return obj._value; },
+			[](const MaterialFloatParameter& obj) -> const float& { return obj._value; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialFloat2Parameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialFloat2Parameter, float2>(
+			FlyweightStringA("Value"),
+			FlyweightStringA::Empty,
+			[](const float2& value) -> bool { return ReflectPropertyPolicy<float2>::isDefault(value); },
+			[](MaterialFloat2Parameter& obj) -> float2& { return obj._value; },
+			[](const MaterialFloat2Parameter& obj) -> const float2& { return obj._value; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialFloat3Parameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialFloat3Parameter, float3>(
+			FlyweightStringA("Value"),
+			FlyweightStringA::Empty,
+			[](const float3& value) -> bool { return ReflectPropertyPolicy<float3>::isDefault(value); },
+			[](MaterialFloat3Parameter& obj) -> float3& { return obj._value; },
+			[](const MaterialFloat3Parameter& obj) -> const float3& { return obj._value; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialFloat4Parameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialFloat4Parameter, float4>(
+			FlyweightStringA("Value"),
+			FlyweightStringA::Empty,
+			[](const float4& value) -> bool { return ReflectPropertyPolicy<float4>::isDefault(value); },
+			[](MaterialFloat4Parameter& obj) -> float4& { return obj._value; },
+			[](const MaterialFloat4Parameter& obj) -> const float4& { return obj._value; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<MaterialTexturePathParameter>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject = ReflectObject<MaterialParameter>::initializeMetaObject().clone();
+
+		metaObject.addReflectProperty<MaterialTexturePathParameter, StaticStringA>(
+			FlyweightStringA("Value"),
+			FlyweightStringA::Empty,
+			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](MaterialTexturePathParameter& obj) -> StaticStringA& { return obj._value; },
+			[](const MaterialTexturePathParameter& obj) -> const StaticStringA& { return obj._value; }
 		);
 
 		return metaObject;
