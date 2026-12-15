@@ -24,6 +24,10 @@ namespace keyh
 	public:
 		virtual MaterialParameterType getType() const = 0;
 		virtual const void* getGpuData() const = 0;
+		void updateValue(const MaterialParameter* parameter);
+
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) = 0;
 
 	public:
 		static Ptr<MaterialParameter> createInt(const FlyweightStringA& name, int32 value);
@@ -46,6 +50,9 @@ namespace keyh
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Int; }
 		virtual const void* getGpuData() const override { return &_value; }
 
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
 		int32 _value = 0;
@@ -61,6 +68,9 @@ namespace keyh
 	public:
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Int2; }
 		virtual const void* getGpuData() const override { return &_value; }
+
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
@@ -78,6 +88,9 @@ namespace keyh
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Float; }
 		virtual const void* getGpuData() const override { return &_value; }
 
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
 		float _value = 0.f;
@@ -93,6 +106,9 @@ namespace keyh
 	public:
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Float2; }
 		virtual const void* getGpuData() const override { return &_value; }
+
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
@@ -110,6 +126,9 @@ namespace keyh
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Float3; }
 		virtual const void* getGpuData() const override { return &_value; }
 
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
 		float3 _value = float3(0.f);
@@ -126,6 +145,9 @@ namespace keyh
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::Float4; }
 		virtual const void* getGpuData() const override { return &_value; }
 
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
+
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")
 		float4 _value = float4(0.f);
@@ -141,6 +163,9 @@ namespace keyh
 	public:
 		virtual MaterialParameterType getType() const override { return MaterialParameterType::ReferencedPath_Texture; }
 		virtual const void* getGpuData() const override { return nullptr; }
+
+	protected:
+		virtual void copyValue(const MaterialParameter& parameter) override;
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Value")

@@ -58,13 +58,16 @@ namespace keyh
 			return false;
 		}
 
-		material->_materialData = materialData;
-		return material->applyParameters();
+		if (material->_materialData != materialData)
+		{
+			material->_materialData = materialData;
+		}
+		return material->updateCpuData(true);
 	}
 
 	bool MaterialManager::initializeMaterialGpuData(Material* material) const
 	{
-		if (material == nullptr)
+		if (material == nullptr || material->_cpuDataDirty || material->_cpuMaterialMemoryBlock.size() == 0)
 			return false;
 
 		if (material->_materialBindlessBuffer.getResource() != nullptr)

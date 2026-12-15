@@ -38,6 +38,7 @@ namespace keyh
 		const MaterialData*			_materialData = nullptr;
 		DynamicDataBuffer<byte>		_cpuMaterialMemoryBlock;
 		RhiAsyncBindlessBuffer		_materialBindlessBuffer;
+		bool						_cpuDataDirty = true;
 
 	public:
 		inline const MaterialData* getMaterialData() const { return _materialData; }
@@ -45,16 +46,16 @@ namespace keyh
 		uint32 getMaterialIndex() const;
 
 	public:
-		// Call on the resource/update thread; reflection edits require applyParameters().
-		// Takes ownership of the typed parameter returned by a MaterialParameter factory.
-		bool updateMaterialParameter(Ptr<MaterialParameter> parameter);
-		bool updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value);
-		bool resetMaterialParameter(const FlyweightStringA& parameterName);
-		bool resetMaterialBitFlag(const FlyweightStringA& bitFlagName);
-		bool applyParameters();
+		void updateMaterialParameter(Ptr<MaterialParameter> parameter);
+		void updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value);
+		void resetMaterialParameter(const FlyweightStringA& parameterName);
+		void resetMaterialBitFlag(const FlyweightStringA& bitFlagName);
 
-	private:
-		bool rebuildMemoryBlock();
+	public:
+		bool updateCpuData(bool forceUpdate = false);
+
+	public:
+		bool requestGpuUpload();
 	};
 }
 #include "generated/Material.reflect_generated.inl"

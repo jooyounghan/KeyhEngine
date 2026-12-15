@@ -54,41 +54,52 @@ namespace keyh
 			? _materialBindlessBuffer.getResourceView()->getBindlessDescriptorIndex() : kInvalidUint32;
 	}
 
-	bool Material::updateMaterialParameter(Ptr<MaterialParameter> parameter)
+	void Material::updateMaterialParameter(Ptr<MaterialParameter> parameter)
 	{
-		if (parameter == nullptr || isParameterCompatible(parameter.get()) == false)
-			return false;
+		if (isParameterCompatible(parameter.get()) == false)
+			return;
 
 		for (size_t index = _parameters.size(); index > 0; --index)
 		{
-			const MaterialParameter* existing = _parameters[index - 1];
-			if (existing == nullptr || existing->getName() == parameter->getName())
-				_parameters.erase(index - 1);
+			MaterialParameter* existing = _parameters[index - 1];
+			if (existing != nullptr && existing->getName() == parameter->getName())
+			{
+				existing->updateValue(parameter.get());
+				_cpuDataDirty = true;
+				return;
+			}
 		}
 
 		_parameters.push_back(keyh::move(parameter));
-		return applyParameters();
+		_cpuDataDirty = true;
+		return;
 	}
 
-	bool Material::updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value)
+	void Material::updateMaterialBitFlag(const FlyweightStringA& bitFlagName, bool value)
 	{
 		if (isBitFlagCompatible(bitFlagName) == false)
-			return false;
+			return;
 
 		for (size_t index = _bitFlags.size(); index > 0; --index)
 		{
-			if (_bitFlags[index - 1]._name == bitFlagName)
-				_bitFlags.erase(index - 1);
+			MaterialBitFlag& flag = _bitFlags[index - 1];
+			if (flag._name == bitFlagName)
+			{
+				flag._value = value;
+				_cpuDataDirty = true;
+				return;
+			}
 		}
 
 		MaterialBitFlag flag;
 		flag._name = bitFlagName;
 		flag._value = value;
 		_bitFlags.push_back(keyh::move(flag));
-		return applyParameters();
+		_cpuDataDirty = true;
+		return;
 	}
 
-	bool Material::resetMaterialParameter(const FlyweightStringA& parameterName)
+	void Material::resetMaterialParameter(const FlyweightStringA& parameterName)
 	{
 		for (size_t index = _parameters.size(); index > 0; --index)
 		{
@@ -96,55 +107,28 @@ namespace keyh
 			if (parameter == nullptr || parameter->getName() == parameterName)
 				_parameters.erase(index - 1);
 		}
-		return applyParameters();
+		_cpuDataDirty = true;
+		return;
 	}
 
-	bool Material::resetMaterialBitFlag(const FlyweightStringA& bitFlagName)
+	void Material::resetMaterialBitFlag(const FlyweightStringA& bitFlagName)
 	{
 		for (size_t index = _bitFlags.size(); index > 0; --index)
 		{
 			if (_bitFlags[index - 1]._name == bitFlagName)
 				_bitFlags.erase(index - 1);
 		}
-		return applyParameters();
+		_cpuDataDirty = true;
+		return;
 	}
 
-	bool Material::rebuildMemoryBlock()
+	bool Material::updateCpuData(bool forceUpdate)
 	{
+		if (_cpuDataDirty == false && forceUpdate == false)
+			return true;
+
 		if (_materialData == nullptr)
-			return false;
-
-		// Reflection can supply null entries or duplicates; the last named value wins.
-		for (size_t index = _parameters.size(); index > 0; --index)
-		{
-			const MaterialParameter* parameter = _parameters[index - 1];
-			if (parameter == nullptr)
-			{
-				_parameters.erase(index - 1);
-				continue;
-			}
-			for (size_t earlier = index - 1; earlier > 0; --earlier)
-			{
-				const MaterialParameter* existing = _parameters[earlier - 1];
-				if (existing == nullptr || existing->getName() == parameter->getName())
-				{
-					_parameters.erase(earlier - 1);
-					--index;
-				}
-			}
-		}
-
-		for (size_t index = _bitFlags.size(); index > 0; --index)
-		{
-			for (size_t earlier = index - 1; earlier > 0; --earlier)
-			{
-				if (_bitFlags[earlier - 1]._name == _bitFlags[index - 1]._name)
-				{
-					_bitFlags.erase(earlier - 1);
-					--index;
-				}
-			}
-		}
+			return true;
 
 		const DynamicDataBuffer<byte>& defaults = _materialData->getTemplateMemoryBlock();
 		const size_t size = defaults.size();
@@ -163,6 +147,8 @@ namespace keyh
 
 		for (const MaterialParameter* parameter : _parameters)
 		{
+			if (parameter == nullptr)
+				continue;
 			if (isParameterCompatible(parameter) == false)
 			{
 				KEYH_ASSERT_DEV_ARGS(false, "Material '%s': parameter '%s' must have a matching layout and resolved GPU data.",
@@ -189,18 +175,16 @@ namespace keyh
 			else
 				memory[bit / 8] &= static_cast<byte>(~mask);
 		}
+		_cpuDataDirty = false;
 		return true;
 	}
 
-	bool Material::applyParameters()
+	bool Material::requestGpuUpload()
 	{
-		if (_materialData == nullptr)
-			return true;
-		if (rebuildMemoryBlock() == false)
+		if (_cpuDataDirty || _materialBindlessBuffer.getResource() == nullptr || _cpuMaterialMemoryBlock.size() == 0)
 			return false;
 
-		if (_materialBindlessBuffer.getResource() != nullptr)
-			_materialBindlessBuffer.update(_cpuMaterialMemoryBlock.getRawBuffer(), static_cast<uint32>(_cpuMaterialMemoryBlock.size()));
+		_materialBindlessBuffer.update(_cpuMaterialMemoryBlock.getRawBuffer(), static_cast<uint32>(_cpuMaterialMemoryBlock.size()));
 		return true;
 	}
 }
