@@ -1,7 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterResourceManager.h"
-#include "Material.h"
-#include "MaterialManager.h"
 #include "EffectConstants.h"
 
 namespace keyh

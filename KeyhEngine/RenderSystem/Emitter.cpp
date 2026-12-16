@@ -19,5 +19,19 @@ namespace keyh
 	{
 		_elapsedTime += deltaTime;
 	}
-}
 
+	size_t Emitter::getSimulationCommandKey() const
+	{
+		const EmitterData* data = getEmitterData();
+		const Material* simulationMaterial = data->getSimulationMaterial();
+		return simulationMaterial->getMaterialKey();
+	}
+
+	size_t Emitter::getRenderCommandKey() const
+	{
+		const EmitterData* data = getEmitterData();
+		const Material* renderMaterial = data->getRenderMaterial();
+		// need to combine more conditions like offscreen, blend mode, etc.
+		return renderMaterial->getMaterialKey();
+	}
+}

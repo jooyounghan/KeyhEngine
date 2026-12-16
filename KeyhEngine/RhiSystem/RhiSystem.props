@@ -9,7 +9,7 @@
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory);%(AdditionalIncludeDirectories);</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>$(PublicPreprocessorDefinitions);%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceTransition.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiPipelineObject.h;RhiPipelineManager.h;IRhiDevice.h;IRhiFence.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;IReflectObjectLoader.h;IReflectObjectImporter.h;RhiUploadManager.h;RhiUploadTicket.h;RhiAsyncUploadResource.h</ForcedIncludeFiles>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles);RhiSystemPch.h;RhiEnum.h;RhiResourceTransition.h;IRhiBuffer.h;IRhiCommandList.h;IRhiCommandPool.h;IRhiCommandQueue.h;IRhiPipelineObject.h;RhiPipelineManager.h;IRhiDevice.h;IRhiFence.h;IRhiInstance.h;IRhiMemoryHeap.h;IRhiSampler.h;IRhiSwapChain.h;IRhiTexture.h;IReflectObjectLoader.h;IReflectObjectImporter.h;RhiUploadManager.h;RhiUploadTicket.h;RhiAsyncUploadResource.h;IReflectObjectManager.h;IRhiBindlessHandle.h;Material.h;MaterialData.h;MaterialDataManager.h;MaterialDefinition.h;MaterialEnum.h;MaterialGroupManager.h;MaterialIncludeHandler.h;MaterialManager.h;MaterialParameter.h;MaterialParameterDefinition.h;MaterialParameterView.h;PipelineTemplate.h;RhiBackendManager.h;RhiBlendStateManager.h;RhiDepthStencilStateManager.h;RhiInputLayoutStateManager.h;RhiPipelineResourceLayout.h;RhiPipelineResourceLayoutManager.h;RhiRasterizerStateManager.h;RhiRenderTargetStateManager.h;RhiShaderReflection.h;ShaderBuildConstants.h;ShaderCache.h;ShaderCacheManager.h;ShaderCommon.h;ShaderCompiler.h;ShaderEntryPoint.h;ShaderRegistryManager.h</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <AdditionalLibraryDirectories>$(KeyhCommonOutputDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -18,7 +18,7 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Platform)' == 'Win32' or '$(Platform)' == 'x64'">
     <ClCompile>
-      <ForcedIncludeFiles>%(ForcedIncludeFiles);D3D12RhiEnum.h;D3D12RhiConvert.h;D3D12Buffer.h;D3D12CommandList.h;D3D12CommandPool.h;D3D12CommandQueue.h;D3D12Device.h;D3D12Fence.h;D3D12GlobalResourceHeap.h;D3D12PipelineObject.h;D3D12Instance.h;D3D12MemoryHeap.h;D3D12Sampler.h;D3D12SwapChain.h;D3D12Texture.h;</ForcedIncludeFiles>
+      <ForcedIncludeFiles>%(ForcedIncludeFiles);D3D12RhiEnum.h;D3D12RhiConvert.h;D3D12Buffer.h;D3D12CommandList.h;D3D12CommandPool.h;D3D12CommandQueue.h;D3D12Device.h;D3D12Fence.h;D3D12GlobalResourceHeap.h;D3D12PipelineObject.h;D3D12Instance.h;D3D12MemoryHeap.h;D3D12Sampler.h;D3D12SwapChain.h;D3D12Texture.h;D3D12BindlessHandle.h;D3D12BufferBindlessHandle.h;D3D12RootSignatureManager.h;D3D12TextureBindlessHandle.h;</ForcedIncludeFiles>
     </ClCompile>
     <Link>
       <!-- Windows SDK D3D12/DXGI libs are resolved via the platform SDK; dxcompiler comes from vcpkg directx-dxc -->

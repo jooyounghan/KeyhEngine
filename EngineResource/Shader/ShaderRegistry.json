@@ -17,13 +17,19 @@
     {
       "Key": "EffectClearParticleBlock",
       "Value": [
-        { "FileName": "EffectUpdate", "Stage": "Compute", "EntryPoint": "GpuEffectClearParticleBlock", "CompileVersion": "cs_6_6" }
+        { "FileName": "EffectUpdateBlock", "Stage": "Compute", "EntryPoint": "GpuEffectClearParticleBlock", "CompileVersion": "cs_6_6" }
       ]
     },
     {
       "Key": "EffectUpdateParticleBlock",
       "Value": [
-        { "FileName": "EffectUpdate", "Stage": "Compute", "EntryPoint": "GpuEffectUpdateParticleBlock", "CompileVersion": "cs_6_6" }
+        { "FileName": "EffectUpdateBlock", "Stage": "Compute", "EntryPoint": "GpuEffectUpdateParticleBlock", "CompileVersion": "cs_6_6" }
+      ]
+    },
+    {
+      "Key": "EffectGenerateSimulationCommand",
+      "Value": [
+        { "FileName": "EffectGenerateCommand", "Stage": "Compute", "EntryPoint": "GpuEffectGenerateSimulationCommand", "CompileVersion": "cs_6_6" }
       ]
     }
   ]

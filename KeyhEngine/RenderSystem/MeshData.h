@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include "RhiAsyncUploadResource.h"
 
 namespace keyh
 {

@@ -1,6 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterData.h"
-#include "Material.h"
 
 namespace keyh
 {

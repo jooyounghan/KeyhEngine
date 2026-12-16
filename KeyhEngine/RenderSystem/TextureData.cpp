@@ -1,6 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "TextureData.h"
-#include "IRhiBindlessHandle.h"
 
 namespace keyh
 {

@@ -1,11 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "EffectContext.h"
 #include "EmitterContext.h"
-#include "IRhiBuffer.h"
-#include "IRhiCommandList.h"
-#include "IRhiDevice.h"
-#include "IRhiPipelineObject.h"
-#include "RhiPipelineManager.h"
 
 namespace keyh
 {

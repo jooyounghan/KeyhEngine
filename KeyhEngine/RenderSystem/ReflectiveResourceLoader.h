@@ -1,6 +1,5 @@
 ﻿#pragma once
 #include "ResourceLoader.h"
-#include "IReflectObjectLoader.h"
 
 namespace keyh
 {

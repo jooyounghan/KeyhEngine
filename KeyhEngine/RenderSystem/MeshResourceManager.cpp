@@ -1,9 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "MeshResourceManager.h"
-#include "Material.h"
-#include "MaterialManager.h"
-#include "RhiUploadManager.h"
-#include "IRhiBuffer.h"
 
 namespace keyh
 {

@@ -1,6 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "EmitterContext.h"
-#include "IRhiBuffer.h"
 
 #include "Emitter.h"
 #include "EmitterData.h"
@@ -44,6 +43,13 @@ namespace keyh
 
 			bufferDesc._width = sizeof(uint32);
 			_particleBlockOffsetCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+
+			bufferDesc._width = sizeof(EmitterWorkList) * (kMaxParticleCount / kParticleUpdateGroupThreadCount);
+			_simulationWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			_renderWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+
+			bufferDesc._width = sizeof(uint32);
+			_commandCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		}
     }
 
@@ -71,6 +77,20 @@ namespace keyh
             entry._emitterData = data;
             entry._emitterList.push_back(emitter);
         }
+
+		size_t simulationCommandKey = emitter->getSimulationCommandKey();
+		{
+			Mutex& mutex = _emitterEntryMutexList[simulationCommandKey % kEmitterEntryMutexCount];
+			LockGuard lock(mutex);
+			_emitterSimulationGroupMap[simulationCommandKey].push_back(emitter);
+		}
+
+		size_t renderCommandKey = emitter->getRenderCommandKey();
+		{
+			Mutex& mutex = _emitterEntryMutexList[renderCommandKey % kEmitterEntryMutexCount];
+			LockGuard lock(mutex);
+			_emitterRenderGroupMap[renderCommandKey].push_back(emitter);
+		}
     }
 
     void EmitterContext::unregisterEmitter(Emitter* emitter)
@@ -299,6 +319,23 @@ namespace keyh
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();
     }
+
+	void EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, size_t simulationKey)
+	{
+		if (commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "Particle block updates require a non-null command list.");
+			return;
+		}
+		if (commandList->getQueueType() != ECommandQueueType::Direct
+			&& commandList->getQueueType() != ECommandQueueType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle block updates require a Direct or Compute command list.");
+			return;
+		}
+
+		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
+	}
 
     void EmitterContext::swapBuffers()
     {

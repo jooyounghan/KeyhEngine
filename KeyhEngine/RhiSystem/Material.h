@@ -30,6 +30,9 @@ namespace keyh
 	private:
 		inline void setMaterialName(const FlyweightStringA & materialName) { _materialName = materialName; }
 
+	public:
+		inline size_t getMaterialKey() const { return _materialName.getHash(); }
+
 	private:
 		bool isParameterCompatible(const MaterialParameter* parameter) const;
 		bool isBitFlagCompatible(const FlyweightStringA& bitFlagName) const;

@@ -43,6 +43,14 @@
         "ShaderRegistry": "EffectUpdateParticleBlock",
         "PipelineResourceLayout": "EffectUpdateParticleBlockLayout"
       }
+    },
+    {
+      "Key": "EffectGenerateSimulationCommand",
+      "Value": {
+        "Type": "Compute",
+        "ShaderRegistry": "EffectGenerateSimulationCommand",
+        "PipelineResourceLayout": "EffectGenerateSimulationCommandLayout"
+      }
     }
   ]
 }

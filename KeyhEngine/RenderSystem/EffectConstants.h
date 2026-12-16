@@ -14,6 +14,7 @@ namespace keyh
 #pragma region ThreadCount
 	static const size_t kParticleBlockUpdateThreadCount = 64;
 	static const size_t kParticleUpdateGroupThreadCount = 32;
+	KEYH_STATIC_ASSERT(kMaxParticleCount% kParticleUpdateGroupThreadCount == 0, "kMaxParticleCount must be divisible by kParticleUpdateGroupThreadCount");
 #pragma endregion
 
 #pragma region Effect Alias
@@ -136,4 +137,12 @@ namespace keyh
 		uint32 _padding = 0;
 	};
 	KEYH_STATIC_ASSERT(sizeof(ParticleData) % 16 == 0, "ParticleData must be 16 bytes aligned.");
+
+	struct EmitterWorkList
+	{
+		uint32 _emitterBlockIndex = 0;
+		uint32 _localOffset = 0;
+		uint32 _padding1 = 0;
+		uint32 _padding2 = 0;
+	};
 }

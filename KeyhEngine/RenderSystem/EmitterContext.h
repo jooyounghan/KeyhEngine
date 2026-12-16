@@ -13,7 +13,20 @@ namespace keyh
 		bool 			    _isInitialized = false;
     };
 
+	struct ALIGNAS_CACHELINE EmitterSimulationEntry
+	{
+		Vector<Emitter*>    _emitterList;
+	};
+
+	struct ALIGNAS_CACHELINE EmitterRenderEntry
+	{
+		Vector<Emitter*>    _emitterList;
+	};
+
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
+	using EmitterSimulationGroupMap = HashMap<size_t, Vector<Emitter*>>;
+    using EmitterRenderGroupMap = HashMap<size_t, Vector<Emitter*>>;
+
     using MutexList = StaticArray<Mutex, kEmitterEntryMutexCount>;
 
     class EmitterContext
@@ -29,6 +42,10 @@ namespace keyh
     private:
         EmitterEntryList     _emitterEntryList;
 		MutexList			 _emitterEntryMutexList;
+
+    private:
+		EmitterSimulationGroupMap   _emitterSimulationGroupMap;
+		EmitterRenderGroupMap       _emitterRenderGroupMap;
 
     private:
 		DeallocateSafeIndexGenerator _emitterIndexGenerator;
@@ -55,12 +72,19 @@ namespace keyh
     private:
         Ptr<IRhiBuffer> _particleBlockOffsetCounterBuffer;
 
+    private:
+        Ptr<IRhiBuffer> _simulationWorkListBuffer;
+		Ptr<IRhiBuffer> _renderWorkListBuffer;
+
+    private:
+        Ptr<IRhiBuffer> _commandCounterBuffer;
+
     public:
 		void updateEmitterBuffer();
 
     public:
         void updateParticleBlockGpu(IRhiCommandList* commandList);
-
+        void generateSimulationCommands(IRhiCommandList* commandList, size_t simulationKey);
     public:
 		void swapBuffers();
 
