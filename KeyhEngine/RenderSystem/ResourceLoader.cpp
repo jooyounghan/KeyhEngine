@@ -17,22 +17,12 @@ namespace keyh
 		ResourceEntryShard& shard = getResourceEntryShard(resourceName);
         shard._mutex.lock();
 
-        ResourceEntryMap::FindResult findResult = shard._resourceEntries.find(resourceName);
-		ResourceEntry* entry = nullptr;
+		Ptr<ResourceEntry>& resourceEntry = shard._resourceEntries[resourceName];
+		const bool isInitialLoadRequest = resourceEntry == nullptr;
+		if (isInitialLoadRequest)
+			resourceEntry = makePtr<ResourceEntry>();
 
-		bool isInitialLoadRequest = false;
-		if (findResult.isFound() == false)
-		{
-            ResourceEntryMap::InsertResult insertResult = shard._resourceEntries.insert(
-				resourceName, makePtr<ResourceEntry>()
-			);
-            entry = insertResult.value().get();
-            isInitialLoadRequest = true;
-		}
-		else
-		{
-			entry = findResult.value()->get();
-		}
+		ResourceEntry* entry = resourceEntry.get();
 
         entry->_userCount++;
         entry->_elapsedTime = 0.f;

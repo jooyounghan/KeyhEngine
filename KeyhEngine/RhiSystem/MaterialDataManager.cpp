@@ -60,8 +60,7 @@ namespace keyh
 
 		for (const MaterialParameterViewDesc& paramViewDesc : rawData._materialParameterViewDescs)
 		{
-			MaterialParameterViews::InsertResult insertResult = binaryData._materialParameterViews.insert(paramViewDesc._materialParameterName, MaterialParameterView());
-			MaterialParameterView& materialParameterView = insertResult.value();
+			MaterialParameterView& materialParameterView = binaryData._materialParameterViews[paramViewDesc._materialParameterName];
 			materialParameterView._offset = paramViewDesc._offset;
 			materialParameterView._parameterType = paramViewDesc._parameterType;
 		}
