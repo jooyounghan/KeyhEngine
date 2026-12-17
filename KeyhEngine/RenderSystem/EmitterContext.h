@@ -55,6 +55,9 @@ namespace keyh
 		void unregisterEmitter(Emitter* emitter);
 
     private:
+		void removeEmitterFromGroup(HashMap<size_t, Vector<Emitter*>>& groupMap, size_t commandKey, Emitter* emitter);
+
+    private:
 		RhiAsyncBuffer              _emitterConstantDataBuffer;
 		EmitterConstantData         _emitterConstantData[kMaxEmitterDataCount];
         

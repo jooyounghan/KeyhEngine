@@ -40,48 +40,39 @@ namespace keyh
 
 	struct EmitterConstantData
 	{
-		uint32 _simulationMaterialBindlessIndex = 0;
-		uint32 _renderMaterialBindlessIndex = 0;
-		uint32 _padding1 = 0;
-		uint32 _padding2 = 0;
+		// 0    =============================
+		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
+		uint16				_padding1 = 0;
+		uint16				_loopCount_spawnType = 0;
+		uint16				_geometryType_spawnVolumeType = 0;
+
+		half				_spawnCountMin = half::Zero;
+		half				_spawnCountMax = half::Zero;
+		half				_spawnTermMin = half::Zero;
+		half				_spawnTermMax = half::Zero;
+		// 16   =============================
+		half				_spawnDelayMin = half::Zero;
+		half				_spawnDelayMax = half::Zero;
+		half				_particleLifeTimeMin = half::Zero;
+		half				_particleLifeTimeMax = half::Zero;
+		uint32				_limitParticleCount = 0;
+		uint32				_padding2 = 0;
+		// 32   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) % 16 == 0, "EmitterConstantData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 32, "EmitterConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockConstantData
 	{
 		// 0    =============================
-		uint16				_emitterConstantDataIndex = kInvalidUint16;
-		EmitterSpawnStatus	_spawnStatus = EmitterSpawnStatus::None;
-
-		half				_spawnCountMin = half::Zero;
-		half				_spawnCountMax = half::Zero;
-
-		half				_spawnTermMIn = half::Zero;
-		half				_spawnTermMax = half::Zero;
-
-		half				_spawnDelayMin = half::Zero;
-		half				_spawnDelayMax = half::Zero;
-		// 16   =============================
-
-		half				_padding1 = half::Zero;
-		half				_spawnTime = half::Zero;
-
-		half				_particleLifeTimeMin = half::Zero;
-		half				_particleLifeTimeMax = half::Zero;
-
-		uint16				_loopCount_spawnType = 0;
-		uint16				_geometryType_spawnVolumeType = 0;
-
-		uint32				_limitParticleCount = 0;
-		// 32   =============================
+		uint16				_emitterConstantDataIndex	= kInvalidUint16;
+		half				_padding1					= half::Zero;
 
 		uint32				_emitterRandomSeed = 0;
-		uint32				_padding2 = 0;
-		uint32				_padding3 = 0;
-		uint32				_padding4 = 0;
-		// 48   =============================
+		uint32				_simulationCommandKey = 0;
+		uint32				_renderCommandKey = 0;
+		// 16   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) % 16 == 0, "EmitterBlockConstantData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) == 16, "EmitterBlockConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{

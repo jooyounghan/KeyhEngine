@@ -30,46 +30,34 @@ static const uint EmitterGeometryType_Mesh      = 3;
 struct GpuEmitterConstantData
 {
 // 0    =============================
-    uint        _simulationMaterialBindlessIndex;
-    uint        _renderMaterialBindlessIndex;
-    uint        _padding1;
+    uint16_t    _spawnStatus;
+    uint16_t    _padding1;
+    uint16_t    _loopCount_spawnType;
+    uint16_t    _geometryType_spawnVolumeType;
+
+    float16_t   _spawnCountMin;
+    float16_t   _spawnCountMax;
+    float16_t   _spawnTermMin;
+    float16_t   _spawnTermMax;
+// 16   ==============================
+    float16_t   _spawnDelayMin;
+    float16_t   _spawnDelayMax;
+    float16_t   _particleLifeTimeMin;
+    float16_t   _particleLifeTimeMax;
+    uint        _limitParticleCount;
     uint        _padding2;
-// 16   =============================
+// 32   =============================
 };
 
 struct GpuEmitterBlockConstantData
 {
 // 0    =============================
-    uint16_t	_emitterConstantIndex;
-    uint16_t    _spawnStatus;
-
-    float16_t	_spawnCountMin;
-    float16_t	_spawnCountMax;
-
-    float16_t   _spawnTermMin;
-    float16_t   _spawnTermMax;
-
-    float16_t   _spawnDelayMin;
-    float16_t   _spawnDelayMax;
-// 16   =============================
-
-    float16_t	_padding1;
-    float16_t	_spawnTime;
-
-    float16_t	_particleLifeTimeMin;
-    float16_t	_particleLifeTimeMax;
-
-    uint16_t	_loopCount_spawnType;
-    uint16_t    _geometryType_spawnVolumeType;
-
-    uint        _limitParticleCount;
-// 32   =============================
-
+    uint16_t    _emitterConstantIndex;
+    float16_t   _padding1;
     uint        _emitterRandomSeed;
-    uint        _padding2;
-    uint        _padding3;
-    uint        _padding4;
-// 48   =============================
+    uint        _simulationCommandKey;
+    uint        _renderCommandKey;
+// 16   =============================
 };
 
 struct GpuEmitterBlockData

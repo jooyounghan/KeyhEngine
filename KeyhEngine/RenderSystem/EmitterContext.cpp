@@ -136,7 +136,42 @@ namespace keyh
 				entry._isInitialized = false;
 			}
         }
+
+		removeEmitterFromGroup(_emitterSimulationGroupMap, emitter->getSimulationCommandKey(), emitter);
+		removeEmitterFromGroup(_emitterRenderGroupMap, emitter->getRenderCommandKey(), emitter);
     }
+
+	void EmitterContext::removeEmitterFromGroup(
+		HashMap<size_t, Vector<Emitter*>>& groupMap
+		, size_t commandKey
+		, Emitter* emitter
+	)
+	{
+		Mutex& mutex = _emitterEntryMutexList[commandKey % kEmitterEntryMutexCount];
+		LockGuard lock(mutex);
+
+		HashMap<size_t, Vector<Emitter*>>::FindResult findResult = groupMap.find(commandKey);
+		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Emitter group '%zu' was not found. Register the emitter before unregistering it.", commandKey);
+			return;
+		}
+
+		Vector<Emitter*>& emitters = *findResult.value();
+		const size_t emitterCount = emitters.size();
+		for (size_t i = 0; i < emitterCount; ++i)
+		{
+			if (emitters[i] == emitter)
+			{
+				emitters.erase(i);
+				if (emitters.empty())
+					groupMap.remove(commandKey);
+				return;
+			}
+		}
+
+		KEYH_ASSERT_DEV_ARGS(false, "Emitter was not found in group '%zu'. Register the emitter before unregistering it.", commandKey);
+	}
 
     void EmitterContext::updateEmitterBuffer()
     {
@@ -155,11 +190,35 @@ namespace keyh
 
 			const EmitterSpawnData& emitterSpawnData = emitterData->getEmitterSpawnData();
 
-            if (entry._isInitialized == false)
+            if (entry._isInitialized == false || emitterSpawnData.isDirty())
             {
                 EmitterConstantData& emitterConstantData = _emitterConstantData[emitterDataIndex];
-				emitterConstantData._renderMaterialBindlessIndex = kInvalidUint32/*emitterData->getRenderMaterialBindlessIndex()*/;
-				emitterConstantData._simulationMaterialBindlessIndex = kInvalidUint32/*emitterData->getSimulationMaterialBindlessIndex()*/;
+				emitterConstantData._spawnStatus = EmitterSpawnStatus::None;
+				setFlag(emitterConstantData._spawnStatus, EmitterSpawnStatus::IsInfinite, emitterSpawnData.isInfiniteLoop());
+				setFlag(emitterConstantData._spawnStatus, EmitterSpawnStatus::IsInfiniteParticle, emitterSpawnData.isInfiniteParticle());
+				setFlag(emitterConstantData._spawnStatus, EmitterSpawnStatus::IsFirstSpawnDelayed, emitterSpawnData._isFirstSpawnDelayed);
+
+				emitterConstantData._spawnCountMin = emitterSpawnData._spawnCountRange._x;
+				emitterConstantData._spawnCountMax = emitterSpawnData._spawnCountRange._y;
+
+				emitterConstantData._spawnTermMin = emitterSpawnData._spawnTermRange._x;
+				emitterConstantData._spawnTermMax = emitterSpawnData._spawnTermRange._y;
+
+				emitterConstantData._spawnDelayMin = emitterSpawnData._spawnDelayRange._x;
+				emitterConstantData._spawnDelayMax = emitterSpawnData._spawnDelayRange._y;
+
+				emitterConstantData._particleLifeTimeMin = emitterSpawnData._particleLifeTimeRange._x;
+				emitterConstantData._particleLifeTimeMax = emitterSpawnData._particleLifeTimeRange._y;
+
+				emitterConstantData._loopCount_spawnType =
+					(static_cast<uint8>(emitterSpawnData._loopCount) << 8) |
+					(static_cast<uint8>(emitterSpawnData._spawnType));
+
+				emitterConstantData._geometryType_spawnVolumeType =
+					(static_cast<uint8>(emitterSpawnData._geometryType) << 8) |
+					(static_cast<uint8>(emitterSpawnData._spawnVolumeType));
+
+				emitterConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
 
 				needToUpdateEmitterConstantDataBuffer = true;
 				entry._isInitialized = true;
@@ -176,42 +235,18 @@ namespace keyh
 
 				if (emitter->isAllocated() == false || emitterSpawnData.isDirty())
 				{
-					emitter->_emitterIndex = _emitterIndexGenerator.allocateIndex();
+					if (emitter->isAllocated() == false)
+						emitter->_emitterIndex = _emitterIndexGenerator.allocateIndex();
 
 					const uint32 emitterIndex = emitter->_emitterIndex.getIndex();
 
 					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
 
 					emitterBlockConstantData._emitterConstantDataIndex = emitterDataIndex;
-					emitterBlockConstantData._spawnStatus = EmitterSpawnStatus::None;
-					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsInfinite, emitterSpawnData.isInfiniteLoop());
-					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsInfiniteParticle, emitterSpawnData.isInfiniteParticle());
-					setFlag(emitterBlockConstantData._spawnStatus, EmitterSpawnStatus::IsFirstSpawnDelayed, emitterSpawnData._isFirstSpawnDelayed);
-
-					emitterBlockConstantData._spawnCountMin = emitterSpawnData._spawnCountRange._x;
-					emitterBlockConstantData._spawnCountMax = emitterSpawnData._spawnCountRange._y;
-
-					emitterBlockConstantData._spawnTermMIn = emitterSpawnData._spawnTermRange._x;
-					emitterBlockConstantData._spawnTermMax = emitterSpawnData._spawnTermRange._y;
-
-					emitterBlockConstantData._spawnDelayMin = emitterSpawnData._spawnDelayRange._x;
-					emitterBlockConstantData._spawnDelayMax = emitterSpawnData._spawnDelayRange._y;
-
-					emitterBlockConstantData._spawnTime = RandomUtil::generateHalf(emitterSpawnData._spawnTimeRange._x, emitterSpawnData._spawnTimeRange._y);
-
-					emitterBlockConstantData._particleLifeTimeMin = emitterSpawnData._particleLifeTimeRange._x;
-					emitterBlockConstantData._particleLifeTimeMax = emitterSpawnData._particleLifeTimeRange._y;
-
-					emitterBlockConstantData._loopCount_spawnType =
-						(static_cast<uint8>(emitterSpawnData._loopCount) << 8) |
-						(static_cast<uint8>(emitterSpawnData._spawnType));
-
-					emitterBlockConstantData._geometryType_spawnVolumeType =
-						(static_cast<uint8>(emitterSpawnData._geometryType) << 8) |
-						(static_cast<uint8>(emitterSpawnData._spawnVolumeType));
-
-					emitterBlockConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
 					emitterBlockConstantData._emitterRandomSeed = emitter->getEmitterRandomSeed();
+
+					emitterBlockConstantData._simulationCommandKey = emitter->getSimulationCommandKey();
+					emitterBlockConstantData._renderCommandKey = emitter->getRenderCommandKey();
 
 					needToUpdateEmitterBlockConstantBuffer = true;
 				}

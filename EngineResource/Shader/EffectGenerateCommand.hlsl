@@ -1,7 +1,8 @@
-﻿#include "Common/EffectCommon.hlsl"
+﻿#include "Common/ShaderCommon.hlsl"
+#include "Common/EffectCommon.hlsl"
 
 BEGIN_PUSH_CONSTANT()
-    DEFINE_PUSH_CONSTANT_PARAMETER(uint, cbvIndex)
+    DEFINE_PUSH_CONSTANT_PARAMETER(uint, commandKey)
 END_PUSH_CONSTANT(
 
 StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
@@ -14,7 +15,12 @@ RWStructuredBuffer<uint>                        _gpuParticleBlockCounterBuffer :
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectGenerateSimulationCommand(uint3 DTid : SV_DispatchThreadID)
 {
-    if (DTid.x >= kMaxEmitterCount)
+    const uint emitterIndex = DTid.x;
+    if (emitterIndex >= kMaxEmitterCount)
+        return;
+
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterIndex];
+    if (emitterBlock._simulationCommandKey != commandKey)
         return;
 
 }
