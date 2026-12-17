@@ -52,8 +52,7 @@ struct GpuEmitterConstantData
 struct GpuEmitterBlockConstantData
 {
 // 0    =============================
-    uint16_t    _emitterConstantIndex;
-    float16_t   _padding1;
+    uint        _padding1;
     uint        _emitterRandomSeed;
     uint        _simulationCommandKey;
     uint        _renderCommandKey;
@@ -73,13 +72,13 @@ struct GpuEmitterBlockData
     uint16_t	_particleBlockOffset;
     uint16_t	_particleBlockOffsetPrev;
 // 48   =============================
+    uint16_t    _emitterIndex;
+    uint16_t    _emitterDataIndex;
 
-    uint16_t    _emitterBlockConstantIndex;
     uint16_t    _emitterBlockStatus;
-
-    float       _padding1;
-    float       _padding2;
-    float	    _padding3;
+    uint16_t    _padding1;
+    uint        _padding2;
+    uint        _padding3;
 // 64   =============================
 };
 
@@ -97,3 +96,34 @@ struct GpuParitcleBlockData
     uint        _padding3;
 // 32   =============================
 };
+
+struct EffectCounter
+{
+    uint _particleCounter;
+    uint _simulationWorkListCounter;
+    uint _padding1;
+    uint _padding2;
+};
+
+struct GpuEmitterWorkList
+{
+    uint _emitterBlockIndex;
+    uint _localOffset;
+    uint _padding1;
+    uint _padding2;
+};
+
+// struct ParticleData
+// {
+//     half4 _position = half4(0.f);
+//     half4 _rotation = half4(0.f);
+
+//     half4 _scale = half4(1.f);
+//     half4 _velocity = half4(0.f);
+
+//     half4 _acceleration = half4(0.f);
+
+//     uint32 _emitterBlockIndex = 0;
+//     uint32 _padding = 0;
+// };
+

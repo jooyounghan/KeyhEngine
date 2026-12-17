@@ -459,6 +459,10 @@ static int runMaterialTriangleExample()
     if (material1 == nullptr || material2 == nullptr)
         return 1;
 
+    if (materialManager.initializeMaterialGpuData(material1.get()) == false
+        || materialManager.initializeMaterialGpuData(material2.get()) == false)
+        return 1;
+
     uploadManager.waitForUploads();
 
     struct TriangleVertex
@@ -772,6 +776,6 @@ int main(int argc, char* argv[])
     resourcePathManager.initializeResourcePaths();
 
     //return runMeshExample();
-    //return runMaterialTriangleExample();
-	return runEffectExample();
+    return runMaterialTriangleExample();
+	//return runEffectExample();
 }

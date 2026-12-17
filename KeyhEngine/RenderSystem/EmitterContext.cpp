@@ -41,8 +41,8 @@ namespace keyh
 			_particleBlockBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 			_particleBlockBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
-			bufferDesc._width = sizeof(uint32);
-			_particleBlockOffsetCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			bufferDesc._width = sizeof(EffectCounter);
+			_effectCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
 			bufferDesc._width = sizeof(EmitterWorkList) * (kMaxParticleCount / kParticleUpdateGroupThreadCount);
 			_simulationWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
@@ -77,20 +77,6 @@ namespace keyh
             entry._emitterData = data;
             entry._emitterList.push_back(emitter);
         }
-
-		size_t simulationCommandKey = emitter->getSimulationCommandKey();
-		{
-			Mutex& mutex = _emitterEntryMutexList[simulationCommandKey % kEmitterEntryMutexCount];
-			LockGuard lock(mutex);
-			_emitterSimulationGroupMap[simulationCommandKey].push_back(emitter);
-		}
-
-		size_t renderCommandKey = emitter->getRenderCommandKey();
-		{
-			Mutex& mutex = _emitterEntryMutexList[renderCommandKey % kEmitterEntryMutexCount];
-			LockGuard lock(mutex);
-			_emitterRenderGroupMap[renderCommandKey].push_back(emitter);
-		}
     }
 
     void EmitterContext::unregisterEmitter(Emitter* emitter)
@@ -136,41 +122,6 @@ namespace keyh
 				entry._isInitialized = false;
 			}
         }
-
-		removeEmitterFromGroup(_emitterSimulationGroupMap, emitter->getSimulationCommandKey(), emitter);
-		removeEmitterFromGroup(_emitterRenderGroupMap, emitter->getRenderCommandKey(), emitter);
-    }
-
-	void EmitterContext::removeEmitterFromGroup(
-		HashMap<size_t, Vector<Emitter*>>& groupMap
-		, size_t commandKey
-		, Emitter* emitter
-	)
-	{
-		Mutex& mutex = _emitterEntryMutexList[commandKey % kEmitterEntryMutexCount];
-		LockGuard lock(mutex);
-
-		HashMap<size_t, Vector<Emitter*>>::FindResult findResult = groupMap.find(commandKey);
-		if (findResult.isFound() == false)
-		{
-			KEYH_ASSERT_DEV_ARGS(false, "Emitter group '%zu' was not found. Register the emitter before unregistering it.", commandKey);
-			return;
-		}
-
-		Vector<Emitter*>& emitters = *findResult.value();
-		const size_t emitterCount = emitters.size();
-		for (size_t i = 0; i < emitterCount; ++i)
-		{
-			if (emitters[i] == emitter)
-			{
-				emitters.erase(i);
-				if (emitters.empty())
-					groupMap.remove(commandKey);
-				return;
-			}
-		}
-
-		KEYH_ASSERT_DEV_ARGS(false, "Emitter was not found in group '%zu'. Register the emitter before unregistering it.", commandKey);
 	}
 
     void EmitterContext::updateEmitterBuffer()
@@ -242,7 +193,6 @@ namespace keyh
 
 					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
 
-					emitterBlockConstantData._emitterConstantDataIndex = emitterDataIndex;
 					emitterBlockConstantData._emitterRandomSeed = emitter->getEmitterRandomSeed();
 
 					emitterBlockConstantData._simulationCommandKey = emitter->getSimulationCommandKey();
@@ -271,7 +221,8 @@ namespace keyh
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
                 blockData._particleBlockOffset = emitterBlockOffset;
 
-				blockData._emitterBlockConstantIndex = emitter->_emitterIndex.getIndex();
+				blockData._emitterIndex = emitter->_emitterIndex.getIndex();
+				blockData._emitterDataIndex = emitterDataIndex;
 				blockData._emitterBlockStatus = EmitterBlockStatus::None;
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
 
@@ -312,7 +263,7 @@ namespace keyh
 
 		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
 		IRhiBuffer* particleBlockBufferPrev = _particleBlockBufferPrev.get();
-		IRhiBuffer* particleBlockOffsetCounterBuffer = _particleBlockOffsetCounterBuffer.get();
+		IRhiBuffer* effectCounterBuffer = _effectCounterBuffer.get();
 		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
@@ -334,14 +285,14 @@ namespace keyh
 		commandList->begin();
 
 		commandList->setPipeline(clearPipelineObject);
-		commandList->setPipelineResourceBuffer(0, emitterBlockConstantDataBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(1, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(2, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(3, particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(3, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(groupCount, 1, 1);
 
-		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, particleBlockOffsetCounterBuffer };
+		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, effectCounterBuffer };
 		commandList->unorderedAccessBarrier(clearedBuffers, 2);
 
 		commandList->setPipeline(pipelineObject);
@@ -350,7 +301,7 @@ namespace keyh
 		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(3, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(4, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(5, particleBlockOffsetCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(5, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();
     }

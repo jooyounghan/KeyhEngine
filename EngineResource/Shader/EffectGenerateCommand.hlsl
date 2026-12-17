@@ -1,26 +1,41 @@
 ﻿#include "Common/ShaderCommon.hlsl"
-#include "Common/EffectCommon.hlsl"
+#include "Common/Effect_Common.hlsl"
 
 BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, commandKey)
-END_PUSH_CONSTANT(
+END_PUSH_CONSTANT()
 
-StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
-StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t1);
-StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t2);
-StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t3);
-RWStructuredBuffer<GpuParitcleBlockData>        _gpuParticleBlockDataBuffer : register(u0);
-RWStructuredBuffer<uint>                        _gpuParticleBlockCounterBuffer : register(u1);
+StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t0);
+StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t1);
+StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t2);
+RWStructuredBuffer<EffectCounter>               _gpuEffectCounterBuffer : register(u0);
+RWStructuredBuffer<GpuEmitterWorkList>          _gpuEmitterWorkList : register(u1);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
-void GpuEffectGenerateSimulationCommand(uint3 DTid : SV_DispatchThreadID)
+void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
-    const uint emitterIndex = DTid.x;
-    if (emitterIndex >= kMaxEmitterCount)
+    const uint emitterBlockIndex = dispatchThreadId.x;
+    if (emitterBlockIndex >= kMaxEmitterCount)
         return;
 
-    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterIndex];
-    if (emitterBlock._simulationCommandKey != commandKey)
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterBlockIndex];
+    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterIndex];
+    if (emitterBlockConstant._simulationCommandKey != commandKey)
         return;
 
+    const uint particleBlockOffset = emitterBlock._particleBlockOffset;
+    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[particleBlockOffset];
+
+    const uint totalParticleCount = particleBlockData._totalParticleCount;
+    const uint workListCount = totalParticleCount;
+    const uint alignedWorkListCount = divideRoundUp(totalParticleCount, kParticleUpdateGroupThreadCount);
+
+    uint workListOffset = 0;
+    InterlockedAdd(_gpuEffectCounterBuffer[0]._simulationWorkListCounter, alignedWorkListCount, workListOffset);
+
+    for (uint idx = workListOffset; idx < workListOffset + alignedWorkListCount; ++idx)
+    {        
+        _gpuEmitterWorkList[idx]._emitterBlockIndex = emitterBlockIndex;
+        _gpuEmitterWorkList[idx]._localOffset = workListOffset - idx;
+    }
 }

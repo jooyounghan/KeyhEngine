@@ -59,8 +59,8 @@ namespace keyh
 		inline uint32 getEmitterRandomSeed() const { return _emitterRandomSeed; }
 
 	public:
-		size_t getSimulationCommandKey() const;
-		size_t getRenderCommandKey() const;
+		uint32 getSimulationCommandKey() const;
+		uint32 getRenderCommandKey() const;
 	};
 }
 

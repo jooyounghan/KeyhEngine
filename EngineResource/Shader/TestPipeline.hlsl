@@ -5,10 +5,7 @@ BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, cbvIndex)
 END_PUSH_CONSTANT()
 
-
-#ifdef USE_MATERIAL
-#include "VirtualMaterial.hlsl"
-#endif
+#include "Common/MaterialCommon.hlsl"
 
 VS_OUTPUT VSMain(VS_INPUT input)
 {

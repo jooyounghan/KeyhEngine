@@ -44,18 +44,11 @@ namespace keyh
 		MutexList			 _emitterEntryMutexList;
 
     private:
-		EmitterSimulationGroupMap   _emitterSimulationGroupMap;
-		EmitterRenderGroupMap       _emitterRenderGroupMap;
-
-    private:
 		DeallocateSafeIndexGenerator _emitterIndexGenerator;
 
     public:
 		void registerEmitter(Emitter* emitter);
 		void unregisterEmitter(Emitter* emitter);
-
-    private:
-		void removeEmitterFromGroup(HashMap<size_t, Vector<Emitter*>>& groupMap, size_t commandKey, Emitter* emitter);
 
     private:
 		RhiAsyncBuffer              _emitterConstantDataBuffer;
@@ -73,7 +66,7 @@ namespace keyh
         Ptr<IRhiBuffer>	_particleBlockBufferPrev;
 
     private:
-        Ptr<IRhiBuffer> _particleBlockOffsetCounterBuffer;
+        Ptr<IRhiBuffer> _effectCounterBuffer;
 
     private:
         Ptr<IRhiBuffer> _simulationWorkListBuffer;

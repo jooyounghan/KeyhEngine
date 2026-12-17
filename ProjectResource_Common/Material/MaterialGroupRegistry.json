@@ -5,6 +5,12 @@
       "Value": [
         "TestMaterial_1"
       ]
+    },
+    {
+      "Key": "EffectSimulation",
+      "Value": [
+        "EffectSimulation_Default"
+      ]
     }
   ]
 }

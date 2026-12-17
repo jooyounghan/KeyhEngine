@@ -64,9 +64,7 @@ namespace keyh
 	struct EmitterBlockConstantData
 	{
 		// 0    =============================
-		uint16				_emitterConstantDataIndex	= kInvalidUint16;
-		half				_padding1					= half::Zero;
-
+		uint32				_padding1 = 0;
 		uint32				_emitterRandomSeed = 0;
 		uint32				_simulationCommandKey = 0;
 		uint32				_renderCommandKey = 0;
@@ -88,15 +86,16 @@ namespace keyh
 		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
 		// 48   =============================
 
-		uint16				_emitterBlockConstantIndex	= 0;
-		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
+		uint16				_emitterIndex	= 0;
+		uint16				_emitterDataIndex = kInvalidUint16;
 
-		float				_padding1 = 0.f;
-		float				_padding2 = 0.f;
-		float				_padding3 = 0.f;
+		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
+		uint16				_padding1 = 0;
+		uint32				_padding2 = 0;
+		uint32				_padding3 = 0;
 		// 64   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) % 16 == 0, "EmitterBlockData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) == 64, "EmitterBlockData must match the GPU structured buffer stride.");
 
 	struct ParticleBlockData
 	{
@@ -114,6 +113,22 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) % 16 == 0, "ParticleBlockData must be 16 bytes aligned.");
 
+	struct EffectCounter
+	{
+		uint32 _particleCounter = 0;
+		uint32 _simulationWorkListCounter = 0;
+		uint32 _padding1 = 0;
+		uint32 _padding2 = 0;
+	};
+
+	struct EmitterWorkList
+	{
+		uint32 _emitterBlockIndex = 0;
+		uint32 _localOffset = 0;
+		uint32 _padding1 = 0;
+		uint32 _padding2 = 0;
+	};
+
 	struct ParticleData
 	{
 		half4 _position = half4(0.f);
@@ -124,16 +139,10 @@ namespace keyh
 
 		half4 _acceleration = half4(0.f);
 
-		uint32 _spawnPointIndex = 0;
+		uint32 _emitterBlockIndex = 0;
 		uint32 _padding = 0;
 	};
 	KEYH_STATIC_ASSERT(sizeof(ParticleData) % 16 == 0, "ParticleData must be 16 bytes aligned.");
 
-	struct EmitterWorkList
-	{
-		uint32 _emitterBlockIndex = 0;
-		uint32 _localOffset = 0;
-		uint32 _padding1 = 0;
-		uint32 _padding2 = 0;
-	};
+
 }
