@@ -3,6 +3,7 @@
 
 #include "Emitter.h"
 #include "EmitterData.h"
+#include "IRhiPipelineObject.h"
 
 namespace keyh
 {
@@ -77,6 +78,17 @@ namespace keyh
 
             entry._emitterData = data;
             entry._emitterList.push_back(emitter);
+
+			// Register the simulation group if the emitter has a simulation material
+			if (data->getSimulationMaterial() != nullptr)
+			{
+				const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
+				const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
+				EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
+
+				LockGuard simulationLock(shard._mutex);
+				++shard._groups[simulationKey];
+			}
         }
     }
 
@@ -113,6 +125,26 @@ namespace keyh
 			{
 				KEYH_ASSERT_DEV(false, "Emitter not found in the entry list.");
 				return;
+			}
+
+			// Unregister the simulation group if the emitter has a simulation material
+			if (data->getSimulationMaterial() != nullptr)
+			{
+				const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
+				const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
+				EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
+
+				LockGuard simulationLock(shard._mutex);
+				EmitterSimulationGroupMap::FindResult group = shard._groups.find(simulationKey);
+				if (group.isFound() == false || *group.value() == 0)
+				{
+					KEYH_ASSERT_DEV(false, "The simulation key must remain unchanged between registerEmitter and unregisterEmitter.");
+					return;
+				}
+				uint32& emitterCount = *group.value();
+				--emitterCount;
+				if (emitterCount == 0)
+					shard._groups.remove(simulationKey);
 			}
 
             entry._emitterList.erase(findIndex);
@@ -307,21 +339,52 @@ namespace keyh
 		commandList->end();
     }
 
-	void EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, size_t simulationKey)
+	void EmitterContext::simulateParticleBlocks(IRhiCommandList* commandList)
 	{
 		if (commandList == nullptr)
 		{
-			KEYH_ASSERT(false, "Particle block updates require a non-null command list.");
+			KEYH_ASSERT(false, "Particle simulation requires a non-null command list.");
 			return;
 		}
 		if (commandList->getQueueType() != ECommandQueueType::Direct
 			&& commandList->getQueueType() != ECommandQueueType::Compute)
 		{
-			KEYH_ASSERT(false, "Particle block updates require a Direct or Compute command list.");
+			KEYH_ASSERT(false, "Particle simulation requires a Direct or Compute command list.");
 			return;
 		}
 
-		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
+		commandList->begin();
+		for (EmitterSimulationGroupShard& shard : _simulationGroupShards)
+		{
+			for (const HashBucket<EffectSimulationKey, uint32>& group : shard._groups)
+				generateSimulationCommands(commandList, group.key());
+		}
+		commandList->end();
+	}
+
+	void EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey)
+	{
+		static const FlyweightStringA pipelineName("EffectGenerateSimulationCommand");
+		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
+		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
+		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Simulation command generation requires the EffectGenerateSimulationCommand compute pipeline.");
+			return;
+		}
+
+		commandList->setPipeline(pipelineObject);
+		commandList->setPipelineResourceBuffer(0, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(1, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(3, _effectCounterBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		commandList->setPipelineResourceBuffer(4, _simulationWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		commandList->setPushConstants(5, &simulationKey, sizeof(simulationKey));
+
+		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->dispatch(groupCount, 1, 1);
+		IRhiBuffer* generatedBuffers[] = { _effectCounterBuffer.get(), _simulationWorkListBuffer.get() };
+		commandList->unorderedAccessBarrier(generatedBuffers, 2);
 	}
 
     void EmitterContext::swapBuffers()

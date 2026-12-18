@@ -6,7 +6,7 @@
 StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDataBuffer : register(t0);
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t1);
 StructuredBuffer<GpuEmitterWorkList>            _gpuEmitterWorkList : register(t2);
-StructuredBuffer<GpuEmitterWorkList>            _gpuParticleDataPrev : register(t3);
+StructuredBuffer<ParticleData>                  _gpuParticleDataPrev : register(t3);
 RWStructuredBuffer<ParticleData>                _gpuParticleData : register(u0);
 
 [numthreads(kParticleUpdateGroupThreadCount, 1, 1)]
@@ -27,24 +27,24 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     if (particleLocalOffset >= particleBlockData._totalParticleCount)
         return;
 
-    ParticleData particleData;
+    ParticleData particleData = (ParticleData)0;
     if (particleDataOffsetPrev == kInvalidUint16)
     {
-        MaterialSpawnParametersIn materialSpawnParametersIn = MaterialSpawnParametersIn();
+        MaterialSpawnParametersIn materialSpawnParametersIn = (MaterialSpawnParametersIn)0;
         MaterialSpawnParametersOut materialSpawnParameterOut = materialSpawn(materialSpawnParametersIn);
 
-        particleData._position = materialSpawnParameterOut._position;
-        particleData._rotation = materialSpawnParameterOut._rotation;
-        particleData._scale = float16_t3(1.f, 1.f, 1.f);
-        particleData._velocity = materialSpawnParameterOut._velocity;
-        particleData._acceleration = materialSpawnParameterOut._acceleration;
+        particleData._position = float16_t4(materialSpawnParameterOut._position, 1.f);
+        particleData._rotation = float16_t4(materialSpawnParameterOut._rotation, 0.f);
+        particleData._scale = float16_t4(1.f, 1.f, 1.f, 1.f);
+        particleData._velocity = float16_t4(materialSpawnParameterOut._velocity, 0.f);
+        particleData._acceleration = float16_t4(materialSpawnParameterOut._acceleration, 0.f);
     }
     else
     {
         particleData = _gpuParticleDataPrev[particleDataOffsetPrev];
     }
 
-    MaterialSimulateParametersIn materialSimulateParametersIn = MaterialSimulateParametersIn();
+    MaterialSimulateParametersIn materialSimulateParametersIn = (MaterialSimulateParametersIn)0;
     MaterialSimulateParametersOut materialSimulateParametersOut = materialSimulate(materialSimulateParametersIn);
 
     _gpuParticleData[particleDataOffset] = particleData;

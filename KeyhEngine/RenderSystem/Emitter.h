@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "EffectConstants.h"
 
 namespace keyh
 {
@@ -59,7 +60,7 @@ namespace keyh
 		inline uint32 getEmitterRandomSeed() const { return _emitterRandomSeed; }
 
 	public:
-		uint32 getSimulationCommandKey() const;
+		EffectSimulationKey getSimulationCommandKey() const;
 		uint32 getRenderCommandKey() const;
 	};
 }

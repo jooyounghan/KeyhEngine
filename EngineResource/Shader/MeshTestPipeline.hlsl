@@ -55,7 +55,7 @@ float3 linearToSrgb(float3 color)
 
 VS_OUTPUT VSMain(VS_INPUT input)
 {
-    VS_OUTPUT output;
+    VS_OUTPUT output = (VS_OUTPUT)0;
     // This example renders the mesh with an identity world transform.
     output._position = mul(frame._viewProjection, input._position);
     output._worldPosition = input._position.xyz;

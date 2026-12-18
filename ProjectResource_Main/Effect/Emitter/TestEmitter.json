@@ -1,5 +1,5 @@
-{
-  "_emitterSpawnData": {
+﻿{
+  "EmitterSpawnData": {
     "SpawnCount": [3.0,4.0],
     "ParticleLifeTime": [1.0,5.0],
     "SpawnTime": [3.0,4.0],
@@ -7,5 +7,8 @@
     "SpawnDelay": [1.0,2.0],
     "SpawnVolumeType": "Cylinder",
     "SpawnVolumeParams": [1.0,2.0,3.0,4.0]
+  },
+  "SimulationMaterial": {
+    "MaterialName": "EffectSimulation_Default"
   }
 }

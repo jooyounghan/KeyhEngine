@@ -31,6 +31,12 @@
       "Value": [
         { "FileName": "EffectGenerateCommand", "Stage": "Compute", "EntryPoint": "GpuEffectGenerateSimulationCommand", "CompileVersion": "cs_6_6" }
       ]
+    },
+    {
+      "Key": "EffectSimulation",
+      "Value": [
+        { "FileName": "EffectSimulation", "Stage": "Compute", "EntryPoint": "GpuEffectSimulate", "CompileVersion": "cs_6_6" }
+      ]
     }
   ]
 }

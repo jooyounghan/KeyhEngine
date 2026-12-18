@@ -1,4 +1,4 @@
-BEGIN_DEFINE_MATERIAL_CONSTANT_BUFFER(SimulationMaterial)
+﻿BEGIN_DEFINE_MATERIAL_CONSTANT_BUFFER(SimulationMaterial)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(uint,    _materialBitFlag)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(float2,  _translation1)
     DEFINE_MATERIAL_CONSTANT_PARAMETER(float2,  _translation2)
@@ -18,13 +18,13 @@ DEFINE_MATERIAL_BIT_FLAG_PARAMETER(SimulationMaterial, _materialBitFlag, _bitFla
 
 MaterialSpawnParametersOut materialSpawn(in MaterialSpawnParametersIn input)
 {
-    GET_MATERIAL_CONSTANT(SimulationMaterial, simulationMaterial, input.materialIndex);
-    return MaterialSpawnParametersOut();
+    GET_MATERIAL_CONSTANT(SimulationMaterial, simulationMaterial, input._materialIndex);
+    return (MaterialSpawnParametersOut)0;
 }
 
 MaterialSimulateParametersOut materialSimulate(in MaterialSimulateParametersIn input)
 {
-    GET_MATERIAL_CONSTANT(SimulationMaterial, simulationMaterial, input.materialIndex);
-    return MaterialSpawnParametersOut();
+    GET_MATERIAL_CONSTANT(SimulationMaterial, simulationMaterial, input._materialIndex);
+    return (MaterialSimulateParametersOut)0;
 }
 

@@ -18,6 +18,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region Effect Alias
+	using EffectSimulationKey = uint32;
 	using EmitterIndex = uint16;
 	using SpawnPointIndex = uint16;
 #pragma endregion
@@ -66,7 +67,7 @@ namespace keyh
 		// 0    =============================
 		uint32				_padding1 = 0;
 		uint32				_emitterRandomSeed = 0;
-		uint32				_simulationCommandKey = 0;
+		EffectSimulationKey	_simulationCommandKey = 0;
 		uint32				_renderCommandKey = 0;
 		// 16   =============================
 	};

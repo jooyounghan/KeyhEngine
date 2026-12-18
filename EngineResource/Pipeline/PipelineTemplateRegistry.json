@@ -51,6 +51,14 @@
         "ShaderRegistry": "EffectGenerateSimulationCommand",
         "PipelineResourceLayout": "EffectGenerateSimulationCommandLayout"
       }
+    },
+    {
+      "Key": "EffectSimulation",
+      "Value": {
+        "Type": "Compute",
+        "ShaderRegistry": "EffectSimulation",
+        "PipelineResourceLayout": "EffectSimulationLayout"
+      }
     }
   ]
 }

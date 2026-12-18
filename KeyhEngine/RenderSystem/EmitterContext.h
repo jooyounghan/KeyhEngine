@@ -24,8 +24,14 @@ namespace keyh
 	};
 
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
-	using EmitterSimulationGroupMap = HashMap<size_t, Vector<Emitter*>>;
+	using EmitterSimulationGroupMap = HashMap<EffectSimulationKey, uint32>;
     using EmitterRenderGroupMap = HashMap<size_t, Vector<Emitter*>>;
+
+	struct ALIGNAS_CACHELINE EmitterSimulationGroupShard
+	{
+		Mutex _mutex;
+		EmitterSimulationGroupMap _groups;
+	};
 
     using MutexList = StaticArray<Mutex, kEmitterEntryMutexCount>;
 
@@ -42,6 +48,9 @@ namespace keyh
     private:
         EmitterEntryList     _emitterEntryList;
 		MutexList			 _emitterEntryMutexList;
+
+    private:
+		StaticArray<EmitterSimulationGroupShard, kEmitterEntryMutexCount> _simulationGroupShards;
 
     private:
 		DeallocateSafeIndexGenerator _emitterIndexGenerator;
@@ -81,7 +90,11 @@ namespace keyh
 
     public:
         void updateParticleBlockGpu(IRhiCommandList* commandList);
-        void generateSimulationCommands(IRhiCommandList* commandList, size_t simulationKey);
+		void simulateParticleBlocks(IRhiCommandList* commandList);
+
+    private:
+        void generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey);
+
     public:
 		void swapBuffers();
 

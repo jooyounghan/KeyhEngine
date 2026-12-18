@@ -1,4 +1,4 @@
-#include "Common/ShaderCommon.hlsl"
+﻿#include "Common/ShaderCommon.hlsl"
 #include "Common/TestPipelineCommon.hlsl"
 
 BEGIN_PUSH_CONSTANT()
@@ -11,7 +11,7 @@ VS_OUTPUT VSMain(VS_INPUT input)
 {
     materialVS(input);
 
-    VS_OUTPUT output;
+    VS_OUTPUT output = (VS_OUTPUT)0;
 
     output._position = float4(input._position, 1.0f);
     output._normal = input._normal;

@@ -15,8 +15,9 @@ struct MaterialSpawnParametersOut
     float3 _acceleration;
 };
 
-struct MaterialSimulateParametersIna
+struct MaterialSimulateParametersIn
 {
+    uint   _materialIndex;
     float3 _position;
     float3 _velocity;
     float3 _acceleration;

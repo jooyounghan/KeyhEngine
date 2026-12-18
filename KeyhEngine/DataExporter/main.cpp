@@ -4,6 +4,7 @@
 #include "FileUtil.h"
 
 #include "EmitterData.h"
+#include "Material.h"
 
 using namespace keyh;
 
@@ -12,6 +13,8 @@ void exportEmitterData()
 	const keyh::StaticStringA exportDirectory("C:\\Users\\rsfnq\\OneDrive\\Desktop\\Project\\KeyhEngine\\ProjectResource_Main\\Effect\\Emitter");
 
 	keyh::EmitterData emitterData;
+	emitterData._simulationMaterial = makePtr<Material>();
+	emitterData._simulationMaterial->_materialName = FlyweightStringA("EffectSimulation_Default");
 
 	EmitterSpawnData& emitterSpawnData = emitterData._emitterSpawnData;
 	emitterSpawnData._spawnCountRange = half2(3.f, 4.f);

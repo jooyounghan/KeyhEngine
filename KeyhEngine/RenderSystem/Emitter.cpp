@@ -20,7 +20,7 @@ namespace keyh
 		_elapsedTime += deltaTime;
 	}
 
-	uint32 Emitter::getSimulationCommandKey() const
+	EffectSimulationKey Emitter::getSimulationCommandKey() const
 	{
 		const EmitterData* data = getEmitterData();
 		const Material* simulationMaterial = data->getSimulationMaterial();
