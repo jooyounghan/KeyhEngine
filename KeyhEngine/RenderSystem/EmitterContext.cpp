@@ -48,8 +48,9 @@ namespace keyh
 			_simulationWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 			_renderWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
-			bufferDesc._width = sizeof(uint32);
-			_commandCounterBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			bufferDesc._width = sizeof(ParticleData) * kMaxParticleCount;
+			_particleDataBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			_particleDataBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		}
     }
 
@@ -326,5 +327,6 @@ namespace keyh
     void EmitterContext::swapBuffers()
     {
         MemoryUtil::swap(_particleBlockBuffer, _particleBlockBufferPrev);
+		MemoryUtil::swap(_particleDataBuffer, _particleDataBufferPrev);
     }
 }

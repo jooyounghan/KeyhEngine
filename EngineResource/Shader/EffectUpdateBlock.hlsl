@@ -37,8 +37,8 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     particleBlockData._lastSpawnTime = 0;
     particleBlockData._lastReclaimTime = emitterConstant._particleLifeTimeMax;
     particleBlockData._totalParticleCount = 0;
-    particleBlockData._particleDataOffsetPrev = 0;
-    particleBlockData._particleDataOffset = 0;
+    particleBlockData._particleDataOffsetPrev = kInvalidUint32;
+    particleBlockData._particleDataOffset = kInvalidUint32;
     particleBlockData._padding3 = 0;
     _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;
 }

@@ -73,7 +73,8 @@ namespace keyh
 		Ptr<IRhiBuffer> _renderWorkListBuffer;
 
     private:
-        Ptr<IRhiBuffer> _commandCounterBuffer;
+        Ptr<IRhiBuffer> _particleDataBuffer;
+		Ptr<IRhiBuffer> _particleDataBufferPrev;
 
     public:
 		void updateEmitterBuffer();

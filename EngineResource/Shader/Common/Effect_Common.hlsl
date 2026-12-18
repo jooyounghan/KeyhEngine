@@ -113,17 +113,17 @@ struct GpuEmitterWorkList
     uint _padding2;
 };
 
-// struct ParticleData
-// {
-//     half4 _position = half4(0.f);
-//     half4 _rotation = half4(0.f);
+struct ParticleData
+{
+    float16_t4 _position;
+    float16_t4 _rotation;
 
-//     half4 _scale = half4(1.f);
-//     half4 _velocity = half4(0.f);
+    float16_t4 _scale;
+    float16_t4 _velocity;
 
-//     half4 _acceleration = half4(0.f);
+    float16_t4 _acceleration;
 
-//     uint32 _emitterBlockIndex = 0;
-//     uint32 _padding = 0;
-// };
+    uint _emitterBlockIndex;
+    uint _padding;
+};
 

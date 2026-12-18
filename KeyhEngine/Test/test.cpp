@@ -776,6 +776,6 @@ int main(int argc, char* argv[])
     resourcePathManager.initializeResourcePaths();
 
     //return runMeshExample();
-    return runMaterialTriangleExample();
-	//return runEffectExample();
+    //return runMaterialTriangleExample();
+	return runEffectExample();
 }
