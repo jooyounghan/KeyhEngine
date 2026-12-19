@@ -15,7 +15,8 @@ namespace keyh
 
 	struct ALIGNAS_CACHELINE EmitterSimulationEntry
 	{
-		Vector<Emitter*>    _emitterList;
+		FlyweightStringA _materialName;
+		uint32 _emitterCount = 0;
 	};
 
 	struct ALIGNAS_CACHELINE EmitterRenderEntry
@@ -24,7 +25,7 @@ namespace keyh
 	};
 
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
-	using EmitterSimulationGroupMap = HashMap<EffectSimulationKey, uint32>;
+	using EmitterSimulationGroupMap = HashMap<EffectSimulationKey, EmitterSimulationEntry>;
     using EmitterRenderGroupMap = HashMap<size_t, Vector<Emitter*>>;
 
 	struct ALIGNAS_CACHELINE EmitterSimulationGroupShard
@@ -93,7 +94,7 @@ namespace keyh
 		void simulateParticleBlocks(IRhiCommandList* commandList);
 
     private:
-        void generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey);
+        bool generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey);
 
     public:
 		void swapBuffers();

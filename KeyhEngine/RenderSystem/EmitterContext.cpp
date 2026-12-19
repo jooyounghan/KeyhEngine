@@ -3,6 +3,7 @@
 
 #include "Emitter.h"
 #include "EmitterData.h"
+#include "Material.h"
 #include "IRhiPipelineObject.h"
 
 namespace keyh
@@ -76,19 +77,32 @@ namespace keyh
 				return;
 			}
 
+			// Register the simulation group if the emitter has a simulation material
+			const Material* simulationMaterial = data->getSimulationMaterial();
+			if (simulationMaterial == nullptr)
+			{
+				KEYH_ASSERT_DEV(false, "Emitters must have a simulation material to be registered.");
+				return;
+			}
+
+			const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
+			const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
+			EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
+			{
+				LockGuard simulationLock(shard._mutex);
+				EmitterSimulationEntry& group = shard._groups[simulationKey];
+				const FlyweightStringA& materialName = simulationMaterial->getMaterialName();
+				if (group._emitterCount != 0 && group._materialName != materialName)
+				{
+					KEYH_ASSERT(false, "Emitters sharing a simulation key must use the same simulation material.");
+					return;
+				}
+				group._materialName = materialName;
+				++group._emitterCount;
+			}
+
             entry._emitterData = data;
             entry._emitterList.push_back(emitter);
-
-			// Register the simulation group if the emitter has a simulation material
-			if (data->getSimulationMaterial() != nullptr)
-			{
-				const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
-				const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
-				EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
-
-				LockGuard simulationLock(shard._mutex);
-				++shard._groups[simulationKey];
-			}
         }
     }
 
@@ -128,20 +142,27 @@ namespace keyh
 			}
 
 			// Unregister the simulation group if the emitter has a simulation material
-			if (data->getSimulationMaterial() != nullptr)
+			const Material* simulationMaterial = data->getSimulationMaterial();
+			if (simulationMaterial == nullptr)
 			{
-				const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
-				const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
-				EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
+				KEYH_ASSERT_DEV(false, "Emitters must have a simulation material to be unregistered.");
+				return;
+			}
 
+			const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
+			const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
+			EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
+
+			{
 				LockGuard simulationLock(shard._mutex);
 				EmitterSimulationGroupMap::FindResult group = shard._groups.find(simulationKey);
-				if (group.isFound() == false || *group.value() == 0)
+				EmitterSimulationEntry* groupEntry = group.value();
+				if (group.isFound() == false || groupEntry->_emitterCount == 0)
 				{
 					KEYH_ASSERT_DEV(false, "The simulation key must remain unchanged between registerEmitter and unregisterEmitter.");
 					return;
 				}
-				uint32& emitterCount = *group.value();
+				uint32& emitterCount = groupEntry->_emitterCount;
 				--emitterCount;
 				if (emitterCount == 0)
 					shard._groups.remove(simulationKey);
@@ -356,13 +377,38 @@ namespace keyh
 		commandList->begin();
 		for (EmitterSimulationGroupShard& shard : _simulationGroupShards)
 		{
-			for (const HashBucket<EffectSimulationKey, uint32>& group : shard._groups)
-				generateSimulationCommands(commandList, group.key());
+			for (const HashBucket<EffectSimulationKey, EmitterSimulationEntry>& group : shard._groups)
+			{
+				static const FlyweightStringA pipelineName("EffectSimulation");
+				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
+				const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
+				if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+				{
+					KEYH_ASSERT_DEV_ARGS(false, "Register an EffectSimulation compute pipeline for material '%s' before simulating particles.", group.value()._materialName.c_str());
+					continue;
+				}
+				if (generateSimulationCommands(commandList, group.key()) == false)
+					continue;
+
+				commandList->setPipeline(pipelineObject);
+				commandList->setPipelineResourceBuffer(0, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(1, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(2, _simulationWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(3, _particleDataBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(4, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
+				commandList->setPipelineResourceBuffer(5, _effectCounterBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(6, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				const EffectSimulationKey simulationKey = group.key();
+				commandList->setPushConstants(7, &simulationKey, sizeof(simulationKey));
+				commandList->dispatch(static_cast<uint32>(kMaxParticleCount / kParticleUpdateGroupThreadCount), 1, 1);
+				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
+				commandList->unorderedAccessBarrier(simulatedBuffers, 1);
+			}
 		}
 		commandList->end();
 	}
 
-	void EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey)
+	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey)
 	{
 		static const FlyweightStringA pipelineName("EffectGenerateSimulationCommand");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
@@ -370,7 +416,7 @@ namespace keyh
 		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
 		{
 			KEYH_ASSERT(false, "Simulation command generation requires the EffectGenerateSimulationCommand compute pipeline.");
-			return;
+			return false;
 		}
 
 		commandList->setPipeline(pipelineObject);
@@ -385,6 +431,7 @@ namespace keyh
 		commandList->dispatch(groupCount, 1, 1);
 		IRhiBuffer* generatedBuffers[] = { _effectCounterBuffer.get(), _simulationWorkListBuffer.get() };
 		commandList->unorderedAccessBarrier(generatedBuffers, 2);
+		return true;
 	}
 
     void EmitterContext::swapBuffers()

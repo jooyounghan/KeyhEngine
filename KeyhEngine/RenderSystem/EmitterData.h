@@ -94,8 +94,8 @@ namespace keyh
 		Ptr<Material> _renderMaterial;
 
 	public:
-		inline Material* getSimulationMaterial() const { return _simulationMaterial.get(); }
-		inline Material* getRenderMaterial() const { return _renderMaterial.get(); }
+		inline const Material* getSimulationMaterial() const { return _simulationMaterial.get(); }
+		inline const Material* getRenderMaterial() const { return _renderMaterial.get(); }
 
 	public:
 		void setSimulationMaterial(Ptr<Material> material);

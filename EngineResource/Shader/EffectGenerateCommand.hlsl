@@ -19,15 +19,18 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
         return;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[emitterBlockIndex];
+    const uint particleBlockOffset = emitterBlock._particleBlockOffset;
+
+    if (particleBlockOffset == kInvalidUint16)
+        return;
+
+    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[particleBlockOffset];
+    const uint totalParticleCount = particleBlockData._totalParticleCount;
+
     const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterIndex];
     if (emitterBlockConstant._simulationCommandKey != commandKey)
         return;
 
-    const uint particleBlockOffset = emitterBlock._particleBlockOffset;
-    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[particleBlockOffset];
-
-    const uint totalParticleCount = particleBlockData._totalParticleCount;
-    const uint workListCount = totalParticleCount;
     const uint alignedWorkListCount = divideRoundUp(totalParticleCount, kParticleUpdateGroupThreadCount);
 
     uint workListOffset = 0;
