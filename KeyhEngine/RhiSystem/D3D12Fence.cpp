@@ -44,11 +44,6 @@ namespace keyh
 
 	void D3D12Fence::signalFromCpu(uint64 value)
 	{
-		if (_fence == nullptr)
-		{
-			return;
-		}
-
 		const HRESULT hr = _fence->Signal(value);
 		if (FAILED(hr))
 		{
@@ -61,11 +56,6 @@ namespace keyh
 
 	void D3D12Fence::waitForSignal(uint64 timeoutInNanoseconds)
 	{
-		if (_fence == nullptr)
-		{
-			return;
-		}
-
 		if (getCompletedValue() >= _targetValue)
 		{
 			return;
@@ -93,6 +83,6 @@ namespace keyh
 
 	uint64 D3D12Fence::getCompletedValue() const
 	{
-		return _fence != nullptr ? _fence->GetCompletedValue() : 0;
+		return _fence->GetCompletedValue();
 	}
 }

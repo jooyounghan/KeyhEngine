@@ -38,11 +38,6 @@ namespace keyh
 			KEYH_ASSERT(false, "Only Upload or Readback heap buffers can be mapped by the CPU.");
 			return nullptr;
 		}
-		if (_resource == nullptr)
-		{
-			return nullptr;
-		}
-
 		void* mappedData = nullptr;
 		const HRESULT hr = _resource->Map(0, nullptr, &mappedData);
 		if (FAILED(hr))
@@ -55,9 +50,6 @@ namespace keyh
 
 	void D3D12Buffer::unmap()
 	{
-		if (_resource != nullptr)
-		{
-			_resource->Unmap(0, nullptr);
-		}
+		_resource->Unmap(0, nullptr);
 	}
 }

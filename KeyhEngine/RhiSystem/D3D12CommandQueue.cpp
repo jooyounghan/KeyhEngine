@@ -35,11 +35,6 @@ namespace keyh
 		, uint64 signalValue
 	)
 	{
-		if (_commandQueue == nullptr)
-		{
-			KEYH_ASSERT(false, "D3D12 command queue must be valid before submitting command lists.");
-			return;
-		}
 
 		if (signalFence == nullptr)
 		{
@@ -70,7 +65,7 @@ namespace keyh
 			}
 
 			const D3D12CommandList* d3d12CommandList = static_cast<const D3D12CommandList*>(commandLists[commandListIndex]);
-			if (d3d12CommandList == nullptr || d3d12CommandList->getNativeCommandList() == nullptr)
+			if (d3d12CommandList->getNativeCommandList() == nullptr)
 			{
 				KEYH_ASSERT(false, "Submitted command lists must contain a valid D3D12 command list.");
 				return;

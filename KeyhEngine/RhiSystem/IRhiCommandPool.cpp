@@ -25,11 +25,6 @@ namespace keyh
 				continue;
 
 			IRhiCommandList* commandList = _commandLists[commandListIndex].get();
-			if (commandList == nullptr)
-			{
-				KEYH_ASSERT(false, "Command pool contains an uninitialized command list.");
-				return nullptr;
-			}
 
 			_commandListStates[commandListIndex] = ECommandListState::Requested;
 			return commandList;

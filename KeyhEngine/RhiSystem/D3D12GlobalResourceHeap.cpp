@@ -38,11 +38,6 @@ namespace keyh
 
 	bool D3D12GlobalResourceHeap::allocate(D3D12_CPU_DESCRIPTOR_HANDLE& outCpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE& outGpuHandle, uint32& outIndex)
 	{
-		if (_heap == nullptr || _descriptorSize == 0 || _capacity == 0)
-		{
-			KEYH_ASSERT(false, "Descriptor heap must be successfully initialized before allocating descriptors.");
-			return false;
-		}
 		if (_freeIndices.empty() == false)
 		{
 			outIndex = _freeIndices.unsafeBack();

@@ -24,9 +24,6 @@ namespace keyh
 		, EmitterData* resource
 	)
 	{
-		if (resource == nullptr)
-			return;
-
 		// need to check when to call initializeMaterialGpuData
 		if (resource->_simulationMaterial != nullptr
 			&& _materialManager->prepareMaterial(resource->_simulationMaterial.get()) == false

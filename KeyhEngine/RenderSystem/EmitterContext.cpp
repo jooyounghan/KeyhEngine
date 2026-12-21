@@ -304,12 +304,8 @@ namespace keyh
 			KEYH_ASSERT(false, "Particle block updates require a non-null command list.");
 			return;
 		}
-		if (commandList->getQueueType() != ECommandQueueType::Direct
-			&& commandList->getQueueType() != ECommandQueueType::Compute)
-		{
-			KEYH_ASSERT(false, "Particle block updates require a Direct or Compute command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(commandList->getQueueType() == ECommandQueueType::Direct
+			|| commandList->getQueueType() == ECommandQueueType::Compute, "Particle block updates require a Direct or Compute command list.");
 
 		IRhiBuffer* emitterConstantData =				_emitterConstantDataBuffer.getBuffer();
 		IRhiBuffer* emitterBlockConstantDataBuffer =	_emitterBlockConstantDataBuffer.getBuffer();
@@ -321,20 +317,22 @@ namespace keyh
 		static const FlyweightStringA pipelineName("EffectUpdateParticleBlock");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
-		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		if (pipelineObject == nullptr)
 		{
 			KEYH_ASSERT(false, "Particle block updates require the EffectUpdateParticleBlock compute pipeline.");
 			return;
 		}
+		KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
 
 		static const FlyweightStringA clearPipelineName("EffectClearParticleBlock");
 		static const ShaderID clearShaderId = ShaderTag::getShaderID(clearPipelineName);
 		const IRhiPipelineObject* clearPipelineObject = _pipelineManager->getPipelineObject(clearShaderId);
-		if (clearPipelineObject == nullptr || clearPipelineObject->getType() != ERhiPipelineType::Compute)
+		if (clearPipelineObject == nullptr)
 		{
 			KEYH_ASSERT(false, "Particle block updates require the EffectClearParticleBlock compute pipeline.");
 			return;
 		}
+		KEYH_ASSERT_DEV(clearPipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
 
 		commandList->begin();
 
@@ -367,12 +365,8 @@ namespace keyh
 			KEYH_ASSERT(false, "Particle simulation requires a non-null command list.");
 			return;
 		}
-		if (commandList->getQueueType() != ECommandQueueType::Direct
-			&& commandList->getQueueType() != ECommandQueueType::Compute)
-		{
-			KEYH_ASSERT(false, "Particle simulation requires a Direct or Compute command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(commandList->getQueueType() == ECommandQueueType::Direct
+			|| commandList->getQueueType() == ECommandQueueType::Compute, "Particle simulation requires a Direct or Compute command list.");
 
 		commandList->begin();
 		for (EmitterSimulationGroupShard& shard : _simulationGroupShards)
@@ -382,11 +376,12 @@ namespace keyh
 				static const FlyweightStringA pipelineName("EffectSimulation");
 				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
 				const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
-				if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+				if (pipelineObject == nullptr)
 				{
 					KEYH_ASSERT_DEV_ARGS(false, "Register an EffectSimulation compute pipeline for material '%s' before simulating particles.", group.value()._materialName.c_str());
 					continue;
 				}
+				KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
 				if (generateSimulationCommands(commandList, group.key()) == false)
 					continue;
 
@@ -411,11 +406,12 @@ namespace keyh
 		static const FlyweightStringA pipelineName("EffectGenerateSimulationCommand");
 		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
 		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
-		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		if (pipelineObject == nullptr)
 		{
 			KEYH_ASSERT(false, "Simulation command generation requires the EffectGenerateSimulationCommand compute pipeline.");
 			return false;
 		}
+		KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(0, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);

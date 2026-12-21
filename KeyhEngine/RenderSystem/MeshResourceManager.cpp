@@ -69,9 +69,9 @@ namespace keyh
 		, MeshData* resource
 	)
 	{
-		if (resource == nullptr || resource->_vertices.empty())
+		if (resource->_vertices.empty())
 		{
-			KEYH_ASSERT(false, "Mesh loading requires a non-null resource with vertex data.");
+			KEYH_ASSERT(false, "Mesh loading requires vertex data.");
 			return;
 		}
 

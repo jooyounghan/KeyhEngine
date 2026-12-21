@@ -62,8 +62,6 @@ namespace keyh
 	void D3D12CommandList::begin()
 	{
 		_boundPipeline = nullptr;
-		if (_commandList == nullptr || _allocator == nullptr)
-			return;
 
 		const HRESULT allocatorResult = _allocator->Reset();
 		if (FAILED(allocatorResult))
@@ -91,13 +89,10 @@ namespace keyh
 
 	void D3D12CommandList::end()
 	{
-		if (_commandList)
-		{
-			recoverResourceStates();
-			const HRESULT result = _commandList->Close();
-			if (FAILED(result))
-				KEYH_ASSERT_ARGS(false, "Failed to end D3D12 command list recording. HRESULT: 0x%X", result);
-		}
+		recoverResourceStates();
+		const HRESULT result = _commandList->Close();
+		if (FAILED(result))
+			KEYH_ASSERT_ARGS(false, "Failed to end D3D12 command list recording. HRESULT: 0x%X", result);
 	}
 
 	void D3D12CommandList::reset()
@@ -107,12 +102,8 @@ namespace keyh
 
 	void D3D12CommandList::setViewports(const RhiViewport* viewports, uint32 count)
 	{
-		if (_queueType != ECommandQueueType::Direct)
-		{
-			KEYH_ASSERT(false, "Viewport commands require a Direct command list.");
-			return;
-		}
-		if (_commandList == nullptr || count == 0 || viewports == nullptr)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Viewport commands require a Direct command list.");
+		if (count == 0 || viewports == nullptr)
 		{
 			KEYH_ASSERT_DEV(count == 0 || viewports != nullptr, "Viewport data must be valid when setting one or more viewports.");
 			return;
@@ -135,12 +126,8 @@ namespace keyh
 
 	void D3D12CommandList::setScissorRects(const RhiRect* rects, uint32 count)
 	{
-		if (_queueType != ECommandQueueType::Direct)
-		{
-			KEYH_ASSERT(false, "Scissor commands require a Direct command list.");
-			return;
-		}
-		if (_commandList == nullptr || count == 0 || rects == nullptr)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Scissor commands require a Direct command list.");
+		if (count == 0 || rects == nullptr)
 		{
 			KEYH_ASSERT_DEV(count == 0 || rects != nullptr, "Scissor rectangle data must be valid when setting one or more rectangles.");
 			return;
@@ -163,12 +150,8 @@ namespace keyh
 
 	void D3D12CommandList::setRenderTargets(const RhiCpuDescriptorHandle* rtvHandles, RhiCpuDescriptorHandle dsvHandle, uint32 rtvCount)
 	{
-		if (_queueType != ECommandQueueType::Direct)
-		{
-			KEYH_ASSERT(false, "Render target commands require a Direct command list.");
-			return;
-		}
-		if (_commandList == nullptr || (rtvCount > 0 && rtvHandles == nullptr) || rtvCount > D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Render target commands require a Direct command list.");
+		if ((rtvCount > 0 && rtvHandles == nullptr) || rtvCount > D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT)
 		{
 			KEYH_ASSERT(false, "Render target handles and count must be valid for D3D12.");
 			return;
@@ -184,7 +167,8 @@ namespace keyh
 
 	void D3D12CommandList::clearRenderTargetView(RhiCpuDescriptorHandle rtvHandle, const float colorRgba[4])
 	{
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || colorRgba == nullptr || rtvHandle.ptr == 0)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Render target clearing requires a Direct command list.");
+		if (colorRgba == nullptr || rtvHandle.ptr == 0)
 		{
 			KEYH_ASSERT(false, "Clearing a render target requires a Direct command list and valid color and descriptor data.");
 			return;
@@ -196,7 +180,8 @@ namespace keyh
 
 	void D3D12CommandList::clearDepthStencilView(RhiCpuDescriptorHandle dsvHandle, float depth, uint8_t stencil)
 	{
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || dsvHandle.ptr == 0)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Depth stencil clearing requires a Direct command list.");
+		if (dsvHandle.ptr == 0)
 		{
 			KEYH_ASSERT(false, "Clearing depth stencil requires a Direct command list and a valid descriptor.");
 			return;
@@ -208,62 +193,29 @@ namespace keyh
 
 	void D3D12CommandList::drawInstanced(uint32 vertexCountPerInstance, uint32 instanceCount, uint32 startVertexLocation, uint32 startInstanceLocation)
 	{
-		if (_queueType != ECommandQueueType::Direct)
-		{
-			KEYH_ASSERT(false, "Draw commands require a Direct command list.");
-			return;
-		}
-		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
-		{
-			KEYH_ASSERT(false, "Draw commands require a bound graphics pipeline and a valid command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Draw commands require a Direct command list.");
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr && _boundPipeline->getType() == ERhiPipelineType::Graphics, "Draw commands require a bound graphics pipeline.");
 		_commandList->DrawInstanced(vertexCountPerInstance, instanceCount, startVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::drawIndexedInstanced(uint32 indexCountPerInstance, uint32 instanceCount, uint32 startIndexLocation, int32_t baseVertexLocation, uint32 startInstanceLocation)
 	{
-		if (_queueType != ECommandQueueType::Direct)
-		{
-			KEYH_ASSERT(false, "Indexed draw commands require a Direct command list.");
-			return;
-		}
-		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Graphics)
-		{
-			KEYH_ASSERT(false, "Indexed draw commands require a bound graphics pipeline and a valid command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Indexed draw commands require a Direct command list.");
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr && _boundPipeline->getType() == ERhiPipelineType::Graphics, "Indexed draw commands require a bound graphics pipeline.");
 		_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
-		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
-		{
-			KEYH_ASSERT(false, "Dispatch commands require a Direct or Compute command list.");
-			return;
-		}
-		if (_commandList == nullptr || _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Compute)
-		{
-			KEYH_ASSERT(false, "Dispatch commands require a bound compute pipeline and a valid command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute, "Dispatch commands require a Direct or Compute command list.");
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr && _boundPipeline->getType() == ERhiPipelineType::Compute, "Dispatch commands require a bound compute pipeline.");
 		_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
 	}
 
 	void D3D12CommandList::dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes)
 	{
-		if (_commandList == nullptr)
-		{
-			KEYH_ASSERT(false, "Indirect dispatch requires a valid D3D12 command list.");
-			return;
-		}
-		if ((_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
-			|| _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Compute)
-		{
-			KEYH_ASSERT(false, "Indirect dispatch requires a bound compute pipeline on a Direct or Compute command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV((_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
+			&& _boundPipeline != nullptr && _boundPipeline->getType() == ERhiPipelineType::Compute, "Indirect dispatch requires a bound compute pipeline on a Direct or Compute command list.");
 		if (arguments == nullptr || arguments->isValid() == false || arguments->getHeapType() == EHeapType::Readback)
 		{
 			KEYH_ASSERT(false, "Indirect dispatch requires a valid Default or Upload argument buffer.");
@@ -279,11 +231,6 @@ namespace keyh
 		}
 
 		ID3D12Resource* argumentResource = static_cast<D3D12Buffer*>(arguments)->getNativeResource();
-		if (argumentResource == nullptr)
-		{
-			KEYH_ASSERT(false, "Indirect dispatch requires a native D3D12 argument buffer.");
-			return;
-		}
 
 		const bool requiresTransition = arguments->getHeapType() == EHeapType::Default;
 		if (requiresTransition && arguments->getResourceState() != EResourceStateFlag::IndirectArgument)
@@ -307,19 +254,15 @@ namespace keyh
 
 	void D3D12CommandList::setPrimitiveTopology(EPrimitiveTopologyType topology)
 	{
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr)
-		{
-			KEYH_ASSERT(false, "Primitive topology commands require a valid Direct command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Primitive topology commands require a valid Direct command list.");
 		_commandList->IASetPrimitiveTopology(D3D12PrimitiveTopologyTypeInfo::getInfo(topology)._topology);
 	}
 
 	void D3D12CommandList::setPipeline(const IRhiPipelineObject* pipeline)
 	{
-		if (pipeline == nullptr || _commandList == nullptr)
+		if (pipeline == nullptr)
 		{
-			KEYH_ASSERT(false, "A valid pipeline object and command list are required for D3D12 pipeline binding.");
+			KEYH_ASSERT(false, "A valid pipeline object is required for D3D12 pipeline binding.");
 			return;
 		}
 
@@ -328,25 +271,14 @@ namespace keyh
 		ID3D12PipelineState* pipelineState = d3d12Pipeline->getNativePipelineState();
 		ID3D12RootSignature* rootSignature = d3d12Pipeline->getNativeRootSignature();
 
-		if (pipelineState == nullptr || rootSignature == nullptr)
-		{
-			KEYH_ASSERT(false, "A D3D12 pipeline must have a valid pipeline state and root signature before binding.");
-			return;
-		}
-
-		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
-		{
+		KEYH_ASSERT_DEV((d3d12Pipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+			|| (d3d12Pipeline->getType() == ERhiPipelineType::Compute
+				&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)),
+			"Pipeline type is not supported by this command list queue.");
+		if (d3d12Pipeline->getType() == ERhiPipelineType::Graphics)
 			_commandList->SetGraphicsRootSignature(rootSignature);
-		}
-		else if (d3d12Pipeline->getType() == ERhiPipelineType::Compute && (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
-		{
-			_commandList->SetComputeRootSignature(rootSignature);
-		}
 		else
-		{
-			KEYH_ASSERT(false, "Pipeline type is not supported by this command list queue.");
-			return;
-		}
+			_commandList->SetComputeRootSignature(rootSignature);
 
 		_commandList->SetPipelineState(pipelineState);
 		_boundPipeline = pipeline;
@@ -354,16 +286,7 @@ namespace keyh
 
 	void D3D12CommandList::setPushConstants(uint32 rootParameterIndex, const void* data, uint32 sizeInBytes)
 	{
-		if (_commandList == nullptr)
-		{
-			KEYH_ASSERT(false, "A valid D3D12 command list is required before setting push constants.");
-			return;
-		}
-		if (_boundPipeline == nullptr || _boundPipeline->getPipelineResourceLayout() == nullptr)
-		{
-			KEYH_ASSERT(false, "Bind a pipeline with a resource layout before setting push constants.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr, "Bind a pipeline with a resource layout before setting push constants.");
 		const RhiPipelineResourceLayout* layout = _boundPipeline->getPipelineResourceLayout();
 		const RhiPushConstantRange* range = layout->getPushConstantRange(rootParameterIndex);
 		if (range == nullptr)
@@ -377,13 +300,14 @@ namespace keyh
 			return;
 		}
 
-		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+		KEYH_ASSERT_DEV((_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+			|| (_boundPipeline->getType() == ERhiPipelineType::Compute
+				&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)),
+			"Push constants are not supported for the bound pipeline and command queue combination.");
+		if (_boundPipeline->getType() == ERhiPipelineType::Graphics)
 			_commandList->SetGraphicsRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
-		else if (_boundPipeline->getType() == ERhiPipelineType::Compute
-			&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
-			_commandList->SetComputeRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
 		else
-			KEYH_ASSERT(false, "Push constants are not supported for the bound pipeline and command queue combination.");
+			_commandList->SetComputeRoot32BitConstants(rootParameterIndex, sizeInBytes / sizeof(uint32), data, 0);
 	}
 
 	void D3D12CommandList::setPipelineResourceBuffer(
@@ -394,16 +318,7 @@ namespace keyh
 		, uint64 offsetInBytes
 	)
 	{
-		if (_commandList == nullptr)
-		{
-			KEYH_ASSERT(false, "A valid D3D12 command list is required before binding a pipeline resource buffer.");
-			return;
-		}
-		if (_boundPipeline == nullptr || _boundPipeline->getPipelineResourceLayout() == nullptr)
-		{
-			KEYH_ASSERT(false, "Bind a pipeline with a resource layout before setting a pipeline resource buffer.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr, "Bind a pipeline with a resource layout before setting a pipeline resource buffer.");
 
 		const RhiPipelineResourceLayout* layout = _boundPipeline->getPipelineResourceLayout();
 		const RhiPipelineResourceBinding* binding = layout->getBinding(slot);
@@ -427,11 +342,6 @@ namespace keyh
 
 		const D3D12Buffer* d3d12Buffer = static_cast<const D3D12Buffer*>(buffer);
 		ID3D12Resource* resource = d3d12Buffer->getNativeResource();
-		if (resource == nullptr)
-		{
-			KEYH_ASSERT(false, "A native D3D12 buffer resource is required for a root descriptor.");
-			return;
-		}
 
 		const D3D12_GPU_VIRTUAL_ADDRESS baseAddress = resource->GetGPUVirtualAddress();
 		if (baseAddress == 0 || offsetInBytes > kInvalidUint64 - baseAddress)
@@ -473,13 +383,9 @@ namespace keyh
 			return;
 		}
 
-		if ((_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType != ECommandQueueType::Direct)
+		KEYH_ASSERT_DEV((_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
 			|| (_boundPipeline->getType() == ERhiPipelineType::Compute
-				&& _queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute))
-		{
-			KEYH_ASSERT(false, "A root buffer descriptor requires a compatible graphics or compute pipeline and command queue.");
-			return;
-		}
+				&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)), "A root buffer descriptor requires a compatible graphics or compute pipeline and command queue.");
 		if (targetResourceState != recoverResourceState)
 		{
 			if (trackResourceStateRecovery(buffer, recoverResourceState) == false)
@@ -495,7 +401,7 @@ namespace keyh
 			buffer->setResourceState(targetResourceState);
 		}
 
-		if (_boundPipeline->getType() == ERhiPipelineType::Graphics && _queueType == ECommandQueueType::Direct)
+		if (_boundPipeline->getType() == ERhiPipelineType::Graphics)
 		{
 			if (binding->_descriptorType == EDescriptorType::UniformBuffer)
 				_commandList->SetGraphicsRootConstantBufferView(slot, address);
@@ -504,8 +410,7 @@ namespace keyh
 			else
 				_commandList->SetGraphicsRootUnorderedAccessView(slot, address);
 		}
-		else if (_boundPipeline->getType() == ERhiPipelineType::Compute
-			&& (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute))
+		else
 		{
 			if (binding->_descriptorType == EDescriptorType::UniformBuffer)
 				_commandList->SetComputeRootConstantBufferView(slot, address);
@@ -514,8 +419,6 @@ namespace keyh
 			else
 				_commandList->SetComputeRootUnorderedAccessView(slot, address);
 		}
-		else
-			KEYH_ASSERT(false, "A root buffer descriptor requires a compatible graphics or compute pipeline and command queue.");
 	}
 
 	void D3D12CommandList::setVertexBuffers(const RhiVertexBufferView* views, uint32 startSlot, uint32 count)
@@ -524,7 +427,8 @@ namespace keyh
 		{
 			return;
 		}
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || views == nullptr || startSlot >= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT || count > D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT - startSlot)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Vertex buffer binding requires a Direct command list.");
+		if (views == nullptr || startSlot >= D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT || count > D3D12_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT - startSlot)
 		{
 			KEYH_ASSERT(false, "Vertex buffer range must be valid on a Direct command list.");
 			return;
@@ -555,7 +459,8 @@ namespace keyh
 		KEYH_ASSERT_DEV(view != nullptr, "An index buffer view is required to bind an index buffer.");
 		if (view == nullptr)
 			return;
-		if (_queueType != ECommandQueueType::Direct || _commandList == nullptr || view->_buffer == nullptr || view->_sizeInBytes == 0)
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Index buffer binding requires a Direct command list.");
+		if (view->_buffer == nullptr || view->_sizeInBytes == 0)
 		{
 			KEYH_ASSERT(false, "Index buffer binding requires a Direct command list and a valid buffer view.");
 			return;
@@ -585,16 +490,12 @@ namespace keyh
 
 	void D3D12CommandList::copyBuffer(IRhiBuffer* destination, uint64 destinationOffset, IRhiBuffer* source, uint64 sourceOffset, uint64 sizeInBytes)
 	{
-		if (_commandList == nullptr || destination == nullptr || source == nullptr || sizeInBytes == 0)
+		if (destination == nullptr || source == nullptr || sizeInBytes == 0)
 		{
 			KEYH_ASSERT(false, "Buffer copies require a recording command list, valid buffers, and a nonzero size.");
 			return;
 		}
-		if (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Copy)
-		{
-			KEYH_ASSERT(false, "Buffer copies require a Direct or Copy command list.");
-			return;
-		}
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Copy, "Buffer copies require a Direct or Copy command list.");
 		if (destinationOffset > destination->getDesc()._width
 			|| sourceOffset > source->getDesc()._width
 			|| sizeInBytes > destination->getDesc()._width - destinationOffset
@@ -623,9 +524,10 @@ namespace keyh
 		, const RhiTextureFootprint& footprint
 	)
 	{
-		if (_commandList == nullptr || destination == nullptr || source == nullptr
-			|| source->isValid() == false || source->getDesc()._dimension != EResourceDimension::Buffer
-			|| (_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Copy))
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Copy,
+			"Texture copies require a Direct or Copy command list.");
+		if (destination == nullptr || source == nullptr
+			|| source->isValid() == false || source->getDesc()._dimension != EResourceDimension::Buffer)
 		{
 			KEYH_ASSERT(false, "Texture copies require valid resources and a recording Direct or Copy command list.");
 			return;
@@ -680,9 +582,9 @@ namespace keyh
 		{
 			return;
 		}
-		if (_commandList == nullptr || transitions == nullptr)
+		if (transitions == nullptr)
 		{
-			KEYH_ASSERT(false, "Resource transitions require valid transition data and a command list.");
+			KEYH_ASSERT(false, "Resource transitions require valid transition data.");
 			return;
 		}
 
@@ -697,9 +599,9 @@ namespace keyh
 	{
 		if (count == 0)
 			return;
-		if (_commandList == nullptr || buffers == nullptr)
+		if (buffers == nullptr)
 		{
-			KEYH_ASSERT(false, "Unordered access barriers require valid buffers and a command list.");
+			KEYH_ASSERT(false, "Unordered access barriers require valid buffers.");
 			return;
 		}
 
@@ -707,12 +609,13 @@ namespace keyh
 		d3dBarriers.resize(count);
 		for (uint32 index = 0; index < count; ++index)
 		{
-			if (buffers[index] == nullptr || buffers[index]->isValid() == false
-				|| buffers[index]->getResourceState() != EResourceStateFlag::UnorderedAccess)
+			if (buffers[index] == nullptr || buffers[index]->isValid() == false)
 			{
-				KEYH_ASSERT(false, "Unordered access barriers require valid buffers in the UnorderedAccess state.");
+				KEYH_ASSERT(false, "Unordered access barriers require valid buffers.");
 				return;
 			}
+			KEYH_ASSERT_DEV(buffers[index]->getResourceState() == EResourceStateFlag::UnorderedAccess,
+				"Unordered access barriers require buffers in the UnorderedAccess state.");
 			d3dBarriers[index] = D3D12RhiConverter::toD3D12UnorderedAccessBarrier(buffers[index]);
 		}
 		_commandList->ResourceBarrier(count, d3dBarriers.data());

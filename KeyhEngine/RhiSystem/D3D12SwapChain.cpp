@@ -145,7 +145,7 @@ namespace keyh
 	{
 		KEYH_ASSERT(index < _backBuffers.size(), "Back buffer render target view index out of range.");
 		RhiCpuDescriptorHandle handle;
-		if (index >= _backBuffers.size() || _rtvHeap == nullptr)
+		if (index >= _backBuffers.size())
 			return handle;
 		handle.ptr = _rtvHeap->GetCPUDescriptorHandleForHeapStart().ptr + static_cast<SIZE_T>(index) * _rtvDescriptorSize;
 		return handle;

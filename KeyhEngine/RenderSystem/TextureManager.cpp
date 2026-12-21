@@ -25,9 +25,9 @@ namespace keyh
 		, TextureData* resource
 	)
 	{
-		if (resource == nullptr || resource->_data.empty())
+		if (resource->_data.empty())
 		{
-			KEYH_ASSERT(false, "Texture loading requires a non-null resource with texture payload.");
+			KEYH_ASSERT(false, "Texture loading requires a texture payload.");
 			return;
 		}
 

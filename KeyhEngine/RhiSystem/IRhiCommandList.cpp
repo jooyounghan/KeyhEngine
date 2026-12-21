@@ -36,7 +36,7 @@ namespace keyh
 		for (uint32 index = 0; index < static_cast<uint32>(_resourceStateRecoveries.size()); ++index)
 		{
 			ResourceStateRecovery& recovery = _resourceStateRecoveries[index];
-			if (recovery._buffer == nullptr || recovery._buffer->getResourceState() == recovery._state)
+			if (recovery._buffer->getResourceState() == recovery._state)
 				continue;
 			transitions.push_back(RhiResourceTransition::transitionBuffer(
 				recovery._buffer, recovery._buffer->getResourceState(), recovery._state));

@@ -92,11 +92,8 @@ namespace keyh
 
 	Ptr<IRhiCommandQueue> D3D12Device::createCommandQueue(ECommandQueueType commandQueueType)
 	{
-		if (_device == nullptr || static_cast<uint8>(commandQueueType) >= static_cast<uint8>(ECommandQueueType::Count))
-		{
-			KEYH_ASSERT(false, "An initialized D3D12 device and valid command queue type are required.");
-			return nullptr;
-		}
+		KEYH_ASSERT_DEV(static_cast<uint8>(commandQueueType) < static_cast<uint8>(ECommandQueueType::Count),
+			"A valid command queue type is required.");
 		Ptr<IRhiCommandQueue> commandQueue = makePtr<IRhiCommandQueue, D3D12CommandQueue>(_device.Get(), commandQueueType);
 		D3D12CommandQueue* d3d12CommandQueue = static_cast<D3D12CommandQueue*>(commandQueue.get());
 		if (d3d12CommandQueue == nullptr || d3d12CommandQueue->isValid() == false)
@@ -106,10 +103,11 @@ namespace keyh
 
 	Ptr<IRhiCommandPool> D3D12Device::createCommandPool(ECommandQueueType commandQueueType, uint32 commandListCount)
 	{
-		if (_device == nullptr || commandListCount == 0
-			|| static_cast<uint8>(commandQueueType) >= static_cast<uint8>(ECommandQueueType::Count))
+		KEYH_ASSERT_DEV(static_cast<uint8>(commandQueueType) < static_cast<uint8>(ECommandQueueType::Count),
+			"A valid command queue type is required.");
+		if (commandListCount == 0)
 		{
-			KEYH_ASSERT(false, "D3D12 device must be initialized, command queue type valid, and command list count nonzero before creating a command pool.");
+			KEYH_ASSERT(false, "Command pool creation requires a nonzero command list count.");
 			return nullptr;
 		}
 
@@ -138,9 +136,9 @@ namespace keyh
 
 	Ptr<IRhiBuffer> D3D12Device::createBuffer(const RhiBufferDesc& desc, EHeapType heapType)
 	{
-		if (_device == nullptr || static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
+		if (static_cast<uint8>(heapType) >= static_cast<uint8>(EHeapType::Count))
 		{
-			KEYH_ASSERT(false, "Buffer creation requires an initialized D3D12 device and valid heap type.");
+			KEYH_ASSERT(false, "Buffer creation requires a valid heap type.");
 			return nullptr;
 		}
 
@@ -163,11 +161,6 @@ namespace keyh
 
 	Ptr<IRhiTexture> D3D12Device::createTexture(const RhiTextureDesc& desc)
 	{
-		if (_device == nullptr)
-		{
-			KEYH_ASSERT(false, "An initialized D3D12 device is required to create a texture.");
-			return nullptr;
-		}
 		Ptr<IRhiTexture> texture = makePtr<IRhiTexture, D3D12Texture>(_device.Get(), desc);
 		D3D12Texture* d3d12Texture = static_cast<D3D12Texture*>(texture.get());
 		if (d3d12Texture == nullptr || d3d12Texture->isValid() == false)
@@ -214,11 +207,7 @@ namespace keyh
 	)
 	{
 		ERhiPipelineType pipelineType = pipelineTemplate.getType();
-		if (pipelineType != ERhiPipelineType::Graphics)
-		{
-			KEYH_ASSERT(false, "Unsupported pipeline type.");
-			return nullptr;
-		}
+		KEYH_ASSERT_DEV(pipelineType == ERhiPipelineType::Graphics, "A graphics pipeline template is required.");
 
 
 		ID3D12RootSignature* rootSignature = _rootSignatureManager->getOrCreateRootSignature(
@@ -247,10 +236,15 @@ namespace keyh
 		);
 
 		Microsoft::WRL::ComPtr<ID3D12PipelineState> nativePipelineState;
-		HRESULT result = _device->CreateGraphicsPipelineState(
+		const HRESULT result = _device->CreateGraphicsPipelineState(
 			&pipelineStateDesc._desc,
 			IID_PPV_ARGS(&nativePipelineState)
 		);
+		if (FAILED(result))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 graphics pipeline state. HRESULT: 0x%X", result);
+			return nullptr;
+		}
 
 		return makePtr<IRhiPipelineObject, D3D12PipelineObject>(
 			pipelineType
@@ -267,11 +261,7 @@ namespace keyh
 	)
 	{
 		ERhiPipelineType pipelineType = pipelineTemplate.getType();
-		if (pipelineType != ERhiPipelineType::Compute)
-		{
-			KEYH_ASSERT(false, "Unsupported pipeline type.");
-			return nullptr;
-		}
+		KEYH_ASSERT_DEV(pipelineType == ERhiPipelineType::Compute, "A compute pipeline template is required.");
 		
 		ID3D12RootSignature* rootSignature = _rootSignatureManager->getOrCreateRootSignature(
 			pipelineTemplate.getPipelineResourceLayoutName()
