@@ -3,11 +3,13 @@
 
 namespace keyh
 {
+	class D3D12Device;
+
 	class D3D12CommandPool : public IRhiCommandPool
 	{
 	public:
 		D3D12CommandPool(
-			ID3D12Device* device
+			D3D12Device* device
 			, D3D12GlobalResourceHeap* cbvSrvUavHeap
 			, D3D12GlobalResourceHeap* samplerHeap
 			, ECommandQueueType queueType

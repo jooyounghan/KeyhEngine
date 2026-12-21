@@ -4,12 +4,13 @@
 namespace keyh
 {
 	class D3D12GlobalResourceHeap;
+	class D3D12Device;
 
 	class D3D12CommandList : public IRhiCommandList
 	{
 	public:
 		D3D12CommandList(
-			ID3D12Device* device
+			D3D12Device* device
 			, D3D12GlobalResourceHeap* cbvSrvUavHeap
 			, D3D12GlobalResourceHeap* samplerHeap
 			, ECommandQueueType queueType
@@ -58,13 +59,14 @@ namespace keyh
 
 	public:
 		virtual void dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ) override;
+		virtual void dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0) override;
 
 	public:
 		inline ID3D12GraphicsCommandList* getNativeCommandList() const { return _commandList.Get(); }
 		bool isValid() const { return _allocator != nullptr && _commandList != nullptr; }
 
 	private:
-		ID3D12Device*				_device = nullptr;
+		D3D12Device*				_device = nullptr;
 		D3D12GlobalResourceHeap*	_cbvSrvUavHeap = nullptr;
 		D3D12GlobalResourceHeap*	_samplerHeap = nullptr;
 

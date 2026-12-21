@@ -60,6 +60,7 @@ namespace keyh
 
 	public:
 		virtual void dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ) = 0;
+		virtual void dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0) = 0;
 
 	public:
 		inline ECommandQueueType getQueueType() const { return _queueType; }

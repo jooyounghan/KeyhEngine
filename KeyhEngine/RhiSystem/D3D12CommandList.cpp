@@ -1,5 +1,6 @@
 ﻿#include "RhiSystemPch.h"
 #include "D3D12CommandList.h"
+#include "D3D12Device.h"
 #include "D3D12GlobalResourceHeap.h"
 #include "D3D12Sampler.h"
 #include "D3D12PipelineObject.h"
@@ -13,7 +14,7 @@
 namespace keyh
 {
 	D3D12CommandList::D3D12CommandList(
-		ID3D12Device* device
+		D3D12Device* device
 		, D3D12GlobalResourceHeap* cbvSrvUavHeap
 		, D3D12GlobalResourceHeap* samplerHeap
 		, ECommandQueueType queueType
@@ -24,7 +25,11 @@ namespace keyh
 		, _samplerHeap(samplerHeap)
 	{
 		D3D12CommandQueueInfo commandQueueInfo = D3D12CommandQueueInfo::getInfo(queueType);
-		KEYH_ASSERT(_device != nullptr, "D3D12 command lists require a device at construction.");
+		if (_device == nullptr || _device->getNativeDevice() == nullptr)
+		{
+			KEYH_ASSERT(false, "D3D12 command lists require an initialized device at construction.");
+			return;
+		}
 		if (_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute)
 		{
 			KEYH_ASSERT(_cbvSrvUavHeap != nullptr, "Shader command lists require a resource descriptor heap at construction.");
@@ -32,14 +37,14 @@ namespace keyh
 			KEYH_ASSERT(_cbvSrvUavHeap->isValid() && _samplerHeap->isValid(), "Initialize shader-visible descriptor heaps before creating a shader command list.");
 		}
 
-		HRESULT result = _device->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
+		HRESULT result = _device->getNativeDevice()->CreateCommandAllocator(commandQueueInfo._type, IID_PPV_ARGS(&_allocator));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command allocator. HRESULT: 0x%X", result);
 			return;
 		}
 
-		result = _device->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
+		result = _device->getNativeDevice()->CreateCommandList(0, commandQueueInfo._type, _allocator.Get(), nullptr, IID_PPV_ARGS(_commandList.GetAddressOf()));
 		if (FAILED(result))
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 command list. HRESULT: 0x%X", result);
@@ -244,6 +249,60 @@ namespace keyh
 			return;
 		}
 		_commandList->Dispatch(threadGroupCountX, threadGroupCountY, threadGroupCountZ);
+	}
+
+	void D3D12CommandList::dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes)
+	{
+		if (_commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "Indirect dispatch requires a valid D3D12 command list.");
+			return;
+		}
+		if ((_queueType != ECommandQueueType::Direct && _queueType != ECommandQueueType::Compute)
+			|| _boundPipeline == nullptr || _boundPipeline->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Indirect dispatch requires a bound compute pipeline on a Direct or Compute command list.");
+			return;
+		}
+		if (arguments == nullptr || arguments->isValid() == false || arguments->getHeapType() == EHeapType::Readback)
+		{
+			KEYH_ASSERT(false, "Indirect dispatch requires a valid Default or Upload argument buffer.");
+			return;
+		}
+		const RhiBufferDesc& desc = arguments->getDesc();
+		const uint64 argumentSize = sizeof(RhiIndirectDispatchArguments);
+		if (desc._dimension != EResourceDimension::Buffer || offsetInBytes % sizeof(uint32) != 0
+			|| offsetInBytes > desc._width || argumentSize > desc._width - offsetInBytes)
+		{
+			KEYH_ASSERT(false, "Indirect dispatch arguments must be 4-byte aligned and contain all three group counts within the buffer.");
+			return;
+		}
+
+		ID3D12Resource* argumentResource = static_cast<D3D12Buffer*>(arguments)->getNativeResource();
+		if (argumentResource == nullptr)
+		{
+			KEYH_ASSERT(false, "Indirect dispatch requires a native D3D12 argument buffer.");
+			return;
+		}
+
+		const bool requiresTransition = arguments->getHeapType() == EHeapType::Default;
+		if (requiresTransition && arguments->getResourceState() != EResourceStateFlag::IndirectArgument)
+		{
+			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(
+				arguments, arguments->getResourceState(), EResourceStateFlag::IndirectArgument);
+			transitionResources(&transition, 1);
+			arguments->setResourceState(EResourceStateFlag::IndirectArgument);
+		}
+
+		_commandList->ExecuteIndirect(_device->getDispatchSignature(), 1, argumentResource, offsetInBytes, nullptr, 0);
+
+		if (requiresTransition)
+		{
+			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(
+				arguments, EResourceStateFlag::IndirectArgument, EResourceStateFlag::Common);
+			transitionResources(&transition, 1);
+			arguments->setResourceState(EResourceStateFlag::Common);
+		}
 	}
 
 	void D3D12CommandList::setPrimitiveTopology(EPrimitiveTopologyType topology)

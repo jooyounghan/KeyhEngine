@@ -15,6 +15,7 @@ namespace keyh
 	private:
 		Microsoft::WRL::ComPtr<IDXGIAdapter4>			_adapter;
 		Microsoft::WRL::ComPtr<ID3D12Device>			_device;
+		Microsoft::WRL::ComPtr<ID3D12CommandSignature>	_dispatchSignature;
 		mutable Microsoft::WRL::ComPtr<IDXGIFactory7>	_factory;
 
 	private:
@@ -28,6 +29,7 @@ namespace keyh
 		inline IDXGIFactory7*			getDxgiFactory() const { return _factory.Get(); }
 		inline IDXGIAdapter4*			getDxgiAdapter() const { return _adapter.Get(); }
 		inline ID3D12Device*			getNativeDevice() const { return _device.Get(); }
+		inline ID3D12CommandSignature* getDispatchSignature() const { return _dispatchSignature.Get(); }
 		inline D3D12GlobalResourceHeap* getCbvSrvUavHeap() const { return _cbvSrvUavHeap.get(); }
 		inline D3D12GlobalResourceHeap* getSamplerHeap() const { return _samplerHeap.get(); }
 

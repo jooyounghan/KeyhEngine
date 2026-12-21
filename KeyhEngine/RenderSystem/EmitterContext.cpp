@@ -398,8 +398,6 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(4, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
 				commandList->setPipelineResourceBuffer(5, _effectCounterBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(6, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-				const EffectSimulationKey simulationKey = group.key();
-				commandList->setPushConstants(7, &simulationKey, sizeof(simulationKey));
 				commandList->dispatch(static_cast<uint32>(kMaxParticleCount / kParticleUpdateGroupThreadCount), 1, 1);
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);

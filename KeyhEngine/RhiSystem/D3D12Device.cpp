@@ -44,6 +44,21 @@ namespace keyh
 			KEYH_ASSERT_ARGS(false, "Failed to create D3D12 device. HRESULT: 0x%X", hr);
 			return false;
 		}
+
+		KEYH_STATIC_ASSERT(sizeof(RhiIndirectDispatchArguments) == sizeof(D3D12_DISPATCH_ARGUMENTS), "RHI indirect dispatch arguments must match D3D12.");
+		D3D12_INDIRECT_ARGUMENT_DESC argumentDesc = {};
+		argumentDesc.Type = D3D12_INDIRECT_ARGUMENT_TYPE_DISPATCH;
+		D3D12_COMMAND_SIGNATURE_DESC signatureDesc = {};
+		signatureDesc.ByteStride = sizeof(RhiIndirectDispatchArguments);
+		signatureDesc.NumArgumentDescs = 1;
+		signatureDesc.pArgumentDescs = &argumentDesc;
+		hr = _device->CreateCommandSignature(&signatureDesc, nullptr, IID_PPV_ARGS(&_dispatchSignature));
+		if (FAILED(hr))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create the D3D12 dispatch command signature during device initialization. HRESULT: 0x%X", hr);
+			return false;
+		}
+
 		_rootSignatureManager = makePtr<D3D12RootSignatureManager>(_device.Get());
 		KEYH_ASSERT(_rootSignatureManager != nullptr, "D3D12 device initialization requires a root signature manager.");
 
@@ -99,7 +114,7 @@ namespace keyh
 		}
 
 		Ptr<IRhiCommandPool> commandPool = makePtr<IRhiCommandPool, D3D12CommandPool>(
-			_device.Get()
+			this
 			, _cbvSrvUavHeap.get()
 			, _samplerHeap.get()
 			, commandQueueType
