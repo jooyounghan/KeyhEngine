@@ -8,6 +8,7 @@ StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : regi
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t3);
 RWStructuredBuffer<GpuParitcleBlockData>        _gpuParticleBlockDataBuffer : register(u0);
 RWStructuredBuffer<EffectCounter>               _gpuEffectCounterBuffer : register(u1);
+RWStructuredBuffer<EffectSimulationWorkListRange> _gpuSimulationWorkListRangeBuffer : register(u2);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -16,13 +17,14 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     if (emitterBlockIndex == 0)
     {
         _gpuEffectCounterBuffer[0]._particleCounter = 0;
-        _gpuEffectCounterBuffer[0]._simulationWorkListCounter = 0;
-        _gpuEffectCounterBuffer[0]._padding1 = 0;
-        _gpuEffectCounterBuffer[0]._padding2 = 0;
     }
 
     if (emitterBlockIndex >= kMaxEmitterCount)
         return;
+
+    EffectSimulationWorkListRange workListRange = (EffectSimulationWorkListRange)0;
+    workListRange._workListOffset = kInvalidUint32;
+    _gpuSimulationWorkListRangeBuffer[emitterBlockIndex] = workListRange;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterBlockIndex];
     const uint currentOffset = emitterBlock._particleBlockOffset;

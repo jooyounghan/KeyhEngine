@@ -112,15 +112,19 @@ namespace keyh
 		uint32	_padding3 = 0;
 		// 32   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) % 16 == 0, "ParticleBlockData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) == 32, "ParticleBlockData must match the GPU structured buffer stride.");
 
 	struct EffectCounter
 	{
 		uint32 _particleCounter = 0;
-		uint32 _simulationWorkListCounter = 0;
-		uint32 _padding1 = 0;
-		uint32 _padding2 = 0;
 	};
+
+	struct EffectSimulationWorkListRange
+	{
+		uint32 _workListOffset = kInvalidUint32;
+		uint32 _workListCount = 0;
+	};
+	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) * 2, "Simulation work-list range must match the GPU structured buffer stride.");
 
 	struct EmitterWorkList
 	{
@@ -143,7 +147,7 @@ namespace keyh
 		uint32 _emitterBlockIndex = 0;
 		uint32 _padding = 0;
 	};
-	KEYH_STATIC_ASSERT(sizeof(ParticleData) % 16 == 0, "ParticleData must be 16 bytes aligned.");
+	KEYH_STATIC_ASSERT(sizeof(ParticleData) == 48, "ParticleData must match the GPU structured buffer stride.");
 
 
 }

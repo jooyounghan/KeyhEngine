@@ -7,17 +7,17 @@ StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDataBuffer : reg
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t1);
 StructuredBuffer<GpuEmitterWorkList>            _gpuEmitterWorkList : register(t2);
 StructuredBuffer<ParticleData>                  _gpuParticleDataPrev : register(t3);
-StructuredBuffer<EffectCounter>                 _gpuEffectCounterBuffer : register(t4);
+StructuredBuffer<EffectSimulationWorkListRange> _gpuSimulationWorkListRangeBuffer : register(t4);
 StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t5);
 RWStructuredBuffer<ParticleData>                _gpuParticleData : register(u0);
 
 [numthreads(kParticleUpdateGroupThreadCount, 1, 1)]
 void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThreadID)
 {
-    const uint workListOffset = groupId.x;
-    if (workListOffset >= min(_gpuEffectCounterBuffer[0]._simulationWorkListCounter,
-        kMaxParticleCount / kParticleUpdateGroupThreadCount))
+    const EffectSimulationWorkListRange workListRange = _gpuSimulationWorkListRangeBuffer[0];
+    if (groupId.x >= workListRange._workListCount)
         return;
+    const uint workListOffset = workListRange._workListOffset + groupId.x;
 
     const GpuEmitterWorkList emitterWorkList = _gpuEmitterWorkList[workListOffset];
     const uint emitterBlockIndex = emitterWorkList._emitterBlockIndex;

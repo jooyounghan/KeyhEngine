@@ -100,9 +100,12 @@ struct GpuParitcleBlockData
 struct EffectCounter
 {
     uint _particleCounter;
-    uint _simulationWorkListCounter;
-    uint _padding1;
-    uint _padding2;
+};
+
+struct EffectSimulationWorkListRange
+{
+    uint _workListOffset;
+    uint _workListCount;
 };
 
 struct GpuEmitterWorkList

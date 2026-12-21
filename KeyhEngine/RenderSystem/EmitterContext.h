@@ -80,6 +80,7 @@ namespace keyh
 
     private:
         Ptr<IRhiBuffer> _simulationWorkListBuffer;
+        Ptr<IRhiBuffer> _simulationWorkListRangeBuffer;
 		Ptr<IRhiBuffer> _renderWorkListBuffer;
 
     private:
@@ -94,7 +95,7 @@ namespace keyh
 		void simulateParticleBlocks(IRhiCommandList* commandList);
 
     private:
-        bool generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey);
+        bool generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey, uint32 workListRangeIndex);
 
     public:
 		void swapBuffers();
