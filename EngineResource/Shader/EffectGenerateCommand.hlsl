@@ -58,6 +58,6 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
     for (uint workListIndex = emitterWorkListStartOffset; workListIndex < emitterWorkListStartOffset + emitterWorkListCount; ++workListIndex)
     {        
         _gpuEmitterWorkList[workListIndex]._emitterBlockIndex = emitterBlockIndex;
-        _gpuEmitterWorkList[workListIndex]._localOffset = emitterWorkListStartOffset - workListIndex;
+        _gpuEmitterWorkList[workListIndex]._localOffset = workListIndex - emitterWorkListStartOffset;
     }
 }

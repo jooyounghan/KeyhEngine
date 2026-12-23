@@ -22,18 +22,18 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[emitterBlockIndex];
     const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterIndex];
 
-    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[emitterBlockIndex];
+    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[emitterBlock._particleBlockOffset];
     const uint particleDataOffset = particleBlockData._particleDataOffset;
     const uint particleDataOffsetPrev = particleBlockData._particleDataOffsetPrev;
 
-    const uint particleIndex = workListOffset * kParticleUpdateGroupThreadCount + threadId.x;
-    const uint particleLocalOffset = particleIndex - particleDataOffset;
+    const uint particleLocalOffset = emitterWorkList._localOffset * kParticleUpdateGroupThreadCount + threadId.x;
+    const uint particleIndex = particleDataOffset + particleLocalOffset;
 
     if (particleLocalOffset >= particleBlockData._totalParticleCount)
         return;
 
     ParticleData particleData = (ParticleData)0;
-    if (particleDataOffsetPrev == kInvalidUint16)
+    if (particleDataOffsetPrev == kInvalidUint32)
     {
         MaterialSpawnParametersIn materialSpawnParametersIn = (MaterialSpawnParametersIn)0;
         MaterialSpawnParametersOut materialSpawnParameterOut = materialSpawn(materialSpawnParametersIn);
@@ -46,11 +46,11 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     }
     else
     {
-        particleData = _gpuParticleDataPrev[particleDataOffsetPrev];
+        particleData = _gpuParticleDataPrev[particleDataOffsetPrev + particleLocalOffset];
     }
 
     MaterialSimulateParametersIn materialSimulateParametersIn = (MaterialSimulateParametersIn)0;
     MaterialSimulateParametersOut materialSimulateParametersOut = materialSimulate(materialSimulateParametersIn);
 
-    _gpuParticleData[particleDataOffset] = particleData;
+    _gpuParticleData[particleIndex] = particleData;
 }
