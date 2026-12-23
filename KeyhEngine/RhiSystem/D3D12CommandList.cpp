@@ -233,12 +233,17 @@ namespace keyh
 		ID3D12Resource* argumentResource = static_cast<D3D12Buffer*>(arguments)->getNativeResource();
 
 		const bool requiresTransition = arguments->getHeapType() == EHeapType::Default;
-		if (requiresTransition && arguments->getResourceState() != EResourceStateFlag::IndirectArgument)
+		const EResourceStateFlag shaderReadStates = static_cast<EResourceStateFlag>(
+			static_cast<uint32>(arguments->getResourceState())
+			& static_cast<uint32>(EResourceStateFlag::NonPixelShaderResource | EResourceStateFlag::PixelShaderResource)
+		);
+		const EResourceStateFlag dispatchState = shaderReadStates | EResourceStateFlag::IndirectArgument;
+		if (requiresTransition && arguments->getResourceState() != dispatchState)
 		{
 			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(
-				arguments, arguments->getResourceState(), EResourceStateFlag::IndirectArgument);
+				arguments, arguments->getResourceState(), dispatchState);
 			transitionResources(&transition, 1);
-			arguments->setResourceState(EResourceStateFlag::IndirectArgument);
+			arguments->setResourceState(dispatchState);
 		}
 
 		_commandList->ExecuteIndirect(_device->getDispatchSignature(), 1, argumentResource, offsetInBytes, nullptr, 0);
@@ -246,7 +251,7 @@ namespace keyh
 		if (requiresTransition)
 		{
 			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(
-				arguments, EResourceStateFlag::IndirectArgument, EResourceStateFlag::Common);
+				arguments, dispatchState, EResourceStateFlag::Common);
 			transitionResources(&transition, 1);
 			arguments->setResourceState(EResourceStateFlag::Common);
 		}

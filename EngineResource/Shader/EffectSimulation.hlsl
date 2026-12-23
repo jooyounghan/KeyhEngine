@@ -15,8 +15,6 @@ RWStructuredBuffer<ParticleData>                _gpuParticleData : register(u0);
 void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThreadID)
 {
     const EffectSimulationWorkListRange workListRange = _gpuSimulationWorkListRangeBuffer[0];
-    if (groupId.x >= workListRange._workListCount)
-        return;
     const uint workListOffset = workListRange._workListOffset + groupId.x;
 
     const GpuEmitterWorkList emitterWorkList = _gpuEmitterWorkList[workListOffset];

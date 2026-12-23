@@ -253,7 +253,7 @@ namespace keyh
 					emitterBlockConstantData._emitterRandomSeed = emitter->getEmitterRandomSeed();
 
 					emitterBlockConstantData._simulationCommandKey = emitter->getSimulationCommandKey();
-					emitterBlockConstantData._renderCommandKey = emitter->getRenderCommandKey();
+					emitterBlockConstantData._renderCommandKey = /*emitter->getRenderCommandKey()*/kInvalidUint32;
 
 					needToUpdateEmitterBlockConstantBuffer = true;
 				}
@@ -390,6 +390,7 @@ namespace keyh
 				if (generateSimulationCommands(commandList, group.key(), workListRangeIndex) == false)
 					continue;
 
+				const uint64 workListRangeOffsetInBytes = sizeof(EffectSimulationWorkListRange) * workListRangeIndex;
 				commandList->setPipeline(pipelineObject);
 				commandList->setPipelineResourceBuffer(0, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(1, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
@@ -397,9 +398,9 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(3, _particleDataBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(4, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
 				commandList->setPipelineResourceBuffer(5, _simulationWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource,
-					EResourceStateFlag::Common, sizeof(EffectSimulationWorkListRange) * workListRangeIndex);
+					EResourceStateFlag::Common, workListRangeOffsetInBytes);
 				commandList->setPipelineResourceBuffer(6, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->dispatch(static_cast<uint32>(kMaxParticleCount / kParticleUpdateGroupThreadCount), 1, 1);
+				commandList->dispatchIndirect(_simulationWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);
 				++workListRangeIndex;

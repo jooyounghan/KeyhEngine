@@ -24,6 +24,8 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
 
     EffectSimulationWorkListRange workListRange = (EffectSimulationWorkListRange)0;
     workListRange._workListOffset = kInvalidUint32;
+    workListRange._dispatchGroupCountY = 1;
+    workListRange._dispatchGroupCountZ = 1;
     _gpuSimulationWorkListRangeBuffer[emitterBlockIndex] = workListRange;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterBlockIndex];

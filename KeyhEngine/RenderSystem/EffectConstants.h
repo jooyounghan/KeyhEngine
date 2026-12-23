@@ -123,8 +123,11 @@ namespace keyh
 	{
 		uint32 _workListOffset = kInvalidUint32;
 		uint32 _workListCount = 0;
+		uint32 _dispatchGroupCountY = 1;
+		uint32 _dispatchGroupCountZ = 1;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) * 2, "Simulation work-list range must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) * 4, "Simulation work-list range must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) + sizeof(RhiIndirectDispatchArguments), "Simulation work-list range must contain an offset followed by tightly packed indirect dispatch arguments.");
 
 	struct EmitterWorkList
 	{

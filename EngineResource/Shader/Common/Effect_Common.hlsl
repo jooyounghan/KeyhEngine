@@ -106,6 +106,8 @@ struct EffectSimulationWorkListRange
 {
     uint _workListOffset;
     uint _workListCount;
+    uint _dispatchGroupCountY;
+    uint _dispatchGroupCountZ;
 };
 
 struct GpuEmitterWorkList
