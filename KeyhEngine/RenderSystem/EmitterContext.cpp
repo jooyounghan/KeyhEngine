@@ -236,8 +236,8 @@ namespace keyh
 					return;
 				}
 
-				const uint16 prevBlockOffset = emitter->_emitterBlockDataIndex;
-                emitter->_emitterBlockDataIndex = emitterBlockOffset;
+				const uint16 prevBlockOffset = emitter->_blockDataIndex;
+                emitter->_blockDataIndex = emitterBlockOffset;
 
 				EmitterBlockData& blockData = _emitterBlockData[emitterBlockOffset];
 				blockData._position = emitter->_position;
@@ -258,10 +258,20 @@ namespace keyh
 				blockData._emitterRandomSeed = emitter->getEmitterRandomSeed();
 				blockData._emitterDataIndex = emitterDataIndex;
 				blockData._emitterBlockStatus = EmitterBlockStatus::None;
+				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsActive, true);
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
 
                 emitterBlockOffset++;
 			}
+		}
+
+		// Clear remaining emitter block data entries if any
+		for (uint16 blockIndex = emitterBlockOffset; blockIndex < kMaxEmitterCount; ++blockIndex)
+		{
+			EmitterBlockData& blockData = _emitterBlockData[blockIndex];
+			blockData._blockDataOffsetPrev = kInvalidUint16;
+			blockData._emitterDataIndex = kInvalidUint16;
+			blockData._emitterBlockStatus = EmitterBlockStatus::None;
 		}
 
 		if (needToUpdateEmitterConstantDataBuffer)
@@ -363,14 +373,18 @@ namespace keyh
 				const uint64 workListRangeOffsetInBytes = sizeof(EffectSimulationMaterialWorkListRange) * workListRangeIndex;
 				commandList->setPipeline(pipelineObject);
 				commandList->setPipelineResourceBuffer(0, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(1, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(2, _simulationWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(3, _particleDataBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(4, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
-				commandList->setPipelineResourceBuffer(5, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource,
-					EResourceStateFlag::Common, workListRangeOffsetInBytes);
-				commandList->setPipelineResourceBuffer(6, _particleBlockBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPushConstants(7, &deltaTime, sizeof(deltaTime));
+				commandList->setPipelineResourceBuffer(1, _particleBlockBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(3, _simulationWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(4, _particleDataBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(5, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(6, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
+				const struct
+				{
+					float _deltaTime;
+					uint32 _workListRangeIndex;
+				} simulationParameters = { deltaTime, workListRangeIndex };
+				commandList->setPushConstants(7, &simulationParameters, sizeof(simulationParameters));
 				commandList->dispatchIndirect(_simulationMaterialWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);

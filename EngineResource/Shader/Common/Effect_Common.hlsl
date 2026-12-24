@@ -12,7 +12,8 @@ static const uint EmitterSpawnStatus_IsInfiniteParticle         = 1 << 1;
 static const uint EmitterSpawnStatus_IsFirstSpawnDelayed        = 1 << 2;
 
 static const uint EmitterBlockStatus_None                       = 0;
-static const uint EmitterBlockStatus_IsInitialized              = 1 << 0;
+static const uint EmitterBlockStatus_IsActive                   = 1 << 0;
+static const uint EmitterBlockStatus_IsInitialized              = 1 << 1;
 
 static const uint EmitterSpawnVolumeType_Sphere             = 0;
 static const uint EmitterSpawnVolumeType_Cube               = 1;
@@ -48,10 +49,6 @@ struct GpuEmitterConstantData
     uint        _simulationCommandKey;
 // 32   =============================
     uint        _renderCommandKey;
-    uint        _padding2;
-    uint        _padding3;
-    uint        _padding4;
-// 48   =============================
 };
 
 struct GpuEmitterBlockData
@@ -86,7 +83,8 @@ struct GpuParitcleBlockData
     int     _baseVertexLocation;
 // 32   =============================
     uint    _particleDataOffset;
-    uint    _particleDataOffsetPrev;
+    uint    _particleDataLoadOffsetPrev;
+    uint    _surviveParticleCount;
 };
 
 struct GpuEffectCounter

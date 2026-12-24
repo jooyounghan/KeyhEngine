@@ -1,5 +1,10 @@
 ﻿static const uint kRandomSequenceSalt = 0x02E5BE93u;
 
+uint combineSeed(uint seed, uint value)
+{
+    return seed ^ (value + 0x9E3779B9u + (seed << 6) + (seed >> 2));
+}
+
 uint generateRandomUint(uint randomSeed)
 {
     uint value = randomSeed + 0x9E3779B9u;

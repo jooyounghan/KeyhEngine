@@ -10,6 +10,8 @@ Type Variable;
 static const uint kInvalidUint16 = 0xFFFFu;
 static const uint kInvalidUint32 = 0xFFFFFFFFu;
 
+#define IsFlagSet(flags, flag) (((flags) & (flag)) != 0)
+
 uint divideRoundUp(uint value, uint divisor)
 {
     return (value + divisor - 1) / divisor;

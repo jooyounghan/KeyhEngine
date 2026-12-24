@@ -31,10 +31,11 @@ namespace keyh
 		IsFirstSpawnDelayed	= 1 << 2,
 	};
 
-	enum class EmitterBlockStatus : uint32	
+	enum class EmitterBlockStatus : uint32
 	{
 		None				= 0,
-		IsInitialized		= 1 << 0,
+		IsActive			= 1 << 0,
+		IsInitialized		= 1 << 1,
 	};
 #pragma endregion
 
@@ -59,12 +60,8 @@ namespace keyh
 		EffectSimulationKey	_simulationCommandKey = 0;
 		// 32   =============================
 		uint32				_renderCommandKey = kInvalidUint32;
-		uint32				_padding2 = 0;
-		uint32				_padding3 = 0;
-		uint32				_padding4 = 0;
-		// 48   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 36, "EmitterConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{
@@ -79,7 +76,6 @@ namespace keyh
 		uint16				_blockDataOffsetPrev	= kInvalidUint16;
 		uint16				_emitterDataIndex = kInvalidUint16;
 		// 48   =============================
-
 		uint32				_emitterRandomSeed = 0;
 		EmitterBlockStatus	_emitterBlockStatus = EmitterBlockStatus::None;
 	};
@@ -100,9 +96,10 @@ namespace keyh
 		int32	_baseVertexLocation = 0;
 		// 32   =============================
 		uint32	_particleDataOffset = kInvalidUint32;
-		uint32	_particleDataOffsetPrev = kInvalidUint32;
+		uint32	_particleDataLoadOffsetPrev = kInvalidUint32;
+		uint32	_survivedParticleCount = 0;
 	};
-	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) == 40, "ParticleBlockData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) == 44, "ParticleBlockData must match the GPU structured buffer stride.");
 	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _indexCountPerInstance) == sizeof(uint32) * 4, "Particle block draw arguments must follow the spawn state.");
 	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _totalParticleCount) == offsetof(ParticleBlockData, _indexCountPerInstance) + offsetof(RhiIndirectDrawIndexedArguments, _instanceCount), "Particle count must also be the indirect instance count.");
 	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _particleDataOffset) == offsetof(ParticleBlockData, _indexCountPerInstance) + offsetof(RhiIndirectDrawIndexedArguments, _startInstanceLocation), "Particle offset must also be the indirect first instance.");

@@ -40,7 +40,7 @@ namespace keyh
 		inline float getAccumulatedDistance() const { return _accumulatedDistance; }
 
 	private:
-		uint16						_emitterBlockDataIndex = kInvalidUint16;
+		uint16	_blockDataIndex = kInvalidUint16;
 
 	private:
 		const EmitterData*	_emitterData = nullptr;

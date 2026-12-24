@@ -6,11 +6,11 @@ BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, workListRangeIndex)
 END_PUSH_CONSTANT()
 
-StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
-StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDataBuffer : register(t1);
-StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t2);
-RWStructuredBuffer<GpuEmitterWorkList>          _gpuEmitterWorkList : register(u0);
-RWStructuredBuffer<GpuEffectSimulationMaterialWorkListRange> _gpuSimulationMaterialWorkListRangeBuffer : register(u1);
+StructuredBuffer<GpuEmitterConstantData>                        _gpuEmitterConstantDataBuffer : register(t0);
+StructuredBuffer<GpuEmitterBlockData>                           _gpuEmitterBlockDataBuffer : register(t1);
+StructuredBuffer<GpuParitcleBlockData>                          _gpuParticleBlockDataBuffer : register(t2);
+RWStructuredBuffer<GpuEmitterWorkList>                          _gpuEmitterWorkList : register(u0);
+RWStructuredBuffer<GpuEffectSimulationMaterialWorkListRange>    _gpuSimulationMaterialWorkListRangeBuffer : register(u1);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThreadID)
