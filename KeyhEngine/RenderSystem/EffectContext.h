@@ -3,10 +3,16 @@
 
 namespace keyh
 {
+	#if defined KEYH_DEV
+	class EffectDebugger;
+	#endif
 	class EmitterContext;
 
 	class EffectContext
 	{
+	#if defined KEYH_DEV
+		friend class EffectDebugger;
+	#endif
 	public:
 		EffectContext(
 			IRhiDevice* rhiDevice
@@ -14,6 +20,16 @@ namespace keyh
 			, RhiPipelineManager* pipelineManager
 		);
 		~EffectContext();
+
+	#if defined KEYH_DEV
+		// Particle positions use world space; the debug offset/half size use normalized device coordinates.
+		void drawDebugParticles(
+			IRhiCommandList* commandList
+			, const EmitterContext& emitterContext
+			, const Matrix& viewProjection
+			, const float4& centerAndHalfSize
+		);
+	#endif
 
 	private:
 		Ptr<IRhiBuffer>	_particleDataBuffer;
@@ -25,7 +41,9 @@ namespace keyh
 
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;
-		RhiPipelineManager* _pipelineManager = nullptr;
+	#if defined KEYH_DEV
+		Ptr<EffectDebugger> _effectDebugger;
+	#endif
 	};
 }
 

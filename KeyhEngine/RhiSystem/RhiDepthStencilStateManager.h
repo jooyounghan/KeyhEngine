@@ -26,13 +26,13 @@ namespace keyh
 		KEYH_REFLECT_DECLARE_BODY(RhiDepthStencilState)
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "DepthEnable")
-		bool                _depthEnable      = false;
+		bool                _depthEnable      = true;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "DepthWriteEnable")
-		bool                _depthWriteEnable = false;
+		bool                _depthWriteEnable = true;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "DepthFunc")
-		EComparisonFunction _depthFunc        = EComparisonFunction::LessEqual;
+		EComparisonFunction _depthFunc        = EComparisonFunction::Less;
 
 		KEYH_REFLECT_PROPERTY(PropertyName = "StencilEnable")
 		bool                _stencilEnable    = false;

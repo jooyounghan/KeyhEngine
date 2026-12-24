@@ -169,43 +169,304 @@ static HWND createTestWindow()
         nullptr, nullptr, instance, nullptr);
 }
 
-static int runMeshExample()
+struct TestContext
 {
+    IRhiDevice* _rhiDevice = nullptr;
+    RhiUploadManager* _uploadManager = nullptr;
+    MaterialManager* _materialManager = nullptr;
+    RhiPipelineManager* _pipelineManager = nullptr;
+    IRhiCommandList* _commandLists[3] = {};
+    RHISwapChainDesc _swapChainDesc;
+    Matrix _viewProjection;
+};
+
+class ITestExample
+{
+public:
+    virtual ~ITestExample() = default;
+    virtual bool initialize(TestContext& context) = 0;
+    virtual bool update(TestContext& context, float deltaTime) { return true; }
+    virtual void recordSimulation(TestContext& context, float deltaTime) {}
+    virtual void draw(TestContext& context, IRhiCommandList* commandList) = 0;
+    virtual void shutdown(TestContext& context) {}
+    virtual uint32 getCommandListCount() const { return 1; }
+    virtual bool usesDepthBuffer() const { return true; }
+};
+
+class MeshExample : public ITestExample
+{
+public:
+    bool initialize(TestContext& context) override
+    {
+        _pipeline = context._pipelineManager->getPipelineObject(ShaderTag::getShaderID(FlyweightStringA("MeshTestPipeline")));
+        if (_pipeline == nullptr)
+            return false;
+        _meshResourceManager = makePtr<MeshResourceManager>(context._rhiDevice, context._uploadManager,
+            "Mesh", ".mesh", context._materialManager);
+        _textureManager = makePtr<TextureManager>(context._rhiDevice, context._uploadManager, "", ".dds");
+        _meshDataHandle = makePtr<ResourceHandle<MeshData>>(_meshResourceManager->requestResource(FlyweightStringA("Paladin_J_Nordstrom")));
+        _diffuseHandle = makePtr<ResourceHandle<TextureData>>(_textureManager->requestResource(FlyweightStringA("Mesh\\Texture\\Paladin_diffuse")));
+        _specularHandle = makePtr<ResourceHandle<TextureData>>(_textureManager->requestResource(FlyweightStringA("Mesh\\Texture\\Paladin_specular")));
+        _normalHandle = makePtr<ResourceHandle<TextureData>>(_textureManager->requestResource(FlyweightStringA("Mesh\\Texture\\Paladin_normal")));
+        if (_meshDataHandle->isValid() == false || _diffuseHandle->isValid() == false
+            || _specularHandle->isValid() == false || _normalHandle->isValid() == false)
+            return false;
+        context._uploadManager->waitForUploads();
+        MeshData* meshData = _meshDataHandle->get();
+        if (_diffuseHandle->get()->isReady() == false || _specularHandle->get()->isReady() == false
+            || _normalHandle->get()->isReady() == false || meshData->getVertexBuffers().size() < 2
+            || meshData->getVertexBuffers()[0].isValid() == false
+            || meshData->getVertexBuffers()[1].isValid() == false
+            || meshData->getIndexBuffer().isValid() == false)
+            return false;
+        RhiSamplerDesc samplerDesc;
+        samplerDesc._filter = EFilterType::MinMagMipLinear;
+        samplerDesc._addressU = ESamplerAddressMode::Wrap;
+        samplerDesc._addressV = ESamplerAddressMode::Wrap;
+        samplerDesc._addressW = ESamplerAddressMode::Wrap;
+        _sampler = context._rhiDevice->createSampler(samplerDesc);
+        if (_sampler == nullptr || _sampler->isValid() == false)
+            return false;
+        _frameData._diffuseIndex = _diffuseHandle->get()->getTextureIndex();
+        _frameData._specularIndex = _specularHandle->get()->getTextureIndex();
+        _frameData._normalIndex = _normalHandle->get()->getTextureIndex();
+        _frameData._samplerIndex = _sampler->getSamplerIndex();
+        if (_frameData._diffuseIndex == kInvalidUint32 || _frameData._specularIndex == kInvalidUint32
+            || _frameData._normalIndex == kInvalidUint32)
+            return false;
+        RhiBufferDesc desc;
+        desc._dimension = EResourceDimension::Buffer;
+        desc._width = static_cast<uint32>(MemoryUtil::align(sizeof(MeshFrameData), kMeshFrameBufferAlignment));
+        _frameBuffer = context._rhiDevice->createBuffer(desc, EHeapType::Upload);
+        return _frameBuffer != nullptr;
+    }
+
+    bool update(TestContext& context, float deltaTime) override
+    {
+        _meshResourceManager->update(deltaTime);
+        _textureManager->update(deltaTime);
+        _frameData._viewProjection = context._viewProjection;
+        _frameData._cameraPosition[0] = gCameraPosition._x;
+        _frameData._cameraPosition[1] = gCameraPosition._y;
+        _frameData._cameraPosition[2] = gCameraPosition._z;
+        // The main loop waits for the previous frame before rewriting this buffer.
+        void* data = _frameBuffer->map();
+        if (data == nullptr)
+            return false;
+        memcpy(data, &_frameData, sizeof(_frameData));
+        _frameBuffer->unmap();
+        return true;
+    }
+
+    void draw(TestContext& context, IRhiCommandList* commandList) override
+    {
+        MeshData* meshData = _meshDataHandle->get();
+        const RhiVertexBufferView views[] = {
+            *meshData->getVertexBuffers()[0].getResourceView(),
+            *meshData->getVertexBuffers()[1].getResourceView()
+        };
+        commandList->setPipeline(_pipeline);
+        commandList->setPipelineResourceBuffer(1, _frameBuffer.get());
+        commandList->setVertexBuffers(views, 0, 2);
+        commandList->setIndexBuffer(meshData->getIndexBuffer().getResourceView());
+        commandList->drawIndexedInstanced(meshData->getIndexCount(), 1, 0, 0, 0);
+    }
+
+private:
+    Ptr<MeshResourceManager> _meshResourceManager;
+    Ptr<TextureManager> _textureManager;
+    Ptr<ResourceHandle<MeshData>> _meshDataHandle;
+    Ptr<ResourceHandle<TextureData>> _diffuseHandle;
+    Ptr<ResourceHandle<TextureData>> _specularHandle;
+    Ptr<ResourceHandle<TextureData>> _normalHandle;
+    Ptr<IRhiSampler> _sampler;
+    Ptr<IRhiBuffer> _frameBuffer;
+    MeshFrameData _frameData;
+    const IRhiPipelineObject* _pipeline = nullptr;
+};
+
+class MaterialTriangleExample : public ITestExample
+{
+public:
+    bool initialize(TestContext& context) override
+    {
+        const FlyweightStringA pipelineName("TestPipeline");
+        const FlyweightStringA materialNames[] = {
+            FlyweightStringA("TestMaterial_1"), FlyweightStringA("TestMaterial_2")
+        };
+        for (uint32 i = 0; i < 2; ++i)
+        {
+            _pipelines[i] = context._pipelineManager->getPipelineObject(ShaderTag::getShaderID(pipelineName, materialNames[i]));
+            _materials[i] = context._materialManager->createMaterial(materialNames[i]);
+            if (_pipelines[i] == nullptr || _materials[i] == nullptr
+                || context._materialManager->initializeMaterialGpuData(_materials[i].get()) == false)
+                return false;
+        }
+        context._uploadManager->waitForUploads();
+        struct TriangleVertex
+        {
+            float _position[3];
+            float _normal[3];
+            float _texCoord[2];
+        };
+        const TriangleVertex vertices[] = {
+            { { 0.0f, 0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.5f, 0.0f } },
+            { { 0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 1.0f } },
+            { { -0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f } }
+        };
+        const uint16 indices[] = { 0, 1, 2 };
+        RhiBufferDesc desc;
+        desc._dimension = EResourceDimension::Buffer;
+        desc._width = sizeof(vertices);
+        _vertexBuffer = context._rhiDevice->createBuffer(desc, EHeapType::Upload);
+        if (_vertexBuffer == nullptr)
+            return false;
+        void* vertexData = _vertexBuffer->map();
+        if (vertexData == nullptr)
+            return false;
+        memcpy(vertexData, vertices, sizeof(vertices));
+        _vertexBuffer->unmap();
+        desc._width = sizeof(indices);
+        _indexBuffer = context._rhiDevice->createBuffer(desc, EHeapType::Upload);
+        if (_indexBuffer == nullptr)
+            return false;
+        void* indexData = _indexBuffer->map();
+        if (indexData == nullptr)
+            return false;
+        memcpy(indexData, indices, sizeof(indices));
+        _indexBuffer->unmap();
+        _vertexView._buffer = _vertexBuffer.get();
+        _vertexView._sizeInBytes = sizeof(vertices);
+        _vertexView._strideInBytes = sizeof(TriangleVertex);
+        _indexView._buffer = _indexBuffer.get();
+        _indexView._sizeInBytes = sizeof(indices);
+        _indexView._format = EIndexFormat::UInt16;
+        return true;
+    }
+
+    void draw(TestContext& context, IRhiCommandList* commandList) override
+    {
+        commandList->setVertexBuffers(&_vertexView, 0, 1);
+        commandList->setIndexBuffer(&_indexView);
+        for (uint32 i = 0; i < 2; ++i)
+        {
+            commandList->setPipeline(_pipelines[i]);
+            const uint32 materialIndex = _materials[i]->getMaterialIndex();
+            commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
+            commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
+        }
+    }
+
+private:
+    Ptr<Material> _materials[2];
+    Ptr<IRhiBuffer> _vertexBuffer;
+    Ptr<IRhiBuffer> _indexBuffer;
+    RhiVertexBufferView _vertexView;
+    RhiIndexBufferView _indexView;
+    const IRhiPipelineObject* _pipelines[2] = {};
+};
+
+class EffectExample : public ITestExample
+{
+public:
+    bool initialize(TestContext& context) override
+    {
+        _effectManager = makePtr<EffectManager>(context._rhiDevice, context._uploadManager, context._pipelineManager);
+        _emitterResourceManager = makePtr<EmitterResourceManager>(
+            context._rhiDevice, "Effect\\Emitter", ".emitter", context._materialManager);
+        _emitterDataHandle = makePtr<ResourceHandle<EmitterData>>(_emitterResourceManager->requestResource("TestEmitter"));
+        if (_emitterDataHandle->isValid() == false)
+            return false;
+        _emitter.initialize(_emitterDataHandle->get());
+        _effectManager->getEmitterContext()->registerEmitter(&_emitter);
+        _isRegistered = true;
+        return true;
+    }
+
+    bool update(TestContext& context, float deltaTime) override
+    {
+        _emitter.update(deltaTime);
+        EmitterContext* emitterContext = _effectManager->getEmitterContext();
+        emitterContext->swapBuffers();
+        emitterContext->updateEmitterBuffer();
+        return true;
+    }
+
+    void recordSimulation(TestContext& context, float deltaTime) override
+    {
+        EmitterContext* emitterContext = _effectManager->getEmitterContext();
+        emitterContext->updateParticleBlockGpu(context._commandLists[0]);
+#if defined KEYH_DEV
+        emitterContext->simulateParticleBlocks(context._commandLists[1], deltaTime);
+#endif
+    }
+
+    void draw(TestContext& context, IRhiCommandList* commandList) override
+    {
+#if defined KEYH_DEV
+        _effectManager->getEffectContext()->drawDebugParticles(commandList, *_effectManager->getEmitterContext(),
+            context._viewProjection, float4(0.f, 0.f, 6.f / context._swapChainDesc._width, 6.f / context._swapChainDesc._height));
+#endif
+    }
+
+    void shutdown(TestContext& context) override
+    {
+        if (_isRegistered)
+        {
+            _effectManager->getEmitterContext()->unregisterEmitter(&_emitter);
+            _isRegistered = false;
+        }
+    }
+
+    uint32 getCommandListCount() const override
+    {
+#if defined KEYH_DEV
+        return 3;
+#else
+        return 2;
+#endif
+    }
+
+    bool usesDepthBuffer() const override { return false; }
+
+private:
+    Ptr<EffectManager> _effectManager;
+    Ptr<EmitterResourceManager> _emitterResourceManager;
+    Ptr<ResourceHandle<EmitterData>> _emitterDataHandle;
+    Emitter _emitter;
+    bool _isRegistered = false;
+};
+
+int main(int argc, char* argv[])
+{
+    CommandLineManager& commandLineManager = CommandLineManager::getInstance();
+    commandLineManager.registerCommandLines(argc, argv);
+    ResourcePathManager::getInstance().initializeResourcePaths();
+
     RhiBackendManager rhiBackendManager;
     Ptr<IRhiInstance> rhiInstance = rhiBackendManager.createInstance();
     if (rhiInstance == nullptr || rhiInstance->initialize() == false)
         return 1;
-
     Ptr<IRhiDevice> rhiDevice = rhiInstance->createHighPerformanceDevice();
     if (rhiDevice == nullptr)
         return 1;
-
     ShaderCompiler shaderCompiler;
-
     RhiUploadManager uploadManager(rhiDevice.get());
+    MaterialManager materialManager(rhiDevice.get(), &uploadManager);
+    ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
+    RhiPipelineManager rhiPipelineManager(rhiDevice.get(), materialManager.getMaterialGroupManager(), &shaderRegistryManager);
 
-	MaterialManager materialManager(rhiDevice.get(), &uploadManager);
-	ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
-	RhiPipelineManager rhiPipelineManager(
-		rhiDevice.get()
-		, materialManager.getMaterialGroupManager()
-		, &shaderRegistryManager
-	);
-
-    const FlyweightStringA pipelineName("MeshTestPipeline");
-	const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
-	const IRhiPipelineObject* pipelineObject = rhiPipelineManager.getPipelineObject(shaderId);
-	if (pipelineObject == nullptr)
-        return 1;
+    // Select the example; the application and frame loop below are shared.
+    // Ptr<ITestExample> example = makePtr<ITestExample, MeshExample>();
+    // Ptr<ITestExample> example = makePtr<ITestExample, MaterialTriangleExample>();
+    Ptr<ITestExample> example = makePtr<ITestExample, EffectExample>();
 
     HWND window = createTestWindow();
     if (window == nullptr)
         return 1;
-
     Ptr<IRhiCommandQueue> commandQueue = rhiDevice->createCommandQueue(ECommandQueueType::Direct);
     if (commandQueue == nullptr)
         return 1;
-
     RHISwapChainDesc swapChainDesc;
     swapChainDesc._windowHandle = window;
     swapChainDesc._width = kWidth;
@@ -214,514 +475,74 @@ static int runMeshExample()
     if (swapChain == nullptr)
         return 1;
 
-    ID3D12Device* nativeDevice = static_cast<D3D12Device*>(rhiDevice.get())->getNativeDevice();
-    D3D12_HEAP_PROPERTIES depthHeapProperties = {};
-    depthHeapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-    D3D12_RESOURCE_DESC depthResourceDesc = {};
-    depthResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-    depthResourceDesc.Width = swapChainDesc._width;
-    depthResourceDesc.Height = swapChainDesc._height;
-    depthResourceDesc.DepthOrArraySize = 1;
-    depthResourceDesc.MipLevels = 1;
-    depthResourceDesc.Format = DXGI_FORMAT_D32_FLOAT;
-    depthResourceDesc.SampleDesc.Count = 1;
-    depthResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-    depthResourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-    D3D12_CLEAR_VALUE depthClearValue = {};
-    depthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
-    depthClearValue.DepthStencil.Depth = 1.0f;
     Microsoft::WRL::ComPtr<ID3D12Resource> depthResource;
-    if (FAILED(nativeDevice->CreateCommittedResource(&depthHeapProperties, D3D12_HEAP_FLAG_NONE,
-        &depthResourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&depthResource))))
-        return 1;
-
-    D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
-    dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-    dsvHeapDesc.NumDescriptors = 1;
     Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap;
-    if (FAILED(nativeDevice->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsvHeap))))
-        return 1;
-    D3D12_CPU_DESCRIPTOR_HANDLE nativeDsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
-    nativeDevice->CreateDepthStencilView(depthResource.Get(), nullptr, nativeDsvHandle);
+    D3D12_CPU_DESCRIPTOR_HANDLE nativeDsvHandle = {};
     RhiCpuDescriptorHandle depthStencilView;
-    depthStencilView.ptr = nativeDsvHandle.ptr;
-
-    RhiFenceDesc fenceDesc;
-    Ptr<IRhiFence> completionFence = rhiDevice->createFence(fenceDesc);
-    if (completionFence == nullptr)
-        return 1;
-
-    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct);
-    if (commandPool == nullptr)
-        return 1;
-
-    IRhiCommandList* commandList = commandPool->requestCommandList();
-    if (commandList == nullptr)
-        return 1;
-
-    ::ShowWindow(window, SW_SHOW);
-    ::UpdateWindow(window);
-    bool isRunning = true;
-    uint64 frameFenceValue = 0;
-	uint64 previousFrameTime = ::GetTickCount64();
-
-    MeshResourceManager meshResourceManager(
-		rhiDevice.get(),
-        &uploadManager,
-        "Mesh",
-        ".mesh",
-        &materialManager
-    );
-
-	TextureManager textureManager(
-		rhiDevice.get(),
-        &uploadManager,
-        "",
-        ".dds"
-    );
-
-	FlyweightStringA meshName("Paladin_J_Nordstrom");
-    MeshData* meshData = nullptr;
-
-    ResourceHandle<MeshData> meshDataHandle = meshResourceManager.requestResource(meshName);
-    meshData = meshDataHandle.isValid() ?  meshDataHandle.get() : nullptr;
-
-    const FlyweightStringA diffuseName("Mesh\\Texture\\Paladin_diffuse");
-    const FlyweightStringA specularName("Mesh\\Texture\\Paladin_specular");
-    const FlyweightStringA normalName("Mesh\\Texture\\Paladin_normal");
-    ResourceHandle<TextureData> diffuseHandle = textureManager.requestResource(diffuseName);
-    ResourceHandle<TextureData> specularHandle = textureManager.requestResource(specularName);
-    ResourceHandle<TextureData> normalHandle = textureManager.requestResource(normalName);
-    if (diffuseHandle.isValid() == false || specularHandle.isValid() == false || normalHandle.isValid() == false)
-        return 1;
-
-    uploadManager.waitForUploads();
-    if (diffuseHandle.get()->isReady() == false || specularHandle.get()->isReady() == false
-        || normalHandle.get()->isReady() == false || meshData->getVertexBuffers().size() < 2
-        || meshData->getVertexBuffers()[0].isValid() == false
-        || meshData->getVertexBuffers()[1].isValid() == false
-        || meshData->getIndexBuffer().isValid() == false)
-        return 1;
-
-    RhiSamplerDesc samplerDesc;
-    samplerDesc._filter = EFilterType::MinMagMipLinear;
-    samplerDesc._addressU = ESamplerAddressMode::Wrap;
-    samplerDesc._addressV = ESamplerAddressMode::Wrap;
-    samplerDesc._addressW = ESamplerAddressMode::Wrap;
-    Ptr<IRhiSampler> sampler = rhiDevice->createSampler(samplerDesc);
-    if (sampler == nullptr || sampler->isValid() == false)
-        return 1;
-
-    MeshFrameData frameData;
-    frameData._diffuseIndex = diffuseHandle.get()->getTextureIndex();
-    frameData._specularIndex = specularHandle.get()->getTextureIndex();
-    frameData._normalIndex = normalHandle.get()->getTextureIndex();
-    frameData._samplerIndex = sampler->getSamplerIndex();
-    if (frameData._diffuseIndex == kInvalidUint32 || frameData._specularIndex == kInvalidUint32
-        || frameData._normalIndex == kInvalidUint32)
-        return 1;
-
-    RhiBufferDesc frameBufferDesc;
-    frameBufferDesc._dimension = EResourceDimension::Buffer;
-    frameBufferDesc._width = static_cast<uint32>(MemoryUtil::align(sizeof(MeshFrameData), kMeshFrameBufferAlignment));
-    Ptr<IRhiBuffer> frameBuffer = rhiDevice->createBuffer(frameBufferDesc, EHeapType::Upload);
-    if (frameBuffer == nullptr)
-        return 1;
-    RhiVertexBufferView vertexBufferViews[2] =
-	{
-		*meshData->getVertexBuffers()[0].getResourceView(),
-		*meshData->getVertexBuffers()[1].getResourceView()
-	};
-	const RhiIndexBufferView indexBufferView = *meshData->getIndexBuffer().getResourceView();
-
-    while (isRunning)
+    if (example->usesDepthBuffer())
     {
-        MSG message = {};
-        while (::PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT)
-            {
-                isRunning = false;
-                break;
-            }
-            ::TranslateMessage(&message);
-            ::DispatchMessageW(&message);
-        }
-        if (isRunning == false)
-            break;
-
-		const uint64 currentFrameTime = ::GetTickCount64();
-		float deltaTime = static_cast<float>(currentFrameTime - previousFrameTime) * 0.001f;
-		previousFrameTime = currentFrameTime;
-		if (deltaTime > 0.1f)
-			deltaTime = 0.1f;
-        updateCamera(window, deltaTime);
-
-        meshResourceManager.update(deltaTime);
-        textureManager.update(deltaTime);
-
-        uploadManager.submitUploads();
-
-        commandList->begin();
-        commandList->setPipeline(pipelineObject);
-        frameData._viewProjection = createViewProjectionMatrix(
-            static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
-        frameData._cameraPosition[0] = gCameraPosition._x;
-        frameData._cameraPosition[1] = gCameraPosition._y;
-        frameData._cameraPosition[2] = gCameraPosition._z;
-        // Each previous frame has completed before this upload buffer is rewritten.
-        void* frameBufferData = frameBuffer->map();
-        if (frameBufferData == nullptr)
+        ID3D12Device* nativeDevice = static_cast<D3D12Device*>(rhiDevice.get())->getNativeDevice();
+        D3D12_HEAP_PROPERTIES depthHeapProperties = {};
+        depthHeapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
+        D3D12_RESOURCE_DESC depthResourceDesc = {};
+        depthResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+        depthResourceDesc.Width = swapChainDesc._width;
+        depthResourceDesc.Height = swapChainDesc._height;
+        depthResourceDesc.DepthOrArraySize = 1;
+        depthResourceDesc.MipLevels = 1;
+        depthResourceDesc.Format = DXGI_FORMAT_D32_FLOAT;
+        depthResourceDesc.SampleDesc.Count = 1;
+        depthResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+        depthResourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+        D3D12_CLEAR_VALUE depthClearValue = {};
+        depthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
+        depthClearValue.DepthStencil.Depth = 1.0f;
+        if (FAILED(nativeDevice->CreateCommittedResource(&depthHeapProperties, D3D12_HEAP_FLAG_NONE,
+            &depthResourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&depthResource))))
             return 1;
-        memcpy(frameBufferData, &frameData, sizeof(frameData));
-        frameBuffer->unmap();
-        commandList->setPipelineResourceBuffer(1, frameBuffer.get());
-        RhiViewport viewport;
-        viewport.width = static_cast<float>(swapChainDesc._width);
-        viewport.height = static_cast<float>(swapChainDesc._height);
-        commandList->setViewports(&viewport, 1);
-        RhiRect scissorRect;
-        scissorRect.right = static_cast<int32>(swapChainDesc._width);
-        scissorRect.bottom = static_cast<int32>(swapChainDesc._height);
-        commandList->setScissorRects(&scissorRect, 1);
-        commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-        commandList->setVertexBuffers(vertexBufferViews, 0, 2);
-        commandList->setIndexBuffer(&indexBufferView);
 
-        const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
-        IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
-        RhiResourceTransition beginRenderTransition = RhiResourceTransition::transitionTexture(
-            backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
-        commandList->transitionResources(&beginRenderTransition, 1);
-        const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
-        const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
-        commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
-        commandList->clearRenderTargetView(renderTargetView, clearColor);
-        static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(
-            nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-        commandList->drawIndexedInstanced(meshData->getIndexCount(), 1, 0, 0, 0);
-        RhiResourceTransition endRenderTransition = RhiResourceTransition::transitionTexture(
-            backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
-        commandList->transitionResources(&endRenderTransition, 1);
-        commandList->end();
-
-        ++frameFenceValue;
-        const IRhiCommandList* commandLists[] = { commandList };
-        commandQueue->executeCommandLists(commandLists, 1, completionFence.get(), frameFenceValue);
-        completionFence->waitForSignal(kInvalidUint64);
-        swapChain->present();
+        D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
+        dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+        dsvHeapDesc.NumDescriptors = 1;
+        if (FAILED(nativeDevice->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsvHeap))))
+            return 1;
+        nativeDsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
+        nativeDevice->CreateDepthStencilView(depthResource.Get(), nullptr, nativeDsvHandle);
+        depthStencilView.ptr = nativeDsvHandle.ptr;
     }
 
-    commandPool->returnCommandList(commandList, completionFence.get(), frameFenceValue);
-    if (::IsWindow(window) != FALSE)
-        ::DestroyWindow(window);
-
-    return 0;
-}
-
-static int runMaterialTriangleExample()
-{
-    RhiBackendManager rhiBackendManager;
-    Ptr<IRhiInstance> rhiInstance = rhiBackendManager.createInstance();
-    if (rhiInstance == nullptr || rhiInstance->initialize() == false)
-        return 1;
-
-    Ptr<IRhiDevice> rhiDevice = rhiInstance->createHighPerformanceDevice();
-    if (rhiDevice == nullptr)
-        return 1;
-
-    ShaderCompiler shaderCompiler;
-    RhiUploadManager uploadManager(rhiDevice.get());
-
-
-	MaterialManager materialManager(rhiDevice.get(), &uploadManager);
-	ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
-	RhiPipelineManager rhiPipelineManager(
-		rhiDevice.get()
-		, materialManager.getMaterialGroupManager()
-		, &shaderRegistryManager
-	);
-
-    const FlyweightStringA pipelineName("TestPipeline");
-    const FlyweightStringA materialName1("TestMaterial_1");
-    const FlyweightStringA materialName2("TestMaterial_2");
-
-	const ShaderID shaderId1 = ShaderTag::getShaderID(pipelineName, materialName1);
-	const ShaderID shaderId2 = ShaderTag::getShaderID(pipelineName, materialName2);
-
-    const IRhiPipelineObject* pipelineObject1 = rhiPipelineManager.getPipelineObject(shaderId1);
-    const IRhiPipelineObject* pipelineObject2 = rhiPipelineManager.getPipelineObject(shaderId2);
-    if (pipelineObject1 == nullptr || pipelineObject2 == nullptr)
-        return 1;
-
-    Ptr<Material> material1 = materialManager.createMaterial(materialName1);
-    Ptr<Material> material2 = materialManager.createMaterial(materialName2);
-    if (material1 == nullptr || material2 == nullptr)
-        return 1;
-
-    if (materialManager.initializeMaterialGpuData(material1.get()) == false
-        || materialManager.initializeMaterialGpuData(material2.get()) == false)
-        return 1;
-
-    uploadManager.waitForUploads();
-
-    struct TriangleVertex
-    {
-        float _position[3];
-        float _normal[3];
-        float _texCoord[2];
-    };
-
-    const TriangleVertex vertices[] =
-    {
-        { {  0.0f,  0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.5f, 0.0f } },
-        { {  0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 1.0f } },
-        { { -0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f } }
-    };
-    const uint16 indices[] = { 0, 1, 2 };
-
-    RhiBufferDesc vertexBufferDesc;
-    vertexBufferDesc._width = static_cast<uint32>(sizeof(vertices));
-    vertexBufferDesc._dimension = EResourceDimension::Buffer;
-    Ptr<IRhiBuffer> vertexBuffer = rhiDevice->createBuffer(vertexBufferDesc, EHeapType::Upload);
-    if (vertexBuffer == nullptr)
-        return 1;
-    void* vertexBufferData = vertexBuffer->map();
-    if (vertexBufferData == nullptr)
-        return 1;
-    memcpy(vertexBufferData, vertices, sizeof(vertices));
-    vertexBuffer->unmap();
-
-    RhiBufferDesc indexBufferDesc;
-    indexBufferDesc._width = static_cast<uint32>(sizeof(indices));
-    indexBufferDesc._dimension = EResourceDimension::Buffer;
-    Ptr<IRhiBuffer> indexBuffer = rhiDevice->createBuffer(indexBufferDesc, EHeapType::Upload);
-    if (indexBuffer == nullptr)
-        return 1;
-    void* indexBufferData = indexBuffer->map();
-    if (indexBufferData == nullptr)
-        return 1;
-    memcpy(indexBufferData, indices, sizeof(indices));
-    indexBuffer->unmap();
-
-    RhiVertexBufferView vertexBufferView;
-    vertexBufferView._buffer = vertexBuffer.get();
-    vertexBufferView._sizeInBytes = static_cast<uint32>(sizeof(vertices));
-    vertexBufferView._strideInBytes = sizeof(TriangleVertex);
-
-    RhiIndexBufferView indexBufferView;
-    indexBufferView._buffer = indexBuffer.get();
-    indexBufferView._sizeInBytes = static_cast<uint32>(sizeof(indices));
-    indexBufferView._format = EIndexFormat::UInt16;
-
-    HWND window = createTestWindow();
-    if (window == nullptr)
-        return 1;
-
-    Ptr<IRhiCommandQueue> commandQueue = rhiDevice->createCommandQueue(ECommandQueueType::Direct);
-    if (commandQueue == nullptr)
-        return 1;
-
-    RHISwapChainDesc swapChainDesc;
-    swapChainDesc._windowHandle = window;
-    swapChainDesc._width = 640;
-    swapChainDesc._height = 480;
-    Ptr<IRhiSwapChain> swapChain = rhiDevice->createSwapChain(swapChainDesc, commandQueue.get());
-    if (swapChain == nullptr)
-        return 1;
-
-    ID3D12Device* nativeDevice = static_cast<D3D12Device*>(rhiDevice.get())->getNativeDevice();
-    D3D12_HEAP_PROPERTIES depthHeapProperties = {};
-    depthHeapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-    D3D12_RESOURCE_DESC depthResourceDesc = {};
-    depthResourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-    depthResourceDesc.Width = swapChainDesc._width;
-    depthResourceDesc.Height = swapChainDesc._height;
-    depthResourceDesc.DepthOrArraySize = 1;
-    depthResourceDesc.MipLevels = 1;
-    depthResourceDesc.Format = DXGI_FORMAT_D32_FLOAT;
-    depthResourceDesc.SampleDesc.Count = 1;
-    depthResourceDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
-    depthResourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-    D3D12_CLEAR_VALUE depthClearValue = {};
-    depthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
-    depthClearValue.DepthStencil.Depth = 1.0f;
-    Microsoft::WRL::ComPtr<ID3D12Resource> depthResource;
-    if (FAILED(nativeDevice->CreateCommittedResource(&depthHeapProperties, D3D12_HEAP_FLAG_NONE,
-        &depthResourceDesc, D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&depthResource))))
-        return 1;
-
-    D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
-    dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-    dsvHeapDesc.NumDescriptors = 1;
-    Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap;
-    if (FAILED(nativeDevice->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsvHeap))))
-        return 1;
-    D3D12_CPU_DESCRIPTOR_HANDLE nativeDsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
-    nativeDevice->CreateDepthStencilView(depthResource.Get(), nullptr, nativeDsvHandle);
-    RhiCpuDescriptorHandle depthStencilView;
-    depthStencilView.ptr = nativeDsvHandle.ptr;
-
-    RhiFenceDesc fenceDesc;
-    Ptr<IRhiFence> completionFence = rhiDevice->createFence(fenceDesc);
+    Ptr<IRhiFence> completionFence = rhiDevice->createFence(RhiFenceDesc());
     if (completionFence == nullptr)
         return 1;
-
-    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct);
+    const uint32 commandListCount = example->getCommandListCount();
+    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct, commandListCount);
     if (commandPool == nullptr)
         return 1;
-
-    IRhiCommandList* commandList = commandPool->requestCommandList();
-    if (commandList == nullptr)
+    TestContext context;
+    context._rhiDevice = rhiDevice.get();
+    context._uploadManager = &uploadManager;
+    context._materialManager = &materialManager;
+    context._pipelineManager = &rhiPipelineManager;
+    context._swapChainDesc = swapChainDesc;
+    for (uint32 i = 0; i < commandListCount; ++i)
+    {
+        context._commandLists[i] = commandPool->requestCommandList();
+        if (context._commandLists[i] == nullptr)
+            return 1;
+    }
+    if (example->initialize(context) == false)
+    {
+        example->shutdown(context);
+        ::DestroyWindow(window);
         return 1;
+    }
 
     ::ShowWindow(window, SW_SHOW);
     ::UpdateWindow(window);
-    bool isRunning = true;
-    uint64 frameFenceValue = 0;
-
-    while (isRunning)
-    {
-        MSG message = {};
-        while (::PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-        {
-            if (message.message == WM_QUIT)
-            {
-                isRunning = false;
-                break;
-            }
-            ::TranslateMessage(&message);
-            ::DispatchMessageW(&message);
-        }
-        if (isRunning == false)
-            break;
-
-		uploadManager.submitUploads();
-
-        commandList->begin();
-        commandList->setPipeline(pipelineObject1);
-        RhiViewport viewport;
-        viewport.width = static_cast<float>(swapChainDesc._width);
-        viewport.height = static_cast<float>(swapChainDesc._height);
-        commandList->setViewports(&viewport, 1);
-        RhiRect scissorRect;
-        scissorRect.right = static_cast<int32>(swapChainDesc._width);
-        scissorRect.bottom = static_cast<int32>(swapChainDesc._height);
-        commandList->setScissorRects(&scissorRect, 1);
-        commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-        commandList->setVertexBuffers(&vertexBufferView, 0, 1);
-        commandList->setIndexBuffer(&indexBufferView);
-        const uint32 materialIndex = material1->getMaterialIndex();
-        commandList->setPushConstants(0, &materialIndex, sizeof(materialIndex));
-        const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
-        IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
-        RhiResourceTransition beginRenderTransition = RhiResourceTransition::transitionTexture(
-            backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
-        commandList->transitionResources(&beginRenderTransition, 1);
-        const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
-        const float clearColor[4] = { 0.f, 0.f, 0.f, 1.0f };
-        commandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
-        commandList->clearRenderTargetView(renderTargetView, clearColor);
-        static_cast<D3D12CommandList*>(commandList)->getNativeCommandList()->ClearDepthStencilView(
-            nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, nullptr);
-        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
-        commandList->setPipeline(pipelineObject2);
-        const uint32 materialIndex2 = material2->getMaterialIndex();
-        commandList->setPushConstants(0, &materialIndex2, sizeof(materialIndex2));
-        commandList->drawIndexedInstanced(3, 1, 0, 0, 0);
-        RhiResourceTransition endRenderTransition = RhiResourceTransition::transitionTexture(
-            backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
-        commandList->transitionResources(&endRenderTransition, 1);
-        commandList->end();
-
-        ++frameFenceValue;
-        const IRhiCommandList* commandLists[] = { commandList };
-        commandQueue->executeCommandLists(commandLists, 1, completionFence.get(), frameFenceValue);
-        completionFence->waitForSignal(kInvalidUint64);
-        swapChain->present();
-    }
-
-    commandPool->returnCommandList(commandList, completionFence.get(), frameFenceValue);
-    if (::IsWindow(window) != FALSE)
-        ::DestroyWindow(window);
-
-    return 0;
-}
-
-static int runEffectExample()
-{
-    RhiBackendManager rhiBackendManager;
-    Ptr<IRhiInstance> rhiInstance = rhiBackendManager.createInstance();
-    if (rhiInstance == nullptr || rhiInstance->initialize() == false)
-        return 1;
-    Ptr<IRhiDevice> rhiDevice = rhiInstance->createHighPerformanceDevice();
-    if (rhiDevice == nullptr)
-        return 1;
-
-    RhiUploadManager uploadManager(rhiDevice.get());
-
-    ShaderCompiler shaderCompiler;
-    MaterialManager materialManager(rhiDevice.get(), &uploadManager);
-    ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
-    RhiPipelineManager rhiPipelineManager(
-        rhiDevice.get()
-        , materialManager.getMaterialGroupManager()
-        , &shaderRegistryManager
-    );
-
-    HWND window = createTestWindow();
-    if (window == nullptr)
-        return 1;
-
-    Ptr<IRhiCommandQueue> commandQueue = rhiDevice->createCommandQueue(ECommandQueueType::Direct);
-    if (commandQueue == nullptr)
-        return 1;
-
-    RHISwapChainDesc swapChainDesc;
-    swapChainDesc._windowHandle = window;
-    swapChainDesc._width = 640;
-    swapChainDesc._height = 480;
-    Ptr<IRhiSwapChain> swapChain = rhiDevice->createSwapChain(swapChainDesc, commandQueue.get());
-    if (swapChain == nullptr)
-        return 1;
-
-    RhiFenceDesc fenceDesc;
-    Ptr<IRhiFence> completionFence = rhiDevice->createFence(fenceDesc);
-    if (completionFence == nullptr)
-        return 1;
-
-    Ptr<IRhiCommandPool> commandPool = rhiDevice->createCommandPool(ECommandQueueType::Direct);
-    if (commandPool == nullptr)
-        return 1;
-
-    IRhiCommandList* commandList = commandPool->requestCommandList();
-    if (commandList == nullptr)
-        return 1;
-
-    EffectManager effectManager(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
-    EffectContext* effectContext = effectManager.getEffectContext();
-	EmitterContext* emitterContext = effectManager.getEmitterContext();
-
-    EmitterResourceManager emitterResourceManager(
-        rhiDevice.get(),
-        "Effect\\Emitter",
-        ".emitter",
-        &materialManager
-    );
-
-    ResourceHandle<EmitterData> emitterDataHandle = emitterResourceManager.requestResource("TestEmitter");
-
-    Emitter emitter;
-    emitter.initialize(emitterDataHandle.get());
-
-    emitterContext->registerEmitter(&emitter);
-
-    ::ShowWindow(window, SW_SHOW);
-    ::UpdateWindow(window);
-    bool isRunning = true;
-    uint64 frameFenceValue = 0;
-
     uint64 previousFrameTime = ::GetTickCount64();
+    uint64 frameFenceValue = 0;
+    int result = 0;
+    bool isRunning = true;
     while (isRunning)
     {
         MSG message = {};
@@ -737,45 +558,69 @@ static int runEffectExample()
         }
         if (isRunning == false)
             break;
-
-
         const uint64 currentFrameTime = ::GetTickCount64();
         float deltaTime = static_cast<float>(currentFrameTime - previousFrameTime) * 0.001f;
         previousFrameTime = currentFrameTime;
         if (deltaTime > 0.1f)
             deltaTime = 0.1f;
+        updateCamera(window, deltaTime);
+        context._viewProjection = createViewProjectionMatrix(
+            static_cast<float>(swapChainDesc._width) / static_cast<float>(swapChainDesc._height));
 
-        emitter.update(deltaTime);
-
-        emitterContext->swapBuffers();
-        emitterContext->updateEmitterBuffer();
+        if (example->update(context, deltaTime) == false)
+        {
+            result = 1;
+            break;
+        }
         uploadManager.submitUploads();
         uploadManager.waitForUploads();
-        emitterContext->updateParticleBlockGpu(commandList);
+        example->recordSimulation(context, deltaTime);
+        IRhiCommandList* renderCommandList = context._commandLists[commandListCount - 1];
+        renderCommandList->begin();
+        RhiViewport viewport;
+        viewport.width = static_cast<float>(swapChainDesc._width);
+        viewport.height = static_cast<float>(swapChainDesc._height);
+        renderCommandList->setViewports(&viewport, 1);
+        RhiRect scissorRect;
+        scissorRect.right = static_cast<int32>(swapChainDesc._width);
+        scissorRect.bottom = static_cast<int32>(swapChainDesc._height);
+        renderCommandList->setScissorRects(&scissorRect, 1);
+        renderCommandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
+        const uint32 backBufferIndex = swapChain->getCurrentBackBufferIndex();
+        IRhiTexture* backBuffer = swapChain->getBackBuffer(backBufferIndex);
+        const RhiResourceTransition beginRender = RhiResourceTransition::transitionTexture(
+            backBuffer, EResourceStateFlag::Common, EResourceStateFlag::RenderTarget);
+        renderCommandList->transitionResources(&beginRender, 1);
+        const RhiCpuDescriptorHandle renderTargetView = swapChain->getBackBufferRenderTargetView(backBufferIndex);
+        const float clearColor[4] = { 0.f, 0.f, 0.f, 1.f };
+        renderCommandList->setRenderTargets(&renderTargetView, depthStencilView, 1);
+        renderCommandList->clearRenderTargetView(renderTargetView, clearColor);
+        if (depthStencilView.ptr != 0)
+            static_cast<D3D12CommandList*>(renderCommandList)->getNativeCommandList()->ClearDepthStencilView(
+                nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
+        example->draw(context, renderCommandList);
+        const RhiResourceTransition endRender = RhiResourceTransition::transitionTexture(
+            backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
+        renderCommandList->transitionResources(&endRender, 1);
+        renderCommandList->end();
 
         ++frameFenceValue;
-        const IRhiCommandList* commandLists[] = { commandList };
-        commandQueue->executeCommandLists(commandLists, 1, completionFence.get(), frameFenceValue);
+        const IRhiCommandList* commandLists[3] = {};
+        for (uint32 i = 0; i < commandListCount; ++i)
+            commandLists[i] = context._commandLists[i];
+        commandQueue->executeCommandLists(commandLists, commandListCount, completionFence.get(), frameFenceValue);
         completionFence->waitForSignal(kInvalidUint64);
         swapChain->present();
     }
 
-    commandPool->returnCommandList(commandList, completionFence.get(), frameFenceValue);
+    // Include the final Present in GPU completion before releasing frame resources.
+    ++frameFenceValue;
+    commandQueue->executeCommandLists(nullptr, 0, completionFence.get(), frameFenceValue);
+    completionFence->waitForSignal(kInvalidUint64);
+    example->shutdown(context);
+    for (uint32 i = 0; i < commandListCount; ++i)
+        commandPool->returnCommandList(context._commandLists[i], completionFence.get(), frameFenceValue);
     if (::IsWindow(window) != FALSE)
         ::DestroyWindow(window);
-
-    return 0;
-}
-
-int main(int argc, char* argv[])
-{
-    CommandLineManager& commandLineManager = CommandLineManager::getInstance();
-    commandLineManager.registerCommandLines(argc, argv);
-
-    ResourcePathManager& resourcePathManager = ResourcePathManager::getInstance();
-    resourcePathManager.initializeResourcePaths();
-
-    //return runMeshExample();
-    //return runMaterialTriangleExample();
-	return runEffectExample();
+    return result;
 }

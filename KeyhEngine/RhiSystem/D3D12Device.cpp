@@ -87,6 +87,35 @@ namespace keyh
 		}
 	}
 
+	ID3D12CommandSignature* D3D12Device::getOrCreateDrawIndexedSignature(uint32 argumentStrideInBytes)
+	{
+		KEYH_STATIC_ASSERT(sizeof(RhiIndirectDrawIndexedArguments) == sizeof(D3D12_DRAW_INDEXED_ARGUMENTS), "RHI indexed draw arguments must match D3D12.");
+
+		HashMap<uint32, Microsoft::WRL::ComPtr<ID3D12CommandSignature>>::FindResult findResult = _drawIndexedSignatures.find(argumentStrideInBytes);
+		if (findResult.isFound())
+			return findResult.value()->Get();
+
+		D3D12_INDIRECT_ARGUMENT_DESC argumentDesc = {};
+		argumentDesc.Type = D3D12_INDIRECT_ARGUMENT_TYPE_DRAW_INDEXED;
+
+		D3D12_COMMAND_SIGNATURE_DESC signatureDesc = {};
+		signatureDesc.ByteStride = argumentStrideInBytes;
+		signatureDesc.NumArgumentDescs = 1;
+		signatureDesc.pArgumentDescs = &argumentDesc;
+
+		Microsoft::WRL::ComPtr<ID3D12CommandSignature> signature;
+		const HRESULT result = _device->CreateCommandSignature(&signatureDesc, nullptr, IID_PPV_ARGS(&signature));
+		if (FAILED(result))
+		{
+			KEYH_ASSERT_ARGS(false, "Failed to create the D3D12 indexed draw command signature. HRESULT: 0x%X", result);
+			return nullptr;
+		}
+
+		ID3D12CommandSignature* nativeSignature = signature.Get();
+		_drawIndexedSignatures.insert(argumentStrideInBytes, keyh::move(signature));
+		return nativeSignature;
+	}
+
 	D3D12Device::~D3D12Device()
 	{}
 

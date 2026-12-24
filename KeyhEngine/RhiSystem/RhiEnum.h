@@ -549,6 +549,15 @@ namespace keyh
 		uint32 _threadGroupCountZ = 0;
 	};
 	
+	struct RhiIndirectDrawIndexedArguments
+	{
+		uint32 _indexCountPerInstance = 0;
+		uint32 _instanceCount = 0;
+		uint32 _startIndexLocation = 0;
+		int32 _baseVertexLocation = 0;
+		uint32 _startInstanceLocation = 0;
+	};
+
 	struct RhiIndirectDrawArguments
 	{
 		uint32 _vertexCountPerInstance = 0;

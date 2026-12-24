@@ -205,6 +205,62 @@ namespace keyh
 		_commandList->DrawIndexedInstanced(indexCountPerInstance, instanceCount, startIndexLocation, baseVertexLocation, startInstanceLocation);
 	}
 
+	void D3D12CommandList::drawIndexedIndirect(IRhiBuffer* arguments, uint64 offsetInBytes,
+		uint32 drawCount, uint32 argumentStrideInBytes)
+	{
+		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct, "Indirect indexed draws require a Direct command list.");
+		KEYH_ASSERT_DEV(_boundPipeline != nullptr && _boundPipeline->getType() == ERhiPipelineType::Graphics, "Indirect indexed draws require a bound graphics pipeline.");
+
+		if (drawCount == 0)
+			return;
+
+		if (arguments == nullptr || arguments->isValid() == false || arguments->getHeapType() == EHeapType::Readback)
+		{
+			KEYH_ASSERT(false, "Indirect indexed draws require a valid Default or Upload argument buffer.");
+			return;
+		}
+
+		const RhiBufferDesc& desc = arguments->getDesc();
+		const uint64 argumentSize = sizeof(RhiIndirectDrawIndexedArguments);
+		const uint64 requiredSize = static_cast<uint64>(drawCount - 1) * argumentStrideInBytes + argumentSize;
+		if (desc._dimension != EResourceDimension::Buffer || offsetInBytes % sizeof(uint32) != 0
+			|| argumentStrideInBytes < argumentSize || argumentStrideInBytes % sizeof(uint32) != 0
+			|| offsetInBytes > desc._width || requiredSize > desc._width - offsetInBytes)
+		{
+			KEYH_ASSERT(false, "Indirect indexed draw arguments require a 4-byte aligned offset and stride, and every complete record must fit within the buffer.");
+			return;
+		}
+
+		ID3D12CommandSignature* signature = _device->getOrCreateDrawIndexedSignature(argumentStrideInBytes);
+		if (signature == nullptr)
+			return;
+
+		ID3D12Resource* argumentResource = static_cast<D3D12Buffer*>(arguments)->getNativeResource();
+		const bool requiresTransition = arguments->getHeapType() == EHeapType::Default;
+
+		const EResourceStateFlag shaderReadStates = static_cast<EResourceStateFlag>(
+			static_cast<uint32>(arguments->getResourceState())
+			& static_cast<uint32>(EResourceStateFlag::NonPixelShaderResource | EResourceStateFlag::PixelShaderResource));
+
+		const EResourceStateFlag drawState = shaderReadStates | EResourceStateFlag::IndirectArgument;
+
+		if (requiresTransition && arguments->getResourceState() != drawState)
+		{
+			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(arguments, arguments->getResourceState(), drawState);
+			transitionResources(&transition, 1);
+			arguments->setResourceState(drawState);
+		}
+
+		_commandList->ExecuteIndirect(signature, drawCount, argumentResource, offsetInBytes, nullptr, 0);
+
+		if (requiresTransition)
+		{
+			const RhiResourceTransition transition = RhiResourceTransition::transitionBuffer(arguments, drawState, EResourceStateFlag::Common);
+			transitionResources(&transition, 1);
+			arguments->setResourceState(EResourceStateFlag::Common);
+		}
+	}
+
 	void D3D12CommandList::dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ)
 	{
 		KEYH_ASSERT_DEV(_queueType == ECommandQueueType::Direct || _queueType == ECommandQueueType::Compute, "Dispatch commands require a Direct or Compute command list.");

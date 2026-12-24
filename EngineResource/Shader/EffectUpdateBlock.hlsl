@@ -28,18 +28,19 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     workListRange._dispatchGroupCountZ = 1;
     _gpuSimulationWorkListRangeBuffer[emitterBlockIndex] = workListRange;
 
-    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterBlockIndex];
-    const uint currentOffset = emitterBlock._particleBlockOffset;
-    if (currentOffset == kInvalidUint16)
-        return;
-
-    const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
-    
     GpuParitcleBlockData particleBlockData = (GpuParitcleBlockData)0;
-    particleBlockData._lastReclaimTime = emitterConstant._particleLifeTimeMax;
+    particleBlockData._indexCountPerInstance = 6;
     particleBlockData._particleDataOffsetPrev = kInvalidUint32;
     particleBlockData._particleDataOffset = kInvalidUint32;
-    _gpuParticleBlockDataBuffer[currentOffset] = particleBlockData;
+
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDatauffer[emitterBlockIndex];
+    if (emitterBlock._particleBlockOffset == emitterBlockIndex)
+    {
+        const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
+        particleBlockData._lastReclaimTime = emitterConstant._particleLifeTimeMax;
+    }
+
+    _gpuParticleBlockDataBuffer[emitterBlockIndex] = particleBlockData;
 }
 
 uint updateParticleBatchCount(

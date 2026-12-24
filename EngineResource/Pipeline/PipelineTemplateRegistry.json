@@ -1,9 +1,21 @@
 ﻿{
   "PipelineTemplates": [
     {
+      "Key": "EffectDebugQuad",
+      "Value": {
+        "ShaderRegistry": "EffectDebugQuad",
+        "RasterizerState": "EffectDebugQuad",
+        "RenderTargetState": "EffectDebugRenderTargetState",
+        "BlendState": "TestBlendState",
+        "DepthStencilState": "EffectDebugDepthStencilState",
+        "InputLayout": "EffectDebugQuadInputLayoutState",
+        "Topology": "Triangle",
+        "PipelineResourceLayout": "EffectDebugQuadLayout"
+      }
+    },
+    {
       "Key": "TestPipeline",
       "Value": {
-        "Type": "Graphics",
         "ShaderRegistry": "TestPipeline",
         "RasterizerState": "TestRasterizerState",
         "RenderTargetState": "TestRenderTargetState",
@@ -17,7 +29,6 @@
     {
       "Key": "MeshTestPipeline",
       "Value": {
-        "Type": "Graphics",
         "ShaderRegistry": "MeshTestPipeline",
         "RasterizerState": "TestRasterizerState",
         "RenderTargetState": "TestRenderTargetState",

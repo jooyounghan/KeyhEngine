@@ -1,6 +1,23 @@
 ﻿{
   "ShaderEntryPointMap": [
     {
+      "Key": "EffectDebugQuad",
+      "Value": [
+        {
+          "FileName": "EffectDebugQuad",
+          "Stage": "Vertex",
+          "EntryPoint": "VSMain",
+          "CompileVersion": "vs_6_6"
+        },
+        {
+          "FileName": "EffectDebugQuad",
+          "Stage": "Pixel",
+          "EntryPoint": "PSMain",
+          "CompileVersion": "ps_6_6"
+        }
+      ]
+    },
+    {
       "Key": "TestPipeline",
       "Value": [
         { "FileName": "TestPipeline", "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },

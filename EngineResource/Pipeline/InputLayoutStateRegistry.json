@@ -1,15 +1,28 @@
 ﻿{
   "InputLayoutStates": [
     {
+      "Key": "EffectDebugQuadInputLayoutState",
+      "Value": {
+        "Bindings": [
+          { "Binding": 0, "Stride": 8, "InputRate": "PerVertex", "InstanceStepRate": 1 },
+          { "Binding": 1, "Stride": 48, "InputRate": "PerInstance", "InstanceStepRate": 1 }
+        ],
+        "Attributes": [
+          { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 0 },
+          { "SemanticName": "POSITION", "SemanticIndex": 1, "Location": 1, "Binding": 1, "Format": "R16G16B16A16_Float", "Offset": 0 }
+        ]
+      }
+    },
+    {
       "Key": "TestInputLayoutState",
       "Value": {
         "Bindings": [
-          { "Stride": 32, "InstanceStepRate": 1 }
+          { "Binding": 0, "Stride": 32, "InputRate": "PerVertex", "InstanceStepRate": 1 }
         ],
         "Attributes": [
-          { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Format": "R32G32B32_Float", "Offset": 0 },
-          { "SemanticName": "NORMAL", "SemanticIndex": 0, "Location": 1, "Format": "R32G32B32_Float", "Offset": 12 },
-          { "SemanticName": "TEXCOORD", "SemanticIndex": 0, "Location": 2, "Format": "R32G32_Float", "Offset": 24 }
+          { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Binding": 0, "Format": "R32G32B32_Float", "Offset": 0 },
+          { "SemanticName": "NORMAL", "SemanticIndex": 0, "Location": 1, "Binding": 0, "Format": "R32G32B32_Float", "Offset": 12 },
+          { "SemanticName": "TEXCOORD", "SemanticIndex": 0, "Location": 2, "Binding": 0, "Format": "R32G32_Float", "Offset": 24 }
         ]
       }
     },
@@ -17,8 +30,8 @@
       "Key": "MeshTestInputLayoutState",
       "Value": {
         "Bindings": [
-          { "Binding": 0, "Stride": 24, "InstanceStepRate": 1 },
-          { "Binding": 1, "Stride": 4, "InstanceStepRate": 1 }
+          { "Binding": 0, "Stride": 24, "InputRate": "PerVertex", "InstanceStepRate": 1 },
+          { "Binding": 1, "Stride": 4, "InputRate": "PerVertex", "InstanceStepRate": 1 }
         ],
         "Attributes": [
           { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 0 },

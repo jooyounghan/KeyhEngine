@@ -362,7 +362,7 @@ namespace keyh
 		commandList->end();
     }
 
-	void EmitterContext::simulateParticleBlocks(IRhiCommandList* commandList)
+	void EmitterContext::simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime)
 	{
 		if (commandList == nullptr)
 		{
@@ -400,6 +400,8 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(5, _simulationWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource,
 					EResourceStateFlag::Common, workListRangeOffsetInBytes);
 				commandList->setPipelineResourceBuffer(6, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(7, _particleBlockBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPushConstants(8, &deltaTime, sizeof(deltaTime));
 				commandList->dispatchIndirect(_simulationWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);

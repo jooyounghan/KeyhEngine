@@ -61,6 +61,8 @@ namespace keyh
 	public:
 		virtual void dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ) = 0;
 		virtual void dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0) = 0;
+		virtual void drawIndexedIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0,
+			uint32 drawCount = 1, uint32 argumentStrideInBytes = sizeof(RhiIndirectDrawIndexedArguments)) = 0;
 
 	public:
 		inline ECommandQueueType getQueueType() const { return _queueType; }

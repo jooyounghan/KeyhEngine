@@ -1,6 +1,10 @@
 ﻿#include "RenderSystemPch.h"
 #include "EffectContext.h"
-#include "EmitterContext.h"
+#include "IRhiDevice.h"
+
+#if defined KEYH_DEV
+#include "EffectDebugger.h"
+#endif
 
 namespace keyh
 {
@@ -74,11 +78,10 @@ namespace keyh
 		, RhiPipelineManager* pipelineManager
 	)
 		: _rhiDevice(rhiDevice)
-		, _pipelineManager(pipelineManager)
 	{
 		KEYH_ASSERT(_rhiDevice != nullptr, "EffectContext requires an RHI device at construction.");
 		KEYH_ASSERT(uploadManager != nullptr, "EffectContext requires an upload manager at construction.");
-		KEYH_ASSERT(_pipelineManager != nullptr, "EffectContext requires a pipeline manager at construction.");
+		KEYH_ASSERT(pipelineManager != nullptr, "EffectContext requires a pipeline manager at construction.");
 
 		RhiBufferDesc bufferDesc;
 		bufferDesc._dimension = EResourceDimension::Buffer;
@@ -88,7 +91,18 @@ namespace keyh
 
 		_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
 		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
+	#if defined KEYH_DEV
+		_effectDebugger = makePtr<EffectDebugger>(this, pipelineManager);
+	#endif
 	}
+
+#if defined KEYH_DEV
+	void EffectContext::drawDebugParticles(IRhiCommandList* commandList, const EmitterContext& emitterContext,
+		const Matrix& viewProjection, const float4& centerAndHalfSize)
+	{
+		_effectDebugger->drawParticles(commandList, emitterContext, viewProjection, centerAndHalfSize);
+	}
+#endif
 
 	EffectContext::~EffectContext()
 	{

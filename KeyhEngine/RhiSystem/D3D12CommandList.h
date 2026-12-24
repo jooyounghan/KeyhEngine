@@ -60,6 +60,8 @@ namespace keyh
 	public:
 		virtual void dispatch(uint32 threadGroupCountX, uint32 threadGroupCountY, uint32 threadGroupCountZ) override;
 		virtual void dispatchIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0) override;
+		virtual void drawIndexedIndirect(IRhiBuffer* arguments, uint64 offsetInBytes = 0,
+			uint32 drawCount = 1, uint32 argumentStrideInBytes = sizeof(RhiIndirectDrawIndexedArguments)) override;
 
 	public:
 		inline ID3D12GraphicsCommandList* getNativeCommandList() const { return _commandList.Get(); }

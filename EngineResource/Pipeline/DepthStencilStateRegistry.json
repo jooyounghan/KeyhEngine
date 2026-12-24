@@ -1,8 +1,12 @@
 ﻿{
   "DepthStencilStates": [
     {
+      "Key": "EffectDebugDepthStencilState",
+      "Value": { "DepthEnable": false, "DepthWriteEnable": false }
+    },
+    {
       "Key": "TestDepthStencilState",
-      "Value": { "DepthEnable": true, "DepthWriteEnable": true, "DepthFunc": "LessEqual", "StencilReadMask": 255, "StencilWriteMask": 255 }
+      "Value": {}
     }
   ]
 }

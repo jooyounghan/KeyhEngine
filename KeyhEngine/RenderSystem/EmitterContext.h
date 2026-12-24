@@ -92,7 +92,7 @@ namespace keyh
 
     public:
         void updateParticleBlockGpu(IRhiCommandList* commandList);
-		void simulateParticleBlocks(IRhiCommandList* commandList);
+		void simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime);
 
     private:
         bool generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey, uint32 workListRangeIndex);
@@ -104,6 +104,7 @@ namespace keyh
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockConstantDataBuffer() const { return _emitterBlockConstantDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockDataBuffer() const { return _emitterBlockBuffer.getBuffer(); }
+		inline IRhiBuffer* getParticleDataBuffer() const { return _particleDataBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockDataBuffer() const { return _particleBlockBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockDataBufferPrev() const { return _particleBlockBufferPrev.get(); }
 

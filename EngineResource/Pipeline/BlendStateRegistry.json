@@ -4,7 +4,7 @@
       "Key": "TestBlendState",
       "Value": {
         "RenderTargets": [
-          { "BlendEnable": true, "SrcBlend": "SrcAlpha", "DestBlend": "InvSrcAlpha", "BlendOp": "Add" }
+          { "BlendEnable": true, "SrcBlend": "SrcAlpha", "DestBlend": "InvSrcAlpha" }
         ]
       }
     }

@@ -105,14 +105,20 @@ namespace keyh
 		uint32	_reclaimSequence = 0;
 		float	_lastSpawnTime = 0.f;
 		float	_lastReclaimTime = 0.f;
-		// 16   =============================		
+		// 16    =============================
+		// The following five fields are also indexed draw arguments.
+		uint32	_indexCountPerInstance = 0;
 		uint32	_totalParticleCount = 0;
-		uint32	_padding1 = 0;
-		uint32	_padding2 = 0;
-		uint32	_padding3 = 0;
+		uint32	_startIndexLocation = 0;
+		int32	_baseVertexLocation = 0;
 		// 32   =============================
+		uint32	_particleDataOffset = kInvalidUint32;
+		uint32	_particleDataOffsetPrev = kInvalidUint32;
 	};
-	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) == 32, "ParticleBlockData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(ParticleBlockData) == 40, "ParticleBlockData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _indexCountPerInstance) == sizeof(uint32) * 4, "Particle block draw arguments must follow the spawn state.");
+	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _totalParticleCount) == offsetof(ParticleBlockData, _indexCountPerInstance) + offsetof(RhiIndirectDrawIndexedArguments, _instanceCount), "Particle count must also be the indirect instance count.");
+	KEYH_STATIC_ASSERT(offsetof(ParticleBlockData, _particleDataOffset) == offsetof(ParticleBlockData, _indexCountPerInstance) + offsetof(RhiIndirectDrawIndexedArguments, _startInstanceLocation), "Particle offset must also be the indirect first instance.");
 
 	struct EffectCounter
 	{

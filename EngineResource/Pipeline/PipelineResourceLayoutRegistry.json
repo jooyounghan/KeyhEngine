@@ -1,13 +1,21 @@
 ﻿{
   "PipelineResourceLayouts": [
     {
+      "Key": "EffectDebugQuadLayout",
+      "Value": {
+        "PushConstantRanges": [
+          { "Slot": 0, "ShaderStage": "Vertex", "ValueCount": 20 }
+        ]
+      }
+    },
+    {
       "Key": "TestLayout",
       "Value": {
         "Bindings": [
-          { "Slot": 1, "DescriptorType": "UniformBuffer", "ShaderStage": "All", "ShaderRegister": 1, "RegisterSpace": 0 }
+          { "Slot": 1, "DescriptorType": "UniformBuffer", "ShaderStage": "All", "ShaderRegister": 1 }
         ],
         "PushConstantRanges": [
-          { "Slot": 0, "ShaderStage": "All", "ShaderRegister": 0, "RegisterSpace": 0, "ValueCount": 1 }
+          { "Slot": 0, "ShaderStage": "All", "ValueCount": 1 }
         ]
       }
     },
@@ -15,41 +23,39 @@
       "Key": "EffectUpdateParticleBlockLayout",
       "Value": {
         "Bindings": [
-          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 },
-          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2, "RegisterSpace": 0 },
-          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3, "RegisterSpace": 0 },
-          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 5, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 }
-        ],
-        "PushConstantRanges": []
+          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
+          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3 },
+          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
+          { "Slot": 5, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 }
+        ]
       }
     },
     {
       "Key": "EffectClearParticleBlockLayout",
       "Value": {
         "Bindings": [
-          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2, "RegisterSpace": 0 },
-          { "Slot": 2, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 },
-          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 2, "RegisterSpace": 0 }
-        ],
-        "PushConstantRanges": []
+          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
+          { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 },
+          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 2 }
+        ]
       }
     },
     {
       "Key": "EffectGenerateSimulationCommandLayout",
       "Value": {
         "Bindings": [
-          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 },
-          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2, "RegisterSpace": 0 },
-          { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 }
+          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
+          { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
+          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 }
         ],
         "PushConstantRanges": [
-          { "Slot": 5, "ShaderStage": "All", "ShaderRegister": 0, "RegisterSpace": 0, "ValueCount": 2 }
+          { "Slot": 5, "ShaderStage": "All", "ValueCount": 2 }
         ]
       }
     },
@@ -57,15 +63,18 @@
       "Key": "EffectSimulationLayout",
       "Value": {
         "Bindings": [
-          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1, "RegisterSpace": 0 },
-          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2, "RegisterSpace": 0 },
-          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3, "RegisterSpace": 0 },
-          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 0, "RegisterSpace": 0 },
-          { "Slot": 5, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 4, "RegisterSpace": 0 },
-          { "Slot": 6, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 5, "RegisterSpace": 0 }
+          { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
+          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3 },
+          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
+          { "Slot": 5, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 4 },
+          { "Slot": 6, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 5 },
+          { "Slot": 7, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 6 }
         ],
-        "PushConstantRanges": []
+        "PushConstantRanges": [
+          { "Slot": 8, "ShaderStage": "Compute", "ValueCount": 1 }
+        ]
       }
     }
   ]

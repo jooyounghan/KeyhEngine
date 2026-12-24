@@ -85,16 +85,19 @@ struct GpuEmitterBlockData
 struct GpuParitcleBlockData
 {
 // 0    =============================
-    uint        _spawnSequence;
-    uint        _reclaimSequence;
-    float       _lastSpawnTime;
-    float       _lastReclaimTime;
+    uint _spawnSequence;
+    uint _reclaimSequence;
+    float _lastSpawnTime;
+    float _lastReclaimTime;
 // 16   =============================
-    uint        _totalParticleCount;
-    uint        _particleDataOffsetPrev;
-    uint        _particleDataOffset;
-    uint        _padding3;
+    // The following five fields are also indexed draw arguments.
+    uint _indexCountPerInstance;
+    uint _totalParticleCount;
+    uint _startIndexLocation;
+    int _baseVertexLocation;
 // 32   =============================
+    uint _particleDataOffset;
+    uint _particleDataOffsetPrev;
 };
 
 struct EffectCounter
