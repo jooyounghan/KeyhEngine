@@ -7,11 +7,11 @@ uint combineSeed(uint seed, uint value)
 
 uint generateRandomUint(uint randomSeed)
 {
-    uint value = randomSeed + 0x9E3779B9u;
-    value ^= value << 13;
-    value ^= value >> 17;
-    value ^= value << 5;
-    return value;
+    randomSeed ^= randomSeed >> 16u;
+    randomSeed *= 0x85EBCA6Bu;
+    randomSeed ^= randomSeed >> 13u;
+    randomSeed *= 0xC2B2AE35u;
+    return randomSeed ^ (randomSeed >> 16u);
 }
 
 uint generateRandomUint(uint min, uint max, uint randomSeed)
@@ -23,7 +23,7 @@ uint generateRandomUint(uint min, uint max, uint randomSeed)
 
 uint generateRandomUint(uint min, uint max, uint randomSeed1, uint randomSeed2)
 {
-    return generateRandomUint(min, max, randomSeed1 ^ (randomSeed2 + 0x9E3779B9u));
+    return generateRandomUint(min, max, combineSeed(randomSeed1, randomSeed2));
 }
 
 float generateRandomFloat(uint randomSeed)
@@ -38,7 +38,7 @@ float generateRandomFloat(float min, float max, uint randomSeed)
 
 float generateRandomFloat(uint randomSeed1, uint randomSeed2)
 {
-    return generateRandomFloat(randomSeed1 ^ (randomSeed2 + 0x9E3779B9u));
+    return generateRandomFloat(combineSeed(randomSeed1, randomSeed2));
 }
 
 float generateRandomFloat(float min, float max, uint randomSeed1, uint randomSeed2)
