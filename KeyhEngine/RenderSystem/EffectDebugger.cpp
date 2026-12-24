@@ -32,19 +32,16 @@ namespace keyh
 		}
 
 		IRhiBuffer* particleData = emitterContext.getParticleDataBuffer();
-		RhiVertexBufferView vertexBuffers[2];
-		vertexBuffers[0] = *_effectContext->_quadVertexBuffers[0].getResourceView();
-		vertexBuffers[1]._buffer = particleData;
-		vertexBuffers[1]._sizeInBytes = particleData->getDesc()._width;
-		vertexBuffers[1]._strideInBytes = sizeof(ParticleData);
+		const RhiVertexBufferView& vertexBuffer = *_effectContext->_quadVertexBuffers[0].getResourceView();
 		const RhiResourceTransition beginVertexRead = RhiResourceTransition::transitionBuffer(
-			particleData, particleData->getResourceState(), EResourceStateFlag::VertexAndConstantBuffer);
+			particleData, particleData->getResourceState(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->transitionResources(&beginVertexRead, 1);
-		particleData->setResourceState(EResourceStateFlag::VertexAndConstantBuffer);
+		particleData->setResourceState(EResourceStateFlag::NonPixelShaderResource);
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-		commandList->setVertexBuffers(vertexBuffers, 0, 2);
+		commandList->setVertexBuffers(&vertexBuffer, 0, 1);
+		commandList->setPipelineResourceBuffer(1, particleData, EResourceStateFlag::NonPixelShaderResource);
 		commandList->setIndexBuffer(_effectContext->_quadIndexBuffer.getResourceView());
 		struct DebugDrawConstants
 		{
@@ -54,11 +51,10 @@ namespace keyh
 		KEYH_STATIC_ASSERT(sizeof(DebugDrawConstants) == sizeof(float) * 20, "Debug draw constants must match the shader push constant layout.");
 		const DebugDrawConstants drawConstants = { viewProjection, centerAndHalfSize };
 		commandList->setPushConstants(0, &drawConstants, sizeof(drawConstants));
-		commandList->drawIndexedIndirect(emitterContext.getParticleBlockDataBuffer(),
-			offsetof(ParticleBlockData, _indexCountPerInstance), kMaxEmitterCount, sizeof(ParticleBlockData));
+		commandList->drawIndexedIndirect(emitterContext.getEffectCounterBuffer());
 
 		const RhiResourceTransition endVertexRead = RhiResourceTransition::transitionBuffer(
-			particleData, EResourceStateFlag::VertexAndConstantBuffer, EResourceStateFlag::Common);
+			particleData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
 		commandList->transitionResources(&endVertexRead, 1);
 		particleData->setResourceState(EResourceStateFlag::Common);
 	}

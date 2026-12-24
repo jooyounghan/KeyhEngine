@@ -20,7 +20,7 @@ MaterialSpawnParametersOut materialSpawn(in MaterialSpawnParametersIn input)
 {
     const float vertical = generateRandomFloat(-1.f, 1.f, input._randomSeed, kRandomSequenceSalt);
     const float angle = generateRandomFloat(0.f, 6.28318530718f, input._randomSeed, kRandomSequenceSalt * 2u);
-    const float radius = 0.25f * pow(generateRandomFloat(input._randomSeed, kRandomSequenceSalt * 3u), 1.f / 3.f);
+    const float radius = 0.5f * pow(generateRandomFloat(input._randomSeed, kRandomSequenceSalt * 3u), 1.f / 3.f);
     const float horizontal = sqrt(max(1.f - vertical * vertical, 0.f));
     float sine;
     float cosine;

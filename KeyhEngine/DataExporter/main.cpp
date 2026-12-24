@@ -17,11 +17,11 @@ void exportEmitterData()
 	emitterData._simulationMaterial->_materialName = FlyweightStringA("EffectSimulation_Default");
 
 	EmitterSpawnData& emitterSpawnData = emitterData._emitterSpawnData;
-	emitterSpawnData._spawnCountRange = half2(5.f, 10.f);
-	emitterSpawnData._particleLifeTimeRange = half2(1.f, 2.f);
+	emitterSpawnData._spawnCountRange = half2(1.f, 100.f);
+	emitterSpawnData._particleLifeTimeRange = half2(0.5f, 2.f);
 	emitterSpawnData._spawnTimeRange = half2(0.f, 0.f);
 	emitterSpawnData._spawnDelayRange = half2(0.f, 0.f);
-	emitterSpawnData._spawnTermRange = half2(0.5f, 1.f);
+	emitterSpawnData._spawnTermRange = half2(0.5f, 2.f);
 	emitterSpawnData._loopCount = 0;
 	emitterSpawnData._spawnType = EmitterSpawnType::SpawnByTime;
 	emitterSpawnData._geometryType = EmitterGeometryType::Quad;

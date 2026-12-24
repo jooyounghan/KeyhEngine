@@ -17,7 +17,9 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     // Clear GpuEffectCounterBuffer
     if (blockIndex == 0)
     {
-        _gpuEffectCounterBuffer[0]._particleCounter = 0;
+        GpuEffectCounter counter = (GpuEffectCounter)0;
+        counter._indexCountPerInstance = 6;
+        _gpuEffectCounterBuffer[0] = counter;
     }
 
     if (blockIndex >= kMaxEmitterCount)

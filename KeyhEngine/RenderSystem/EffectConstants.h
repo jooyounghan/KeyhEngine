@@ -37,6 +37,12 @@ namespace keyh
 		IsActive			= 1 << 0,
 		IsInitialized		= 1 << 1,
 	};
+
+	enum class ParticleDataStatus : uint32
+	{
+		None = 0,
+		Alive = 1 << 0,
+	};
 #pragma endregion
 
 	struct EmitterConstantData
@@ -106,8 +112,14 @@ namespace keyh
 
 	struct EffectCounter
 	{
+		uint32 _indexCountPerInstance = 6;
 		uint32 _particleCounter = 0;
+		uint32 _startIndexLocation = 0;
+		int32 _baseVertexLocation = 0;
+		uint32 _startInstanceLocation = 0;
 	};
+	KEYH_STATIC_ASSERT(sizeof(EffectCounter) == sizeof(RhiIndirectDrawIndexedArguments), "Effect counter must match indexed draw arguments.");
+	KEYH_STATIC_ASSERT(offsetof(EffectCounter, _particleCounter) == offsetof(RhiIndirectDrawIndexedArguments, _instanceCount), "Particle counter must match the indirect instance count.");
 
 	struct EffectSimulationMaterialWorkListRange
 	{
@@ -138,9 +150,11 @@ namespace keyh
 		half4 _acceleration = half4(0.f);
 
 		uint32 _emitterBlockIndex = 0;
-		uint32 _padding = 0;
+		ParticleDataStatus _particleDataStatus = ParticleDataStatus::None;
+		float _particleLifeTime = 0.f;
+		float _elapsedTime = 0.f;
 	};
-	KEYH_STATIC_ASSERT(sizeof(ParticleData) == 48, "ParticleData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(ParticleData) == 56, "ParticleData must match the GPU structured buffer stride.");
 
 
 }

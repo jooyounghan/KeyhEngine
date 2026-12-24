@@ -97,6 +97,7 @@ namespace keyh
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockDataBuffer() const { return _emitterBlockBuffer.getBuffer(); }
 		inline IRhiBuffer* getParticleDataBuffer() const { return _particleDataBuffer.get(); }
+		inline IRhiBuffer* getEffectCounterBuffer() const { return _effectCounterBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockDataBuffer() const { return _particleBlockBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockDataBufferPrev() const { return _particleBlockBufferPrev.get(); }
 

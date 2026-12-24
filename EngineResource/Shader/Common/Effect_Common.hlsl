@@ -89,7 +89,11 @@ struct GpuParitcleBlockData
 
 struct GpuEffectCounter
 {
+    uint _indexCountPerInstance;
     uint _particleCounter;
+    uint _startIndexLocation;
+    int  _baseVertexLocation;
+    uint _startInstanceLocation;
 };
 
 struct GpuEffectSimulationMaterialWorkListRange
@@ -108,6 +112,9 @@ struct GpuEmitterWorkList
     uint _padding2;
 };
 
+static const uint ParticleDataStatus_None = 0;
+static const uint ParticleDataStatus_Alive = 1 << 0;
+
 struct GpuParticleData
 {
     float16_t4  _position;
@@ -119,6 +126,8 @@ struct GpuParticleData
     float16_t4  _acceleration;
 
     uint        _emitterBlockIndex;
-    uint        _padding;
+    uint        _particleDataStatus;
+    float       _particleLifeTime;
+    float       _elapsedTime;
 };
 

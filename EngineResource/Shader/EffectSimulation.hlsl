@@ -15,6 +15,7 @@ StructuredBuffer<GpuParitcleBlockData>                      _gpuParticleBlockDat
 StructuredBuffer<GpuEmitterWorkList>                        _gpuEmitterWorkList : register(t3);
 StructuredBuffer<GpuParticleData>                           _gpuParticleDataPrev : register(t4);
 StructuredBuffer<GpuEffectSimulationMaterialWorkListRange>  _gpuSimulationMaterialWorkListRangeBuffer : register(t5);
+StructuredBuffer<GpuEmitterConstantData>                    _gpuEmitterConstantDataBuffer : register(t6);
 RWStructuredBuffer<GpuParticleData>                         _gpuParticleData : register(u0);
 
 [numthreads(kParticleUpdateGroupThreadCount, 1, 1)]
@@ -28,12 +29,16 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[blockIndex];
 
     const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[blockIndex];
-    const uint particleDataOffset = particleBlockData._particleDataOffset;
 
     const uint particleDataLocalIndex = emitterWorkList._localOffset * kParticleUpdateGroupThreadCount + threadId.x;
+    const uint particleDataOffset = particleBlockData._particleDataOffset;
     const uint particleDataIndex = particleDataOffset + particleDataLocalIndex;
-    if (particleDataIndex >= particleBlockData._totalParticleCount)
+
+    if (particleDataLocalIndex >= particleBlockData._totalParticleCount)
+    {
+        _gpuParticleData[particleDataIndex]._particleDataStatus = ParticleDataStatus_None;
         return;
+    }
 
     const uint surviveParticleCount = particleBlockData._surviveParticleCount;
 
@@ -43,10 +48,12 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     {
         MaterialSpawnParametersIn materialSpawnParametersIn = (MaterialSpawnParametersIn)0;
 
-        materialSpawnParametersIn._randomSeed = generateRandomUint(combineSeed(
+        const uint particleRandomSeed = generateRandomUint(combineSeed(
             combineSeed(emitterBlock._emitterRandomSeed, particleDataLocalIndex)
             , particleBlockData._spawnSequence
         ));
+
+        materialSpawnParametersIn._randomSeed = particleRandomSeed;
         materialSpawnParametersIn._position = emitterBlock._position;
 
         MaterialSpawnParametersOut materialSpawnParameterOut = materialSpawn(materialSpawnParametersIn);
@@ -56,11 +63,33 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
         particleData._scale = float16_t4(1.f, 1.f, 1.f, 1.f);
         particleData._velocity = float16_t4(materialSpawnParameterOut._velocity, 0.f);
         particleData._acceleration = float16_t4(materialSpawnParameterOut._acceleration, 0.f);
+
+        particleData._emitterBlockIndex = blockIndex;
+        particleData._particleDataStatus = ParticleDataStatus_Alive;
+
+        const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
+        particleData._particleLifeTime = IsFlagSet(emitterConstant._spawnStatus, EmitterSpawnStatus_IsInfiniteParticle)
+            ? -1.f : generateRandomFloat(emitterConstant._particleLifeTimeMin, emitterConstant._particleLifeTimeMax, particleRandomSeed);
+        particleData._elapsedTime = 0.f;
     }
     else
     {
         const uint particleDataLoadOffsetPrev = particleBlockData._particleDataLoadOffsetPrev;
         particleData = _gpuParticleDataPrev[particleDataLoadOffsetPrev + particleDataLocalIndex];
+        
+        if (IsFlagSet(particleData._particleDataStatus, ParticleDataStatus_Alive) == false)
+        {
+            _gpuParticleData[particleDataIndex] = particleData;
+            return;
+        }
+
+        particleData._elapsedTime += _deltaTime;
+        if (particleData._particleLifeTime >= 0.f && particleData._elapsedTime > particleData._particleLifeTime)
+        {
+            particleData._particleDataStatus &= ~ParticleDataStatus_Alive;
+            _gpuParticleData[particleDataIndex] = particleData;
+            return;
+        }
     }
 
     MaterialSimulateParametersIn materialSimulateParametersIn = (MaterialSimulateParametersIn)0;

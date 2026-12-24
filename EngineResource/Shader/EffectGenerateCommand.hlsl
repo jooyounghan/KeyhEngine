@@ -31,6 +31,8 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
         return;
 
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[blockIndex];
+    if (IsFlagSet(emitterBlock._emitterBlockStatus, EmitterBlockStatus_IsActive) == false)
+        return;
 
     const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
     if (emitterConstant._simulationCommandKey != commandKey)

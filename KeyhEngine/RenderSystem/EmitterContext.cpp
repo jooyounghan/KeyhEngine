@@ -326,8 +326,9 @@ namespace keyh
 		commandList->setPipelineResourceBuffer(2, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(3, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(4, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		const uint32 clearGroupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->dispatch(clearGroupCount, 1, 1);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
-		commandList->dispatch(groupCount, 1, 1);
 
 		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, effectCounterBuffer, _simulationMaterialWorkListRangeBuffer.get() };
 		commandList->unorderedAccessBarrier(clearedBuffers, 3);
@@ -378,13 +379,14 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(3, _simulationWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(4, _particleDataBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(5, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(6, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
+				commandList->setPipelineResourceBuffer(6, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(7, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
 				const struct
 				{
 					float _deltaTime;
 					uint32 _workListRangeIndex;
 				} simulationParameters = { deltaTime, workListRangeIndex };
-				commandList->setPushConstants(7, &simulationParameters, sizeof(simulationParameters));
+				commandList->setPushConstants(8, &simulationParameters, sizeof(simulationParameters));
 				commandList->dispatchIndirect(_simulationMaterialWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);

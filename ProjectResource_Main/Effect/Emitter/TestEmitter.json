@@ -1,8 +1,8 @@
 {
   "EmitterSpawnData": {
-    "SpawnCount": [5.0,10.0],
-    "ParticleLifeTime": [1.0,2.0],
-    "SpawnTerm": [0.500,1.0],
+    "SpawnCount": [1.0,100.0],
+    "ParticleLifeTime": [0.500,2.0],
+    "SpawnTerm": [0.500,2.0],
     "SpawnVolumeType": "Cube",
     "SpawnVolumeParams": [1.0,2.0,3.0,4.0]
   },
