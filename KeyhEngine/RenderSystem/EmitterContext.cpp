@@ -12,7 +12,6 @@ namespace keyh
 		, RhiPipelineManager* pipelineManager
     )
 		: _pipelineManager(pipelineManager)
-		, _emitterIndexGenerator(kMaxEmitterCount)
     {
 		KEYH_ASSERT(rhiDevice != nullptr, "EmitterContext requires an RHI device at construction.");
 		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
@@ -25,9 +24,6 @@ namespace keyh
 	        bufferDesc._dimension = EResourceDimension::Buffer;
 			bufferDesc._width = sizeof(_emitterConstantData);
 			_emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
-
-			bufferDesc._width = sizeof(_emitterBlockConstantData);
-			_emitterBlockConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
 			bufferDesc._width = sizeof(_emitterBlockData);
 			_emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
@@ -182,7 +178,6 @@ namespace keyh
     void EmitterContext::updateEmitterBuffer()
     {
 		bool needToUpdateEmitterConstantDataBuffer = false;
-		bool needToUpdateEmitterBlockConstantBuffer = false;
 
         uint16 emitterBlockOffset = 0;
 
@@ -225,6 +220,8 @@ namespace keyh
 					(static_cast<uint8>(emitterSpawnData._spawnVolumeType));
 
 				emitterConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
+				emitterConstantData._simulationCommandKey = HashUtil::foldHash(emitterData->getSimulationMaterial()->getMaterialKey());
+				emitterConstantData._renderCommandKey = kInvalidUint32;
 
 				needToUpdateEmitterConstantDataBuffer = true;
 				entry._isInitialized = true;
@@ -237,23 +234,6 @@ namespace keyh
 				{
 					KEYH_ASSERT(false, "The registered emitter count exceeds the particle block capacity.");
 					return;
-				}
-
-				if (emitter->isAllocated() == false || emitterSpawnData.isDirty())
-				{
-					if (emitter->isAllocated() == false)
-						emitter->_emitterIndex = _emitterIndexGenerator.allocateIndex();
-
-					const uint32 emitterIndex = emitter->_emitterIndex.getIndex();
-
-					EmitterBlockConstantData& emitterBlockConstantData = _emitterBlockConstantData[emitterIndex];
-
-					emitterBlockConstantData._emitterRandomSeed = emitter->getEmitterRandomSeed();
-
-					emitterBlockConstantData._simulationCommandKey = emitter->getSimulationCommandKey();
-					emitterBlockConstantData._renderCommandKey = /*emitter->getRenderCommandKey()*/kInvalidUint32;
-
-					needToUpdateEmitterBlockConstantBuffer = true;
 				}
 
 				const uint16 prevBlockOffset = emitter->_emitterBlockDataIndex;
@@ -276,7 +256,7 @@ namespace keyh
                 blockData._particleBlockOffsetPrev = prevBlockOffset;
                 blockData._particleBlockOffset = emitterBlockOffset;
 
-				blockData._emitterIndex = emitter->_emitterIndex.getIndex();
+				blockData._emitterRandomSeed = emitter->getEmitterRandomSeed();
 				blockData._emitterDataIndex = emitterDataIndex;
 				blockData._emitterBlockStatus = EmitterBlockStatus::None;
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
@@ -288,11 +268,6 @@ namespace keyh
 		if (needToUpdateEmitterConstantDataBuffer)
 		{
 			_emitterConstantDataBuffer.update(_emitterConstantData, sizeof(_emitterConstantData));
-		}
-
-		if (needToUpdateEmitterBlockConstantBuffer)
-		{
-			_emitterBlockConstantDataBuffer.update(_emitterBlockConstantData, sizeof(_emitterBlockConstantData));
 		}
 
 		_emitterBlockBuffer.update(_emitterBlockData, sizeof(_emitterBlockData));
@@ -309,7 +284,6 @@ namespace keyh
 			|| commandList->getQueueType() == ECommandQueueType::Compute, "Particle block updates require a Direct or Compute command list.");
 
 		IRhiBuffer* emitterConstantData =				_emitterConstantDataBuffer.getBuffer();
-		IRhiBuffer* emitterBlockConstantDataBuffer =	_emitterBlockConstantDataBuffer.getBuffer();
 		IRhiBuffer* emitterBlockBuffer	=				_emitterBlockBuffer.getBuffer();
 
 		IRhiBuffer* particleBlockBuffer = _particleBlockBuffer.get();
@@ -351,11 +325,10 @@ namespace keyh
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(1, emitterBlockConstantDataBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(2, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(3, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(4, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
-		commandList->setPipelineResourceBuffer(5, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(1, emitterBlockBuffer, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(2, particleBlockBufferPrev, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(3, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
+		commandList->setPipelineResourceBuffer(4, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();
     }
@@ -397,9 +370,8 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(4, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
 				commandList->setPipelineResourceBuffer(5, _simulationWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource,
 					EResourceStateFlag::Common, workListRangeOffsetInBytes);
-				commandList->setPipelineResourceBuffer(6, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(7, _particleBlockBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPushConstants(8, &deltaTime, sizeof(deltaTime));
+				commandList->setPipelineResourceBuffer(6, _particleBlockBufferPrev.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPushConstants(7, &deltaTime, sizeof(deltaTime));
 				commandList->dispatchIndirect(_simulationWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);
@@ -423,7 +395,7 @@ namespace keyh
 		KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
 
 		commandList->setPipeline(pipelineObject);
-		commandList->setPipelineResourceBuffer(0, _emitterBlockConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(0, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->setPipelineResourceBuffer(1, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->setPipelineResourceBuffer(3, _simulationWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);

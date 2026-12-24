@@ -45,18 +45,13 @@ struct GpuEmitterConstantData
     float16_t   _particleLifeTimeMin;
     float16_t   _particleLifeTimeMax;
     uint        _limitParticleCount;
-    uint        _padding2;
-// 32   =============================
-};
-
-struct GpuEmitterBlockConstantData
-{
-// 0    =============================
-    uint        _padding1;
-    uint        _emitterRandomSeed;
     uint        _simulationCommandKey;
+// 32   =============================
     uint        _renderCommandKey;
-// 16   =============================
+    uint        _padding2;
+    uint        _padding3;
+    uint        _padding4;
+// 48   =============================
 };
 
 struct GpuEmitterBlockData
@@ -72,11 +67,10 @@ struct GpuEmitterBlockData
     uint16_t	_particleBlockOffset;
     uint16_t	_particleBlockOffsetPrev;
 // 48   =============================
-    uint16_t    _emitterIndex;
-    uint16_t    _emitterDataIndex;
+    uint        _emitterRandomSeed;
 
+    uint16_t    _emitterDataIndex;
     uint16_t    _emitterBlockStatus;
-    uint16_t    _padding1;
     uint        _padding2;
     uint        _padding3;
 // 64   =============================

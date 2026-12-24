@@ -53,9 +53,6 @@ namespace keyh
     private:
 		StaticArray<EmitterSimulationGroupShard, kEmitterEntryMutexCount> _simulationGroupShards;
 
-    private:
-		DeallocateSafeIndexGenerator _emitterIndexGenerator;
-
     public:
 		void registerEmitter(Emitter* emitter);
 		void unregisterEmitter(Emitter* emitter);
@@ -64,10 +61,6 @@ namespace keyh
 		RhiAsyncBuffer              _emitterConstantDataBuffer;
 		EmitterConstantData         _emitterConstantData[kMaxEmitterDataCount];
         
-    private:
-        RhiAsyncBuffer	            _emitterBlockConstantDataBuffer;
-        EmitterBlockConstantData    _emitterBlockConstantData[kMaxEmitterCount];
-
         RhiAsyncBuffer              _emitterBlockBuffer;
 		EmitterBlockData            _emitterBlockData[kMaxEmitterCount];
 
@@ -102,7 +95,6 @@ namespace keyh
 
     public:
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
-		inline IRhiBuffer* getEmitterBlockConstantDataBuffer() const { return _emitterBlockConstantDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockDataBuffer() const { return _emitterBlockBuffer.getBuffer(); }
 		inline IRhiBuffer* getParticleDataBuffer() const { return _particleDataBuffer.get(); }
 		inline IRhiBuffer* getParticleBlockDataBuffer() const { return _particleBlockBuffer.get(); }

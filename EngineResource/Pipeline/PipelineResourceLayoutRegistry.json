@@ -26,9 +26,8 @@
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
           { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1 },
           { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
-          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3 },
-          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
-          { "Slot": 5, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 }
+          { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
+          { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 }
         ]
       }
     },
@@ -37,7 +36,7 @@
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
-          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 2 },
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 1 },
           { "Slot": 2, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
           { "Slot": 3, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 1 },
           { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute", "ShaderRegister": 2 }
@@ -69,11 +68,10 @@
           { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 3 },
           { "Slot": 4, "DescriptorType": "StorageBufferReadWrite", "ShaderStage": "Compute" },
           { "Slot": 5, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 4 },
-          { "Slot": 6, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 5 },
-          { "Slot": 7, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 6 }
+          { "Slot": 6, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute", "ShaderRegister": 5 }
         ],
         "PushConstantRanges": [
-          { "Slot": 8, "ShaderStage": "Compute", "ValueCount": 1 }
+          { "Slot": 7, "ShaderStage": "Compute", "ValueCount": 1 }
         ]
       }
     }

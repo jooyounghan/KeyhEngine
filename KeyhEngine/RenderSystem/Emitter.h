@@ -40,11 +40,7 @@ namespace keyh
 		inline float getAccumulatedDistance() const { return _accumulatedDistance; }
 
 	private:
-		DeallocateSafeIndexHandle	_emitterIndex;
 		uint16						_emitterBlockDataIndex = kInvalidUint16;
-
-	public:
-		inline bool isAllocated() const { return _emitterIndex.getIndex() != kInvalidUint32; }
 
 	private:
 		const EmitterData*	_emitterData = nullptr;

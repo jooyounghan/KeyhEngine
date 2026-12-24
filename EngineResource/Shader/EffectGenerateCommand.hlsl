@@ -6,7 +6,7 @@ BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, workListRangeIndex)
 END_PUSH_CONSTANT()
 
-StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t0);
+StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
 StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDataBuffer : register(t1);
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t2);
 RWStructuredBuffer<GpuEmitterWorkList>          _gpuEmitterWorkList : register(u0);
@@ -36,8 +36,8 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
     if (particleBlockOffset == kInvalidUint16)
         return;
 
-    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterIndex];
-    if (emitterBlockConstant._simulationCommandKey != commandKey)
+    const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
+    if (emitterConstant._simulationCommandKey != commandKey)
         return;
 
     const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[particleBlockOffset];

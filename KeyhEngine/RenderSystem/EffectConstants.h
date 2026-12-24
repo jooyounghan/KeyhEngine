@@ -19,7 +19,6 @@ namespace keyh
 
 #pragma region Effect Alias
 	using EffectSimulationKey = uint32;
-	using EmitterIndex = uint16;
 	using SpawnPointIndex = uint16;
 #pragma endregion
 
@@ -57,21 +56,15 @@ namespace keyh
 		half				_particleLifeTimeMin = half::Zero;
 		half				_particleLifeTimeMax = half::Zero;
 		uint32				_limitParticleCount = 0;
-		uint32				_padding2 = 0;
-		// 32   =============================
-	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 32, "EmitterConstantData must match the GPU structured buffer stride.");
-
-	struct EmitterBlockConstantData
-	{
-		// 0    =============================
-		uint32				_padding1 = 0;
-		uint32				_emitterRandomSeed = 0;
 		EffectSimulationKey	_simulationCommandKey = 0;
-		uint32				_renderCommandKey = 0;
-		// 16   =============================
+		// 32   =============================
+		uint32				_renderCommandKey = kInvalidUint32;
+		uint32				_padding2 = 0;
+		uint32				_padding3 = 0;
+		uint32				_padding4 = 0;
+		// 48   =============================
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockConstantData) == 16, "EmitterBlockConstantData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{
@@ -87,11 +80,10 @@ namespace keyh
 		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
 		// 48   =============================
 
-		uint16				_emitterIndex	= 0;
+		uint32				_emitterRandomSeed = 0;
 		uint16				_emitterDataIndex = kInvalidUint16;
 
 		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
-		uint16				_padding1 = 0;
 		uint32				_padding2 = 0;
 		uint32				_padding3 = 0;
 		// 64   =============================

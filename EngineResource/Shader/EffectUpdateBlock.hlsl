@@ -3,9 +3,8 @@
 #include "Common/Effect_Common.hlsl"
 
 StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : register(t0);
-StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t1);
-StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t2);
-StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t3);
+StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDatauffer : register(t1);
+StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBufferPrev : register(t2);
 RWStructuredBuffer<GpuParitcleBlockData>        _gpuParticleBlockDataBuffer : register(u0);
 RWStructuredBuffer<EffectCounter>               _gpuEffectCounterBuffer : register(u1);
 RWStructuredBuffer<EffectSimulationWorkListRange> _gpuSimulationWorkListRangeBuffer : register(u2);
@@ -106,8 +105,6 @@ void GpuEffectUpdateParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     if (currentOffset == kInvalidUint16)
         return;
 
-    const uint emitterIndex = emitterBlock._emitterIndex;
-    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterIndex];
     const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
 
     GpuParitcleBlockData particleBlockData = (GpuParitcleBlockData)0;
@@ -120,7 +117,7 @@ void GpuEffectUpdateParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
     const float firstSpawnDelay = generateRandomFloat(
         emitterConstant._spawnDelayMin
         , emitterConstant._spawnDelayMax
-        , emitterBlockConstant._emitterRandomSeed
+        , emitterBlock._emitterRandomSeed
         , kRandomSequenceSalt
     );
     const float elapsedTime = emitterBlock._elapsedTime - (isFirstSpawnDelay ? firstSpawnDelay : 0.f);
@@ -139,7 +136,7 @@ void GpuEffectUpdateParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
             , emitterConstant._spawnDelayMax
             , emitterConstant._spawnCountMin
             , emitterConstant._spawnCountMax
-            , emitterBlockConstant._emitterRandomSeed
+            , emitterBlock._emitterRandomSeed
             , isInfiniteParticle == false
             , particleBlockData._reclaimSequence
             , particleBlockData._lastReclaimTime
@@ -153,7 +150,7 @@ void GpuEffectUpdateParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
             , emitterConstant._spawnDelayMax
             , emitterConstant._spawnCountMin
             , emitterConstant._spawnCountMax
-            , emitterBlockConstant._emitterRandomSeed
+            , emitterBlock._emitterRandomSeed
             , true
             , particleBlockData._spawnSequence
             , particleBlockData._lastSpawnTime

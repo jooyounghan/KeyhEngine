@@ -13,8 +13,7 @@ StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : re
 StructuredBuffer<GpuEmitterWorkList>            _gpuEmitterWorkList : register(t2);
 StructuredBuffer<ParticleData>                  _gpuParticleDataPrev : register(t3);
 StructuredBuffer<EffectSimulationWorkListRange> _gpuSimulationWorkListRangeBuffer : register(t4);
-StructuredBuffer<GpuEmitterBlockConstantData>   _gpuEmitterBlockConstantDataBuffer : register(t5);
-StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataPrev : register(t6);
+StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataPrev : register(t5);
 RWStructuredBuffer<ParticleData>                _gpuParticleData : register(u0);
 
 [numthreads(kParticleUpdateGroupThreadCount, 1, 1)]
@@ -26,7 +25,6 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     const GpuEmitterWorkList emitterWorkList = _gpuEmitterWorkList[workListOffset];
     const uint emitterBlockIndex = emitterWorkList._emitterBlockIndex;
     const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[emitterBlockIndex];
-    const GpuEmitterBlockConstantData emitterBlockConstant = _gpuEmitterBlockConstantDataBuffer[emitterBlock._emitterIndex];
 
     const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[emitterBlock._particleBlockOffset];
     const uint particleDataOffset = particleBlockData._particleDataOffset;
@@ -46,7 +44,7 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     if (particleDataOffsetPrev == kInvalidUint32 || particleLocalOffset >= previousParticleCount)
     {
         MaterialSpawnParametersIn materialSpawnParametersIn = (MaterialSpawnParametersIn)0;
-        materialSpawnParametersIn._randomSeed = generateRandomUint(emitterBlockConstant._emitterRandomSeed
+        materialSpawnParametersIn._randomSeed = generateRandomUint(emitterBlock._emitterRandomSeed
             ^ (particleLocalOffset + particleBlockData._spawnSequence * kRandomSequenceSalt));
         materialSpawnParametersIn._position = emitterBlock._position;
         MaterialSpawnParametersOut materialSpawnParameterOut = materialSpawn(materialSpawnParametersIn);
