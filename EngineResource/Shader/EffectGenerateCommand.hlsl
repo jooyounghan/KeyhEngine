@@ -10,7 +10,7 @@ StructuredBuffer<GpuEmitterConstantData>        _gpuEmitterConstantDataBuffer : 
 StructuredBuffer<GpuEmitterBlockData>           _gpuEmitterBlockDataBuffer : register(t1);
 StructuredBuffer<GpuParitcleBlockData>          _gpuParticleBlockDataBuffer : register(t2);
 RWStructuredBuffer<GpuEmitterWorkList>          _gpuEmitterWorkList : register(u0);
-RWStructuredBuffer<EffectSimulationWorkListRange> _gpuSimulationWorkListRangeBuffer : register(u1);
+RWStructuredBuffer<GpuEffectSimulationMaterialWorkListRange> _gpuSimulationMaterialWorkListRangeBuffer : register(u1);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -19,32 +19,28 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
     uint materialWorkListStartOffset = 0;
     if (workListRangeIndex > 0)
     {
-        const EffectSimulationWorkListRange previousMaterialWorkListRange = _gpuSimulationWorkListRangeBuffer[workListRangeIndex - 1];
+        const GpuEffectSimulationMaterialWorkListRange previousMaterialWorkListRange = _gpuSimulationMaterialWorkListRangeBuffer[workListRangeIndex - 1];
         materialWorkListStartOffset = min(previousMaterialWorkListRange._workListOffset + previousMaterialWorkListRange._workListCount, workListCapacity);
     }
     
     if (dispatchThreadId.x == 0)
-        _gpuSimulationWorkListRangeBuffer[workListRangeIndex]._workListOffset = materialWorkListStartOffset;
+        _gpuSimulationMaterialWorkListRangeBuffer[workListRangeIndex]._workListOffset = materialWorkListStartOffset;
 
-    const uint emitterBlockIndex = dispatchThreadId.x;
-    if (emitterBlockIndex >= kMaxEmitterCount)
+    const uint blockIndex = dispatchThreadId.x;
+    if (blockIndex >= kMaxEmitterCount)
         return;
 
-    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[emitterBlockIndex];
-    const uint particleBlockOffset = emitterBlock._particleBlockOffset;
-
-    if (particleBlockOffset == kInvalidUint16)
-        return;
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[blockIndex];
 
     const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
     if (emitterConstant._simulationCommandKey != commandKey)
         return;
 
-    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[particleBlockOffset];
+    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[blockIndex];
     const uint requestedEmitterWorkListCount = divideRoundUp(particleBlockData._totalParticleCount, kParticleUpdateGroupThreadCount);
 
     uint materialLocalWorkListOffset = 0;
-    InterlockedAdd(_gpuSimulationWorkListRangeBuffer[workListRangeIndex]._workListCount, requestedEmitterWorkListCount, materialLocalWorkListOffset);
+    InterlockedAdd(_gpuSimulationMaterialWorkListRangeBuffer[workListRangeIndex]._workListCount, requestedEmitterWorkListCount, materialLocalWorkListOffset);
 
     const uint materialWorkListCapacity = workListCapacity - materialWorkListStartOffset;
     const uint emitterWorkListStartOffset = materialWorkListStartOffset + min(materialLocalWorkListOffset, materialWorkListCapacity);
@@ -52,12 +48,12 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
     if (emitterWorkListCount < requestedEmitterWorkListCount)
     {
         // Return only the reservation that exceeds capacity; all valid reservations remain counted.
-        InterlockedAdd(_gpuSimulationWorkListRangeBuffer[workListRangeIndex]._workListCount, emitterWorkListCount - requestedEmitterWorkListCount);
+        InterlockedAdd(_gpuSimulationMaterialWorkListRangeBuffer[workListRangeIndex]._workListCount, emitterWorkListCount - requestedEmitterWorkListCount);
     }
 
     for (uint workListIndex = emitterWorkListStartOffset; workListIndex < emitterWorkListStartOffset + emitterWorkListCount; ++workListIndex)
     {        
-        _gpuEmitterWorkList[workListIndex]._emitterBlockIndex = emitterBlockIndex;
+        _gpuEmitterWorkList[workListIndex]._emitterBlockIndex = blockIndex;
         _gpuEmitterWorkList[workListIndex]._localOffset = workListIndex - emitterWorkListStartOffset;
     }
 }

@@ -31,7 +31,7 @@ namespace keyh
 		IsFirstSpawnDelayed	= 1 << 2,
 	};
 
-	enum class EmitterBlockStatus : uint16	
+	enum class EmitterBlockStatus : uint32	
 	{
 		None				= 0,
 		IsInitialized		= 1 << 0,
@@ -76,19 +76,14 @@ namespace keyh
 		float				_spawnRatio		= 0.f;
 		float				_elapsedTime	= 0.f;
 
-		uint16				_particleBlockOffset		= kInvalidUint16;
-		uint16				_particleBlockOffsetPrev	= kInvalidUint16;
+		uint16				_blockDataOffsetPrev	= kInvalidUint16;
+		uint16				_emitterDataIndex = kInvalidUint16;
 		// 48   =============================
 
 		uint32				_emitterRandomSeed = 0;
-		uint16				_emitterDataIndex = kInvalidUint16;
-
-		EmitterBlockStatus	_emitterBlockStatus			= EmitterBlockStatus::None;
-		uint32				_padding2 = 0;
-		uint32				_padding3 = 0;
-		// 64   =============================
+		EmitterBlockStatus	_emitterBlockStatus = EmitterBlockStatus::None;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) == 64, "EmitterBlockData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) == 56, "EmitterBlockData must match the GPU structured buffer stride.");
 
 	struct ParticleBlockData
 	{
@@ -117,15 +112,15 @@ namespace keyh
 		uint32 _particleCounter = 0;
 	};
 
-	struct EffectSimulationWorkListRange
+	struct EffectSimulationMaterialWorkListRange
 	{
 		uint32 _workListOffset = kInvalidUint32;
 		uint32 _workListCount = 0;
 		uint32 _dispatchGroupCountY = 1;
 		uint32 _dispatchGroupCountZ = 1;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) * 4, "Simulation work-list range must match the GPU structured buffer stride.");
-	KEYH_STATIC_ASSERT(sizeof(EffectSimulationWorkListRange) == sizeof(uint32) + sizeof(RhiIndirectDispatchArguments), "Simulation work-list range must contain an offset followed by tightly packed indirect dispatch arguments.");
+	KEYH_STATIC_ASSERT(sizeof(EffectSimulationMaterialWorkListRange) == sizeof(uint32) * 4, "Simulation material work-list range must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EffectSimulationMaterialWorkListRange) == sizeof(uint32) + sizeof(RhiIndirectDispatchArguments), "Simulation material work-list range must contain an offset followed by tightly packed indirect dispatch arguments.");
 
 	struct EmitterWorkList
 	{

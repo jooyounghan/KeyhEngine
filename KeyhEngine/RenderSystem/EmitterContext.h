@@ -73,7 +73,7 @@ namespace keyh
 
     private:
         Ptr<IRhiBuffer> _simulationWorkListBuffer;
-        Ptr<IRhiBuffer> _simulationWorkListRangeBuffer;
+        Ptr<IRhiBuffer> _simulationMaterialWorkListRangeBuffer;
 		Ptr<IRhiBuffer> _renderWorkListBuffer;
 
     private:

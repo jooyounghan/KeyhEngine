@@ -64,42 +64,37 @@ struct GpuEmitterBlockData
     float   	_spawnRatio;
     float	    _elapsedTime;
 
-    uint16_t	_particleBlockOffset;
-    uint16_t	_particleBlockOffsetPrev;
+    uint16_t	_blockDataOffsetPrev;
+    uint16_t    _emitterDataIndex;
 // 48   =============================
     uint        _emitterRandomSeed;
-
-    uint16_t    _emitterDataIndex;
-    uint16_t    _emitterBlockStatus;
-    uint        _padding2;
-    uint        _padding3;
-// 64   =============================
+    uint        _emitterBlockStatus;
 };
 
 struct GpuParitcleBlockData
 {
 // 0    =============================
-    uint _spawnSequence;
-    uint _reclaimSequence;
-    float _lastSpawnTime;
-    float _lastReclaimTime;
+    uint    _spawnSequence;
+    uint    _reclaimSequence;
+    float   _lastSpawnTime;
+    float   _lastReclaimTime;
 // 16   =============================
     // The following five fields are also indexed draw arguments.
-    uint _indexCountPerInstance;
-    uint _totalParticleCount;
-    uint _startIndexLocation;
-    int _baseVertexLocation;
+    uint    _indexCountPerInstance;
+    uint    _totalParticleCount;
+    uint    _startIndexLocation;
+    int     _baseVertexLocation;
 // 32   =============================
-    uint _particleDataOffset;
-    uint _particleDataOffsetPrev;
+    uint    _particleDataOffset;
+    uint    _particleDataOffsetPrev;
 };
 
-struct EffectCounter
+struct GpuEffectCounter
 {
     uint _particleCounter;
 };
 
-struct EffectSimulationWorkListRange
+struct GpuEffectSimulationMaterialWorkListRange
 {
     uint _workListOffset;
     uint _workListCount;
@@ -115,17 +110,17 @@ struct GpuEmitterWorkList
     uint _padding2;
 };
 
-struct ParticleData
+struct GpuParticleData
 {
-    float16_t4 _position;
-    float16_t4 _rotation;
+    float16_t4  _position;
+    float16_t4  _rotation;
 
-    float16_t4 _scale;
-    float16_t4 _velocity;
+    float16_t4  _scale;
+    float16_t4  _velocity;
 
-    float16_t4 _acceleration;
+    float16_t4  _acceleration;
 
-    uint _emitterBlockIndex;
-    uint _padding;
+    uint        _emitterBlockIndex;
+    uint        _padding;
 };
 
