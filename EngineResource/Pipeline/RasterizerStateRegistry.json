@@ -1,7 +1,7 @@
 ﻿{
   "RasterizerStates": [
-    { "Key": "TestRasterizerState", "Value": {} },
-    { "Key": "EffectDebugQuad", "Value": {
+    { "Key": "DefaultState", "Value": {} },
+    { "Key": "EffectDebugQuadState", "Value": {
         "Fill" : "Wireframe",
         "Cull" : "None"
       } 

@@ -1,7 +1,7 @@
 ﻿{
   "RenderTargetStates": [
     {
-      "Key": "EffectDebugRenderTargetState",
+      "Key": "EffectDebugQuadState",
       "Value": {
         "RenderTargetFormats": [
           "R8G8B8A8_UNorm"
@@ -9,7 +9,7 @@
       }
     },
     {
-      "Key": "TestRenderTargetState",
+      "Key": "ColorDepthState",
       "Value": {
         "RenderTargetFormats": ["R8G8B8A8_UNorm"],
         "DepthStencilFormat": "D32_Float"

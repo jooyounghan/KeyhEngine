@@ -1,11 +1,11 @@
 ﻿{
   "DepthStencilStates": [
     {
-      "Key": "EffectDebugDepthStencilState",
+      "Key": "EffectDebugQuadState",
       "Value": { "DepthEnable": false, "DepthWriteEnable": false }
     },
     {
-      "Key": "TestDepthStencilState",
+      "Key": "DefaultState",
       "Value": {}
     }
   ]

@@ -4,39 +4,39 @@
       "Key": "EffectDebugQuad",
       "Value": {
         "ShaderRegistry": "EffectDebugQuad",
-        "RasterizerState": "EffectDebugQuad",
-        "RenderTargetState": "EffectDebugRenderTargetState",
-        "BlendState": "TestBlendState",
-        "DepthStencilState": "EffectDebugDepthStencilState",
-        "InputLayout": "EffectDebugQuadInputLayoutState",
+        "RasterizerState": "EffectDebugQuadState",
+        "RenderTargetState": "EffectDebugQuadState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "EffectDebugQuadState",
+        "InputLayout": "EffectDebugQuadState",
         "Topology": "Triangle",
-        "PipelineResourceLayout": "EffectDebugQuadLayout"
+        "PipelineResourceLayout": "EffectDebugQuadState"
       }
     },
     {
       "Key": "TestPipeline",
       "Value": {
         "ShaderRegistry": "TestPipeline",
-        "RasterizerState": "TestRasterizerState",
-        "RenderTargetState": "TestRenderTargetState",
-        "BlendState": "TestBlendState",
-        "DepthStencilState": "TestDepthStencilState",
-        "InputLayout": "TestInputLayoutState",
+        "RasterizerState": "DefaultState",
+        "RenderTargetState": "ColorDepthState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "DefaultState",
+        "InputLayout": "TestPipelineState",
         "Topology": "Triangle",
-        "PipelineResourceLayout": "TestLayout"
+        "PipelineResourceLayout": "TestGraphicsLayout"
       }
     },
     {
       "Key": "MeshTestPipeline",
       "Value": {
         "ShaderRegistry": "MeshTestPipeline",
-        "RasterizerState": "TestRasterizerState",
-        "RenderTargetState": "TestRenderTargetState",
-        "BlendState": "TestBlendState",
-        "DepthStencilState": "TestDepthStencilState",
-        "InputLayout": "MeshTestInputLayoutState",
+        "RasterizerState": "DefaultState",
+        "RenderTargetState": "ColorDepthState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "DefaultState",
+        "InputLayout": "MeshTestPipelineState",
         "Topology": "Triangle",
-        "PipelineResourceLayout": "TestLayout"
+        "PipelineResourceLayout": "TestGraphicsLayout"
       }
     },
     {
@@ -44,7 +44,7 @@
       "Value": {
         "Type": "Compute",
         "ShaderRegistry": "EffectClearParticleBlock",
-        "PipelineResourceLayout": "EffectClearParticleBlockLayout"
+        "PipelineResourceLayout": "EffectClearParticleBlockState"
       }
     },
     {
@@ -52,7 +52,7 @@
       "Value": {
         "Type": "Compute",
         "ShaderRegistry": "EffectUpdateParticleBlock",
-        "PipelineResourceLayout": "EffectUpdateParticleBlockLayout"
+        "PipelineResourceLayout": "EffectUpdateParticleBlockState"
       }
     },
     {
@@ -60,7 +60,7 @@
       "Value": {
         "Type": "Compute",
         "ShaderRegistry": "EffectGenerateSimulationCommand",
-        "PipelineResourceLayout": "EffectGenerateSimulationCommandLayout"
+        "PipelineResourceLayout": "EffectGenerateSimulationCommandState"
       }
     },
     {
@@ -68,7 +68,7 @@
       "Value": {
         "Type": "Compute",
         "ShaderRegistry": "EffectSimulation",
-        "PipelineResourceLayout": "EffectSimulationLayout"
+        "PipelineResourceLayout": "EffectSimulationState"
       }
     }
   ]

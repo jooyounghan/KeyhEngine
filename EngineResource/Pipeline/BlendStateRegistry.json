@@ -1,7 +1,7 @@
 ﻿{
   "BlendStates": [
     {
-      "Key": "TestBlendState",
+      "Key": "AlphaBlendState",
       "Value": {
         "RenderTargets": [
           { "BlendEnable": true, "SrcBlend": "SrcAlpha", "DestBlend": "InvSrcAlpha" }

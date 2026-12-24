@@ -1,7 +1,7 @@
 ﻿{
   "InputLayoutStates": [
     {
-      "Key": "EffectDebugQuadInputLayoutState",
+      "Key": "EffectDebugQuadState",
       "Value": {
         "Bindings": [
           { "Binding": 0, "Stride": 8, "InputRate": "PerVertex", "InstanceStepRate": 1 },
@@ -14,7 +14,7 @@
       }
     },
     {
-      "Key": "TestInputLayoutState",
+      "Key": "TestPipelineState",
       "Value": {
         "Bindings": [
           { "Binding": 0, "Stride": 32, "InputRate": "PerVertex", "InstanceStepRate": 1 }
@@ -27,7 +27,7 @@
       }
     },
     {
-      "Key": "MeshTestInputLayoutState",
+      "Key": "MeshTestPipelineState",
       "Value": {
         "Bindings": [
           { "Binding": 0, "Stride": 24, "InputRate": "PerVertex", "InstanceStepRate": 1 },

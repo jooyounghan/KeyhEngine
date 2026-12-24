@@ -1,7 +1,7 @@
 ﻿{
   "PipelineResourceLayouts": [
     {
-      "Key": "EffectDebugQuadLayout",
+      "Key": "EffectDebugQuadState",
       "Value": {
         "PushConstantRanges": [
           { "Slot": 0, "ShaderStage": "Vertex", "ValueCount": 20 }
@@ -9,7 +9,7 @@
       }
     },
     {
-      "Key": "TestLayout",
+      "Key": "TestGraphicsLayout",
       "Value": {
         "Bindings": [
           { "Slot": 1, "DescriptorType": "UniformBuffer", "ShaderStage": "All", "ShaderRegister": 1 }
@@ -20,7 +20,7 @@
       }
     },
     {
-      "Key": "EffectUpdateParticleBlockLayout",
+      "Key": "EffectUpdateParticleBlockState",
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
@@ -33,7 +33,7 @@
       }
     },
     {
-      "Key": "EffectClearParticleBlockLayout",
+      "Key": "EffectClearParticleBlockState",
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
@@ -45,7 +45,7 @@
       }
     },
     {
-      "Key": "EffectGenerateSimulationCommandLayout",
+      "Key": "EffectGenerateSimulationCommandState",
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },
@@ -60,7 +60,7 @@
       }
     },
     {
-      "Key": "EffectSimulationLayout",
+      "Key": "EffectSimulationState",
       "Value": {
         "Bindings": [
           { "Slot": 0, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Compute" },

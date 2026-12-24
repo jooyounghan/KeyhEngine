@@ -97,6 +97,6 @@ float4 PSMain(VS_OUTPUT input) : SV_TARGET
     float3 linearColor = albedo * (kAmbientStrength + kDiffuseStrength * diffuse)
         + kSpecularStrength * specularMask * specular;
 
-    // TestRenderTargetState uses an UNorm target rather than an sRGB target.
+    // ColorDepthState uses an UNorm target rather than an sRGB target.
     return float4(linearToSrgb(saturate(linearColor)), 1.0f);
 }
