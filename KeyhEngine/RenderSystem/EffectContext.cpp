@@ -1,6 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "EffectContext.h"
-#include "IRhiDevice.h"
 
 #if defined KEYH_DEV
 #include "EffectDebugger.h"

@@ -1,6 +1,5 @@
 ﻿#include "RenderSystemPch.h"
 #include "CameraComponent.h"
-#include "Quaternion.h"
 
 #include <math.h>
 

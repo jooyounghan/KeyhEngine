@@ -5,8 +5,6 @@ namespace keyh
 {
 	class EffectContext;
 	class EmitterContext;
-	class IRhiCommandList;
-	class RhiPipelineManager;
 
 	class EffectDebugger
 	{

@@ -1,4 +1,4 @@
-# KeyhEngine 작업 규칙
+﻿# KeyhEngine 작업 규칙
 
 ## 코드 원칙
 - UTF8 with BOM 인코딩으로 작성한다.
@@ -37,4 +37,7 @@
 - `.h`와 `.hpp`의 짝 구조 및 기존 include/강제 include 관례를 따른다.
 - 헤더 전용 템플릿 구현은 기존처럼 `.hpp`에 둔다.
 - 헤더에서는 타입을 포인터나 참조로만 사용하면 전방 선언을 우선하고, 객체 멤버·상속·inline 함수 본문 등 완전한 타입 정의가 필요한 경우에만 해당 헤더를 include한다.
-- include는 실제 사용처에 필요한 최소 집합만 둔다. 선행 강제 include나 우연한 전이 include에 의존하지 말고, 완전한 정의를 실제 사용하는 `.cpp`에 직접 include한다.
+- 각 `.cpp`는 해당 프로젝트의 PCH와 짝인 헤더를 명시적으로 include한다. 같은 프로젝트의 다른 헤더도 직접 사용하는 곳에서 명시적으로 include한다. 해당 헤더가 그 프로젝트의 강제 include 목록에 있어도 이 관례를 유지한다.
+- `RhiSystem`은 KeyhCommon의, `RenderSystem`은 KeyhCommon과 `RhiSystem`의 `.props`에서 물려받은 강제 include에 한해 중복 include와 불필요한 전방 선언을 생략한다. 같은 프로젝트의 include와 전방 선언은 이 규칙으로 제거하지 않는다.
+- 강제 include 목록은 순서대로 처리되며 PCH나 앞선 헤더에서 다른 강제 include 헤더를 미리 읽을 수 있다. 강제 include 대상 헤더의 자체 의존 include와 전방 선언은 그 시점의 가용성을 확인한 뒤에만 제거한다. 해당 props 없이 독립적으로 소비되는 공개 헤더는 필요한 의존성을 직접 명시한다.
+- 그 밖의 include는 실제 사용처에 필요한 최소 집합만 둔다. 우연한 전이 include에 의존하지 말고, 완전한 정의를 실제 사용하는 `.cpp`에 직접 include한다.

@@ -4,7 +4,6 @@
 
 namespace keyh
 {
-	class MaterialManager;
 	class EmitterDataIndexer;
 
 	class EmitterResourceManager : public ReflectiveResourceLoader<EmitterData>

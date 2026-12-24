@@ -3,8 +3,6 @@
 
 #include "Emitter.h"
 #include "EmitterData.h"
-#include "Material.h"
-#include "IRhiPipelineObject.h"
 
 namespace keyh
 {

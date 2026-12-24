@@ -4,7 +4,6 @@
 
 namespace keyh
 {
-	class RhiUploadManager;
 
 	class TextureManager : public RawResourceLoader<TextureData>
 	{
