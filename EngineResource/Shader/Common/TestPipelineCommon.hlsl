@@ -14,5 +14,3 @@ struct VS_OUTPUT
 
 void materialVS(inout VS_INPUT input);
 float4 materialPS(VS_OUTPUT input);
-
-#define USE_MATERIAL

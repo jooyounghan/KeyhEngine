@@ -207,6 +207,12 @@
     <ClInclude Include="EmitterContext.h">
       <Filter>헤더 파일\Effect</Filter>
     </ClInclude>
+    <ClInclude Include="SplineManager.h">
+      <Filter>헤더 파일\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="SplineData.h">
+      <Filter>헤더 파일\Utility</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="RenderSystemPch.cpp">
@@ -290,11 +296,18 @@
     <ClCompile Include="EmitterContext.cpp">
       <Filter>소스 파일\Effect</Filter>
     </ClCompile>
+    <ClCompile Include="SplineManager.cpp">
+      <Filter>소스 파일\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="SplineData.cpp">
+      <Filter>소스 파일\Utility</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="RenderSystem.props" />
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />

@@ -191,6 +191,8 @@
     <ClInclude Include="ResourceLoader.h" />
     <ClInclude Include="ResourceLoader.hpp" />
     <ClInclude Include="SceneRenderer.h" />
+    <ClInclude Include="SplineData.h" />
+    <ClInclude Include="SplineManager.h" />
     <ClInclude Include="StaticMeshComponent.h" />
     <ClInclude Include="TextureData.h" />
     <ClInclude Include="TextureManager.h" />
@@ -225,6 +227,8 @@
     </ClCompile>
     <ClCompile Include="ResourceLoader.cpp" />
     <ClCompile Include="SceneRenderer.cpp" />
+    <ClCompile Include="SplineData.cpp" />
+    <ClCompile Include="SplineManager.cpp" />
     <ClCompile Include="StaticMeshComponent.cpp" />
     <ClCompile Include="TextureData.cpp" />
     <ClCompile Include="TextureManager.cpp" />

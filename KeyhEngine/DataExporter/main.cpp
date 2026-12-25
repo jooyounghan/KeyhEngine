@@ -16,6 +16,9 @@ void exportEmitterData()
 	emitterData._simulationMaterial = makePtr<Material>();
 	emitterData._simulationMaterial->_materialName = FlyweightStringA("EffectSimulation_Default");
 
+	emitterData._renderMaterial = makePtr<Material>();
+	emitterData._renderMaterial->_materialName = FlyweightStringA("EffectRender_Default");
+
 	EmitterSpawnData& emitterSpawnData = emitterData._emitterSpawnData;
 	emitterSpawnData._spawnCountRange = half2(1.f, 100.f);
 	emitterSpawnData._particleLifeTimeRange = half2(0.5f, 2.f);

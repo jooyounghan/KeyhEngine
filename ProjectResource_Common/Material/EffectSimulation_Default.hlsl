@@ -27,7 +27,6 @@ MaterialSpawnParametersOut materialSpawn(in MaterialSpawnParametersIn input)
     sincos(angle, sine, cosine);
 
     MaterialSpawnParametersOut output = (MaterialSpawnParametersOut)0;
-    output._materialIndex = input._materialIndex;
     output._position = input._position + radius * float3(horizontal * cosine, vertical, horizontal * sine);
     output._velocity = input._velocity;
     output._acceleration = input._acceleration;

@@ -8,5 +8,8 @@
   },
   "SimulationMaterial": {
     "MaterialName": "EffectSimulation_Default"
+  },
+  "RenderMaterial": {
+    "MaterialName": "EffectRender_Default"
   }
 }

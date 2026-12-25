@@ -9,7 +9,6 @@
 
 struct MaterialSpawnParametersOut
 {
-    uint   _materialIndex;
     float3 _position;
     float3 _rotation;
     float3 _velocity;

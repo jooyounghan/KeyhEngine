@@ -18,7 +18,7 @@ namespace keyh
 #pragma endregion
 
 #pragma region Effect Alias
-	using EffectSimulationKey = uint32;
+	using EmitterMaterialKey  = uint32;
 	using SpawnPointIndex = uint16;
 #pragma endregion
 
@@ -63,7 +63,7 @@ namespace keyh
 		half				_particleLifeTimeMin = half::Zero;
 		half				_particleLifeTimeMax = half::Zero;
 		uint32				_limitParticleCount = 0;
-		EffectSimulationKey	_simulationCommandKey = 0;
+		EmitterMaterialKey 	_simulationCommandKey = 0;
 		// 32   =============================
 		uint32				_renderCommandKey = kInvalidUint32;
 	};

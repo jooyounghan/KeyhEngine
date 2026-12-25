@@ -13,26 +13,21 @@ namespace keyh
 		bool 			    _isInitialized = false;
     };
 
-	struct ALIGNAS_CACHELINE EmitterSimulationEntry
+	struct ALIGNAS_CACHELINE EmitterMaterialEntry
 	{
 		FlyweightStringA _materialName;
 		uint32 _emitterCount = 0;
 	};
 
-	struct ALIGNAS_CACHELINE EmitterRenderEntry
-	{
-		Vector<Emitter*>    _emitterList;
-	};
-
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
-	using EmitterSimulationGroupMap = HashMap<EffectSimulationKey, EmitterSimulationEntry>;
-    using EmitterRenderGroupMap = HashMap<size_t, Vector<Emitter*>>;
+	using EmitterMaterialGroupMap = HashMap<EmitterMaterialKey , EmitterMaterialEntry>;
 
-	struct ALIGNAS_CACHELINE EmitterSimulationGroupShard
+	struct ALIGNAS_CACHELINE EmitterMaterialGroupShard
 	{
 		Mutex _mutex;
-		EmitterSimulationGroupMap _groups;
+		EmitterMaterialGroupMap _groups;
 	};
+	using EmitterMaterialGroupShardList = StaticArray<EmitterMaterialGroupShard, kEmitterEntryMutexCount>;
 
     using MutexList = StaticArray<Mutex, kEmitterEntryMutexCount>;
 
@@ -51,7 +46,8 @@ namespace keyh
 		MutexList			 _emitterEntryMutexList;
 
     private:
-		StaticArray<EmitterSimulationGroupShard, kEmitterEntryMutexCount> _simulationGroupShards;
+        EmitterMaterialGroupShardList _simulationGroupShards;
+        EmitterMaterialGroupShardList _renderGroupShards;
 
     public:
 		void registerEmitter(Emitter* emitter);
@@ -81,14 +77,14 @@ namespace keyh
 		Ptr<IRhiBuffer> _particleDataBufferPrev;
 
     public:
-		void updateEmitterBuffer();
+		void updateEmitterBlockBuffer();
 
     public:
         void updateParticleBlockGpu(IRhiCommandList* commandList);
 		void simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime);
 
     private:
-        bool generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey, uint32 workListRangeIndex);
+        bool generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex);
 
     public:
 		void swapBuffers();

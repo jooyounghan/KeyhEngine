@@ -6,13 +6,13 @@
 
 namespace keyh
 {
-    EmitterContext::EmitterContext(
-        IRhiDevice* rhiDevice
-        , RhiUploadManager* uploadManager
+	EmitterContext::EmitterContext(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
 		, RhiPipelineManager* pipelineManager
-    )
+	)
 		: _pipelineManager(pipelineManager)
-    {
+	{
 		KEYH_ASSERT(rhiDevice != nullptr, "EmitterContext requires an RHI device at construction.");
 		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
 		KEYH_ASSERT(_pipelineManager != nullptr, "EmitterContext requires a pipeline manager at construction.");
@@ -21,7 +21,7 @@ namespace keyh
 
 		// Constant Buffer
 		{
-	        bufferDesc._dimension = EResourceDimension::Buffer;
+			bufferDesc._dimension = EResourceDimension::Buffer;
 			bufferDesc._width = sizeof(_emitterConstantData);
 			_emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
@@ -51,12 +51,42 @@ namespace keyh
 			_particleDataBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 			_particleDataBufferPrev = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 		}
-    }
+	}
 
-    EmitterContext::~EmitterContext()
-    {}
+	EmitterContext::~EmitterContext()
+	{}
 
-    void EmitterContext::registerEmitter(Emitter * emitter)
+	static void registerEmitterMaterialGroup(
+		EmitterMaterialKey emitterMaterialKey
+		, const Material* material
+		, EmitterMaterialGroupShardList& groupShards
+	)
+	{
+		// Register the simulation group
+		if (material == nullptr)
+		{
+			KEYH_ASSERT_DEV(false, "Emitters must have a material to be registered.");
+			return;
+		}
+
+		const uint32 shardIndex = emitterMaterialKey % kEmitterEntryMutexCount;
+		EmitterMaterialGroupShard& shard = groupShards[shardIndex];
+		{
+			LockGuard simulationLock(shard._mutex);
+			EmitterMaterialEntry& group = shard._groups[emitterMaterialKey];
+			const FlyweightStringA& materialName = material->getMaterialName();
+			if (group._emitterCount != 0 && group._materialName != materialName)
+			{
+				KEYH_ASSERT(false, "Emitters sharing a simulation key must use the same simulation material.");
+				return;
+			}
+			group._materialName = materialName;
+			++group._emitterCount;
+		}
+
+	}
+
+    void EmitterContext::registerEmitter(Emitter* emitter)
     {
         const EmitterData* data = emitter->getEmitterData();
         const SafeIndexHandle& indexHandle = data->getEmitterDataIndex();
@@ -74,34 +104,57 @@ namespace keyh
 				return;
 			}
 
-			// Register the simulation group if the emitter has a simulation material
-			const Material* simulationMaterial = data->getSimulationMaterial();
-			if (simulationMaterial == nullptr)
-			{
-				KEYH_ASSERT_DEV(false, "Emitters must have a simulation material to be registered.");
-				return;
-			}
+			registerEmitterMaterialGroup(
+				emitter->getSimulationCommandKey()
+				, data->getSimulationMaterial()
+				, _simulationGroupShards
+			);
 
-			const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
-			const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
-			EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
-			{
-				LockGuard simulationLock(shard._mutex);
-				EmitterSimulationEntry& group = shard._groups[simulationKey];
-				const FlyweightStringA& materialName = simulationMaterial->getMaterialName();
-				if (group._emitterCount != 0 && group._materialName != materialName)
-				{
-					KEYH_ASSERT(false, "Emitters sharing a simulation key must use the same simulation material.");
-					return;
-				}
-				group._materialName = materialName;
-				++group._emitterCount;
-			}
+			registerEmitterMaterialGroup(
+				emitter->getRenderCommandKey()
+				, data->getRenderMaterial()
+				, _renderGroupShards
+			);
 
             entry._emitterData = data;
             entry._emitterList.push_back(emitter);
         }
     }
+
+	static void unregisterEmitterMaterialGroup(
+		EmitterMaterialKey emitterMaterialKey
+		, const Material* material
+		, EmitterMaterialGroupShardList& groupShards
+
+	)
+	{
+		if (material == nullptr)
+		{
+			KEYH_ASSERT_DEV(false, "Emitters must have a material to be unregistered.");
+			return;
+		}
+		const uint32 shardIndex = emitterMaterialKey % kEmitterEntryMutexCount;
+		EmitterMaterialGroupShard& shard = groupShards[shardIndex];
+		{
+			LockGuard simulationLock(shard._mutex);
+			EmitterMaterialGroupMap::FindResult group = shard._groups.find(emitterMaterialKey);
+			if (group.isFound() == false)
+			{
+				KEYH_ASSERT_DEV(false, "The simulation key must remain unchanged between registerEmitter and unregisterEmitter.");
+				return;
+			}
+			EmitterMaterialEntry* groupEntry = group.value();
+			if (groupEntry->_emitterCount == 0 || groupEntry->_materialName != material->getMaterialName())
+			{
+				KEYH_ASSERT_DEV(false, "The simulation key must remain unchanged between registerEmitter and unregisterEmitter.");
+				return;
+			}
+			uint32& emitterCount = groupEntry->_emitterCount;
+			--emitterCount;
+			if (emitterCount == 0)
+				shard._groups.remove(emitterMaterialKey);
+		}
+	}
 
     void EmitterContext::unregisterEmitter(Emitter* emitter)
     {
@@ -138,32 +191,17 @@ namespace keyh
 				return;
 			}
 
-			// Unregister the simulation group if the emitter has a simulation material
-			const Material* simulationMaterial = data->getSimulationMaterial();
-			if (simulationMaterial == nullptr)
-			{
-				KEYH_ASSERT_DEV(false, "Emitters must have a simulation material to be unregistered.");
-				return;
-			}
+			unregisterEmitterMaterialGroup(
+				emitter->getSimulationCommandKey()
+				, data->getSimulationMaterial()
+				, _simulationGroupShards
+			);
 
-			const EffectSimulationKey simulationKey = emitter->getSimulationCommandKey();
-			const uint32 shardIndex = simulationKey % kEmitterEntryMutexCount;
-			EmitterSimulationGroupShard& shard = _simulationGroupShards[shardIndex];
-
-			{
-				LockGuard simulationLock(shard._mutex);
-				EmitterSimulationGroupMap::FindResult group = shard._groups.find(simulationKey);
-				EmitterSimulationEntry* groupEntry = group.value();
-				if (group.isFound() == false || groupEntry->_emitterCount == 0)
-				{
-					KEYH_ASSERT_DEV(false, "The simulation key must remain unchanged between registerEmitter and unregisterEmitter.");
-					return;
-				}
-				uint32& emitterCount = groupEntry->_emitterCount;
-				--emitterCount;
-				if (emitterCount == 0)
-					shard._groups.remove(simulationKey);
-			}
+			unregisterEmitterMaterialGroup(
+				emitter->getRenderCommandKey()
+				, data->getRenderMaterial()
+				, _renderGroupShards
+			);
 
             entry._emitterList.erase(findIndex);
 
@@ -175,7 +213,7 @@ namespace keyh
         }
 	}
 
-    void EmitterContext::updateEmitterBuffer()
+    void EmitterContext::updateEmitterBlockBuffer()
     {
 		bool needToUpdateEmitterConstantDataBuffer = false;
 
@@ -355,9 +393,9 @@ namespace keyh
 
 		commandList->begin();
 		uint32 workListRangeIndex = 0;
-		for (EmitterSimulationGroupShard& shard : _simulationGroupShards)
+		for (EmitterMaterialGroupShard& shard : _simulationGroupShards)
 		{
-			for (const HashBucket<EffectSimulationKey, EmitterSimulationEntry>& group : shard._groups)
+			for (const HashBucket<EmitterMaterialKey , EmitterMaterialEntry>& group : shard._groups)
 			{
 				static const FlyweightStringA pipelineName("EffectSimulation");
 				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
@@ -381,12 +419,14 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(5, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(6, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(7, _particleDataBuffer.get(), EResourceStateFlag::UnorderedAccess);
+
 				const struct
 				{
 					float _deltaTime;
 					uint32 _workListRangeIndex;
 				} simulationParameters = { deltaTime, workListRangeIndex };
 				commandList->setPushConstants(8, &simulationParameters, sizeof(simulationParameters));
+
 				commandList->dispatchIndirect(_simulationMaterialWorkListRangeBuffer.get(), workListRangeOffsetInBytes + sizeof(uint32));
 				IRhiBuffer* simulatedBuffers[] = { _particleDataBuffer.get() };
 				commandList->unorderedAccessBarrier(simulatedBuffers, 1);
@@ -396,7 +436,7 @@ namespace keyh
 		commandList->end();
 	}
 
-	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EffectSimulationKey simulationKey, uint32 workListRangeIndex)
+	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex)
 	{
 		KEYH_ASSERT_DEV(workListRangeIndex < kMaxEmitterCount, "Simulation material work-list range index must fit the maximum emitter count.");
 		static const FlyweightStringA pipelineName("EffectGenerateSimulationCommand");

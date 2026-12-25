@@ -1,5 +1,4 @@
 ﻿#include "Common/ShaderCommon.hlsl"
-
 #include "Common/Effect_Common.hlsl"
 
 StructuredBuffer<GpuParticleData> _gpuParticleData : register(t0);
@@ -11,8 +10,8 @@ END_PUSH_CONSTANT()
 
 struct DebugVertexOutput
 {
-    float4 _position : SV_POSITION;
-    float _clipDistance : SV_ClipDistance0;
+    float4  _position : SV_POSITION;
+    float   _clipDistance : SV_ClipDistance0;
 };
 
 DebugVertexOutput VSMain(float4 position : POSITION0, uint instanceId : SV_InstanceID)

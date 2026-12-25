@@ -388,7 +388,7 @@ public:
         _emitter.update(deltaTime);
         EmitterContext* emitterContext = _effectManager->getEmitterContext();
         emitterContext->swapBuffers();
-        emitterContext->updateEmitterBuffer();
+        emitterContext->updateEmitterBlockBuffer();
         return true;
     }
 
