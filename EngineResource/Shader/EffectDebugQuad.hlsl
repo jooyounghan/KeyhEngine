@@ -14,12 +14,16 @@ struct DebugVertexOutput
     float   _clipDistance : SV_ClipDistance0;
 };
 
-DebugVertexOutput VSMain(float4 position : POSITION0, uint instanceId : SV_InstanceID)
+DebugVertexOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
 {
+    const float2 position = float2(
+        (vertexId == 2u || vertexId == 3u) ? 1.0f : -1.0f,
+        (vertexId == 1u || vertexId == 2u) ? 1.0f : -1.0f);
+
     const GpuParticleData particle = _gpuParticleData[instanceId];
     float4 clipPosition = mul(_viewProjection, float4(particle._position.xyz, 1.0f));
-    // Keep the debug quad size constant on screen after perspective division.
-    clipPosition.xy += (_centerAndHalfSize.xy + position.xy * _centerAndHalfSize.zw) * clipPosition.w;
+    clipPosition.xy += (_centerAndHalfSize.xy + position.xy * _centerAndHalfSize.zw);
+
     DebugVertexOutput output;
     output._position = clipPosition;
     output._clipDistance = IsFlagSet(particle._particleDataStatus, ParticleDataStatus_Alive) ? 1.f : -1.f;

@@ -3,12 +3,8 @@
     {
       "Key": "EffectDebugQuadState",
       "Value": {
-        "Bindings": [
-          { "Binding": 0, "Stride": 8, "InputRate": "PerVertex", "InstanceStepRate": 1 }
-        ],
-        "Attributes": [
-          { "SemanticName": "POSITION", "SemanticIndex": 0, "Location": 0, "Binding": 0, "Format": "R16G16B16A16_Float", "Offset": 0 }
-        ]
+        "Bindings": [],
+        "Attributes": []
       }
     },
     {

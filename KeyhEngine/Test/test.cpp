@@ -405,7 +405,7 @@ public:
     {
 #if defined KEYH_DEV
         _effectManager->getEffectContext()->drawDebugParticles(commandList, *_effectManager->getEmitterContext(),
-            context._viewProjection, float4(0.f, 0.f, 6.f / context._swapChainDesc._width, 6.f / context._swapChainDesc._height));
+            context._viewProjection, float4(0.f, 0.f, 25.f / context._swapChainDesc._width, 25.f / context._swapChainDesc._height));
 #endif
     }
 

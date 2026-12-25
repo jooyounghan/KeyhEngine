@@ -22,7 +22,7 @@ namespace keyh
 		~EffectContext();
 
 	#if defined KEYH_DEV
-		// Particle positions use world space; the debug offset/half size use normalized device coordinates.
+		// Particle positions use world space; the debug offset/half size use clip-space coordinates.
 		void drawDebugParticles(
 			IRhiCommandList* commandList
 			, const EmitterContext& emitterContext

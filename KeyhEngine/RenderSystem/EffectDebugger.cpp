@@ -32,7 +32,6 @@ namespace keyh
 		}
 
 		IRhiBuffer* particleData = emitterContext.getParticleDataBuffer();
-		const RhiVertexBufferView& vertexBuffer = *_effectContext->_quadVertexBuffers[0].getResourceView();
 		const RhiResourceTransition beginVertexRead = RhiResourceTransition::transitionBuffer(
 			particleData, particleData->getResourceState(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->transitionResources(&beginVertexRead, 1);
@@ -40,7 +39,6 @@ namespace keyh
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-		commandList->setVertexBuffers(&vertexBuffer, 0, 1);
 		commandList->setPipelineResourceBuffer(1, particleData, EResourceStateFlag::NonPixelShaderResource);
 		commandList->setIndexBuffer(_effectContext->_quadIndexBuffer.getResourceView());
 		struct DebugDrawConstants
