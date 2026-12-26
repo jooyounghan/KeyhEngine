@@ -2,16 +2,13 @@
 #include "EffectDebugger.h"
 
 #if defined KEYH_DEV
-#include "EffectContext.h"
 #include "EmitterContext.h"
 
 namespace keyh
 {
-	EffectDebugger::EffectDebugger(EffectContext* effectContext, RhiPipelineManager* pipelineManager)
-		: _effectContext(effectContext)
-		, _pipelineManager(pipelineManager)
+	EffectDebugger::EffectDebugger(RhiPipelineManager* pipelineManager)
+		: _pipelineManager(pipelineManager)
 	{
-		KEYH_ASSERT(_effectContext != nullptr, "EffectDebugger requires its owning EffectContext at construction.");
 		KEYH_ASSERT(_pipelineManager != nullptr, "EffectDebugger requires a pipeline manager at construction.");
 	}
 
@@ -31,6 +28,9 @@ namespace keyh
 			return;
 		}
 
+		if (emitterContext.bindParticleGeometry(commandList, EmitterGeometryType::Quad) == false)
+			return;
+
 		IRhiBuffer* particleData = emitterContext.getParticleDataBuffer();
 		const RhiResourceTransition beginVertexRead = RhiResourceTransition::transitionBuffer(
 			particleData, particleData->getResourceState(), EResourceStateFlag::NonPixelShaderResource);
@@ -38,9 +38,8 @@ namespace keyh
 		particleData->setResourceState(EResourceStateFlag::NonPixelShaderResource);
 
 		commandList->setPipeline(pipelineObject);
-		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
 		commandList->setPipelineResourceBuffer(1, particleData, EResourceStateFlag::NonPixelShaderResource);
-		commandList->setIndexBuffer(_effectContext->_quadIndexBuffer.getResourceView());
+
 		struct DebugDrawConstants
 		{
 			Matrix _viewProjection;

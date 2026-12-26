@@ -396,9 +396,7 @@ public:
     {
         EmitterContext* emitterContext = _effectManager->getEmitterContext();
         emitterContext->updateParticleBlockGpu(context._commandLists[0]);
-#if defined KEYH_DEV
         emitterContext->simulateParticleBlocks(context._commandLists[1], deltaTime);
-#endif
     }
 
     void draw(TestContext& context, IRhiCommandList* commandList) override
@@ -407,6 +405,8 @@ public:
         _effectManager->getEffectContext()->drawDebugParticles(commandList, *_effectManager->getEmitterContext(),
             context._viewProjection, float4(0.f, 0.f, 25.f / context._swapChainDesc._width, 25.f / context._swapChainDesc._height));
 #endif
+        _effectManager->getEmitterContext()->renderParticleBlocks(
+            commandList, context._viewProjection);
     }
 
     void shutdown(TestContext& context) override
@@ -420,11 +420,7 @@ public:
 
     uint32 getCommandListCount() const override
     {
-#if defined KEYH_DEV
         return 3;
-#else
-        return 2;
-#endif
     }
 
     bool usesDepthBuffer() const override { return false; }

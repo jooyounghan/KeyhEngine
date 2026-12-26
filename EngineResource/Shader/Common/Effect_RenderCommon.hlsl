@@ -26,9 +26,9 @@ struct EffectVSOutput
 {
     float4  _position : SV_POSITION;
     float2  _texCoord : TEXCOORD;
-}
+};
 
 struct EffectPSOutput
 {
     float4  _baseColor : SV_TARGET0;
-}
+};

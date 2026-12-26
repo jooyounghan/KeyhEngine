@@ -3,9 +3,75 @@
 
 #include "Emitter.h"
 #include "EmitterData.h"
+#include "IRhiCommandList.h"
+#include "Material.h"
 
 namespace keyh
 {
+	static Vector<RhiVertexBuffer> createQuadVertices(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
+	)
+	{
+		static const half4 quadPositions[] =
+		{
+			{ half4(-1.0f, -1.0f, 0.0f, 1.0f) },
+			{ half4(-1.0f,  1.0f, 0.0f, 1.0f) },
+			{ half4(1.0f,   1.0f, 0.0f, 1.0f) },
+			{ half4(1.0f,  -1.0f, 0.0f, 1.0f) }
+		};
+
+		static const half4 quadTexCoords[] =
+		{
+			{ half4(0.0f, 1.0f, 0.0f, 0.0f) },
+			{ half4(0.0f, 0.0f, 0.0f, 0.0f) },
+			{ half4(1.0f, 0.0f, 0.0f, 0.0f) },
+			{ half4(1.0f, 1.0f, 0.0f, 0.0f) }
+		};
+
+		Vector<RhiVertexBuffer> quadVertexBuffers;
+
+		RhiBufferDesc positionBufferDesc;
+		positionBufferDesc._dimension = EResourceDimension::Buffer;
+		positionBufferDesc._width = sizeof(quadPositions);
+
+		quadVertexBuffers.emplace_back(
+			rhiDevice
+			, uploadManager
+			, positionBufferDesc
+			, quadPositions
+			, static_cast<uint32>(sizeof(half4))
+		);
+
+		RhiBufferDesc texCoordBufferDesc;
+		texCoordBufferDesc._dimension = EResourceDimension::Buffer;
+		texCoordBufferDesc._width = sizeof(quadTexCoords);
+
+		quadVertexBuffers.emplace_back(
+			rhiDevice
+			, uploadManager
+			, texCoordBufferDesc
+			, quadTexCoords
+			, static_cast<uint32>(sizeof(half4))
+		);
+
+		return quadVertexBuffers;
+	};
+
+	static RhiIndexBuffer createQuadIndices(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
+	)
+	{
+		static const uint16 quadIndices[] = { 0, 1, 2, 0, 2, 3 };
+
+		RhiBufferDesc indexBufferDesc;
+		indexBufferDesc._dimension = EResourceDimension::Buffer;
+		indexBufferDesc._width = sizeof(quadIndices);
+
+		return RhiIndexBuffer(rhiDevice, uploadManager, indexBufferDesc, quadIndices, EIndexFormat::UInt16);
+	};
+
 	EmitterContext::EmitterContext(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
@@ -16,6 +82,9 @@ namespace keyh
 		KEYH_ASSERT(rhiDevice != nullptr, "EmitterContext requires an RHI device at construction.");
 		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
 		KEYH_ASSERT(_pipelineManager != nullptr, "EmitterContext requires a pipeline manager at construction.");
+
+		_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
+		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
 
 		RhiBufferDesc bufferDesc;
 
@@ -45,7 +114,10 @@ namespace keyh
 
 			bufferDesc._width = sizeof(EmitterWorkList) * (kMaxParticleCount / kParticleUpdateGroupThreadCount);
 			_simulationWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			bufferDesc._width = sizeof(uint32) * kMaxParticleCount;
 			_renderWorkListBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
+			bufferDesc._width = sizeof(EffectRenderMaterialWorkListRange) * kMaxEmitterCount;
+			_renderMaterialWorkListRangeBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
 
 			bufferDesc._width = sizeof(ParticleData) * kMaxParticleCount;
 			_particleDataBuffer = rhiDevice->createBuffer(bufferDesc, EHeapType::Default);
@@ -53,11 +125,36 @@ namespace keyh
 		}
 	}
 
+	bool EmitterContext::bindParticleGeometry(IRhiCommandList* commandList, EmitterGeometryType geometryType) const
+	{
+		if (commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "Particle geometry binding requires a command list.");
+			return false;
+		}
+
+		if (geometryType != EmitterGeometryType::Quad)
+			return false;
+
+		if (_quadVertexBuffers.size() != 2 || _quadVertexBuffers[0].getResourceView() == nullptr
+			|| _quadVertexBuffers[1].getResourceView() == nullptr || _quadIndexBuffer.getResourceView() == nullptr)
+		{
+			KEYH_ASSERT(false, "Quad particle rendering requires initialized vertex and index buffers.");
+			return false;
+		}
+
+		const RhiVertexBufferView views[] = { *_quadVertexBuffers[0].getResourceView(), *_quadVertexBuffers[1].getResourceView() };
+		commandList->setVertexBuffers(views, 0, 2);
+		commandList->setIndexBuffer(_quadIndexBuffer.getResourceView());
+		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
+		return true;
+	}
+
 	EmitterContext::~EmitterContext()
 	{}
 
 	static void registerEmitterMaterialGroup(
-		EmitterMaterialKey emitterMaterialKey
+		EmitterGroupKey emitterMaterialKey
 		, const Material* material
 		, EmitterMaterialGroupShardList& groupShards
 	)
@@ -69,7 +166,7 @@ namespace keyh
 			return;
 		}
 
-		const uint32 shardIndex = emitterMaterialKey % kEmitterEntryMutexCount;
+		const uint32 shardIndex = static_cast<uint32>((emitterMaterialKey ^ (emitterMaterialKey >> 32)) % kEmitterEntryMutexCount);
 		EmitterMaterialGroupShard& shard = groupShards[shardIndex];
 		{
 			LockGuard simulationLock(shard._mutex);
@@ -77,7 +174,7 @@ namespace keyh
 			const FlyweightStringA& materialName = material->getMaterialName();
 			if (group._emitterCount != 0 && group._materialName != materialName)
 			{
-				KEYH_ASSERT(false, "Emitters sharing a simulation key must use the same simulation material.");
+				KEYH_ASSERT(false, "Emitters sharing a command key must use the same material and geometry.");
 				return;
 			}
 			group._materialName = materialName;
@@ -122,7 +219,7 @@ namespace keyh
     }
 
 	static void unregisterEmitterMaterialGroup(
-		EmitterMaterialKey emitterMaterialKey
+		EmitterGroupKey emitterMaterialKey
 		, const Material* material
 		, EmitterMaterialGroupShardList& groupShards
 
@@ -133,7 +230,7 @@ namespace keyh
 			KEYH_ASSERT_DEV(false, "Emitters must have a material to be unregistered.");
 			return;
 		}
-		const uint32 shardIndex = emitterMaterialKey % kEmitterEntryMutexCount;
+		const uint32 shardIndex = static_cast<uint32>((emitterMaterialKey ^ (emitterMaterialKey >> 32)) % kEmitterEntryMutexCount);
 		EmitterMaterialGroupShard& shard = groupShards[shardIndex];
 		{
 			LockGuard simulationLock(shard._mutex);
@@ -259,7 +356,7 @@ namespace keyh
 
 				emitterConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
 				emitterConstantData._simulationCommandKey = HashUtil::foldHash(emitterData->getSimulationMaterial()->getMaterialKey());
-				emitterConstantData._renderCommandKey = kInvalidUint32;
+				emitterConstantData._renderCommandKey = Emitter::buildRenderCommandKey(emitterData->getRenderMaterial(), emitterSpawnData.getGeometryType());
 
 				needToUpdateEmitterConstantDataBuffer = true;
 				entry._isInitialized = true;
@@ -295,6 +392,8 @@ namespace keyh
 
 				blockData._emitterRandomSeed = emitter->getEmitterRandomSeed();
 				blockData._emitterDataIndex = emitterDataIndex;
+				blockData._simulationMaterialIndex = emitterData->getSimulationMaterial()->getMaterialIndex();
+				blockData._renderMaterialIndex = emitterData->getRenderMaterial()->getMaterialIndex();
 				blockData._emitterBlockStatus = EmitterBlockStatus::None;
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsActive, true);
 				setFlag(blockData._emitterBlockStatus, EmitterBlockStatus::IsInitialized, prevBlockOffset != kInvalidUint16);
@@ -395,7 +494,7 @@ namespace keyh
 		uint32 workListRangeIndex = 0;
 		for (EmitterMaterialGroupShard& shard : _simulationGroupShards)
 		{
-			for (const HashBucket<EmitterMaterialKey , EmitterMaterialEntry>& group : shard._groups)
+			for (const HashBucket<EmitterGroupKey, EmitterMaterialEntry>& group : shard._groups)
 			{
 				static const FlyweightStringA pipelineName("EffectSimulation");
 				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
@@ -406,7 +505,7 @@ namespace keyh
 					continue;
 				}
 				KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
-				if (generateSimulationCommands(commandList, group.key(), workListRangeIndex) == false)
+				if (generateSimulationCommands(commandList, static_cast<EmitterMaterialKey>(group.key()), workListRangeIndex) == false)
 					continue;
 
 				const uint64 workListRangeOffsetInBytes = sizeof(EffectSimulationMaterialWorkListRange) * workListRangeIndex;
@@ -434,6 +533,101 @@ namespace keyh
 			}
 		}
 		commandList->end();
+	}
+
+	bool EmitterContext::generateRenderCommands(IRhiCommandList* commandList, EmitterRenderMaterialKey renderKey, uint32 workListRangeIndex)
+	{
+		KEYH_ASSERT_DEV(workListRangeIndex < kMaxEmitterCount, "Render material work-list range index must fit the maximum emitter count.");
+		static const FlyweightStringA pipelineName("EffectGenerateRenderCommand");
+		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
+		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
+		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle render command generation requires the EffectGenerateRenderCommand compute pipeline.");
+			return false;
+		}
+
+		commandList->setPipeline(pipelineObject);
+		commandList->setPipelineResourceBuffer(0, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(1, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(3, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(4, _renderWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		commandList->setPipelineResourceBuffer(5, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
+
+		const uint32 initializeParameters[] = { static_cast<uint32>(renderKey), workListRangeIndex, 1, static_cast<uint32>(renderKey >> 32) };
+		commandList->setPushConstants(6, initializeParameters, sizeof(initializeParameters));
+		commandList->dispatch(1, 1, 1);
+		IRhiBuffer* rangeBuffers[] = { _renderMaterialWorkListRangeBuffer.get() };
+		commandList->unorderedAccessBarrier(rangeBuffers, 1);
+
+		const uint32 generateParameters[] = { static_cast<uint32>(renderKey), workListRangeIndex, 0, static_cast<uint32>(renderKey >> 32) };
+		commandList->setPushConstants(6, generateParameters, sizeof(generateParameters));
+		commandList->dispatch(static_cast<uint32>(kMaxEmitterCount), 1, 1);
+		IRhiBuffer* generatedBuffers[] = { _renderWorkListBuffer.get(), _renderMaterialWorkListRangeBuffer.get() };
+		commandList->unorderedAccessBarrier(generatedBuffers, 2);
+		return true;
+	}
+
+	void EmitterContext::renderParticleBlocks(IRhiCommandList* commandList, const Matrix& viewProjection)
+	{
+		if (commandList == nullptr)
+		{
+			KEYH_ASSERT(false, "Particle rendering requires an active graphics command list.");
+			return;
+		}
+		KEYH_ASSERT_DEV(commandList->getQueueType() == ECommandQueueType::Direct, "Particle rendering requires a Direct command list.");
+
+		static const FlyweightStringA pipelineName("EffectRender");
+		uint32 rangeIndex = 0;
+		for (EmitterMaterialGroupShard& shard : _renderGroupShards)
+		{
+			LockGuard lock(shard._mutex);
+			for (const HashBucket<EmitterGroupKey, EmitterMaterialEntry>& group : shard._groups)
+			{
+				if (Emitter::getRenderGeometryType(group.key()) != EmitterGeometryType::Quad)
+					continue;
+				if (rangeIndex >= kMaxEmitterCount)
+				{
+					KEYH_ASSERT(false, "Render material groups exceed the work-list range capacity.");
+					return;
+				}
+
+				const uint32 currentRangeIndex = rangeIndex;
+				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
+				const IRhiPipelineObject* pipeline = _pipelineManager->getPipelineObject(shaderId);
+				if (pipeline == nullptr || pipeline->getType() != ERhiPipelineType::Graphics)
+				{
+					KEYH_ASSERT_DEV_ARGS(false, "Register an EffectRender graphics pipeline for material '%s'.", group.value()._materialName.c_str());
+					continue;
+				}
+
+				if (generateRenderCommands(commandList, group.key(), currentRangeIndex) == false)
+				continue;
+
+			commandList->setPipeline(pipeline);
+				if (bindParticleGeometry(commandList, Emitter::getRenderGeometryType(group.key())) == false)
+					continue;
+
+				commandList->setPipelineResourceBuffer(0, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(1, _renderWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(2, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(3, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+
+				struct RenderParameters
+				{
+					Matrix _viewProjection;
+					uint32 _rangeIndex;
+				};
+				KEYH_STATIC_ASSERT(offsetof(RenderParameters, _rangeIndex) == sizeof(float) * 16, "Render constants must match the shader layout.");
+				const RenderParameters parameters = { viewProjection, currentRangeIndex };
+				commandList->setPushConstants(4, &parameters, static_cast<uint32>(offsetof(RenderParameters, _rangeIndex) + sizeof(uint32)));
+				const uint64 argumentOffset = sizeof(EffectRenderMaterialWorkListRange) * currentRangeIndex
+					+ offsetof(EffectRenderMaterialWorkListRange, _drawArguments);
+				commandList->drawIndexedIndirect(_renderMaterialWorkListRangeBuffer.get(), argumentOffset);
+				++rangeIndex;
+			}
+		}
 	}
 
 	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex)

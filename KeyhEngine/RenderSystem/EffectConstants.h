@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "EffectEnum.h"
 
 namespace keyh
 {
@@ -19,7 +20,9 @@ namespace keyh
 
 #pragma region Effect Alias
 	using EmitterMaterialKey  = uint32;
-	using SpawnPointIndex = uint16;
+	using EmitterRenderMaterialKey = uint64;
+	KEYH_STATIC_ASSERT(static_cast<uint32>(EmitterGeometryType::Mesh) < 16, "Render geometry types must fit four bits.");
+	using EmitterGroupKey = uint64;
 #pragma endregion
 
 #pragma region Effect Enmm
@@ -65,9 +68,9 @@ namespace keyh
 		uint32				_limitParticleCount = 0;
 		EmitterMaterialKey 	_simulationCommandKey = 0;
 		// 32   =============================
-		uint32				_renderCommandKey = kInvalidUint32;
+		EmitterRenderMaterialKey _renderCommandKey = kInvalidUint64;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 36, "EmitterConstantData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 40, "EmitterConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{
@@ -84,8 +87,10 @@ namespace keyh
 		// 48   =============================
 		uint32				_emitterRandomSeed = 0;
 		EmitterBlockStatus	_emitterBlockStatus = EmitterBlockStatus::None;
+		uint32				_simulationMaterialIndex = kInvalidUint32;
+		uint32				_renderMaterialIndex = kInvalidUint32;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) == 56, "EmitterBlockData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterBlockData) == 64, "EmitterBlockData must match the GPU structured buffer stride.");
 
 	struct ParticleBlockData
 	{
@@ -130,6 +135,14 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EffectSimulationMaterialWorkListRange) == sizeof(uint32) * 4, "Simulation material work-list range must match the GPU structured buffer stride.");
 	KEYH_STATIC_ASSERT(sizeof(EffectSimulationMaterialWorkListRange) == sizeof(uint32) + sizeof(RhiIndirectDispatchArguments), "Simulation material work-list range must contain an offset followed by tightly packed indirect dispatch arguments.");
+
+	struct EffectRenderMaterialWorkListRange
+	{
+		uint32							_workListOffset = 0;
+		RhiIndirectDrawIndexedArguments _drawArguments = {};
+	};
+	KEYH_STATIC_ASSERT(offsetof(EffectRenderMaterialWorkListRange, _drawArguments) == sizeof(uint32), "Render draw arguments must follow the work-list offset.");
+	KEYH_STATIC_ASSERT(sizeof(EffectRenderMaterialWorkListRange) == sizeof(uint32) + sizeof(RhiIndirectDrawIndexedArguments), "Render work-list range must match the GPU layout.");
 
 	struct EmitterWorkList
 	{

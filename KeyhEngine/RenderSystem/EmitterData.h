@@ -46,6 +46,9 @@ namespace keyh
 		float4 _spawnVolumeParams = float4(0.f);
 
 	public:
+		inline EmitterGeometryType getGeometryType() const { return _geometryType; }
+
+	public:
 		inline bool isInfiniteParticle() const { return _particleLifeTimeRange._x == half::Zero && _particleLifeTimeRange._y == half::Zero; }
 		inline bool isInfiniteLoop() const { return _loopCount == 0; }
 

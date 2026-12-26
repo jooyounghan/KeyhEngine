@@ -27,11 +27,24 @@ namespace keyh
 		return HashUtil::foldHash(simulationMaterial->getMaterialKey());
 	}
 
-	uint32 Emitter::getRenderCommandKey() const
+	EmitterRenderMaterialKey Emitter::getRenderCommandKey() const
 	{
 		const EmitterData* data = getEmitterData();
 		const Material* renderMaterial = data->getRenderMaterial();
-		// need to combine more conditions like offscreen, blend mode, etc.
-		return HashUtil::foldHash(renderMaterial->getMaterialKey());
+		const EmitterGeometryType geometryType = data->getEmitterSpawnData().getGeometryType();
+		return buildRenderCommandKey(renderMaterial, geometryType);
+	}
+
+	EmitterRenderMaterialKey Emitter::buildRenderCommandKey(const Material* renderMaterial, EmitterGeometryType geometryType)
+	{
+		const uint32 materialId = HashUtil::foldHash(renderMaterial->getMaterialKey());
+		const uint8 geometry = static_cast<uint8>(geometryType);
+		KEYH_ASSERT_DEV(geometry <= 0xF, "Render geometry type must fit four bits.");
+		return (static_cast<uint64>(materialId) << 32) | (static_cast<uint64>(geometry) & 0xF);
+	}
+
+	EmitterGeometryType Emitter::getRenderGeometryType(EmitterRenderMaterialKey key)
+	{
+		return static_cast<EmitterGeometryType>(key & 0xF);
 	}
 }

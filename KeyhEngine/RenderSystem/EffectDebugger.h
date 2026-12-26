@@ -3,13 +3,12 @@
 #if defined KEYH_DEV
 namespace keyh
 {
-	class EffectContext;
 	class EmitterContext;
 
 	class EffectDebugger
 	{
 	public:
-		EffectDebugger(EffectContext* effectContext, RhiPipelineManager* pipelineManager);
+		explicit EffectDebugger(RhiPipelineManager* pipelineManager);
 
 	public:
 		void drawParticles(
@@ -20,7 +19,6 @@ namespace keyh
 		);
 
 	private:
-		EffectContext*		_effectContext = nullptr;
 		RhiPipelineManager* _pipelineManager = nullptr;
 	};
 }

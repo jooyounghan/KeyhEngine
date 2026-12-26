@@ -53,6 +53,7 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
             , particleBlockData._spawnSequence
         ));
 
+        materialSpawnParametersIn._materialIndex = emitterBlock._simulationMaterialIndex;
         materialSpawnParametersIn._randomSeed = particleRandomSeed;
         materialSpawnParametersIn._position = emitterBlock._position;
 
@@ -63,8 +64,6 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
         particleData._scale = float16_t4(1.f, 1.f, 1.f, 1.f);
         particleData._velocity = float16_t4(materialSpawnParameterOut._velocity, 0.f);
         particleData._acceleration = float16_t4(materialSpawnParameterOut._acceleration, 0.f);
-
-        particleData._emitterBlockIndex = blockIndex;
         particleData._particleDataStatus = ParticleDataStatus_Alive;
 
         const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
@@ -93,12 +92,14 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
     }
 
     MaterialSimulateParametersIn materialSimulateParametersIn = (MaterialSimulateParametersIn)0;
+    materialSimulateParametersIn._materialIndex = emitterBlock._simulationMaterialIndex;
     materialSimulateParametersIn._deltaTime = _deltaTime;
     materialSimulateParametersIn._position = float3(particleData._position.xyz);
     materialSimulateParametersIn._velocity = float3(particleData._velocity.xyz);
     materialSimulateParametersIn._acceleration = float3(particleData._acceleration.xyz);
     MaterialSimulateParametersOut materialSimulateParametersOut = materialSimulate(materialSimulateParametersIn);
 
+    particleData._emitterBlockIndex = blockIndex;
     particleData._position = float16_t4(materialSimulateParametersOut._position, 1.f);
     particleData._velocity = float16_t4(materialSimulateParametersOut._velocity, 0.f);
     particleData._acceleration = float16_t4(materialSimulateParametersOut._acceleration, 0.f);

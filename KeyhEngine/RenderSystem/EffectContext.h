@@ -10,9 +10,6 @@ namespace keyh
 
 	class EffectContext
 	{
-	#if defined KEYH_DEV
-		friend class EffectDebugger;
-	#endif
 	public:
 		EffectContext(
 			IRhiDevice* rhiDevice
@@ -30,14 +27,6 @@ namespace keyh
 			, const float4& centerAndHalfSize
 		);
 	#endif
-
-	private:
-		Ptr<IRhiBuffer>	_particleDataBuffer;
-		Ptr<IRhiBuffer>	_particleDataBufferPrev;
-
-	private:
-		Vector<RhiVertexBuffer>	_quadVertexBuffers;
-		RhiIndexBuffer			_quadIndexBuffer;
 
 	private:
 		IRhiDevice*			_rhiDevice = nullptr;

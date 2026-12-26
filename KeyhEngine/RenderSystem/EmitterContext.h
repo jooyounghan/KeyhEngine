@@ -20,7 +20,7 @@ namespace keyh
 	};
 
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
-	using EmitterMaterialGroupMap = HashMap<EmitterMaterialKey , EmitterMaterialEntry>;
+	using EmitterMaterialGroupMap = HashMap<EmitterGroupKey, EmitterMaterialEntry>;
 
 	struct ALIGNAS_CACHELINE EmitterMaterialGroupShard
 	{
@@ -71,8 +71,12 @@ namespace keyh
         Ptr<IRhiBuffer> _simulationWorkListBuffer;
         Ptr<IRhiBuffer> _simulationMaterialWorkListRangeBuffer;
 		Ptr<IRhiBuffer> _renderWorkListBuffer;
+		Ptr<IRhiBuffer> _renderMaterialWorkListRangeBuffer;
 
     private:
+		Vector<RhiVertexBuffer> _quadVertexBuffers;
+		RhiIndexBuffer _quadIndexBuffer;
+	private:
         Ptr<IRhiBuffer> _particleDataBuffer;
 		Ptr<IRhiBuffer> _particleDataBufferPrev;
 
@@ -81,10 +85,15 @@ namespace keyh
 
     public:
         void updateParticleBlockGpu(IRhiCommandList* commandList);
-		void simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime);
+
+    public:
+        void simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime);
+		void renderParticleBlocks(IRhiCommandList* commandList, const Matrix& viewProjection);
+		bool bindParticleGeometry(IRhiCommandList* commandList, EmitterGeometryType geometryType) const;
 
     private:
         bool generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex);
+		bool generateRenderCommands(IRhiCommandList* commandList, EmitterRenderMaterialKey renderKey, uint32 workListRangeIndex);
 
     public:
 		void swapBuffers();

@@ -4,6 +4,7 @@
 namespace keyh
 {
 	class EmitterData;
+	class Material;
 
 	class Emitter
 	{
@@ -56,8 +57,12 @@ namespace keyh
 		inline uint32 getEmitterRandomSeed() const { return _emitterRandomSeed; }
 
 	public:
-		EmitterMaterialKey  getSimulationCommandKey() const;
-		uint32 getRenderCommandKey() const;
+		EmitterMaterialKey getSimulationCommandKey() const;
+		EmitterRenderMaterialKey getRenderCommandKey() const;
+
+	public:
+		static EmitterRenderMaterialKey buildRenderCommandKey(const Material* renderMaterial, EmitterGeometryType geometryType);
+		static EmitterGeometryType getRenderGeometryType(EmitterRenderMaterialKey key);
 	};
 }
 

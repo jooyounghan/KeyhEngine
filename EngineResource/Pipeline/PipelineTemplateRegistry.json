@@ -1,19 +1,6 @@
 ﻿{
   "PipelineTemplates": [
     {
-      "Key": "EffectDebugQuad",
-      "Value": {
-        "ShaderRegistry": "EffectDebugQuad",
-        "RasterizerState": "EffectDebugQuadState",
-        "RenderTargetState": "EffectDebugQuadState",
-        "BlendState": "AlphaBlendState",
-        "DepthStencilState": "EffectDebugQuadState",
-        "InputLayout": "EffectDebugQuadState",
-        "Topology": "Triangle",
-        "PipelineResourceLayout": "EffectDebugQuadState"
-      }
-    },
-    {
       "Key": "TestPipeline",
       "Value": {
         "ShaderRegistry": "TestPipeline",
@@ -69,6 +56,40 @@
         "Type": "Compute",
         "ShaderRegistry": "EffectSimulation",
         "PipelineResourceLayout": "EffectSimulationState"
+      }
+    },
+    {
+      "Key": "EffectGenerateRenderCommand",
+      "Value": {
+        "Type": "Compute",
+        "ShaderRegistry": "EffectGenerateRenderCommand",
+        "PipelineResourceLayout": "EffectGenerateRenderCommandState"
+      }
+    },
+    {
+      "Key": "EffectRender",
+      "Value": {
+        "ShaderRegistry": "EffectRender",
+        "RasterizerState": "DefaultState",
+        "RenderTargetState": "EffectDebugQuadState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "EffectDebugQuadState",
+        "InputLayout": "EffectRenderQuadState",
+        "Topology": "Triangle",
+        "PipelineResourceLayout": "EffectRenderState"
+      }
+    },
+        {
+      "Key": "EffectDebugQuad",
+      "Value": {
+        "ShaderRegistry": "EffectDebugQuad",
+        "RasterizerState": "EffectDebugQuadState",
+        "RenderTargetState": "EffectDebugQuadState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "EffectDebugQuadState",
+        "InputLayout": "EffectDebugQuadState",
+        "Topology": "Triangle",
+        "PipelineResourceLayout": "EffectDebugQuadState"
       }
     }
   ]

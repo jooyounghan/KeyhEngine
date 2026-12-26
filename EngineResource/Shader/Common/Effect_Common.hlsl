@@ -48,7 +48,7 @@ struct GpuEmitterConstantData
     uint        _limitParticleCount;
     uint        _simulationCommandKey;
 // 32   =============================
-    uint        _renderCommandKey;
+    uint2       _renderCommandKey;
 };
 
 struct GpuEmitterBlockData
@@ -66,6 +66,8 @@ struct GpuEmitterBlockData
 // 48   =============================
     uint        _emitterRandomSeed;
     uint        _emitterBlockStatus;
+    uint        _simulationMaterialIndex;
+    uint        _renderMaterialIndex;
 };
 
 struct GpuParitcleBlockData
@@ -102,6 +104,16 @@ struct GpuEffectSimulationMaterialWorkListRange
     uint _workListCount;
     uint _dispatchGroupCountY;
     uint _dispatchGroupCountZ;
+};
+
+struct GpuEffectRenderMaterialWorkListRange
+{
+    uint _workListOffset;
+    uint _indexCountPerInstance;
+    uint _instanceCount;
+    uint _startIndexLocation;
+    int  _baseVertexLocation;
+    uint _startInstanceLocation;
 };
 
 struct GpuEmitterWorkList
