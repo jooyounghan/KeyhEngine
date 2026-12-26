@@ -57,12 +57,12 @@ namespace keyh
 		inline uint32 getEmitterRandomSeed() const { return _emitterRandomSeed; }
 
 	public:
-		EmitterMaterialKey getSimulationCommandKey() const;
-		EmitterRenderMaterialKey getRenderCommandKey() const;
+		EmitterCommandKey getSimulationCommandKey() const;
+		EmitterCommandKey getRenderCommandKey() const;
 
 	public:
-		static EmitterRenderMaterialKey buildRenderCommandKey(const Material* renderMaterial, EmitterGeometryType geometryType);
-		static EmitterGeometryType getRenderGeometryType(EmitterRenderMaterialKey key);
+		static EmitterCommandKey buildRenderCommandKey(const Material* renderMaterial, EmitterGeometryType geometryType);
+		static EmitterGeometryType getRenderGeometryType(EmitterCommandKey key);
 	};
 }
 

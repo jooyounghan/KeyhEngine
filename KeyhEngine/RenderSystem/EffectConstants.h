@@ -19,10 +19,8 @@ namespace keyh
 #pragma endregion
 
 #pragma region Effect Alias
-	using EmitterMaterialKey  = uint32;
-	using EmitterRenderMaterialKey = uint64;
+	using EmitterCommandKey = uint64;
 	KEYH_STATIC_ASSERT(static_cast<uint32>(EmitterGeometryType::Mesh) < 16, "Render geometry types must fit four bits.");
-	using EmitterGroupKey = uint64;
 #pragma endregion
 
 #pragma region Effect Enmm
@@ -66,11 +64,12 @@ namespace keyh
 		half				_particleLifeTimeMin = half::Zero;
 		half				_particleLifeTimeMax = half::Zero;
 		uint32				_limitParticleCount = 0;
-		EmitterMaterialKey 	_simulationCommandKey = 0;
+		uint32				_padding2 = 0;
+		EmitterCommandKey		_simulationCommandKey = 0;
 		// 32   =============================
-		EmitterRenderMaterialKey _renderCommandKey = kInvalidUint64;
+		EmitterCommandKey		_renderCommandKey = kInvalidUint64;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 40, "EmitterConstantData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{

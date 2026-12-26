@@ -7,6 +7,7 @@ namespace keyh
 	class MaterialData;
 	class MaterialManager;
 
+	using MateiralKey = uint64;
 	static constexpr size_t kMaterialAlignment = 256;
 
 	class REFLECTIVE(Material)
@@ -31,7 +32,7 @@ namespace keyh
 		inline void setMaterialName(const FlyweightStringA & materialName) { _materialName = materialName; }
 
 	public:
-		inline size_t getMaterialKey() const { return _materialName.getHash(); }
+		inline MateiralKey getMaterialKey() const { return _materialName.getHash(); }
 
 	private:
 		bool isParameterCompatible(const MaterialParameter* parameter) const;

@@ -20,7 +20,7 @@ namespace keyh
 	};
 
     using EmitterEntryList = StaticArray<EmitterEntry, kMaxEmitterDataCount>;
-	using EmitterMaterialGroupMap = HashMap<EmitterGroupKey, EmitterMaterialEntry>;
+	using EmitterMaterialGroupMap = HashMap<EmitterCommandKey, EmitterMaterialEntry>;
 
 	struct ALIGNAS_CACHELINE EmitterMaterialGroupShard
 	{
@@ -92,8 +92,8 @@ namespace keyh
 		bool bindParticleGeometry(IRhiCommandList* commandList, EmitterGeometryType geometryType) const;
 
     private:
-        bool generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex);
-		bool generateRenderCommands(IRhiCommandList* commandList, EmitterRenderMaterialKey renderKey, uint32 workListRangeIndex);
+        bool generateSimulationCommands(IRhiCommandList* commandList, EmitterCommandKey simulationKey, uint32 workListRangeIndex);
+		bool generateRenderCommands(IRhiCommandList* commandList, EmitterCommandKey renderKey, uint32 workListRangeIndex);
 
     public:
 		void swapBuffers();

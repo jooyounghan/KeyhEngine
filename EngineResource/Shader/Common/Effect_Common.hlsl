@@ -46,9 +46,10 @@ struct GpuEmitterConstantData
     float16_t   _particleLifeTimeMin;
     float16_t   _particleLifeTimeMax;
     uint        _limitParticleCount;
-    uint        _simulationCommandKey;
+    uint        _padding2;
 // 32   =============================
-    uint2       _renderCommandKey;
+    uint64_t    _simulationCommandKey;
+    uint64_t    _renderCommandKey;
 };
 
 struct GpuEmitterBlockData

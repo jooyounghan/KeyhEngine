@@ -8,6 +8,7 @@ StructuredBuffer<GpuParitcleBlockData>                          _gpuParticleBloc
 RWStructuredBuffer<GpuParitcleBlockData>                        _gpuParticleBlockDataBuffer : register(u0);
 RWStructuredBuffer<GpuEffectCounter>                            _gpuEffectCounterBuffer : register(u1);
 RWStructuredBuffer<GpuEffectSimulationMaterialWorkListRange>    _gpuSimulationMaterialWorkListRangeBuffer : register(u2);
+RWStructuredBuffer<GpuEffectRenderMaterialWorkListRange>        _gpuRenderMaterialWorkListRangeBuffer : register(u3);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
 void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -26,11 +27,21 @@ void GpuEffectClearParticleBlock(uint3 dispatchThreadId : SV_DispatchThreadID)
         return;
 
     // Clear GpuEffectSimulationMaterialWorkListRange
-    GpuEffectSimulationMaterialWorkListRange workListRange = (GpuEffectSimulationMaterialWorkListRange)0;
-    workListRange._workListOffset = kInvalidUint32;
-    workListRange._dispatchGroupCountY = 1;
-    workListRange._dispatchGroupCountZ = 1;
-    _gpuSimulationMaterialWorkListRangeBuffer[blockIndex] = workListRange;
+    {
+        GpuEffectSimulationMaterialWorkListRange workListRange = (GpuEffectSimulationMaterialWorkListRange)0;
+        workListRange._workListOffset = kInvalidUint32;
+        workListRange._dispatchGroupCountY = 1;
+        workListRange._dispatchGroupCountZ = 1;
+        _gpuSimulationMaterialWorkListRangeBuffer[blockIndex] = workListRange;
+    }
+
+    // Clear GpuEffectRenderMaterialWorkListRange
+    {
+        GpuEffectRenderMaterialWorkListRange workListRange = (GpuEffectRenderMaterialWorkListRange)0;
+        workListRange._workListOffset = kInvalidUint32;
+        workListRange._indexCountPerInstance = 6;
+        _gpuRenderMaterialWorkListRangeBuffer[blockIndex] = workListRange;
+    }
 
     // Clear BlockBuffer(Emitter/Particle)
     GpuParitcleBlockData particleBlockData = (GpuParitcleBlockData)0;

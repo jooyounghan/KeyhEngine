@@ -154,7 +154,7 @@ namespace keyh
 	{}
 
 	static void registerEmitterMaterialGroup(
-		EmitterGroupKey emitterMaterialKey
+		EmitterCommandKey emitterMaterialKey
 		, const Material* material
 		, EmitterMaterialGroupShardList& groupShards
 	)
@@ -219,7 +219,7 @@ namespace keyh
     }
 
 	static void unregisterEmitterMaterialGroup(
-		EmitterGroupKey emitterMaterialKey
+		EmitterCommandKey emitterMaterialKey
 		, const Material* material
 		, EmitterMaterialGroupShardList& groupShards
 
@@ -355,7 +355,7 @@ namespace keyh
 					(static_cast<uint8>(emitterSpawnData._spawnVolumeType));
 
 				emitterConstantData._limitParticleCount = emitterSpawnData.calcLimitParticleCount();
-				emitterConstantData._simulationCommandKey = HashUtil::foldHash(emitterData->getSimulationMaterial()->getMaterialKey());
+				emitterConstantData._simulationCommandKey = emitterData->getSimulationMaterial()->getMaterialKey();
 				emitterConstantData._renderCommandKey = Emitter::buildRenderCommandKey(emitterData->getRenderMaterial(), emitterSpawnData.getGeometryType());
 
 				needToUpdateEmitterConstantDataBuffer = true;
@@ -463,12 +463,13 @@ namespace keyh
 		commandList->setPipelineResourceBuffer(2, particleBlockBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(3, effectCounterBuffer, EResourceStateFlag::UnorderedAccess, EResourceStateFlag::Common);
 		commandList->setPipelineResourceBuffer(4, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		commandList->setPipelineResourceBuffer(5, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
 		const uint32 clearGroupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(clearGroupCount, 1, 1);
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 
-		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, effectCounterBuffer, _simulationMaterialWorkListRangeBuffer.get() };
-		commandList->unorderedAccessBarrier(clearedBuffers, 3);
+		IRhiBuffer* clearedBuffers[] = { particleBlockBuffer, effectCounterBuffer, _simulationMaterialWorkListRangeBuffer.get(), _renderMaterialWorkListRangeBuffer.get() };
+		commandList->unorderedAccessBarrier(clearedBuffers, 4);
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(0, emitterConstantData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
@@ -479,6 +480,13 @@ namespace keyh
 		commandList->dispatch(groupCount, 1, 1);
 		commandList->end();
     }
+
+	struct EffectGenerateCommandParameters
+	{
+		EmitterCommandKey _commandKey;
+		uint32 _workListRangeIndex;
+	};
+	KEYH_STATIC_ASSERT(offsetof(EffectGenerateCommandParameters, _workListRangeIndex) == sizeof(EmitterCommandKey), "Command parameters must match the shader push constants.");
 
 	void EmitterContext::simulateParticleBlocks(IRhiCommandList* commandList, float deltaTime)
 	{
@@ -494,7 +502,7 @@ namespace keyh
 		uint32 workListRangeIndex = 0;
 		for (EmitterMaterialGroupShard& shard : _simulationGroupShards)
 		{
-			for (const HashBucket<EmitterGroupKey, EmitterMaterialEntry>& group : shard._groups)
+			for (const HashBucket<EmitterCommandKey, EmitterMaterialEntry>& group : shard._groups)
 			{
 				static const FlyweightStringA pipelineName("EffectSimulation");
 				const ShaderID shaderId = ShaderTag::getShaderID(pipelineName, group.value()._materialName);
@@ -505,7 +513,7 @@ namespace keyh
 					continue;
 				}
 				KEYH_ASSERT_DEV(pipelineObject->getType() == ERhiPipelineType::Compute, "Particle processing requires a compute pipeline.");
-				if (generateSimulationCommands(commandList, static_cast<EmitterMaterialKey>(group.key()), workListRangeIndex) == false)
+				if (generateSimulationCommands(commandList, group.key(), workListRangeIndex) == false)
 					continue;
 
 				const uint64 workListRangeOffsetInBytes = sizeof(EffectSimulationMaterialWorkListRange) * workListRangeIndex;
@@ -535,40 +543,6 @@ namespace keyh
 		commandList->end();
 	}
 
-	bool EmitterContext::generateRenderCommands(IRhiCommandList* commandList, EmitterRenderMaterialKey renderKey, uint32 workListRangeIndex)
-	{
-		KEYH_ASSERT_DEV(workListRangeIndex < kMaxEmitterCount, "Render material work-list range index must fit the maximum emitter count.");
-		static const FlyweightStringA pipelineName("EffectGenerateRenderCommand");
-		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
-		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
-		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
-		{
-			KEYH_ASSERT(false, "Particle render command generation requires the EffectGenerateRenderCommand compute pipeline.");
-			return false;
-		}
-
-		commandList->setPipeline(pipelineObject);
-		commandList->setPipelineResourceBuffer(0, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-		commandList->setPipelineResourceBuffer(1, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
-		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-		commandList->setPipelineResourceBuffer(3, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-		commandList->setPipelineResourceBuffer(4, _renderWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);
-		commandList->setPipelineResourceBuffer(5, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
-
-		const uint32 initializeParameters[] = { static_cast<uint32>(renderKey), workListRangeIndex, 1, static_cast<uint32>(renderKey >> 32) };
-		commandList->setPushConstants(6, initializeParameters, sizeof(initializeParameters));
-		commandList->dispatch(1, 1, 1);
-		IRhiBuffer* rangeBuffers[] = { _renderMaterialWorkListRangeBuffer.get() };
-		commandList->unorderedAccessBarrier(rangeBuffers, 1);
-
-		const uint32 generateParameters[] = { static_cast<uint32>(renderKey), workListRangeIndex, 0, static_cast<uint32>(renderKey >> 32) };
-		commandList->setPushConstants(6, generateParameters, sizeof(generateParameters));
-		commandList->dispatch(static_cast<uint32>(kMaxEmitterCount), 1, 1);
-		IRhiBuffer* generatedBuffers[] = { _renderWorkListBuffer.get(), _renderMaterialWorkListRangeBuffer.get() };
-		commandList->unorderedAccessBarrier(generatedBuffers, 2);
-		return true;
-	}
-
 	void EmitterContext::renderParticleBlocks(IRhiCommandList* commandList, const Matrix& viewProjection)
 	{
 		if (commandList == nullptr)
@@ -583,7 +557,7 @@ namespace keyh
 		for (EmitterMaterialGroupShard& shard : _renderGroupShards)
 		{
 			LockGuard lock(shard._mutex);
-			for (const HashBucket<EmitterGroupKey, EmitterMaterialEntry>& group : shard._groups)
+			for (const HashBucket<EmitterCommandKey, EmitterMaterialEntry>& group : shard._groups)
 			{
 				if (Emitter::getRenderGeometryType(group.key()) != EmitterGeometryType::Quad)
 					continue;
@@ -630,7 +604,7 @@ namespace keyh
 		}
 	}
 
-	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EmitterMaterialKey  simulationKey, uint32 workListRangeIndex)
+	bool EmitterContext::generateSimulationCommands(IRhiCommandList* commandList, EmitterCommandKey simulationKey, uint32 workListRangeIndex)
 	{
 		KEYH_ASSERT_DEV(workListRangeIndex < kMaxEmitterCount, "Simulation material work-list range index must fit the maximum emitter count.");
 		static const FlyweightStringA pipelineName("EffectGenerateSimulationCommand");
@@ -649,8 +623,8 @@ namespace keyh
 		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 		commandList->setPipelineResourceBuffer(3, _simulationWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);
 		commandList->setPipelineResourceBuffer(4, _simulationMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
-		const uint32 simulationParameters[] = { simulationKey, workListRangeIndex };
-		commandList->setPushConstants(5, simulationParameters, sizeof(simulationParameters));
+		const EffectGenerateCommandParameters parameters = { simulationKey, workListRangeIndex };
+		commandList->setPushConstants(5, &parameters, static_cast<uint32>(offsetof(EffectGenerateCommandParameters, _workListRangeIndex) + sizeof(uint32)));
 
 		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
 		commandList->dispatch(groupCount, 1, 1);
@@ -658,6 +632,35 @@ namespace keyh
 		commandList->unorderedAccessBarrier(generatedBuffers, 2);
 		return true;
 	}
+
+	bool EmitterContext::generateRenderCommands(IRhiCommandList* commandList, EmitterCommandKey renderKey, uint32 workListRangeIndex)
+	{
+		KEYH_ASSERT_DEV(workListRangeIndex < kMaxEmitterCount, "Render material work-list range index must fit the maximum emitter count.");
+		static const FlyweightStringA pipelineName("EffectGenerateRenderCommand");
+		static const ShaderID shaderId = ShaderTag::getShaderID(pipelineName);
+		const IRhiPipelineObject* pipelineObject = _pipelineManager->getPipelineObject(shaderId);
+		if (pipelineObject == nullptr || pipelineObject->getType() != ERhiPipelineType::Compute)
+		{
+			KEYH_ASSERT(false, "Particle render command generation requires the EffectGenerateRenderCommand compute pipeline.");
+			return false;
+		}
+
+		commandList->setPipeline(pipelineObject);
+		commandList->setPipelineResourceBuffer(0, _emitterConstantDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(1, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(2, _particleBlockBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(3, _renderWorkListBuffer.get(), EResourceStateFlag::UnorderedAccess);
+		commandList->setPipelineResourceBuffer(4, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::UnorderedAccess);
+
+		const EffectGenerateCommandParameters parameters = { renderKey, workListRangeIndex };
+		commandList->setPushConstants(5, &parameters, static_cast<uint32>(offsetof(EffectGenerateCommandParameters, _workListRangeIndex) + sizeof(uint32)));
+		const uint32 groupCount = static_cast<uint32>((kMaxEmitterCount + kParticleBlockUpdateThreadCount - 1) / kParticleBlockUpdateThreadCount);
+		commandList->dispatch(groupCount, 1, 1);
+		IRhiBuffer* generatedBuffers[] = { _renderWorkListBuffer.get(), _renderMaterialWorkListRangeBuffer.get() };
+		commandList->unorderedAccessBarrier(generatedBuffers, 2);
+		return true;
+	}
+
 
     void EmitterContext::swapBuffers()
     {

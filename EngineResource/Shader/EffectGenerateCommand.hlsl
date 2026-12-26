@@ -2,10 +2,8 @@
 #include "Common/Effect_Common.hlsl"
 
 BEGIN_PUSH_CONSTANT()
-    DEFINE_PUSH_CONSTANT_PARAMETER(uint, commandKey)
+    DEFINE_PUSH_CONSTANT_PARAMETER(uint64_t, commandKey)
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, workListRangeIndex)
-    DEFINE_PUSH_CONSTANT_PARAMETER(uint, initializeRange)
-    DEFINE_PUSH_CONSTANT_PARAMETER(uint, commandKeyHigh)
 END_PUSH_CONSTANT()
 
 StructuredBuffer<GpuEmitterConstantData>                        _gpuEmitterConstantDataBuffer : register(t0);
@@ -62,57 +60,47 @@ void GpuEffectGenerateSimulationCommand(uint3 dispatchThreadId : SV_DispatchThre
     }
 }
 
-StructuredBuffer<GpuParticleData> _gpuParticleDataBuffer : register(t3);
-RWStructuredBuffer<uint> _renderWorkList : register(u2);
-RWStructuredBuffer<GpuEffectRenderMaterialWorkListRange> _ranges : register(u3);
+RWStructuredBuffer<uint>                                    _gpuRenderWorkList : register(u2);
+RWStructuredBuffer<GpuEffectRenderMaterialWorkListRange>    _gpuRenderMaterialWorkListRangeBuffer : register(u3);
 
 [numthreads(kParticleBlockUpdateThreadCount, 1, 1)]
-void EffectGenerateRenderCommand(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThreadID)
+void EffectGenerateRenderCommand(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
-    if (initializeRange != 0)
+    uint materialWorkListStartOffset = 0;
+    if (workListRangeIndex > 0)
     {
-        if (threadId.x == 0)
-        {
-            uint offset = 0;
-            if (workListRangeIndex > 0)
-            {
-                const GpuEffectRenderMaterialWorkListRange previous = _ranges[workListRangeIndex - 1];
-                offset = previous._workListOffset + previous._instanceCount;
-            }
-            GpuEffectRenderMaterialWorkListRange range = (GpuEffectRenderMaterialWorkListRange)0;
-            range._workListOffset = min(offset, kMaxParticleCount);
-            range._indexCountPerInstance = 6;
-            _ranges[workListRangeIndex] = range;
-        }
-        return;
+        const GpuEffectRenderMaterialWorkListRange previousMaterialWorkListRange = _gpuRenderMaterialWorkListRangeBuffer[workListRangeIndex - 1];
+        materialWorkListStartOffset = min(previousMaterialWorkListRange._workListOffset + previousMaterialWorkListRange._instanceCount, kMaxParticleCount);
     }
 
-    const uint blockIndex = groupId.x;
+    if (dispatchThreadId.x == 0)
+        _gpuRenderMaterialWorkListRangeBuffer[workListRangeIndex]._workListOffset = materialWorkListStartOffset;
+
+    const uint blockIndex = dispatchThreadId.x;
     if (blockIndex >= kMaxEmitterCount)
         return;
 
-    const GpuEmitterBlockData emitter = _gpuEmitterBlockDataBuffer[blockIndex];
-    if (IsFlagSet(emitter._emitterBlockStatus, EmitterBlockStatus_IsActive) == false)
+    const GpuEmitterBlockData emitterBlock = _gpuEmitterBlockDataBuffer[blockIndex];
+    if (IsFlagSet(emitterBlock._emitterBlockStatus, EmitterBlockStatus_IsActive) == false)
         return;
-    const uint2 renderCommandKey = _gpuEmitterConstantDataBuffer[emitter._emitterDataIndex]._renderCommandKey;
-    if (any(renderCommandKey != uint2(commandKey, commandKeyHigh)))
-        return;
-
-    const GpuParitcleBlockData block = _gpuParticleBlockDataBuffer[blockIndex];
-    if (block._particleDataOffset >= kMaxParticleCount)
+    const GpuEmitterConstantData emitterConstant = _gpuEmitterConstantDataBuffer[emitterBlock._emitterDataIndex];
+    if (emitterConstant._renderCommandKey != commandKey)
         return;
 
-    const uint count = min(block._totalParticleCount, kMaxParticleCount - block._particleDataOffset);
-    const uint offset = _ranges[workListRangeIndex]._workListOffset;
-    for (uint localIndex = threadId.x; localIndex < count; localIndex += kParticleBlockUpdateThreadCount)
-    {
-        const uint particleIndex = block._particleDataOffset + localIndex;
-        if (IsFlagSet(_gpuParticleDataBuffer[particleIndex]._particleDataStatus, ParticleDataStatus_Alive) == false)
-            continue;
+    const GpuParitcleBlockData particleBlockData = _gpuParticleBlockDataBuffer[blockIndex];
+    if (particleBlockData._particleDataOffset >= kMaxParticleCount)
+        return;
 
-        uint destination;
-        InterlockedAdd(_ranges[workListRangeIndex]._instanceCount, 1, destination);
-        // Particle blocks occupy disjoint regions within the global particle capacity.
-        _renderWorkList[offset + destination] = particleIndex;
-    }
+    const uint requestedEmitterWorkListCount = min(particleBlockData._totalParticleCount, kMaxParticleCount - particleBlockData._particleDataOffset);
+    uint materialLocalWorkListOffset = 0;
+    InterlockedAdd(_gpuRenderMaterialWorkListRangeBuffer[workListRangeIndex]._instanceCount, requestedEmitterWorkListCount, materialLocalWorkListOffset);
+
+    const uint materialWorkListCapacity = kMaxParticleCount - materialWorkListStartOffset;
+    const uint emitterWorkListStartOffset = materialWorkListStartOffset + min(materialLocalWorkListOffset, materialWorkListCapacity);
+    const uint emitterWorkListCount = min(requestedEmitterWorkListCount, kMaxParticleCount - emitterWorkListStartOffset);
+    if (emitterWorkListCount < requestedEmitterWorkListCount)
+        InterlockedAdd(_gpuRenderMaterialWorkListRangeBuffer[workListRangeIndex]._instanceCount, emitterWorkListCount - requestedEmitterWorkListCount);
+
+    for (uint workListIndex = emitterWorkListStartOffset; workListIndex < emitterWorkListStartOffset + emitterWorkListCount; ++workListIndex)
+        _gpuRenderWorkList[workListIndex] = particleBlockData._particleDataOffset + workListIndex - emitterWorkListStartOffset;
 }
