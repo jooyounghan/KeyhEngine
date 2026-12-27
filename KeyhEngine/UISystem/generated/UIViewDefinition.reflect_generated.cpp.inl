@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewElementDefinition, FlyweightStringA>(
 			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](UIViewElementDefinition& obj) -> FlyweightStringA& { return obj._type; },
 			[](const UIViewElementDefinition& obj) -> const FlyweightStringA& { return obj._type; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewElementDefinition, UIPropertyMap>(
 			FlyweightStringA("Properties"),
 			FlyweightStringA::Empty,
-			[](const UIPropertyMap& value) -> bool { return ReflectPropertyPolicy<UIPropertyMap>::isDefault(value); },
+			[](const UIPropertyMap& value) -> bool { return ReflectPropertySerializer<UIPropertyMap>::isDefault(value); },
 			[](UIViewElementDefinition& obj) -> UIPropertyMap& { return obj._properties; },
 			[](const UIViewElementDefinition& obj) -> const UIPropertyMap& { return obj._properties; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewElementDefinition, Vector<UIViewElementDefinition>>(
 			FlyweightStringA("Children"),
 			FlyweightStringA::Empty,
-			[](const Vector<UIViewElementDefinition>& value) -> bool { return ReflectPropertyPolicy<Vector<UIViewElementDefinition>>::isDefault(value); },
+			[](const Vector<UIViewElementDefinition>& value) -> bool { return ReflectPropertySerializer<Vector<UIViewElementDefinition>>::isDefault(value); },
 			[](UIViewElementDefinition& obj) -> Vector<UIViewElementDefinition>& { return obj._children; },
 			[](const UIViewElementDefinition& obj) -> const Vector<UIViewElementDefinition>& { return obj._children; }
 		);
@@ -50,7 +50,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewDefinition, UIViewElementDefinition>(
 			FlyweightStringA("Root"),
 			FlyweightStringA::Empty,
-			[](const UIViewElementDefinition& value) -> bool { return ReflectPropertyPolicy<UIViewElementDefinition>::isDefault(value); },
+			[](const UIViewElementDefinition& value) -> bool { return ReflectPropertySerializer<UIViewElementDefinition>::isDefault(value); },
 			[](UIViewDefinition& obj) -> UIViewElementDefinition& { return obj._root; },
 			[](const UIViewDefinition& obj) -> const UIViewElementDefinition& { return obj._root; }
 		);

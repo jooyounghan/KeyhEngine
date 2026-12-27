@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilOpState, EStencilOp>(
 			FlyweightStringA("StencilFailOp"),
 			FlyweightStringA::Empty,
-			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
+			[](const EStencilOp& value) -> bool { return ReflectPropertySerializer<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpState& obj) -> EStencilOp& { return obj._stencilFailOp; },
 			[](const RhiDepthStencilOpState& obj) -> const EStencilOp& { return obj._stencilFailOp; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilOpState, EStencilOp>(
 			FlyweightStringA("StencilDepthFailOp"),
 			FlyweightStringA::Empty,
-			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
+			[](const EStencilOp& value) -> bool { return ReflectPropertySerializer<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpState& obj) -> EStencilOp& { return obj._stencilDepthFailOp; },
 			[](const RhiDepthStencilOpState& obj) -> const EStencilOp& { return obj._stencilDepthFailOp; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilOpState, EStencilOp>(
 			FlyweightStringA("StencilPassOp"),
 			FlyweightStringA::Empty,
-			[](const EStencilOp& value) -> bool { return ReflectPropertyPolicy<EStencilOp>::isDefault(value); },
+			[](const EStencilOp& value) -> bool { return ReflectPropertySerializer<EStencilOp>::isDefault(value); },
 			[](RhiDepthStencilOpState& obj) -> EStencilOp& { return obj._stencilPassOp; },
 			[](const RhiDepthStencilOpState& obj) -> const EStencilOp& { return obj._stencilPassOp; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilOpState, EComparisonFunction>(
 			FlyweightStringA("StencilFunc"),
 			FlyweightStringA::Empty,
-			[](const EComparisonFunction& value) -> bool { return ReflectPropertyPolicy<EComparisonFunction>::isDefault(value); },
+			[](const EComparisonFunction& value) -> bool { return ReflectPropertySerializer<EComparisonFunction>::isDefault(value); },
 			[](RhiDepthStencilOpState& obj) -> EComparisonFunction& { return obj._stencilFunc; },
 			[](const RhiDepthStencilOpState& obj) -> const EComparisonFunction& { return obj._stencilFunc; }
 		);
@@ -58,7 +58,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, bool>(
 			FlyweightStringA("DepthEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> bool& { return obj._depthEnable; },
 			[](const RhiDepthStencilState& obj) -> const bool& { return obj._depthEnable; }
 		);
@@ -66,7 +66,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, bool>(
 			FlyweightStringA("DepthWriteEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> bool& { return obj._depthWriteEnable; },
 			[](const RhiDepthStencilState& obj) -> const bool& { return obj._depthWriteEnable; }
 		);
@@ -74,7 +74,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, EComparisonFunction>(
 			FlyweightStringA("DepthFunc"),
 			FlyweightStringA::Empty,
-			[](const EComparisonFunction& value) -> bool { return ReflectPropertyPolicy<EComparisonFunction>::isDefault(value); },
+			[](const EComparisonFunction& value) -> bool { return ReflectPropertySerializer<EComparisonFunction>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> EComparisonFunction& { return obj._depthFunc; },
 			[](const RhiDepthStencilState& obj) -> const EComparisonFunction& { return obj._depthFunc; }
 		);
@@ -82,7 +82,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, bool>(
 			FlyweightStringA("StencilEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> bool& { return obj._stencilEnable; },
 			[](const RhiDepthStencilState& obj) -> const bool& { return obj._stencilEnable; }
 		);
@@ -90,7 +90,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, uint8>(
 			FlyweightStringA("StencilReadMask"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> uint8& { return obj._stencilReadMask; },
 			[](const RhiDepthStencilState& obj) -> const uint8& { return obj._stencilReadMask; }
 		);
@@ -98,7 +98,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, uint8>(
 			FlyweightStringA("StencilWriteMask"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> uint8& { return obj._stencilWriteMask; },
 			[](const RhiDepthStencilState& obj) -> const uint8& { return obj._stencilWriteMask; }
 		);
@@ -106,7 +106,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, RhiDepthStencilOpState>(
 			FlyweightStringA("FrontFace"),
 			FlyweightStringA::Empty,
-			[](const RhiDepthStencilOpState& value) -> bool { return ReflectPropertyPolicy<RhiDepthStencilOpState>::isDefault(value); },
+			[](const RhiDepthStencilOpState& value) -> bool { return ReflectPropertySerializer<RhiDepthStencilOpState>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> RhiDepthStencilOpState& { return obj._frontFace; },
 			[](const RhiDepthStencilState& obj) -> const RhiDepthStencilOpState& { return obj._frontFace; }
 		);
@@ -114,7 +114,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiDepthStencilState, RhiDepthStencilOpState>(
 			FlyweightStringA("BackFace"),
 			FlyweightStringA::Empty,
-			[](const RhiDepthStencilOpState& value) -> bool { return ReflectPropertyPolicy<RhiDepthStencilOpState>::isDefault(value); },
+			[](const RhiDepthStencilOpState& value) -> bool { return ReflectPropertySerializer<RhiDepthStencilOpState>::isDefault(value); },
 			[](RhiDepthStencilState& obj) -> RhiDepthStencilOpState& { return obj._backFace; },
 			[](const RhiDepthStencilState& obj) -> const RhiDepthStencilOpState& { return obj._backFace; }
 		);
@@ -133,7 +133,7 @@ namespace keyh
 		metaObject.addReflectProperty<DepthStencilStateRegistry, DepthStencilStateMap>(
 			FlyweightStringA("DepthStencilStates"),
 			FlyweightStringA::Empty,
-			[](const DepthStencilStateMap& value) -> bool { return ReflectPropertyPolicy<DepthStencilStateMap>::isDefault(value); },
+			[](const DepthStencilStateMap& value) -> bool { return ReflectPropertySerializer<DepthStencilStateMap>::isDefault(value); },
 			[](DepthStencilStateRegistry& obj) -> DepthStencilStateMap& { return obj._depthStencilStates; },
 			[](const DepthStencilStateRegistry& obj) -> const DepthStencilStateMap& { return obj._depthStencilStates; }
 		);

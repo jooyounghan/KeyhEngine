@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, bool>(
 			FlyweightStringA("BlendEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> bool& { return obj._blendEnable; },
 			[](const RhiRenderTargetBlendState& obj) -> const bool& { return obj._blendEnable; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, bool>(
 			FlyweightStringA("LogicOpEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> bool& { return obj._logicOpEnable; },
 			[](const RhiRenderTargetBlendState& obj) -> const bool& { return obj._logicOpEnable; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendFactor>(
 			FlyweightStringA("SrcBlend"),
 			FlyweightStringA::Empty,
-			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
+			[](const EBlendFactor& value) -> bool { return ReflectPropertySerializer<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendFactor& { return obj._srcBlend; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendFactor& { return obj._srcBlend; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendFactor>(
 			FlyweightStringA("DestBlend"),
 			FlyweightStringA::Empty,
-			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
+			[](const EBlendFactor& value) -> bool { return ReflectPropertySerializer<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendFactor& { return obj._destBlend; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendFactor& { return obj._destBlend; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendOp>(
 			FlyweightStringA("BlendOp"),
 			FlyweightStringA::Empty,
-			[](const EBlendOp& value) -> bool { return ReflectPropertyPolicy<EBlendOp>::isDefault(value); },
+			[](const EBlendOp& value) -> bool { return ReflectPropertySerializer<EBlendOp>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendOp& { return obj._blendOp; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendOp& { return obj._blendOp; }
 		);
@@ -55,7 +55,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendFactor>(
 			FlyweightStringA("SrcBlendAlpha"),
 			FlyweightStringA::Empty,
-			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
+			[](const EBlendFactor& value) -> bool { return ReflectPropertySerializer<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendFactor& { return obj._srcBlendAlpha; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendFactor& { return obj._srcBlendAlpha; }
 		);
@@ -63,7 +63,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendFactor>(
 			FlyweightStringA("DestBlendAlpha"),
 			FlyweightStringA::Empty,
-			[](const EBlendFactor& value) -> bool { return ReflectPropertyPolicy<EBlendFactor>::isDefault(value); },
+			[](const EBlendFactor& value) -> bool { return ReflectPropertySerializer<EBlendFactor>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendFactor& { return obj._destBlendAlpha; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendFactor& { return obj._destBlendAlpha; }
 		);
@@ -71,7 +71,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EBlendOp>(
 			FlyweightStringA("BlendOpAlpha"),
 			FlyweightStringA::Empty,
-			[](const EBlendOp& value) -> bool { return ReflectPropertyPolicy<EBlendOp>::isDefault(value); },
+			[](const EBlendOp& value) -> bool { return ReflectPropertySerializer<EBlendOp>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EBlendOp& { return obj._blendOpAlpha; },
 			[](const RhiRenderTargetBlendState& obj) -> const EBlendOp& { return obj._blendOpAlpha; }
 		);
@@ -79,7 +79,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, ELogicOp>(
 			FlyweightStringA("LogicOp"),
 			FlyweightStringA::Empty,
-			[](const ELogicOp& value) -> bool { return ReflectPropertyPolicy<ELogicOp>::isDefault(value); },
+			[](const ELogicOp& value) -> bool { return ReflectPropertySerializer<ELogicOp>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> ELogicOp& { return obj._logicOp; },
 			[](const RhiRenderTargetBlendState& obj) -> const ELogicOp& { return obj._logicOp; }
 		);
@@ -87,7 +87,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetBlendState, EColorWriteMask>(
 			FlyweightStringA("RenderTargetWriteMask"),
 			FlyweightStringA::Empty,
-			[](const EColorWriteMask& value) -> bool { return ReflectPropertyPolicy<EColorWriteMask>::isDefault(value); },
+			[](const EColorWriteMask& value) -> bool { return ReflectPropertySerializer<EColorWriteMask>::isDefault(value); },
 			[](RhiRenderTargetBlendState& obj) -> EColorWriteMask& { return obj._renderTargetWriteMask; },
 			[](const RhiRenderTargetBlendState& obj) -> const EColorWriteMask& { return obj._renderTargetWriteMask; }
 		);
@@ -106,7 +106,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiBlendState, bool>(
 			FlyweightStringA("AlphaToCoverageEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiBlendState& obj) -> bool& { return obj._alphaToCoverageEnable; },
 			[](const RhiBlendState& obj) -> const bool& { return obj._alphaToCoverageEnable; }
 		);
@@ -114,7 +114,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiBlendState, bool>(
 			FlyweightStringA("IndependentBlendEnable"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiBlendState& obj) -> bool& { return obj._independentBlendEnable; },
 			[](const RhiBlendState& obj) -> const bool& { return obj._independentBlendEnable; }
 		);
@@ -122,7 +122,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiBlendState, Vector<RhiRenderTargetBlendState>>(
 			FlyweightStringA("RenderTargets"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiRenderTargetBlendState>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiRenderTargetBlendState>>::isDefault(value); },
+			[](const Vector<RhiRenderTargetBlendState>& value) -> bool { return ReflectPropertySerializer<Vector<RhiRenderTargetBlendState>>::isDefault(value); },
 			[](RhiBlendState& obj) -> Vector<RhiRenderTargetBlendState>& { return obj._renderTarget; },
 			[](const RhiBlendState& obj) -> const Vector<RhiRenderTargetBlendState>& { return obj._renderTarget; }
 		);
@@ -141,7 +141,7 @@ namespace keyh
 		metaObject.addReflectProperty<BlendStateRegistry, BlendStateMap>(
 			FlyweightStringA("BlendStates"),
 			FlyweightStringA::Empty,
-			[](const BlendStateMap& value) -> bool { return ReflectPropertyPolicy<BlendStateMap>::isDefault(value); },
+			[](const BlendStateMap& value) -> bool { return ReflectPropertySerializer<BlendStateMap>::isDefault(value); },
 			[](BlendStateRegistry& obj) -> BlendStateMap& { return obj._blendStates; },
 			[](const BlendStateRegistry& obj) -> const BlendStateMap& { return obj._blendStates; }
 		);

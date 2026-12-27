@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewElementData, OwnerVector<UIViewElementData>>(
 			FlyweightStringA("Children"),
 			FlyweightStringA::Empty,
-			[](const OwnerVector<UIViewElementData>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<UIViewElementData>>::isDefault(value); },
+			[](const OwnerVector<UIViewElementData>& value) -> bool { return ReflectPropertySerializer<OwnerVector<UIViewElementData>>::isDefault(value); },
 			[](UIViewElementData& obj) -> OwnerVector<UIViewElementData>& { return obj._children; },
 			[](const UIViewElementData& obj) -> const OwnerVector<UIViewElementData>& { return obj._children; }
 		);
@@ -34,7 +34,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIViewData, Ptr<UIViewElementData>>(
 			FlyweightStringA("Root"),
 			FlyweightStringA::Empty,
-			[](const Ptr<UIViewElementData>& value) -> bool { return ReflectPropertyPolicy<Ptr<UIViewElementData>>::isDefault(value); },
+			[](const Ptr<UIViewElementData>& value) -> bool { return ReflectPropertySerializer<Ptr<UIViewElementData>>::isDefault(value); },
 			[](UIViewData& obj) -> Ptr<UIViewElementData>& { return obj._root; },
 			[](const UIViewData& obj) -> const Ptr<UIViewElementData>& { return obj._root; }
 		);

@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputBinding, uint32>(
 			FlyweightStringA("Binding"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputBinding& obj) -> uint32& { return obj._binding; },
 			[](const RhiInputBinding& obj) -> const uint32& { return obj._binding; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputBinding, uint32>(
 			FlyweightStringA("Stride"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputBinding& obj) -> uint32& { return obj._strideInBytes; },
 			[](const RhiInputBinding& obj) -> const uint32& { return obj._strideInBytes; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputBinding, EVertexInputRate>(
 			FlyweightStringA("InputRate"),
 			FlyweightStringA::Empty,
-			[](const EVertexInputRate& value) -> bool { return ReflectPropertyPolicy<EVertexInputRate>::isDefault(value); },
+			[](const EVertexInputRate& value) -> bool { return ReflectPropertySerializer<EVertexInputRate>::isDefault(value); },
 			[](RhiInputBinding& obj) -> EVertexInputRate& { return obj._inputRate; },
 			[](const RhiInputBinding& obj) -> const EVertexInputRate& { return obj._inputRate; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputBinding, uint32>(
 			FlyweightStringA("InstanceStepRate"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputBinding& obj) -> uint32& { return obj._instanceStepRate; },
 			[](const RhiInputBinding& obj) -> const uint32& { return obj._instanceStepRate; }
 		);
@@ -58,7 +58,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, FlyweightStringA>(
 			FlyweightStringA("SemanticName"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> FlyweightStringA& { return obj._semanticName; },
 			[](const RhiInputAttribute& obj) -> const FlyweightStringA& { return obj._semanticName; }
 		);
@@ -66,7 +66,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, uint32>(
 			FlyweightStringA("SemanticIndex"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> uint32& { return obj._semanticIndex; },
 			[](const RhiInputAttribute& obj) -> const uint32& { return obj._semanticIndex; }
 		);
@@ -74,7 +74,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, uint32>(
 			FlyweightStringA("Location"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> uint32& { return obj._location; },
 			[](const RhiInputAttribute& obj) -> const uint32& { return obj._location; }
 		);
@@ -82,7 +82,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, uint32>(
 			FlyweightStringA("Binding"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> uint32& { return obj._binding; },
 			[](const RhiInputAttribute& obj) -> const uint32& { return obj._binding; }
 		);
@@ -90,7 +90,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, EResourceFormat>(
 			FlyweightStringA("Format"),
 			FlyweightStringA::Empty,
-			[](const EResourceFormat& value) -> bool { return ReflectPropertyPolicy<EResourceFormat>::isDefault(value); },
+			[](const EResourceFormat& value) -> bool { return ReflectPropertySerializer<EResourceFormat>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> EResourceFormat& { return obj._format; },
 			[](const RhiInputAttribute& obj) -> const EResourceFormat& { return obj._format; }
 		);
@@ -98,7 +98,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputAttribute, uint32>(
 			FlyweightStringA("Offset"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiInputAttribute& obj) -> uint32& { return obj._offsetInBytes; },
 			[](const RhiInputAttribute& obj) -> const uint32& { return obj._offsetInBytes; }
 		);
@@ -117,7 +117,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputLayoutState, Vector<RhiInputBinding>>(
 			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiInputBinding>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiInputBinding>>::isDefault(value); },
+			[](const Vector<RhiInputBinding>& value) -> bool { return ReflectPropertySerializer<Vector<RhiInputBinding>>::isDefault(value); },
 			[](RhiInputLayoutState& obj) -> Vector<RhiInputBinding>& { return obj._bindings; },
 			[](const RhiInputLayoutState& obj) -> const Vector<RhiInputBinding>& { return obj._bindings; }
 		);
@@ -125,7 +125,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiInputLayoutState, Vector<RhiInputAttribute>>(
 			FlyweightStringA("Attributes"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiInputAttribute>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiInputAttribute>>::isDefault(value); },
+			[](const Vector<RhiInputAttribute>& value) -> bool { return ReflectPropertySerializer<Vector<RhiInputAttribute>>::isDefault(value); },
 			[](RhiInputLayoutState& obj) -> Vector<RhiInputAttribute>& { return obj._attributes; },
 			[](const RhiInputLayoutState& obj) -> const Vector<RhiInputAttribute>& { return obj._attributes; }
 		);
@@ -144,7 +144,7 @@ namespace keyh
 		metaObject.addReflectProperty<InputLayoutStateRegistry, InputLayoutStateMap>(
 			FlyweightStringA("InputLayoutStates"),
 			FlyweightStringA::Empty,
-			[](const InputLayoutStateMap& value) -> bool { return ReflectPropertyPolicy<InputLayoutStateMap>::isDefault(value); },
+			[](const InputLayoutStateMap& value) -> bool { return ReflectPropertySerializer<InputLayoutStateMap>::isDefault(value); },
 			[](InputLayoutStateRegistry& obj) -> InputLayoutStateMap& { return obj._inputLayoutStates; },
 			[](const InputLayoutStateRegistry& obj) -> const InputLayoutStateMap& { return obj._inputLayoutStates; }
 		);

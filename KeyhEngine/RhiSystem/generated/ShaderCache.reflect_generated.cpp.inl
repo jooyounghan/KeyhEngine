@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderBlob, DynamicDataBuffer<byte>>(
 			FlyweightStringA("_shaderBlob"),
 			FlyweightStringA::Empty,
-			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
+			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertySerializer<DynamicDataBuffer<byte>>::isDefault(value); },
 			[](ShaderBlob& obj) -> DynamicDataBuffer<byte>& { return obj._shaderBlob; },
 			[](const ShaderBlob& obj) -> const DynamicDataBuffer<byte>& { return obj._shaderBlob; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderBlob, RhiShaderReflection>(
 			FlyweightStringA("_shaderReflection"),
 			FlyweightStringA::Empty,
-			[](const RhiShaderReflection& value) -> bool { return ReflectPropertyPolicy<RhiShaderReflection>::isDefault(value); },
+			[](const RhiShaderReflection& value) -> bool { return ReflectPropertySerializer<RhiShaderReflection>::isDefault(value); },
 			[](ShaderBlob& obj) -> RhiShaderReflection& { return obj._shaderReflection; },
 			[](const ShaderBlob& obj) -> const RhiShaderReflection& { return obj._shaderReflection; }
 		);
@@ -42,7 +42,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderCache, HashMap<EShaderStage, ShaderBlob>>(
 			FlyweightStringA("_shaderBlobs"),
 			FlyweightStringA::Empty,
-			[](const HashMap<EShaderStage, ShaderBlob>& value) -> bool { return ReflectPropertyPolicy<HashMap<EShaderStage, ShaderBlob>>::isDefault(value); },
+			[](const HashMap<EShaderStage, ShaderBlob>& value) -> bool { return ReflectPropertySerializer<HashMap<EShaderStage, ShaderBlob>>::isDefault(value); },
 			[](ShaderCache& obj) -> HashMap<EShaderStage, ShaderBlob>& { return obj._shaderBlobs; },
 			[](const ShaderCache& obj) -> const HashMap<EShaderStage, ShaderBlob>& { return obj._shaderBlobs; }
 		);

@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagDefinition, FlyweightStringA>(
 			FlyweightStringA("Name"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](MaterialBitFlagDefinition& obj) -> FlyweightStringA& { return obj._parameterName; },
 			[](const MaterialBitFlagDefinition& obj) -> const FlyweightStringA& { return obj._parameterName; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagDefinition, uint8>(
 			FlyweightStringA("BitIndex"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](MaterialBitFlagDefinition& obj) -> uint8& { return obj._bitIndex; },
 			[](const MaterialBitFlagDefinition& obj) -> const uint8& { return obj._bitIndex; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagDefinition, bool>(
 			FlyweightStringA("DefaultValue"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](MaterialBitFlagDefinition& obj) -> bool& { return obj._defaultValue; },
 			[](const MaterialBitFlagDefinition& obj) -> const bool& { return obj._defaultValue; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagDefinition, StaticStringA>(
 			FlyweightStringA("Desc"),
 			FlyweightStringA::Empty,
-			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
 			[](MaterialBitFlagDefinition& obj) -> StaticStringA& { return obj._description; },
 			[](const MaterialBitFlagDefinition& obj) -> const StaticStringA& { return obj._description; }
 		);
@@ -58,7 +58,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagGroupDefinition, StaticStringA>(
 			FlyweightStringA("BitFlagGroupName"),
 			FlyweightStringA::Empty,
-			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
 			[](MaterialBitFlagGroupDefinition& obj) -> StaticStringA& { return obj._bitFlagGroupName; },
 			[](const MaterialBitFlagGroupDefinition& obj) -> const StaticStringA& { return obj._bitFlagGroupName; }
 		);
@@ -66,7 +66,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialBitFlagGroupDefinition, OwnerVector<MaterialBitFlagDefinition>>(
 			FlyweightStringA("BitFlags"),
 			FlyweightStringA::Empty,
-			[](const OwnerVector<MaterialBitFlagDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialBitFlagDefinition>>::isDefault(value); },
+			[](const OwnerVector<MaterialBitFlagDefinition>& value) -> bool { return ReflectPropertySerializer<OwnerVector<MaterialBitFlagDefinition>>::isDefault(value); },
 			[](MaterialBitFlagGroupDefinition& obj) -> OwnerVector<MaterialBitFlagDefinition>& { return obj._bitFlags; },
 			[](const MaterialBitFlagGroupDefinition& obj) -> const OwnerVector<MaterialBitFlagDefinition>& { return obj._bitFlags; }
 		);
@@ -85,7 +85,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterDefinition, FlyweightStringA>(
 			FlyweightStringA("Name"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](MaterialParameterDefinition& obj) -> FlyweightStringA& { return obj._parameterName; },
 			[](const MaterialParameterDefinition& obj) -> const FlyweightStringA& { return obj._parameterName; }
 		);
@@ -93,7 +93,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterDefinition, MaterialParameterType>(
 			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,
-			[](const MaterialParameterType& value) -> bool { return ReflectPropertyPolicy<MaterialParameterType>::isDefault(value); },
+			[](const MaterialParameterType& value) -> bool { return ReflectPropertySerializer<MaterialParameterType>::isDefault(value); },
 			[](MaterialParameterDefinition& obj) -> MaterialParameterType& { return obj._parameterType; },
 			[](const MaterialParameterDefinition& obj) -> const MaterialParameterType& { return obj._parameterType; }
 		);
@@ -101,7 +101,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterDefinition, StaticStringA>(
 			FlyweightStringA("DefaultValue"),
 			FlyweightStringA::Empty,
-			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
 			[](MaterialParameterDefinition& obj) -> StaticStringA& { return obj._defaultValue; },
 			[](const MaterialParameterDefinition& obj) -> const StaticStringA& { return obj._defaultValue; }
 		);
@@ -109,7 +109,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterDefinition, StaticStringA>(
 			FlyweightStringA("Desc"),
 			FlyweightStringA::Empty,
-			[](const StaticStringA& value) -> bool { return ReflectPropertyPolicy<StaticStringA>::isDefault(value); },
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
 			[](MaterialParameterDefinition& obj) -> StaticStringA& { return obj._description; },
 			[](const MaterialParameterDefinition& obj) -> const StaticStringA& { return obj._description; }
 		);

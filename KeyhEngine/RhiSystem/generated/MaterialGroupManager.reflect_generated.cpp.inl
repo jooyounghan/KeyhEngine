@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialGroupRegistry, MaterialGroupTable>(
 			FlyweightStringA("MaterialGroupTable"),
 			FlyweightStringA::Empty,
-			[](const MaterialGroupTable& value) -> bool { return ReflectPropertyPolicy<MaterialGroupTable>::isDefault(value); },
+			[](const MaterialGroupTable& value) -> bool { return ReflectPropertySerializer<MaterialGroupTable>::isDefault(value); },
 			[](MaterialGroupRegistry& obj) -> MaterialGroupTable& { return obj._materialGroupTable; },
 			[](const MaterialGroupRegistry& obj) -> const MaterialGroupTable& { return obj._materialGroupTable; }
 		);

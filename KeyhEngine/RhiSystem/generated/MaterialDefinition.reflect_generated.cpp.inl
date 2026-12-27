@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialDefinition, FlyweightStringA>(
 			FlyweightStringA("MaterialName"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](MaterialDefinition& obj) -> FlyweightStringA& { return obj._materialName; },
 			[](const MaterialDefinition& obj) -> const FlyweightStringA& { return obj._materialName; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialDefinition, OwnerVector<MaterialBitFlagGroupDefinition>>(
 			FlyweightStringA("MaterialBitFlagDefinitions"),
 			FlyweightStringA::Empty,
-			[](const OwnerVector<MaterialBitFlagGroupDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialBitFlagGroupDefinition>>::isDefault(value); },
+			[](const OwnerVector<MaterialBitFlagGroupDefinition>& value) -> bool { return ReflectPropertySerializer<OwnerVector<MaterialBitFlagGroupDefinition>>::isDefault(value); },
 			[](MaterialDefinition& obj) -> OwnerVector<MaterialBitFlagGroupDefinition>& { return obj._materialBitFlagDefinitions; },
 			[](const MaterialDefinition& obj) -> const OwnerVector<MaterialBitFlagGroupDefinition>& { return obj._materialBitFlagDefinitions; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialDefinition, OwnerVector<MaterialParameterDefinition>>(
 			FlyweightStringA("MaterialParameterDefinitions"),
 			FlyweightStringA::Empty,
-			[](const OwnerVector<MaterialParameterDefinition>& value) -> bool { return ReflectPropertyPolicy<OwnerVector<MaterialParameterDefinition>>::isDefault(value); },
+			[](const OwnerVector<MaterialParameterDefinition>& value) -> bool { return ReflectPropertySerializer<OwnerVector<MaterialParameterDefinition>>::isDefault(value); },
 			[](MaterialDefinition& obj) -> OwnerVector<MaterialParameterDefinition>& { return obj._materialParameterDefinitions; },
 			[](const MaterialDefinition& obj) -> const OwnerVector<MaterialParameterDefinition>& { return obj._materialParameterDefinitions; }
 		);

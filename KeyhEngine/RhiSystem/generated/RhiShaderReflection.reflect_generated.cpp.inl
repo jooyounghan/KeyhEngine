@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiShaderResourceBinding, EDescriptorType>(
 			FlyweightStringA("DescriptorType"),
 			FlyweightStringA::Empty,
-			[](const EDescriptorType& value) -> bool { return ReflectPropertyPolicy<EDescriptorType>::isDefault(value); },
+			[](const EDescriptorType& value) -> bool { return ReflectPropertySerializer<EDescriptorType>::isDefault(value); },
 			[](RhiShaderResourceBinding& obj) -> EDescriptorType& { return obj._descriptorType; },
 			[](const RhiShaderResourceBinding& obj) -> const EDescriptorType& { return obj._descriptorType; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiShaderResourceBinding, uint32>(
 			FlyweightStringA("ShaderRegister"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiShaderResourceBinding& obj) -> uint32& { return obj._shaderRegister; },
 			[](const RhiShaderResourceBinding& obj) -> const uint32& { return obj._shaderRegister; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiShaderResourceBinding, uint32>(
 			FlyweightStringA("RegisterSpace"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiShaderResourceBinding& obj) -> uint32& { return obj._registerSpace; },
 			[](const RhiShaderResourceBinding& obj) -> const uint32& { return obj._registerSpace; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiShaderResourceBinding, uint32>(
 			FlyweightStringA("BindCount"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiShaderResourceBinding& obj) -> uint32& { return obj._bindCount; },
 			[](const RhiShaderResourceBinding& obj) -> const uint32& { return obj._bindCount; }
 		);
@@ -58,7 +58,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiShaderReflection, Vector<RhiShaderResourceBinding>>(
 			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiShaderResourceBinding>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiShaderResourceBinding>>::isDefault(value); },
+			[](const Vector<RhiShaderResourceBinding>& value) -> bool { return ReflectPropertySerializer<Vector<RhiShaderResourceBinding>>::isDefault(value); },
 			[](RhiShaderReflection& obj) -> Vector<RhiShaderResourceBinding>& { return obj._bindings; },
 			[](const RhiShaderReflection& obj) -> const Vector<RhiShaderResourceBinding>& { return obj._bindings; }
 		);

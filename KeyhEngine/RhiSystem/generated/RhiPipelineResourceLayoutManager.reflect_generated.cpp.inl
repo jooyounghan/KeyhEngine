@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineResourceLayoutRegistry, PipelineResourceLayoutMap>(
 			FlyweightStringA("PipelineResourceLayouts"),
 			FlyweightStringA::Empty,
-			[](const PipelineResourceLayoutMap& value) -> bool { return ReflectPropertyPolicy<PipelineResourceLayoutMap>::isDefault(value); },
+			[](const PipelineResourceLayoutMap& value) -> bool { return ReflectPropertySerializer<PipelineResourceLayoutMap>::isDefault(value); },
 			[](PipelineResourceLayoutRegistry& obj) -> PipelineResourceLayoutMap& { return obj._pipelineResourceLayouts; },
 			[](const PipelineResourceLayoutRegistry& obj) -> const PipelineResourceLayoutMap& { return obj._pipelineResourceLayouts; }
 		);

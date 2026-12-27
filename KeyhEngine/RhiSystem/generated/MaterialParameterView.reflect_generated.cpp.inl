@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterView, MaterialParameterType>(
 			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,
-			[](const MaterialParameterType& value) -> bool { return ReflectPropertyPolicy<MaterialParameterType>::isDefault(value); },
+			[](const MaterialParameterType& value) -> bool { return ReflectPropertySerializer<MaterialParameterType>::isDefault(value); },
 			[](MaterialParameterView& obj) -> MaterialParameterType& { return obj._parameterType; },
 			[](const MaterialParameterView& obj) -> const MaterialParameterType& { return obj._parameterType; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialParameterView, uint32>(
 			FlyweightStringA("Offset"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](MaterialParameterView& obj) -> uint32& { return obj._offset; },
 			[](const MaterialParameterView& obj) -> const uint32& { return obj._offset; }
 		);

@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("SpawnCount"),
 			FlyweightStringA::Empty,
-			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](const half2& value) -> bool { return ReflectPropertySerializer<half2>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> half2& { return obj._spawnCountRange; },
 			[](const EmitterSpawnData& obj) -> const half2& { return obj._spawnCountRange; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("ParticleLifeTime"),
 			FlyweightStringA::Empty,
-			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](const half2& value) -> bool { return ReflectPropertySerializer<half2>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> half2& { return obj._particleLifeTimeRange; },
 			[](const EmitterSpawnData& obj) -> const half2& { return obj._particleLifeTimeRange; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("SpawnTime"),
 			FlyweightStringA::Empty,
-			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](const half2& value) -> bool { return ReflectPropertySerializer<half2>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> half2& { return obj._spawnTimeRange; },
 			[](const EmitterSpawnData& obj) -> const half2& { return obj._spawnTimeRange; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("SpawnTerm"),
 			FlyweightStringA::Empty,
-			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](const half2& value) -> bool { return ReflectPropertySerializer<half2>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> half2& { return obj._spawnTermRange; },
 			[](const EmitterSpawnData& obj) -> const half2& { return obj._spawnTermRange; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, bool>(
 			FlyweightStringA("IsFirstSpawnDelayed"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> bool& { return obj._isFirstSpawnDelayed; },
 			[](const EmitterSpawnData& obj) -> const bool& { return obj._isFirstSpawnDelayed; }
 		);
@@ -55,7 +55,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, half2>(
 			FlyweightStringA("SpawnDelay"),
 			FlyweightStringA::Empty,
-			[](const half2& value) -> bool { return ReflectPropertyPolicy<half2>::isDefault(value); },
+			[](const half2& value) -> bool { return ReflectPropertySerializer<half2>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> half2& { return obj._spawnDelayRange; },
 			[](const EmitterSpawnData& obj) -> const half2& { return obj._spawnDelayRange; }
 		);
@@ -63,7 +63,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, uint8>(
 			FlyweightStringA("LoopTime"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> uint8& { return obj._loopCount; },
 			[](const EmitterSpawnData& obj) -> const uint8& { return obj._loopCount; }
 		);
@@ -71,7 +71,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, EmitterSpawnType>(
 			FlyweightStringA("SpawnType"),
 			FlyweightStringA::Empty,
-			[](const EmitterSpawnType& value) -> bool { return ReflectPropertyPolicy<EmitterSpawnType>::isDefault(value); },
+			[](const EmitterSpawnType& value) -> bool { return ReflectPropertySerializer<EmitterSpawnType>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> EmitterSpawnType& { return obj._spawnType; },
 			[](const EmitterSpawnData& obj) -> const EmitterSpawnType& { return obj._spawnType; }
 		);
@@ -79,7 +79,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, EmitterGeometryType>(
 			FlyweightStringA("GeometryType"),
 			FlyweightStringA::Empty,
-			[](const EmitterGeometryType& value) -> bool { return ReflectPropertyPolicy<EmitterGeometryType>::isDefault(value); },
+			[](const EmitterGeometryType& value) -> bool { return ReflectPropertySerializer<EmitterGeometryType>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> EmitterGeometryType& { return obj._geometryType; },
 			[](const EmitterSpawnData& obj) -> const EmitterGeometryType& { return obj._geometryType; }
 		);
@@ -87,7 +87,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, EmitterSpawnVolumeType>(
 			FlyweightStringA("SpawnVolumeType"),
 			FlyweightStringA::Empty,
-			[](const EmitterSpawnVolumeType& value) -> bool { return ReflectPropertyPolicy<EmitterSpawnVolumeType>::isDefault(value); },
+			[](const EmitterSpawnVolumeType& value) -> bool { return ReflectPropertySerializer<EmitterSpawnVolumeType>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> EmitterSpawnVolumeType& { return obj._spawnVolumeType; },
 			[](const EmitterSpawnData& obj) -> const EmitterSpawnVolumeType& { return obj._spawnVolumeType; }
 		);
@@ -95,7 +95,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterSpawnData, float4>(
 			FlyweightStringA("SpawnVolumeParams"),
 			FlyweightStringA::Empty,
-			[](const float4& value) -> bool { return ReflectPropertyPolicy<float4>::isDefault(value); },
+			[](const float4& value) -> bool { return ReflectPropertySerializer<float4>::isDefault(value); },
 			[](EmitterSpawnData& obj) -> float4& { return obj._spawnVolumeParams; },
 			[](const EmitterSpawnData& obj) -> const float4& { return obj._spawnVolumeParams; }
 		);
@@ -114,7 +114,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterData, EmitterSpawnData>(
 			FlyweightStringA("EmitterSpawnData"),
 			FlyweightStringA::Empty,
-			[](const EmitterSpawnData& value) -> bool { return ReflectPropertyPolicy<EmitterSpawnData>::isDefault(value); },
+			[](const EmitterSpawnData& value) -> bool { return ReflectPropertySerializer<EmitterSpawnData>::isDefault(value); },
 			[](EmitterData& obj) -> EmitterSpawnData& { return obj._emitterSpawnData; },
 			[](const EmitterData& obj) -> const EmitterSpawnData& { return obj._emitterSpawnData; }
 		);
@@ -122,7 +122,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterData, Ptr<Material>>(
 			FlyweightStringA("SimulationMaterial"),
 			FlyweightStringA::Empty,
-			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertySerializer<Ptr<Material>>::isDefault(value); },
 			[](EmitterData& obj) -> Ptr<Material>& { return obj._simulationMaterial; },
 			[](const EmitterData& obj) -> const Ptr<Material>& { return obj._simulationMaterial; }
 		);
@@ -130,7 +130,7 @@ namespace keyh
 		metaObject.addReflectProperty<EmitterData, Ptr<Material>>(
 			FlyweightStringA("RenderMaterial"),
 			FlyweightStringA::Empty,
-			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertySerializer<Ptr<Material>>::isDefault(value); },
 			[](EmitterData& obj) -> Ptr<Material>& { return obj._renderMaterial; },
 			[](const EmitterData& obj) -> const Ptr<Material>& { return obj._renderMaterial; }
 		);

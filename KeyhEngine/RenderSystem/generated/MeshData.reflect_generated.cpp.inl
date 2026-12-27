@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<Vertex>>(
 			FlyweightStringA("_vertices"),
 			FlyweightStringA::Empty,
-			[](const Vector<Vertex>& value) -> bool { return ReflectPropertyPolicy<Vector<Vertex>>::isDefault(value); },
+			[](const Vector<Vertex>& value) -> bool { return ReflectPropertySerializer<Vector<Vertex>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<Vertex>& { return obj._vertices; },
 			[](const MeshData& obj) -> const Vector<Vertex>& { return obj._vertices; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<uint32>>(
 			FlyweightStringA("_indices"),
 			FlyweightStringA::Empty,
-			[](const Vector<uint32>& value) -> bool { return ReflectPropertyPolicy<Vector<uint32>>::isDefault(value); },
+			[](const Vector<uint32>& value) -> bool { return ReflectPropertySerializer<Vector<uint32>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<uint32>& { return obj._indices; },
 			[](const MeshData& obj) -> const Vector<uint32>& { return obj._indices; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, uint8>(
 			FlyweightStringA("_uvChannelCount"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](MeshData& obj) -> uint8& { return obj._uvChannelCount; },
 			[](const MeshData& obj) -> const uint8& { return obj._uvChannelCount; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, uint8>(
 			FlyweightStringA("_vertexColorChannelCount"),
 			FlyweightStringA::Empty,
-			[](const uint8& value) -> bool { return ReflectPropertyPolicy<uint8>::isDefault(value); },
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
 			[](MeshData& obj) -> uint8& { return obj._vertexColorChannelCount; },
 			[](const MeshData& obj) -> const uint8& { return obj._vertexColorChannelCount; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<TextureCoordinate>>(
 			FlyweightStringA("_textureCoordinates"),
 			FlyweightStringA::Empty,
-			[](const Vector<TextureCoordinate>& value) -> bool { return ReflectPropertyPolicy<Vector<TextureCoordinate>>::isDefault(value); },
+			[](const Vector<TextureCoordinate>& value) -> bool { return ReflectPropertySerializer<Vector<TextureCoordinate>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<TextureCoordinate>& { return obj._textureCoordinates; },
 			[](const MeshData& obj) -> const Vector<TextureCoordinate>& { return obj._textureCoordinates; }
 		);
@@ -55,7 +55,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<VertexColor>>(
 			FlyweightStringA("_vertexColors"),
 			FlyweightStringA::Empty,
-			[](const Vector<VertexColor>& value) -> bool { return ReflectPropertyPolicy<Vector<VertexColor>>::isDefault(value); },
+			[](const Vector<VertexColor>& value) -> bool { return ReflectPropertySerializer<Vector<VertexColor>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<VertexColor>& { return obj._vertexColors; },
 			[](const MeshData& obj) -> const Vector<VertexColor>& { return obj._vertexColors; }
 		);
@@ -63,7 +63,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<BoneWeight>>(
 			FlyweightStringA("_boneWeights"),
 			FlyweightStringA::Empty,
-			[](const Vector<BoneWeight>& value) -> bool { return ReflectPropertyPolicy<Vector<BoneWeight>>::isDefault(value); },
+			[](const Vector<BoneWeight>& value) -> bool { return ReflectPropertySerializer<Vector<BoneWeight>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<BoneWeight>& { return obj._boneWeights; },
 			[](const MeshData& obj) -> const Vector<BoneWeight>& { return obj._boneWeights; }
 		);
@@ -71,7 +71,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Vector<Matrix>>(
 			FlyweightStringA("_boneMatrices"),
 			FlyweightStringA::Empty,
-			[](const Vector<Matrix>& value) -> bool { return ReflectPropertyPolicy<Vector<Matrix>>::isDefault(value); },
+			[](const Vector<Matrix>& value) -> bool { return ReflectPropertySerializer<Vector<Matrix>>::isDefault(value); },
 			[](MeshData& obj) -> Vector<Matrix>& { return obj._boneMatrices; },
 			[](const MeshData& obj) -> const Vector<Matrix>& { return obj._boneMatrices; }
 		);
@@ -79,7 +79,7 @@ namespace keyh
 		metaObject.addReflectProperty<MeshData, Ptr<Material>>(
 			FlyweightStringA("Material"),
 			FlyweightStringA::Empty,
-			[](const Ptr<Material>& value) -> bool { return ReflectPropertyPolicy<Ptr<Material>>::isDefault(value); },
+			[](const Ptr<Material>& value) -> bool { return ReflectPropertySerializer<Ptr<Material>>::isDefault(value); },
 			[](MeshData& obj) -> Ptr<Material>& { return obj._material; },
 			[](const MeshData& obj) -> const Ptr<Material>& { return obj._material; }
 		);

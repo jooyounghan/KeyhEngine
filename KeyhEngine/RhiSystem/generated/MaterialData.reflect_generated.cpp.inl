@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialData, MaterialBitFlagViews>(
 			FlyweightStringA("_materialBitFlagViews"),
 			FlyweightStringA::Empty,
-			[](const MaterialBitFlagViews& value) -> bool { return ReflectPropertyPolicy<MaterialBitFlagViews>::isDefault(value); },
+			[](const MaterialBitFlagViews& value) -> bool { return ReflectPropertySerializer<MaterialBitFlagViews>::isDefault(value); },
 			[](MaterialData& obj) -> MaterialBitFlagViews& { return obj._materialBitFlagViews; },
 			[](const MaterialData& obj) -> const MaterialBitFlagViews& { return obj._materialBitFlagViews; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialData, MaterialParameterViews>(
 			FlyweightStringA("_materialParameterViews"),
 			FlyweightStringA::Empty,
-			[](const MaterialParameterViews& value) -> bool { return ReflectPropertyPolicy<MaterialParameterViews>::isDefault(value); },
+			[](const MaterialParameterViews& value) -> bool { return ReflectPropertySerializer<MaterialParameterViews>::isDefault(value); },
 			[](MaterialData& obj) -> MaterialParameterViews& { return obj._materialParameterViews; },
 			[](const MaterialData& obj) -> const MaterialParameterViews& { return obj._materialParameterViews; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<MaterialData, DynamicDataBuffer<byte>>(
 			FlyweightStringA("_templateMemoryBlock"),
 			FlyweightStringA::Empty,
-			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertyPolicy<DynamicDataBuffer<byte>>::isDefault(value); },
+			[](const DynamicDataBuffer<byte>& value) -> bool { return ReflectPropertySerializer<DynamicDataBuffer<byte>>::isDefault(value); },
 			[](MaterialData& obj) -> DynamicDataBuffer<byte>& { return obj._templateMemoryBlock; },
 			[](const MaterialData& obj) -> const DynamicDataBuffer<byte>& { return obj._templateMemoryBlock; }
 		);

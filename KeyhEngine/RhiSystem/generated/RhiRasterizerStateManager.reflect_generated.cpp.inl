@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRasterizerState, EFillMode>(
 			FlyweightStringA("Fill"),
 			FlyweightStringA::Empty,
-			[](const EFillMode& value) -> bool { return ReflectPropertyPolicy<EFillMode>::isDefault(value); },
+			[](const EFillMode& value) -> bool { return ReflectPropertySerializer<EFillMode>::isDefault(value); },
 			[](RhiRasterizerState& obj) -> EFillMode& { return obj._fillMode; },
 			[](const RhiRasterizerState& obj) -> const EFillMode& { return obj._fillMode; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRasterizerState, ECullMode>(
 			FlyweightStringA("Cull"),
 			FlyweightStringA::Empty,
-			[](const ECullMode& value) -> bool { return ReflectPropertyPolicy<ECullMode>::isDefault(value); },
+			[](const ECullMode& value) -> bool { return ReflectPropertySerializer<ECullMode>::isDefault(value); },
 			[](RhiRasterizerState& obj) -> ECullMode& { return obj._cullMode; },
 			[](const RhiRasterizerState& obj) -> const ECullMode& { return obj._cullMode; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRasterizerState, bool>(
 			FlyweightStringA("Clockwise"),
 			FlyweightStringA::Empty,
-			[](const bool& value) -> bool { return ReflectPropertyPolicy<bool>::isDefault(value); },
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
 			[](RhiRasterizerState& obj) -> bool& { return obj._frontCounterClockwise; },
 			[](const RhiRasterizerState& obj) -> const bool& { return obj._frontCounterClockwise; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRasterizerState, int32>(
 			FlyweightStringA("DepthBias"),
 			FlyweightStringA::Empty,
-			[](const int32& value) -> bool { return ReflectPropertyPolicy<int32>::isDefault(value); },
+			[](const int32& value) -> bool { return ReflectPropertySerializer<int32>::isDefault(value); },
 			[](RhiRasterizerState& obj) -> int32& { return obj._depthBias; },
 			[](const RhiRasterizerState& obj) -> const int32& { return obj._depthBias; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRasterizerState, float>(
 			FlyweightStringA("SlopeScaledDepthBias"),
 			FlyweightStringA::Empty,
-			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
 			[](RhiRasterizerState& obj) -> float& { return obj._slopeScaledDepthBias; },
 			[](const RhiRasterizerState& obj) -> const float& { return obj._slopeScaledDepthBias; }
 		);
@@ -66,7 +66,7 @@ namespace keyh
 		metaObject.addReflectProperty<RasterizerStateRegistry, RasterizerStateMap>(
 			FlyweightStringA("RasterizerStates"),
 			FlyweightStringA::Empty,
-			[](const RasterizerStateMap& value) -> bool { return ReflectPropertyPolicy<RasterizerStateMap>::isDefault(value); },
+			[](const RasterizerStateMap& value) -> bool { return ReflectPropertySerializer<RasterizerStateMap>::isDefault(value); },
 			[](RasterizerStateRegistry& obj) -> RasterizerStateMap& { return obj._rasterizerStates; },
 			[](const RasterizerStateRegistry& obj) -> const RasterizerStateMap& { return obj._rasterizerStates; }
 		);

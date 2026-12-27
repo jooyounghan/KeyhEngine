@@ -65,9 +65,9 @@ namespace keyh
 		half				_particleLifeTimeMax = half::Zero;
 		uint32				_limitParticleCount = 0;
 		uint32				_padding2 = 0;
-		EmitterCommandKey		_simulationCommandKey = 0;
+		EmitterCommandKey	_simulationCommandKey = 0;
 		// 32   =============================
-		EmitterCommandKey		_renderCommandKey = kInvalidUint64;
+		EmitterCommandKey	_renderCommandKey = kInvalidUint64;
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
 

@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderRegistry, ShaderEntryPointMap>(
 			FlyweightStringA("ShaderEntryPointMap"),
 			FlyweightStringA::Empty,
-			[](const ShaderEntryPointMap& value) -> bool { return ReflectPropertyPolicy<ShaderEntryPointMap>::isDefault(value); },
+			[](const ShaderEntryPointMap& value) -> bool { return ReflectPropertySerializer<ShaderEntryPointMap>::isDefault(value); },
 			[](ShaderRegistry& obj) -> ShaderEntryPointMap& { return obj._shaderEntryPointMap; },
 			[](const ShaderRegistry& obj) -> const ShaderEntryPointMap& { return obj._shaderEntryPointMap; }
 		);

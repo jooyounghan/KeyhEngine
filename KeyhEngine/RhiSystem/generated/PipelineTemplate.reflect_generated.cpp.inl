@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, ERhiPipelineType>(
 			FlyweightStringA("Type"),
 			FlyweightStringA::Empty,
-			[](const ERhiPipelineType& value) -> bool { return ReflectPropertyPolicy<ERhiPipelineType>::isDefault(value); },
+			[](const ERhiPipelineType& value) -> bool { return ReflectPropertySerializer<ERhiPipelineType>::isDefault(value); },
 			[](PipelineTemplate& obj) -> ERhiPipelineType& { return obj._type; },
 			[](const PipelineTemplate& obj) -> const ERhiPipelineType& { return obj._type; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("ShaderRegistry"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._shaderRegistryName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._shaderRegistryName; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("RasterizerState"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._rasterizerStateName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._rasterizerStateName; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("RenderTargetState"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._renderTargetStateName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._renderTargetStateName; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("BlendState"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._blendStateName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._blendStateName; }
 		);
@@ -55,7 +55,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("DepthStencilState"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._depthStencilStateName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._depthStencilStateName; }
 		);
@@ -63,7 +63,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("InputLayout"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._inputLayoutName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._inputLayoutName; }
 		);
@@ -71,7 +71,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, EPrimitiveTopologyType>(
 			FlyweightStringA("Topology"),
 			FlyweightStringA::Empty,
-			[](const EPrimitiveTopologyType& value) -> bool { return ReflectPropertyPolicy<EPrimitiveTopologyType>::isDefault(value); },
+			[](const EPrimitiveTopologyType& value) -> bool { return ReflectPropertySerializer<EPrimitiveTopologyType>::isDefault(value); },
 			[](PipelineTemplate& obj) -> EPrimitiveTopologyType& { return obj._primitiveTopologyType; },
 			[](const PipelineTemplate& obj) -> const EPrimitiveTopologyType& { return obj._primitiveTopologyType; }
 		);
@@ -79,7 +79,7 @@ namespace keyh
 		metaObject.addReflectProperty<PipelineTemplate, FlyweightStringA>(
 			FlyweightStringA("PipelineResourceLayout"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](PipelineTemplate& obj) -> FlyweightStringA& { return obj._pipelineResourceLayoutName; },
 			[](const PipelineTemplate& obj) -> const FlyweightStringA& { return obj._pipelineResourceLayoutName; }
 		);

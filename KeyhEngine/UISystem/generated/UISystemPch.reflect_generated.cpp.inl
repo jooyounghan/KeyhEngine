@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIRectangle, float>(
 			FlyweightStringA("Left"),
 			FlyweightStringA::Empty,
-			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
 			[](UIRectangle& obj) -> float& { return obj._left; },
 			[](const UIRectangle& obj) -> const float& { return obj._left; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIRectangle, float>(
 			FlyweightStringA("Top"),
 			FlyweightStringA::Empty,
-			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
 			[](UIRectangle& obj) -> float& { return obj._top; },
 			[](const UIRectangle& obj) -> const float& { return obj._top; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIRectangle, float>(
 			FlyweightStringA("Right"),
 			FlyweightStringA::Empty,
-			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
 			[](UIRectangle& obj) -> float& { return obj._right; },
 			[](const UIRectangle& obj) -> const float& { return obj._right; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<UIRectangle, float>(
 			FlyweightStringA("Bottom"),
 			FlyweightStringA::Empty,
-			[](const float& value) -> bool { return ReflectPropertyPolicy<float>::isDefault(value); },
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
 			[](UIRectangle& obj) -> float& { return obj._bottom; },
 			[](const UIRectangle& obj) -> const float& { return obj._bottom; }
 		);

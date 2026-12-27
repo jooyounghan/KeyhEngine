@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetState, Vector<EResourceFormat>>(
 			FlyweightStringA("RenderTargetFormats"),
 			FlyweightStringA::Empty,
-			[](const Vector<EResourceFormat>& value) -> bool { return ReflectPropertyPolicy<Vector<EResourceFormat>>::isDefault(value); },
+			[](const Vector<EResourceFormat>& value) -> bool { return ReflectPropertySerializer<Vector<EResourceFormat>>::isDefault(value); },
 			[](RhiRenderTargetState& obj) -> Vector<EResourceFormat>& { return obj._renderTargetFormats; },
 			[](const RhiRenderTargetState& obj) -> const Vector<EResourceFormat>& { return obj._renderTargetFormats; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetState, EResourceFormat>(
 			FlyweightStringA("DepthStencilFormat"),
 			FlyweightStringA::Empty,
-			[](const EResourceFormat& value) -> bool { return ReflectPropertyPolicy<EResourceFormat>::isDefault(value); },
+			[](const EResourceFormat& value) -> bool { return ReflectPropertySerializer<EResourceFormat>::isDefault(value); },
 			[](RhiRenderTargetState& obj) -> EResourceFormat& { return obj._depthStencilFormat; },
 			[](const RhiRenderTargetState& obj) -> const EResourceFormat& { return obj._depthStencilFormat; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiRenderTargetState, uint32>(
 			FlyweightStringA("SampleCount"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiRenderTargetState& obj) -> uint32& { return obj._sampleCount; },
 			[](const RhiRenderTargetState& obj) -> const uint32& { return obj._sampleCount; }
 		);
@@ -50,7 +50,7 @@ namespace keyh
 		metaObject.addReflectProperty<RenderTargetStateRegistry, RenderTargetStateMap>(
 			FlyweightStringA("RenderTargetStates"),
 			FlyweightStringA::Empty,
-			[](const RenderTargetStateMap& value) -> bool { return ReflectPropertyPolicy<RenderTargetStateMap>::isDefault(value); },
+			[](const RenderTargetStateMap& value) -> bool { return ReflectPropertySerializer<RenderTargetStateMap>::isDefault(value); },
 			[](RenderTargetStateRegistry& obj) -> RenderTargetStateMap& { return obj._renderTargetStates; },
 			[](const RenderTargetStateRegistry& obj) -> const RenderTargetStateMap& { return obj._renderTargetStates; }
 		);

@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderEntryPoint, FlyweightStringA>(
 			FlyweightStringA("FileName"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](ShaderEntryPoint& obj) -> FlyweightStringA& { return obj._shaderFileName; },
 			[](const ShaderEntryPoint& obj) -> const FlyweightStringA& { return obj._shaderFileName; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderEntryPoint, EShaderStage>(
 			FlyweightStringA("Stage"),
 			FlyweightStringA::Empty,
-			[](const EShaderStage& value) -> bool { return ReflectPropertyPolicy<EShaderStage>::isDefault(value); },
+			[](const EShaderStage& value) -> bool { return ReflectPropertySerializer<EShaderStage>::isDefault(value); },
 			[](ShaderEntryPoint& obj) -> EShaderStage& { return obj._shaderStage; },
 			[](const ShaderEntryPoint& obj) -> const EShaderStage& { return obj._shaderStage; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderEntryPoint, FlyweightStringA>(
 			FlyweightStringA("EntryPoint"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](ShaderEntryPoint& obj) -> FlyweightStringA& { return obj._entryPointName; },
 			[](const ShaderEntryPoint& obj) -> const FlyweightStringA& { return obj._entryPointName; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<ShaderEntryPoint, FlyweightStringA>(
 			FlyweightStringA("CompileVersion"),
 			FlyweightStringA::Empty,
-			[](const FlyweightStringA& value) -> bool { return ReflectPropertyPolicy<FlyweightStringA>::isDefault(value); },
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
 			[](ShaderEntryPoint& obj) -> FlyweightStringA& { return obj._shaderCompileVersion; },
 			[](const ShaderEntryPoint& obj) -> const FlyweightStringA& { return obj._shaderCompileVersion; }
 		);

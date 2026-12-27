@@ -15,7 +15,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPushConstantRange, uint32>(
 			FlyweightStringA("Slot"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPushConstantRange& obj) -> uint32& { return obj._slot; },
 			[](const RhiPushConstantRange& obj) -> const uint32& { return obj._slot; }
 		);
@@ -23,7 +23,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPushConstantRange, EShaderStage>(
 			FlyweightStringA("ShaderStage"),
 			FlyweightStringA::Empty,
-			[](const EShaderStage& value) -> bool { return ReflectPropertyPolicy<EShaderStage>::isDefault(value); },
+			[](const EShaderStage& value) -> bool { return ReflectPropertySerializer<EShaderStage>::isDefault(value); },
 			[](RhiPushConstantRange& obj) -> EShaderStage& { return obj._shaderStage; },
 			[](const RhiPushConstantRange& obj) -> const EShaderStage& { return obj._shaderStage; }
 		);
@@ -31,7 +31,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPushConstantRange, uint32>(
 			FlyweightStringA("ShaderRegister"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPushConstantRange& obj) -> uint32& { return obj._shaderRegister; },
 			[](const RhiPushConstantRange& obj) -> const uint32& { return obj._shaderRegister; }
 		);
@@ -39,7 +39,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPushConstantRange, uint32>(
 			FlyweightStringA("RegisterSpace"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPushConstantRange& obj) -> uint32& { return obj._registerSpace; },
 			[](const RhiPushConstantRange& obj) -> const uint32& { return obj._registerSpace; }
 		);
@@ -47,7 +47,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPushConstantRange, uint32>(
 			FlyweightStringA("ValueCount"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPushConstantRange& obj) -> uint32& { return obj._valueCount; },
 			[](const RhiPushConstantRange& obj) -> const uint32& { return obj._valueCount; }
 		);
@@ -66,7 +66,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceBinding, uint32>(
 			FlyweightStringA("Slot"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPipelineResourceBinding& obj) -> uint32& { return obj._slot; },
 			[](const RhiPipelineResourceBinding& obj) -> const uint32& { return obj._slot; }
 		);
@@ -74,7 +74,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceBinding, EDescriptorType>(
 			FlyweightStringA("DescriptorType"),
 			FlyweightStringA::Empty,
-			[](const EDescriptorType& value) -> bool { return ReflectPropertyPolicy<EDescriptorType>::isDefault(value); },
+			[](const EDescriptorType& value) -> bool { return ReflectPropertySerializer<EDescriptorType>::isDefault(value); },
 			[](RhiPipelineResourceBinding& obj) -> EDescriptorType& { return obj._descriptorType; },
 			[](const RhiPipelineResourceBinding& obj) -> const EDescriptorType& { return obj._descriptorType; }
 		);
@@ -82,7 +82,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceBinding, EShaderStage>(
 			FlyweightStringA("ShaderStage"),
 			FlyweightStringA::Empty,
-			[](const EShaderStage& value) -> bool { return ReflectPropertyPolicy<EShaderStage>::isDefault(value); },
+			[](const EShaderStage& value) -> bool { return ReflectPropertySerializer<EShaderStage>::isDefault(value); },
 			[](RhiPipelineResourceBinding& obj) -> EShaderStage& { return obj._shaderStage; },
 			[](const RhiPipelineResourceBinding& obj) -> const EShaderStage& { return obj._shaderStage; }
 		);
@@ -90,7 +90,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceBinding, uint32>(
 			FlyweightStringA("ShaderRegister"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPipelineResourceBinding& obj) -> uint32& { return obj._shaderRegister; },
 			[](const RhiPipelineResourceBinding& obj) -> const uint32& { return obj._shaderRegister; }
 		);
@@ -98,7 +98,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceBinding, uint32>(
 			FlyweightStringA("RegisterSpace"),
 			FlyweightStringA::Empty,
-			[](const uint32& value) -> bool { return ReflectPropertyPolicy<uint32>::isDefault(value); },
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
 			[](RhiPipelineResourceBinding& obj) -> uint32& { return obj._registerSpace; },
 			[](const RhiPipelineResourceBinding& obj) -> const uint32& { return obj._registerSpace; }
 		);
@@ -117,7 +117,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceLayout, Vector<RhiPipelineResourceBinding>>(
 			FlyweightStringA("Bindings"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiPipelineResourceBinding>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiPipelineResourceBinding>>::isDefault(value); },
+			[](const Vector<RhiPipelineResourceBinding>& value) -> bool { return ReflectPropertySerializer<Vector<RhiPipelineResourceBinding>>::isDefault(value); },
 			[](RhiPipelineResourceLayout& obj) -> Vector<RhiPipelineResourceBinding>& { return obj._bindings; },
 			[](const RhiPipelineResourceLayout& obj) -> const Vector<RhiPipelineResourceBinding>& { return obj._bindings; }
 		);
@@ -125,7 +125,7 @@ namespace keyh
 		metaObject.addReflectProperty<RhiPipelineResourceLayout, Vector<RhiPushConstantRange>>(
 			FlyweightStringA("PushConstantRanges"),
 			FlyweightStringA::Empty,
-			[](const Vector<RhiPushConstantRange>& value) -> bool { return ReflectPropertyPolicy<Vector<RhiPushConstantRange>>::isDefault(value); },
+			[](const Vector<RhiPushConstantRange>& value) -> bool { return ReflectPropertySerializer<Vector<RhiPushConstantRange>>::isDefault(value); },
 			[](RhiPipelineResourceLayout& obj) -> Vector<RhiPushConstantRange>& { return obj._pushConstantRanges; },
 			[](const RhiPipelineResourceLayout& obj) -> const Vector<RhiPushConstantRange>& { return obj._pushConstantRanges; }
 		);

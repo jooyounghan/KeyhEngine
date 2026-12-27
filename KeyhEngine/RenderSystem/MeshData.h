@@ -118,9 +118,7 @@ namespace keyh
 	template<>
 	struct ReflectPropertySerializer<Vertex>
 	{
-		friend struct ReflectPropertyPolicy<Vertex>;
-
-	protected:
+	public:
 		static bool isEqual(const Vertex& a, const Vertex& b);
 		static void serializeToJson(IBuffer* buffer, const Vertex& value, size_t depth = 0, bool pretty = false);
 		static void deserializeFromJson(const JsonValue& json, Vertex& value);
@@ -131,9 +129,7 @@ namespace keyh
 	template<>
 	struct ReflectPropertySerializer<TextureCoordinate>
 	{
-		friend struct ReflectPropertyPolicy<TextureCoordinate>;
-
-	protected:
+	public:
 		static bool isEqual(const TextureCoordinate& a, const TextureCoordinate& b);
 		static void serializeToJson(IBuffer* buffer, const TextureCoordinate& value, size_t depth = 0, bool pretty = false);
 		static void deserializeFromJson(const JsonValue& json, TextureCoordinate& value);
@@ -144,9 +140,7 @@ namespace keyh
 	template<>
 	struct ReflectPropertySerializer<VertexColor>
 	{
-		friend struct ReflectPropertyPolicy<VertexColor>;
-
-	protected:
+	public:
 		static bool isEqual(const VertexColor& a, const VertexColor& b);
 		static void serializeToJson(IBuffer* buffer, const VertexColor& value, size_t depth = 0, bool pretty = false);
 		static void deserializeFromJson(const JsonValue& json, VertexColor& value);
@@ -158,9 +152,7 @@ namespace keyh
 	template<>
 	struct ReflectPropertySerializer<BoneWeight>
 	{
-		friend struct ReflectPropertyPolicy<BoneWeight>;
-
-	protected:
+	public:
 		static bool isEqual(const BoneWeight& a, const BoneWeight& b);
 		static void serializeToJson(IBuffer* buffer, const BoneWeight& value, size_t depth = 0, bool pretty = false);
 		static void deserializeFromJson(const JsonValue& json, BoneWeight& value);
