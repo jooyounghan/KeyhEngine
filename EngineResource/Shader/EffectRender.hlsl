@@ -1,7 +1,6 @@
 ﻿#include "Common/ShaderCommon.hlsl"
 #include "Common/Effect_Common.hlsl"
 #include "Common/Effect_RenderCommon.hlsl"
-#include "Common/MaterialCommon.hlsl"
 
 BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(column_major float4x4, _viewProjection)
@@ -13,6 +12,8 @@ StructuredBuffer<uint>                                     _gpuRenderWorkList : 
 StructuredBuffer<GpuParticleData>                          _gpuParticleData : register(t2);
 StructuredBuffer<GpuEffectRenderMaterialWorkListRange>     _gpuRenderMaterialWorkListRangeBuffer : register(t3);
 StructuredBuffer<GpuEmitterConstantRenderData>             _gpuEmitterConstantRenderDataBuffer : register(t4);
+
+#include "Common/MaterialCommon.hlsl"
 
 EffectVSOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
 {
@@ -27,7 +28,6 @@ EffectVSOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_Instance
         return output;
 
     const GpuEmitterBlockData emitter = _gpuEmitterBlockDataBuffer[particle._emitterBlockIndex];
-    const GpuEmitterConstantRenderData renderData = _gpuEmitterConstantRenderDataBuffer[emitter._emitterDataIndex];
 
     float3 position = vertexData._position * float3(particle._scale.xyz) * 0.1f;
     const float3 rotation = float3(particle._rotation.xyz);
@@ -39,6 +39,7 @@ EffectVSOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_Instance
 
     MaterialVSParametersIn materialInput = (MaterialVSParametersIn)0;
     materialInput._materialIndex = emitter._renderMaterialIndex;
+    materialInput._emitterDataIndex = emitter._emitterDataIndex;
     materialInput._worldPosition = position + float3(particle._position.xyz);
     materialInput._viewProjection = _viewProjection;
     const MaterialVSParametersOut materialOutput = materialVS(materialInput);
@@ -46,8 +47,7 @@ EffectVSOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_Instance
     output._position = materialOutput._clipPosition;
     output._texCoord = vertexData._texCoord;
     output._materialIndex = emitter._renderMaterialIndex;
-    output._baseColor = float4(renderData._baseColor);
-    output._emissiveColor = float3(renderData._emissiveColor.rgb) * renderData._emissiveBrightness;
+    output._emitterDataIndex = emitter._emitterDataIndex;
     return output;
 }
 
@@ -55,9 +55,11 @@ EffectPSOutput PSMain(EffectVSOutput input)
 {
     MaterialPSParametersIn materialInput = (MaterialPSParametersIn)0;
     materialInput._materialIndex = input._materialIndex;
+    materialInput._emitterDataIndex = input._emitterDataIndex;
+
     const MaterialPSParametersOut materialOutput = materialPS(materialInput);
 
     EffectPSOutput output = (EffectPSOutput)0;
-    output._baseColor = float4(materialOutput._baseColor * input._baseColor.rgb + input._emissiveColor, input._baseColor.a);
+    output._baseColor = float4(materialOutput._baseColor.rgb + materialOutput._emissiveColor, materialOutput._baseColor.a);
     return output;
 }

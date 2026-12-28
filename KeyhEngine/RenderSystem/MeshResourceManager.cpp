@@ -76,10 +76,10 @@ namespace keyh
 		}
 
 		if (resource->_material != nullptr
-			&& _materialManager->prepareMaterial(resource->_material.get()) == false
-			&& _materialManager->initializeMaterialGpuData(resource->_material.get()) == false)
+			&& (_materialManager->prepareMaterial(resource->_material.get()) == false
+				|| _materialManager->initializeMaterialGpuData(resource->_material.get()) == false))
 		{
-			KEYH_ASSERT_DEV(false, "Mesh material loading requires a valid base material.");
+			KEYH_ASSERT_DEV(false, "Mesh material loading requires successful material preparation and GPU data initialization.");
 			return;
 		}
 

@@ -24,10 +24,9 @@ namespace keyh
 		, EmitterData* resource
 	)
 	{
-		// need to check when to call initializeMaterialGpuData
 		if (resource->_simulationMaterial != nullptr
-			&& _materialManager->prepareMaterial(resource->_simulationMaterial.get()) == false
-			&& _materialManager->initializeMaterialGpuData(resource->_simulationMaterial.get()) == false
+			&& (_materialManager->prepareMaterial(resource->_simulationMaterial.get()) == false
+				|| _materialManager->initializeMaterialGpuData(resource->_simulationMaterial.get()) == false)
 		)
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to initialize GPU data for simulation material '%s' of emitter resource '%s'.",
@@ -38,8 +37,8 @@ namespace keyh
 		}
 
 		if (resource->_renderMaterial != nullptr
-			&& _materialManager->prepareMaterial(resource->_renderMaterial.get()) == false
-			&& _materialManager->initializeMaterialGpuData(resource->_renderMaterial.get()) == false
+			&& (_materialManager->prepareMaterial(resource->_renderMaterial.get()) == false
+				|| _materialManager->initializeMaterialGpuData(resource->_renderMaterial.get()) == false)
 			)
 		{
 			KEYH_ASSERT_ARGS(false, "Failed to initialize GPU data for render material '%s' of emitter resource '%s'.",

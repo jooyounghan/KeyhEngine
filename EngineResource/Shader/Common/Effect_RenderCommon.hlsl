@@ -1,6 +1,7 @@
 ﻿struct MaterialVSParametersIn
 {
     uint                    _materialIndex;
+    uint                    _emitterDataIndex;
     float3                  _worldPosition;
     column_major float4x4   _viewProjection;
 };
@@ -12,12 +13,14 @@ struct MaterialVSParametersOut
 
 struct MaterialPSParametersIn
 {
-    uint   _materialIndex;
+    uint    _materialIndex;
+    uint    _emitterDataIndex;
 };
 
 struct MaterialPSParametersOut
 {
-    float3 _baseColor;
+    float4 _baseColor;
+    float3 _emissiveColor;
 };
 
 MaterialVSParametersOut materialVS(in MaterialVSParametersIn input);
@@ -29,8 +32,7 @@ struct EffectVSOutput
     float                   _clipDistance : SV_ClipDistance0;
     float2                  _texCoord : TEXCOORD0;
     nointerpolation uint    _materialIndex : TEXCOORD1;
-    nointerpolation float4  _baseColor : COLOR0;
-    nointerpolation float3  _emissiveColor : COLOR1;
+    nointerpolation uint    _emitterDataIndex : TEXCOORD2;
 };
 
 struct EffectPSOutput

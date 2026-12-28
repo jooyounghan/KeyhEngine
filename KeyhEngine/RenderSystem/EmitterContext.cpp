@@ -551,7 +551,7 @@ namespace keyh
 				commandList->setPipelineResourceBuffer(1, _renderWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(2, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(3, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(4, _emitterConstantRenderDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(4, _emitterConstantRenderDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource | EResourceStateFlag::PixelShaderResource);
 
 				struct RenderParameters
 				{

@@ -2,7 +2,6 @@
 #include "Common/Effect_Common.hlsl"
 #include "Common/RandomCommon.hlsl"
 #include "Common/Effect_SimulateCommon.hlsl"
-#include "Common/MaterialCommon.hlsl"
 
 BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(float, _deltaTime)
@@ -17,6 +16,8 @@ StructuredBuffer<GpuParticleData>                           _gpuParticleDataPrev
 StructuredBuffer<GpuEffectSimulationMaterialWorkListRange>  _gpuSimulationMaterialWorkListRangeBuffer : register(t5);
 StructuredBuffer<GpuEmitterConstantData>                    _gpuEmitterConstantDataBuffer : register(t6);
 RWStructuredBuffer<GpuParticleData>                         _gpuParticleData : register(u0);
+
+#include "Common/MaterialCommon.hlsl"
 
 [numthreads(kParticleUpdateGroupThreadCount, 1, 1)]
 void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThreadID)
@@ -54,6 +55,7 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
         ));
 
         materialSpawnParametersIn._materialIndex = emitterBlock._simulationMaterialIndex;
+        materialSpawnParametersIn._emitterDataIndex = emitterBlock._emitterDataIndex;
         materialSpawnParametersIn._randomSeed = particleRandomSeed;
         materialSpawnParametersIn._position = emitterBlock._position;
 
@@ -93,6 +95,7 @@ void GpuEffectSimulate(uint3 groupId : SV_GroupID, uint3 threadId : SV_GroupThre
 
     MaterialSimulateParametersIn materialSimulateParametersIn = (MaterialSimulateParametersIn)0;
     materialSimulateParametersIn._materialIndex = emitterBlock._simulationMaterialIndex;
+    materialSimulateParametersIn._emitterDataIndex = emitterBlock._emitterDataIndex;
     materialSimulateParametersIn._deltaTime = _deltaTime;
     materialSimulateParametersIn._position = float3(particleData._position.xyz);
     materialSimulateParametersIn._velocity = float3(particleData._velocity.xyz);
