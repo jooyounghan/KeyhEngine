@@ -45,11 +45,11 @@ namespace keyh
 		DEFAULT_MOVE(MeshData);
 
 	public:
-		inline const Vector<RhiVertexBuffer>& getVertexBuffers() const { return _vertexBuffers; }
-		inline const RhiIndexBuffer& getIndexBuffer() const { return _indexBuffer; }
-		inline Material* getMaterial() const { return _material.get(); }
-		inline uint8 getUvChannelCount() const { return _uvChannelCount; }
-		inline uint32 getIndexCount() const { return static_cast<uint32>(_indices.size()); }
+		inline const Vector<RhiVertexBuffer>&	getVertexBuffers() const { return _vertexBuffers; }
+		inline const RhiIndexBuffer&			getIndexBuffer() const { return _indexBuffer; }
+		inline Material*						getMaterial() const { return _material.get(); }
+		inline uint8							getUvChannelCount() const { return _uvChannelCount; }
+		inline uint32							getIndexCount() const { return static_cast<uint32>(_indices.size()); }
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY()
@@ -84,7 +84,7 @@ namespace keyh
 	class MeshDataBuilder
 	{
 	public:
-		void setMaterial(Ptr<Material> material);
+		void		setMaterial(Ptr<Material> material);
 		inline void setUvChannelCount(uint8 channelCount) { _meshData._uvChannelCount = channelCount; }
 		inline void setVertexColorChannelCount(uint8 channelCount) { _meshData._vertexColorChannelCount = channelCount; }
 
@@ -130,22 +130,22 @@ namespace keyh
 	struct ReflectPropertySerializer<TextureCoordinate>
 	{
 	public:
-		static bool isEqual(const TextureCoordinate& a, const TextureCoordinate& b);
-		static void serializeToJson(IBuffer* buffer, const TextureCoordinate& value, size_t depth = 0, bool pretty = false);
-		static void deserializeFromJson(const JsonValue& json, TextureCoordinate& value);
-		static void serializeToBinary(IBuffer* buffer, const TextureCoordinate& value);
-		static size_t deserializeFromBinary(const void* data, size_t size, TextureCoordinate& value);
+		static bool		isEqual(const TextureCoordinate& a, const TextureCoordinate& b);
+		static void		serializeToJson(IBuffer* buffer, const TextureCoordinate& value, size_t depth = 0, bool pretty = false);
+		static void		deserializeFromJson(const JsonValue& json, TextureCoordinate& value);
+		static void		serializeToBinary(IBuffer* buffer, const TextureCoordinate& value);
+		static size_t	deserializeFromBinary(const void* data, size_t size, TextureCoordinate& value);
 	};
 
 	template<>
 	struct ReflectPropertySerializer<VertexColor>
 	{
 	public:
-		static bool isEqual(const VertexColor& a, const VertexColor& b);
-		static void serializeToJson(IBuffer* buffer, const VertexColor& value, size_t depth = 0, bool pretty = false);
-		static void deserializeFromJson(const JsonValue& json, VertexColor& value);
-		static void serializeToBinary(IBuffer* buffer, const VertexColor& value);
-		static size_t deserializeFromBinary(const void* data, size_t size, VertexColor& value);
+		static bool		isEqual(const VertexColor& a, const VertexColor& b);
+		static void		serializeToJson(IBuffer* buffer, const VertexColor& value, size_t depth = 0, bool pretty = false);
+		static void		deserializeFromJson(const JsonValue& json, VertexColor& value);
+		static void		serializeToBinary(IBuffer* buffer, const VertexColor& value);
+		static size_t	deserializeFromBinary(const void* data, size_t size, VertexColor& value);
 	};
 
 
@@ -153,11 +153,11 @@ namespace keyh
 	struct ReflectPropertySerializer<BoneWeight>
 	{
 	public:
-		static bool isEqual(const BoneWeight& a, const BoneWeight& b);
-		static void serializeToJson(IBuffer* buffer, const BoneWeight& value, size_t depth = 0, bool pretty = false);
-		static void deserializeFromJson(const JsonValue& json, BoneWeight& value);
-		static void serializeToBinary(IBuffer* buffer, const BoneWeight& value);
-		static size_t deserializeFromBinary(const void* data, size_t size, BoneWeight& value);
+		static bool		isEqual(const BoneWeight& a, const BoneWeight& b);
+		static void		serializeToJson(IBuffer* buffer, const BoneWeight& value, size_t depth = 0, bool pretty = false);
+		static void		deserializeFromJson(const JsonValue& json, BoneWeight& value);
+		static void		serializeToBinary(IBuffer* buffer, const BoneWeight& value);
+		static size_t	deserializeFromBinary(const void* data, size_t size, BoneWeight& value);
 	};
 }
 #pragma endregion

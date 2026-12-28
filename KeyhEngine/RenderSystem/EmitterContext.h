@@ -56,6 +56,9 @@ namespace keyh
     private:
 		RhiAsyncBuffer              _emitterConstantDataBuffer;
 		EmitterConstantData         _emitterConstantData[kMaxEmitterDataCount];
+
+		RhiAsyncBuffer              _emitterConstantRenderDataBuffer;
+		EmitterConstantRenderData   _emitterConstantRenderData[kMaxEmitterDataCount];
         
         RhiAsyncBuffer              _emitterBlockBuffer;
 		EmitterBlockData            _emitterBlockData[kMaxEmitterCount];
@@ -74,7 +77,6 @@ namespace keyh
 		Ptr<IRhiBuffer> _renderMaterialWorkListRangeBuffer;
 
     private:
-		Vector<RhiVertexBuffer> _quadVertexBuffers;
 		RhiIndexBuffer _quadIndexBuffer;
 	private:
         Ptr<IRhiBuffer> _particleDataBuffer;
@@ -100,6 +102,7 @@ namespace keyh
 
     public:
 		inline IRhiBuffer* getEmitterConstantDataBuffer() const { return _emitterConstantDataBuffer.getBuffer(); }
+		inline IRhiBuffer* getEmitterConstantRenderDataBuffer() const { return _emitterConstantRenderDataBuffer.getBuffer(); }
 		inline IRhiBuffer* getEmitterBlockDataBuffer() const { return _emitterBlockBuffer.getBuffer(); }
 		inline IRhiBuffer* getParticleDataBuffer() const { return _particleDataBuffer.get(); }
 		inline IRhiBuffer* getEffectCounterBuffer() const { return _effectCounterBuffer.get(); }

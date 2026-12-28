@@ -107,6 +107,41 @@ namespace keyh
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<EmitterRenderData>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<EmitterRenderData, sRGB>(
+			FlyweightStringA("BaseColor"),
+			FlyweightStringA::Empty,
+			[](const sRGB& value) -> bool { return ReflectPropertySerializer<sRGB>::isDefault(value); },
+			[](EmitterRenderData& obj) -> sRGB& { return obj._baseColor; },
+			[](const EmitterRenderData& obj) -> const sRGB& { return obj._baseColor; }
+		);
+
+		metaObject.addReflectProperty<EmitterRenderData, sRGB>(
+			FlyweightStringA("EmissiveColor"),
+			FlyweightStringA::Empty,
+			[](const sRGB& value) -> bool { return ReflectPropertySerializer<sRGB>::isDefault(value); },
+			[](EmitterRenderData& obj) -> sRGB& { return obj._emissiveColor; },
+			[](const EmitterRenderData& obj) -> const sRGB& { return obj._emissiveColor; }
+		);
+
+		metaObject.addReflectProperty<EmitterRenderData, float>(
+			FlyweightStringA("EmissiveBrightness"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](EmitterRenderData& obj) -> float& { return obj._emissiveBrightness; },
+			[](const EmitterRenderData& obj) -> const float& { return obj._emissiveBrightness; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<EmitterData>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
@@ -117,6 +152,14 @@ namespace keyh
 			[](const EmitterSpawnData& value) -> bool { return ReflectPropertySerializer<EmitterSpawnData>::isDefault(value); },
 			[](EmitterData& obj) -> EmitterSpawnData& { return obj._emitterSpawnData; },
 			[](const EmitterData& obj) -> const EmitterSpawnData& { return obj._emitterSpawnData; }
+		);
+
+		metaObject.addReflectProperty<EmitterData, EmitterRenderData>(
+			FlyweightStringA("EmitterRenderData"),
+			FlyweightStringA::Empty,
+			[](const EmitterRenderData& value) -> bool { return ReflectPropertySerializer<EmitterRenderData>::isDefault(value); },
+			[](EmitterData& obj) -> EmitterRenderData& { return obj._emitterRenderData; },
+			[](const EmitterData& obj) -> const EmitterRenderData& { return obj._emitterRenderData; }
 		);
 
 		metaObject.addReflectProperty<EmitterData, Ptr<Material>>(

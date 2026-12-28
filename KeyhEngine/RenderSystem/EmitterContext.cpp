@@ -8,56 +8,6 @@
 
 namespace keyh
 {
-	static Vector<RhiVertexBuffer> createQuadVertices(
-		IRhiDevice* rhiDevice
-		, RhiUploadManager* uploadManager
-	)
-	{
-		static const half4 quadPositions[] =
-		{
-			{ half4(-1.0f, -1.0f, 0.0f, 1.0f) },
-			{ half4(-1.0f,  1.0f, 0.0f, 1.0f) },
-			{ half4(1.0f,   1.0f, 0.0f, 1.0f) },
-			{ half4(1.0f,  -1.0f, 0.0f, 1.0f) }
-		};
-
-		static const half4 quadTexCoords[] =
-		{
-			{ half4(0.0f, 1.0f, 0.0f, 0.0f) },
-			{ half4(0.0f, 0.0f, 0.0f, 0.0f) },
-			{ half4(1.0f, 0.0f, 0.0f, 0.0f) },
-			{ half4(1.0f, 1.0f, 0.0f, 0.0f) }
-		};
-
-		Vector<RhiVertexBuffer> quadVertexBuffers;
-
-		RhiBufferDesc positionBufferDesc;
-		positionBufferDesc._dimension = EResourceDimension::Buffer;
-		positionBufferDesc._width = sizeof(quadPositions);
-
-		quadVertexBuffers.emplace_back(
-			rhiDevice
-			, uploadManager
-			, positionBufferDesc
-			, quadPositions
-			, static_cast<uint32>(sizeof(half4))
-		);
-
-		RhiBufferDesc texCoordBufferDesc;
-		texCoordBufferDesc._dimension = EResourceDimension::Buffer;
-		texCoordBufferDesc._width = sizeof(quadTexCoords);
-
-		quadVertexBuffers.emplace_back(
-			rhiDevice
-			, uploadManager
-			, texCoordBufferDesc
-			, quadTexCoords
-			, static_cast<uint32>(sizeof(half4))
-		);
-
-		return quadVertexBuffers;
-	};
-
 	static RhiIndexBuffer createQuadIndices(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
@@ -83,7 +33,6 @@ namespace keyh
 		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
 		KEYH_ASSERT(_pipelineManager != nullptr, "EmitterContext requires a pipeline manager at construction.");
 
-		_quadVertexBuffers = createQuadVertices(rhiDevice, uploadManager);
 		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
 
 		RhiBufferDesc bufferDesc;
@@ -93,6 +42,9 @@ namespace keyh
 			bufferDesc._dimension = EResourceDimension::Buffer;
 			bufferDesc._width = sizeof(_emitterConstantData);
 			_emitterConstantDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
+
+			bufferDesc._width = sizeof(_emitterConstantRenderData);
+			_emitterConstantRenderDataBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
 
 			bufferDesc._width = sizeof(_emitterBlockData);
 			_emitterBlockBuffer = RhiAsyncBuffer(rhiDevice, uploadManager, bufferDesc);
@@ -136,15 +88,12 @@ namespace keyh
 		if (geometryType != EmitterGeometryType::Quad)
 			return false;
 
-		if (_quadVertexBuffers.size() != 2 || _quadVertexBuffers[0].getResourceView() == nullptr
-			|| _quadVertexBuffers[1].getResourceView() == nullptr || _quadIndexBuffer.getResourceView() == nullptr)
+		if (_quadIndexBuffer.getResourceView() == nullptr)
 		{
-			KEYH_ASSERT(false, "Quad particle rendering requires initialized vertex and index buffers.");
+			KEYH_ASSERT(false, "Quad particle rendering requires an initialized index buffer.");
 			return false;
 		}
 
-		const RhiVertexBufferView views[] = { *_quadVertexBuffers[0].getResourceView(), *_quadVertexBuffers[1].getResourceView() };
-		commandList->setVertexBuffers(views, 0, 2);
 		commandList->setIndexBuffer(_quadIndexBuffer.getResourceView());
 		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
 		return true;
@@ -313,6 +262,7 @@ namespace keyh
     void EmitterContext::updateEmitterBlockBuffer()
     {
 		bool needToUpdateEmitterConstantDataBuffer = false;
+		bool needToUpdateEmitterConstantRenderDataBuffer = false;
 
         uint16 emitterBlockOffset = 0;
 
@@ -325,6 +275,15 @@ namespace keyh
 				continue;
 
 			const EmitterSpawnData& emitterSpawnData = emitterData->getEmitterSpawnData();
+			const EmitterRenderData& emitterRenderData = emitterData->getEmitterRenderData();
+			if (entry._isInitialized == false || emitterRenderData.isDirty())
+			{
+				EmitterConstantRenderData& renderData = _emitterConstantRenderData[emitterDataIndex];
+				renderData._baseColor = emitterRenderData._baseColor.toLinear().toHalf4();
+				renderData._emissiveColor = emitterRenderData._emissiveColor.toLinear().toHalf4();
+				renderData._emissiveBrightness = emitterRenderData._emissiveBrightness;
+				needToUpdateEmitterConstantRenderDataBuffer = true;
+			}
 
             if (entry._isInitialized == false || emitterSpawnData.isDirty())
             {
@@ -414,6 +373,11 @@ namespace keyh
 		if (needToUpdateEmitterConstantDataBuffer)
 		{
 			_emitterConstantDataBuffer.update(_emitterConstantData, sizeof(_emitterConstantData));
+		}
+
+		if (needToUpdateEmitterConstantRenderDataBuffer)
+		{
+			_emitterConstantRenderDataBuffer.update(_emitterConstantRenderData, sizeof(_emitterConstantRenderData));
 		}
 
 		_emitterBlockBuffer.update(_emitterBlockData, sizeof(_emitterBlockData));
@@ -583,10 +547,11 @@ namespace keyh
 				if (bindParticleGeometry(commandList, Emitter::getRenderGeometryType(group.key())) == false)
 					continue;
 
-				commandList->setPipelineResourceBuffer(0, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(0, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 				commandList->setPipelineResourceBuffer(1, _renderWorkListBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(2, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
-				commandList->setPipelineResourceBuffer(3, _emitterBlockBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(2, _particleDataBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(3, _renderMaterialWorkListRangeBuffer.get(), EResourceStateFlag::NonPixelShaderResource);
+				commandList->setPipelineResourceBuffer(4, _emitterConstantRenderDataBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
 
 				struct RenderParameters
 				{
@@ -595,7 +560,7 @@ namespace keyh
 				};
 				KEYH_STATIC_ASSERT(offsetof(RenderParameters, _rangeIndex) == sizeof(float) * 16, "Render constants must match the shader layout.");
 				const RenderParameters parameters = { viewProjection, currentRangeIndex };
-				commandList->setPushConstants(4, &parameters, static_cast<uint32>(offsetof(RenderParameters, _rangeIndex) + sizeof(uint32)));
+				commandList->setPushConstants(5, &parameters, static_cast<uint32>(offsetof(RenderParameters, _rangeIndex) + sizeof(uint32)));
 				const uint64 argumentOffset = sizeof(EffectRenderMaterialWorkListRange) * currentRangeIndex
 					+ offsetof(EffectRenderMaterialWorkListRange, _drawArguments);
 				commandList->drawIndexedIndirect(_renderMaterialWorkListRangeBuffer.get(), argumentOffset);

@@ -62,6 +62,29 @@ namespace keyh
 		inline bool isDirty() const { return _isDirty; }
 	};
 
+	struct REFLECTIVE(EmitterRenderData)
+	{
+		friend class EmitterContext;
+
+		KEYH_REFLECT_DECLARE_BODY(EmitterRenderData)
+
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "BaseColor")
+		sRGB _baseColor = sRGB(255, 255, 255);
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "EmissiveColor")
+		sRGB _emissiveColor = sRGB(0, 0, 0);
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "EmissiveBrightness")
+		float _emissiveBrightness = 1.f;
+
+	private:
+		bool _isDirty = false;
+
+	public:
+		inline bool isDirty() const { return _isDirty; }
+	};
+
 	class REFLECTIVE(EmitterData)
 	{
 		friend class EffectContext;
@@ -78,13 +101,17 @@ namespace keyh
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "EmitterSpawnData");
-		EmitterSpawnData _emitterSpawnData;	
+		EmitterSpawnData _emitterSpawnData;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "EmitterRenderData");
+		EmitterRenderData _emitterRenderData;
 
 	private:
 		SafeIndexHandle _emitterDataIndex;
 
 	public:
 		inline const EmitterSpawnData& getEmitterSpawnData() const { return _emitterSpawnData; }
+		inline const EmitterRenderData& getEmitterRenderData() const { return _emitterRenderData; }
 
 	public:
 		inline const SafeIndexHandle& getEmitterDataIndex() const { return _emitterDataIndex; }

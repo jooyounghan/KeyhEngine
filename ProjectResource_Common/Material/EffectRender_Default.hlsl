@@ -19,11 +19,13 @@ DEFINE_MATERIAL_BIT_FLAG_PARAMETER(RendernMaterial, _materialBitFlag, _bitFlagNa
 MaterialVSParametersOut materialVS(in MaterialVSParametersIn input)
 {
     MaterialVSParametersOut output = (MaterialVSParametersOut)0;
+    output._clipPosition = mul(input._viewProjection, float4(input._worldPosition, 1.f));
     return output;
 }
 
 MaterialPSParametersOut materialPS(in MaterialPSParametersIn input)
 {
     MaterialPSParametersOut output = (MaterialPSParametersOut)0;
+    output._baseColor = float3(1.f, 1.f, 1.f);
     return output;
 }

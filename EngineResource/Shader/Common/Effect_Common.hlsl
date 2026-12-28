@@ -1,4 +1,22 @@
-﻿static const uint kMaxEmitterDataCount = 16;
+﻿struct EffectVertexData
+{
+    float3 _position;
+    float2 _texCoord;
+};
+
+// Indexed quad corners: bottom-left, top-left, top-right, bottom-right.
+EffectVertexData decodeVertexData(uint vertexId)
+{
+    EffectVertexData output;
+    output._position = float3(
+        (vertexId == 2u || vertexId == 3u) ? 1.f : -1.f,
+        (vertexId == 1u || vertexId == 2u) ? 1.f : -1.f,
+        0.f);
+    output._texCoord = output._position.xy * float2(0.5f, -0.5f) + 0.5f;
+    return output;
+}
+
+static const uint kMaxEmitterDataCount = 16;
 static const uint kEmitterEntryMutexCount = 4;
 static const uint kMaxEmitterCount = 64;
 static const uint kMaxParticleCount = 65536;
@@ -50,6 +68,13 @@ struct GpuEmitterConstantData
 // 32   =============================
     uint64_t    _simulationCommandKey;
     uint64_t    _renderCommandKey;
+};
+
+struct GpuEmitterConstantRenderData
+{
+    float16_t4  _baseColor;
+    float16_t4  _emissiveColor;
+    float       _emissiveBrightness;
 };
 
 struct GpuEmitterBlockData

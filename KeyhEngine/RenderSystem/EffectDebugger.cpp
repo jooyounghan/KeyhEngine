@@ -32,10 +32,6 @@ namespace keyh
 			return;
 
 		IRhiBuffer* particleData = emitterContext.getParticleDataBuffer();
-		const RhiResourceTransition beginVertexRead = RhiResourceTransition::transitionBuffer(
-			particleData, particleData->getResourceState(), EResourceStateFlag::NonPixelShaderResource);
-		commandList->transitionResources(&beginVertexRead, 1);
-		particleData->setResourceState(EResourceStateFlag::NonPixelShaderResource);
 
 		commandList->setPipeline(pipelineObject);
 		commandList->setPipelineResourceBuffer(1, particleData, EResourceStateFlag::NonPixelShaderResource);
@@ -50,10 +46,6 @@ namespace keyh
 		commandList->setPushConstants(0, &drawConstants, sizeof(drawConstants));
 		commandList->drawIndexedIndirect(emitterContext.getEffectCounterBuffer());
 
-		const RhiResourceTransition endVertexRead = RhiResourceTransition::transitionBuffer(
-			particleData, EResourceStateFlag::NonPixelShaderResource, EResourceStateFlag::Common);
-		commandList->transitionResources(&endVertexRead, 1);
-		particleData->setResourceState(EResourceStateFlag::Common);
 	}
 }
 #endif

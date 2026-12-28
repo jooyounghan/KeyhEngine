@@ -71,6 +71,14 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
 
+	struct EmitterConstantRenderData
+	{
+		half4 _baseColor			= half4(1.f);
+		half4 _emissiveColor		= half4(0.f, 0.f, 0.f, 1.f);
+		float _emissiveBrightness	= 1.f;
+	};
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantRenderData) == 20, "EmitterConstantRenderData must match the GPU structured buffer stride.");
+
 	struct EmitterBlockData
 	{
 		// 0    =============================

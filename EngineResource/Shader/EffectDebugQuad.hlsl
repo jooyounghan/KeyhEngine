@@ -16,13 +16,11 @@ struct DebugVertexOutput
 
 DebugVertexOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_InstanceID)
 {
-    const float2 position = float2(
-        (vertexId == 2u || vertexId == 3u) ? 1.0f : -1.0f,
-        (vertexId == 1u || vertexId == 2u) ? 1.0f : -1.0f);
+    const EffectVertexData vertexData = decodeVertexData(vertexId);
 
     const GpuParticleData particle = _gpuParticleData[instanceId];
     float4 clipPosition = mul(_viewProjection, float4(particle._position.xyz, 1.0f));
-    clipPosition.xy += (_centerAndHalfSize.xy + position.xy * _centerAndHalfSize.zw);
+    clipPosition.xy += (_centerAndHalfSize.xy + vertexData._position.xy * _centerAndHalfSize.zw);
 
     DebugVertexOutput output;
     output._position = clipPosition;

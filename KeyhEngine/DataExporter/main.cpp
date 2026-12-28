@@ -31,6 +31,11 @@ void exportEmitterData()
 	emitterSpawnData._spawnVolumeType = keyh::EmitterSpawnVolumeType::Cube;
 	emitterSpawnData._spawnVolumeParams = keyh::float4(1.f, 2.f, 3.f, 4.f);
 
+	EmitterRenderData& emitterRenderData = emitterData._emitterRenderData;
+	emitterRenderData._baseColor = sRGB(255, 255, 255);
+	emitterRenderData._emissiveColor = sRGB(255, 255, 255);
+	emitterRenderData._emissiveBrightness = 1.f;
+
 	StaticBufferA<kMaxPathLength> effectFilePathBuffer;
 	effectFilePathBuffer.format("%s\\%s.emitter", exportDirectory.c_str(), "TestEmitter");
 
