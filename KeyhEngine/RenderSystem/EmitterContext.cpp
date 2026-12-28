@@ -5,6 +5,7 @@
 #include "EmitterData.h"
 #include "IRhiCommandList.h"
 #include "Material.h"
+#include "RhiSamplerManager.h"
 
 namespace keyh
 {
@@ -25,13 +26,16 @@ namespace keyh
 	EmitterContext::EmitterContext(
 		IRhiDevice* rhiDevice
 		, RhiUploadManager* uploadManager
-		, RhiPipelineManager* pipelineManager
+		, const RhiPipelineManager* pipelineManager
+		, const RhiSamplerManager* samplerManager
 	)
 		: _pipelineManager(pipelineManager)
+		, _samplerManager(samplerManager)
 	{
 		KEYH_ASSERT(rhiDevice != nullptr, "EmitterContext requires an RHI device at construction.");
 		KEYH_ASSERT(uploadManager != nullptr, "EmitterContext requires an upload manager at construction.");
 		KEYH_ASSERT(_pipelineManager != nullptr, "EmitterContext requires a pipeline manager at construction.");
+		KEYH_ASSERT(_samplerManager != nullptr, "EmitterContext requires a sampler manager.");
 
 		_quadIndexBuffer = createQuadIndices(rhiDevice, uploadManager);
 
@@ -282,6 +286,10 @@ namespace keyh
 				renderData._baseColor = emitterRenderData._baseColor.toLinear().toHalf4();
 				renderData._emissiveColor = emitterRenderData._emissiveColor.toLinear().toHalf4();
 				renderData._emissiveBrightness = emitterRenderData._emissiveBrightness;
+				const EmitterTextureData& baseTexture = emitterRenderData.getBaseTexture();
+				renderData._baseTexture._textureIndex = baseTexture.getTextureData().getTextureIndex();
+				renderData._baseTexture._flipbookParams = GpuFlipbookTextureData::encodeFlipbookParams(
+					baseTexture.getColumns(), baseTexture.getRows(), baseTexture.isFrameBlendingEnabled());
 				needToUpdateEmitterConstantRenderDataBuffer = true;
 			}
 
@@ -557,10 +565,11 @@ namespace keyh
 				{
 					Matrix _viewProjection;
 					uint32 _rangeIndex;
+					uint32 _samplerIndex;
 				};
 				KEYH_STATIC_ASSERT(offsetof(RenderParameters, _rangeIndex) == sizeof(float) * 16, "Render constants must match the shader layout.");
-				const RenderParameters parameters = { viewProjection, currentRangeIndex };
-				commandList->setPushConstants(5, &parameters, static_cast<uint32>(offsetof(RenderParameters, _rangeIndex) + sizeof(uint32)));
+				const RenderParameters parameters = { viewProjection, currentRangeIndex, _samplerManager->getLinearClampSamplerIndex() };
+				commandList->setPushConstants(5, &parameters, static_cast<uint32>(offsetof(RenderParameters, _samplerIndex) + sizeof(uint32)));
 				const uint64 argumentOffset = sizeof(EffectRenderMaterialWorkListRange) * currentRangeIndex
 					+ offsetof(EffectRenderMaterialWorkListRange, _drawArguments);
 				commandList->drawIndexedIndirect(_renderMaterialWorkListRangeBuffer.get(), argumentOffset);

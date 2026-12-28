@@ -1,4 +1,4 @@
-{
+﻿{
   "EmitterSpawnData": {
     "SpawnCount": [1.0,100.0],
     "ParticleLifeTime": [0.500,2.0],
@@ -7,8 +7,15 @@
     "SpawnVolumeParams": [1.0,2.0,3.0,4.0]
   },
   "EmitterRenderData": {
+    "BaseTexture": {
+      "Texture": {
+        "TextureName": "Effect\\Texture\\explosion_sprites"
+      },
+      "Columns": 5,
+      "Rows": 5,
+      "IsFrameBlendingEnabled": true
+    },
     "BaseColor": [255,255,255,255],
-    "EmissiveColor": [255,255,255,255],
     "EmissiveBrightness": 1.0
   },
   "SimulationMaterial": {

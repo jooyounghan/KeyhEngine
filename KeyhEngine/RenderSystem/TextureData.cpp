@@ -1,8 +1,10 @@
 ﻿#include "RenderSystemPch.h"
 #include "TextureData.h"
+#include "ResourceLoader.h"
 
 namespace keyh
 {
+	KEYH_REFLECT_DEFINE_BODY(TextureData);
 	static constexpr uint32 kDdsMagic = 0x20534444;
 	static constexpr uint32 kDdsDx10FourCC = 0x30315844;
 	static constexpr uint32 kDdsDxt1FourCC = 0x31545844;
@@ -201,6 +203,7 @@ namespace keyh
 
 		size_t dataOffset = sizeof(uint32) + sizeof(DdsHeader);
 		Ptr<TextureData> result = makePtr<TextureData>();
+		result->_textureName = FlyweightStringA(fileName);
 		RhiTextureDesc& desc = result->_textureDesc;
 		desc._width = header._width;
 		desc._height = header._height;
@@ -318,10 +321,22 @@ namespace keyh
 		return result;
 	}
 
-	uint32 TextureData::getTextureIndex()
+	bool TextureData::isReady() const
 	{
-		return isReady() ?
+		return _textureResource != nullptr
+			? _textureResource->get()->isReady()
+			: _texture.isValid();
+	}
+
+	uint32 TextureData::getTextureIndex() const
+	{
+		if (_textureResource != nullptr)
+			return _textureResource->get()->getTextureIndex();
+
+		return _texture.getResourceView() != nullptr ?
 			_texture.getResourceView()->getBindlessDescriptorIndex()
-			: UINT32_MAX;
+			: kInvalidUint32;
 	}
 }
+
+#include "generated/TextureData.reflect_generated.cpp.inl"

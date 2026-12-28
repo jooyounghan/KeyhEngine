@@ -33,6 +33,7 @@ struct EffectVSOutput
     float2                  _texCoord : TEXCOORD0;
     nointerpolation uint    _materialIndex : TEXCOORD1;
     nointerpolation uint    _emitterDataIndex : TEXCOORD2;
+    nointerpolation float   _frameProgress : TEXCOORD3;
 };
 
 struct EffectPSOutput

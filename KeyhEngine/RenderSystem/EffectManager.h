@@ -4,6 +4,7 @@ namespace keyh
 {
 	class EffectContext;
 	class EmitterContext;
+	class RhiSamplerManager;
 
 	class EffectManager
 	{
@@ -12,6 +13,7 @@ namespace keyh
 			IRhiDevice* rhiDevice
 			, RhiUploadManager* uploadManager
 			, RhiPipelineManager* pipelineManager
+			, const RhiSamplerManager* samplerManager
 		);
 
 	private:

@@ -126,6 +126,11 @@ namespace keyh
 			, data
 			, subresources
 		);
+		if (_uploadTicket.isValid() == false)
+		{
+			_resourceView = nullptr;
+			_resource = nullptr;
+		}
 	}
 
 	template<>

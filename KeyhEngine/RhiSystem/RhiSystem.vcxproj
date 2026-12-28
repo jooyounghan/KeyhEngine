@@ -209,6 +209,7 @@
     <ClInclude Include="IRhiInstance.h" />
     <ClInclude Include="IRhiMemoryHeap.h" />
     <ClInclude Include="IRhiSampler.h" />
+    <ClInclude Include="RhiSamplerManager.h" />
     <ClInclude Include="IRhiSwapChain.h" />
     <ClInclude Include="IRhiTexture.h" />
     <ClInclude Include="RhiBackendManager.h" />
@@ -279,6 +280,7 @@
     <ClCompile Include="RhiPipelineResourceLayoutManager.cpp" />
     <ClCompile Include="IRhiMemoryHeap.cpp" />
     <ClCompile Include="IRhiSampler.cpp" />
+    <ClCompile Include="RhiSamplerManager.cpp" />
     <ClCompile Include="IRhiSwapChain.cpp" />
     <ClCompile Include="IRhiTexture.cpp" />
     <ClCompile Include="RhiBackendManager.cpp" />

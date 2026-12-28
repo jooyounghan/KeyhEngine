@@ -5,6 +5,7 @@ namespace keyh
 {
     class Emitter;
     class EmitterData;
+	class RhiSamplerManager;
 
     struct ALIGNAS_CACHELINE EmitterEntry
     {
@@ -37,7 +38,8 @@ namespace keyh
         EmitterContext(
             IRhiDevice* rhiDevice
             , RhiUploadManager* uploadManager
-            , RhiPipelineManager* pipelineManager
+            , const RhiPipelineManager* pipelineManager
+            , const RhiSamplerManager* samplerManager
         );
         ~EmitterContext();
 
@@ -78,7 +80,8 @@ namespace keyh
 
     private:
 		RhiIndexBuffer _quadIndexBuffer;
-	private:
+
+    private:
         Ptr<IRhiBuffer> _particleDataBuffer;
 		Ptr<IRhiBuffer> _particleDataBufferPrev;
 
@@ -110,7 +113,8 @@ namespace keyh
 		inline IRhiBuffer* getParticleBlockDataBufferPrev() const { return _particleBlockBufferPrev.get(); }
 
     private:
-        RhiPipelineManager* _pipelineManager = nullptr;
+        const RhiPipelineManager* _pipelineManager = nullptr;
+        const RhiSamplerManager* _samplerManager = nullptr;
     };
 
 }

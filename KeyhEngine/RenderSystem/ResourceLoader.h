@@ -111,7 +111,7 @@ namespace keyh
 		void releaseResource(const FlyweightStringA& resourceName);
 
 	protected:
-		virtual void onResourceLoad(
+		virtual bool onResourceLoad(
 			const FlyweightStringA& resourceName
 			, T* resource
 		) = 0;

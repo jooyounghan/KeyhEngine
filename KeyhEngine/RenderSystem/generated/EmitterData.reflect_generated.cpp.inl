@@ -107,9 +107,60 @@ namespace keyh
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<EmitterTextureData>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<EmitterTextureData, TextureData>(
+			FlyweightStringA("Texture"),
+			FlyweightStringA::Empty,
+			[](const TextureData& value) -> bool { return ReflectPropertySerializer<TextureData>::isDefault(value); },
+			[](EmitterTextureData& obj) -> TextureData& { return obj._textureData; },
+			[](const EmitterTextureData& obj) -> const TextureData& { return obj._textureData; }
+		);
+
+		metaObject.addReflectProperty<EmitterTextureData, uint8>(
+			FlyweightStringA("Columns"),
+			FlyweightStringA::Empty,
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
+			[](EmitterTextureData& obj) -> uint8& { return obj._columns; },
+			[](const EmitterTextureData& obj) -> const uint8& { return obj._columns; }
+		);
+
+		metaObject.addReflectProperty<EmitterTextureData, uint8>(
+			FlyweightStringA("Rows"),
+			FlyweightStringA::Empty,
+			[](const uint8& value) -> bool { return ReflectPropertySerializer<uint8>::isDefault(value); },
+			[](EmitterTextureData& obj) -> uint8& { return obj._rows; },
+			[](const EmitterTextureData& obj) -> const uint8& { return obj._rows; }
+		);
+
+		metaObject.addReflectProperty<EmitterTextureData, bool>(
+			FlyweightStringA("IsFrameBlendingEnabled"),
+			FlyweightStringA::Empty,
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
+			[](EmitterTextureData& obj) -> bool& { return obj._isFrameBlendingEnabled; },
+			[](const EmitterTextureData& obj) -> const bool& { return obj._isFrameBlendingEnabled; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<EmitterRenderData>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<EmitterRenderData, EmitterTextureData>(
+			FlyweightStringA("BaseTexture"),
+			FlyweightStringA::Empty,
+			[](const EmitterTextureData& value) -> bool { return ReflectPropertySerializer<EmitterTextureData>::isDefault(value); },
+			[](EmitterRenderData& obj) -> EmitterTextureData& { return obj._baseTexture; },
+			[](const EmitterRenderData& obj) -> const EmitterTextureData& { return obj._baseTexture; }
+		);
 
 		metaObject.addReflectProperty<EmitterRenderData, sRGB>(
 			FlyweightStringA("BaseColor"),

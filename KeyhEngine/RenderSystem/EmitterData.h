@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EffectEnum.h"
+#include "TextureData.h"
 
 namespace keyh
 {
@@ -62,13 +63,43 @@ namespace keyh
 		inline bool isDirty() const { return _isDirty; }
 	};
 
+	struct REFLECTIVE(EmitterTextureData)
+	{
+		friend class EmitterResourceManager;
+
+		KEYH_REFLECT_DECLARE_BODY(EmitterTextureData)
+
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "Texture")
+		TextureData _textureData;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "Columns")
+		uint8 _columns = 1;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "Rows")
+		uint8 _rows = 1;
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "IsFrameBlendingEnabled")
+		bool _isFrameBlendingEnabled = false;
+
+	public:
+		inline const TextureData& getTextureData() const { return _textureData; }
+		inline uint8 getColumns() const { return _columns; }
+		inline uint8 getRows() const { return _rows; }
+		inline bool isFrameBlendingEnabled() const { return _isFrameBlendingEnabled; }
+	};
+
 	struct REFLECTIVE(EmitterRenderData)
 	{
 		friend class EmitterContext;
+		friend class EmitterResourceManager;
 
 		KEYH_REFLECT_DECLARE_BODY(EmitterRenderData)
 
 	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "BaseTexture")
+		EmitterTextureData _baseTexture;
+
 		KEYH_REFLECT_PROPERTY(PropertyName = "BaseColor")
 		sRGB _baseColor = sRGB(255, 255, 255);
 
@@ -82,6 +113,7 @@ namespace keyh
 		bool _isDirty = false;
 
 	public:
+		inline const EmitterTextureData& getBaseTexture() const { return _baseTexture; }
 		inline bool isDirty() const { return _isDirty; }
 	};
 

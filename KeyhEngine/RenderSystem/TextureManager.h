@@ -17,11 +17,17 @@ namespace keyh
 		~TextureManager() override;
 
 	private:
-		virtual void onResourceLoad(
+		virtual bool onResourceLoad(
 			const FlyweightStringA& resourceName
 			, TextureData* resource
 		) override;
+	public:
+		// Resolve and retain the shared CPU resource without requesting a GPU upload.
+		bool prepareTexture(TextureData* texture);
+		// Requires prepared CPU data. Queue work on the upload owner's thread; wait once per batch.
+		bool initializeTextureGpuData(TextureData* texture);
 
+	private:
 		virtual void onResourceUnload(
 			const FlyweightStringA& resourceName
 			, TextureData* resource

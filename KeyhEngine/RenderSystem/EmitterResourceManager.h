@@ -5,6 +5,7 @@
 namespace keyh
 {
 	class EmitterDataIndexer;
+	class TextureManager;
 
 	class EmitterResourceManager : public ReflectiveResourceLoader<EmitterData>
 	{
@@ -14,11 +15,12 @@ namespace keyh
 			, const utf8* relativePath
 			, const utf8* fileExtension
 			, MaterialManager* materialManager
+			, TextureManager* textureManager
 		);
 		~EmitterResourceManager() override = default;
 
 	private:
-		virtual void onResourceLoad(
+		virtual bool onResourceLoad(
 			const FlyweightStringA& resourceName
 			, EmitterData* resource
 		) override;
@@ -31,5 +33,6 @@ namespace keyh
 		IRhiDevice*			_rhiDevice = nullptr;
 		SafeIndexGenerator	_emitterDataIndexGenerator;
 		MaterialManager*	_materialManager = nullptr;
+		TextureManager*		_textureManager = nullptr;
 	};
 }

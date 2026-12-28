@@ -1,5 +1,6 @@
 ﻿#include "RenderSystemPch.h"
 #include "TextureManager.h"
+#include "TextureData.h"
 
 namespace keyh
 {
@@ -20,25 +21,44 @@ namespace keyh
 	{
 	}
 
-	void TextureManager::onResourceLoad(
+	bool TextureManager::onResourceLoad(
 		const FlyweightStringA& resourceName
 		, TextureData* resource
 	)
 	{
+		return true;
+	}
+
+	bool TextureManager::prepareTexture(TextureData* texture)
+	{
+		if (texture == nullptr || texture->_textureName == FlyweightStringA::Empty)
+			return false;
+		if (texture->_data.empty() == false || texture->_textureResource != nullptr)
+			return true;
+
+		Ptr<ResourceHandle<TextureData>> handle = makePtr<ResourceHandle<TextureData>>(requestResource(texture->_textureName));
+		if (handle->isValid() == false)
+			return false;
+		texture->_textureResource = keyh::move(handle);
+		return true;
+	}
+
+	bool TextureManager::initializeTextureGpuData(TextureData* texture)
+	{
+		if (texture == nullptr)
+			return false;
+
+		TextureData* resource = texture->_textureResource != nullptr ? texture->_textureResource->get() : texture;
 		if (resource->_data.empty())
-		{
-			KEYH_ASSERT(false, "Texture loading requires a texture payload.");
-			return;
-		}
+			return false;
+		if (resource->_texture.getResource() != nullptr)
+			return true;
 
 		resource->_texture = RhiAsyncBindlessTexture(
-			_rhiDevice
-			, _uploadManager
-			, resource->_textureDesc
-			, resource->_isCubeMap
-			, resource->_data.data()
-			, resource->_subresources
+			_rhiDevice, _uploadManager, resource->_textureDesc, resource->_isCubeMap
+			, resource->_data.data(), resource->_subresources
 		);
+		return resource->_texture.getResource() != nullptr;
 	}
 
 	void TextureManager::onResourceUnload(

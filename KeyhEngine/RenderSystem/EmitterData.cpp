@@ -4,6 +4,7 @@
 namespace keyh
 {
 	KEYH_REFLECT_DEFINE_BODY(EmitterSpawnData);
+	KEYH_REFLECT_DEFINE_BODY(EmitterTextureData);
 	KEYH_REFLECT_DEFINE_BODY(EmitterRenderData);
 	KEYH_REFLECT_DEFINE_BODY(EmitterData);
 

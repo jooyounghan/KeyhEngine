@@ -139,7 +139,8 @@ namespace keyh
 
 			for (const ExpiredResourceEntry& expiredEntry : expiredResourceEntries)
 			{
-				onResourceUnload(expiredEntry._resourceName, expiredEntry._resource);
+				if (expiredEntry._resource != nullptr)
+					onResourceUnload(expiredEntry._resourceName, expiredEntry._resource);
 				resourceShard._resourceMap.remove(expiredEntry._resourceName);
 				entryShard._resourceEntries.remove(expiredEntry._resourceName);
 			}

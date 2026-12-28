@@ -26,6 +26,8 @@
 #include "MeshData.h"
 
 #include "TextureManager.h"
+#include "RhiSamplerManager.h"
+#include "TextureData.h"
 
 #include "EmitterResourceManager.h"
 
@@ -174,6 +176,7 @@ struct TestContext
     IRhiDevice* _rhiDevice = nullptr;
     RhiUploadManager* _uploadManager = nullptr;
     MaterialManager* _materialManager = nullptr;
+    RhiSamplerManager* _samplerManager = nullptr;
     RhiPipelineManager* _pipelineManager = nullptr;
     IRhiCommandList* _commandLists[3] = {};
     RHISwapChainDesc _swapChainDesc;
@@ -211,6 +214,10 @@ public:
         if (_meshDataHandle->isValid() == false || _diffuseHandle->isValid() == false
             || _specularHandle->isValid() == false || _normalHandle->isValid() == false)
             return false;
+        if (_textureManager->initializeTextureGpuData(_diffuseHandle->get()) == false
+            || _textureManager->initializeTextureGpuData(_specularHandle->get()) == false
+            || _textureManager->initializeTextureGpuData(_normalHandle->get()) == false)
+            return false;
         context._uploadManager->waitForUploads();
         MeshData* meshData = _meshDataHandle->get();
         if (_diffuseHandle->get()->isReady() == false || _specularHandle->get()->isReady() == false
@@ -219,18 +226,10 @@ public:
             || meshData->getVertexBuffers()[1].isValid() == false
             || meshData->getIndexBuffer().isValid() == false)
             return false;
-        RhiSamplerDesc samplerDesc;
-        samplerDesc._filter = EFilterType::MinMagMipLinear;
-        samplerDesc._addressU = ESamplerAddressMode::Wrap;
-        samplerDesc._addressV = ESamplerAddressMode::Wrap;
-        samplerDesc._addressW = ESamplerAddressMode::Wrap;
-        _sampler = context._rhiDevice->createSampler(samplerDesc);
-        if (_sampler == nullptr || _sampler->isValid() == false)
-            return false;
         _frameData._diffuseIndex = _diffuseHandle->get()->getTextureIndex();
         _frameData._specularIndex = _specularHandle->get()->getTextureIndex();
         _frameData._normalIndex = _normalHandle->get()->getTextureIndex();
-        _frameData._samplerIndex = _sampler->getSamplerIndex();
+        _frameData._samplerIndex = context._samplerManager->getLinearWrapSamplerIndex();
         if (_frameData._diffuseIndex == kInvalidUint32 || _frameData._specularIndex == kInvalidUint32
             || _frameData._normalIndex == kInvalidUint32)
             return false;
@@ -279,7 +278,6 @@ private:
     Ptr<ResourceHandle<TextureData>> _diffuseHandle;
     Ptr<ResourceHandle<TextureData>> _specularHandle;
     Ptr<ResourceHandle<TextureData>> _normalHandle;
-    Ptr<IRhiSampler> _sampler;
     Ptr<IRhiBuffer> _frameBuffer;
     MeshFrameData _frameData;
     const IRhiPipelineObject* _pipeline = nullptr;
@@ -371,9 +369,10 @@ class EffectExample : public ITestExample
 public:
     bool initialize(TestContext& context) override
     {
-        _effectManager = makePtr<EffectManager>(context._rhiDevice, context._uploadManager, context._pipelineManager);
+        _effectManager = makePtr<EffectManager>(context._rhiDevice, context._uploadManager, context._pipelineManager, context._samplerManager);
+        _textureManager = makePtr<TextureManager>(context._rhiDevice, context._uploadManager, "", ".dds");
         _emitterResourceManager = makePtr<EmitterResourceManager>(
-            context._rhiDevice, "Effect\\Emitter", ".emitter", context._materialManager);
+            context._rhiDevice, "Effect\\Emitter", ".emitter", context._materialManager, _textureManager.get());
         _emitterDataHandle = makePtr<ResourceHandle<EmitterData>>(_emitterResourceManager->requestResource("TestEmitter"));
         if (_emitterDataHandle->isValid() == false)
             return false;
@@ -427,6 +426,7 @@ public:
 
 private:
     Ptr<EffectManager> _effectManager;
+    Ptr<TextureManager> _textureManager;
     Ptr<EmitterResourceManager> _emitterResourceManager;
     Ptr<ResourceHandle<EmitterData>> _emitterDataHandle;
     Emitter _emitter;
@@ -449,6 +449,7 @@ int main(int argc, char* argv[])
     ShaderCompiler shaderCompiler;
     RhiUploadManager uploadManager(rhiDevice.get());
     MaterialManager materialManager(rhiDevice.get(), &uploadManager);
+    RhiSamplerManager samplerManager(rhiDevice.get());
     ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
     RhiPipelineManager rhiPipelineManager(rhiDevice.get(), materialManager.getMaterialGroupManager(), &shaderRegistryManager);
 
@@ -518,6 +519,7 @@ int main(int argc, char* argv[])
     context._rhiDevice = rhiDevice.get();
     context._uploadManager = &uploadManager;
     context._materialManager = &materialManager;
+    context._samplerManager = &samplerManager;
     context._pipelineManager = &rhiPipelineManager;
     context._swapChainDesc = swapChainDesc;
     for (uint32 i = 0; i < commandListCount; ++i)

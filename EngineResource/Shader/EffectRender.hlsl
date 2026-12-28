@@ -5,6 +5,7 @@
 BEGIN_PUSH_CONSTANT()
     DEFINE_PUSH_CONSTANT_PARAMETER(column_major float4x4, _viewProjection)
     DEFINE_PUSH_CONSTANT_PARAMETER(uint, _rangeIndex)
+    DEFINE_PUSH_CONSTANT_PARAMETER(uint, _samplerIndex)
 END_PUSH_CONSTANT()
 
 StructuredBuffer<GpuEmitterBlockData>                      _gpuEmitterBlockDataBuffer : register(t0);
@@ -48,6 +49,8 @@ EffectVSOutput VSMain(uint vertexId : SV_VertexID, uint instanceId : SV_Instance
     output._texCoord = vertexData._texCoord;
     output._materialIndex = emitter._renderMaterialIndex;
     output._emitterDataIndex = emitter._emitterDataIndex;
+    output._frameProgress = particle._particleLifeTime > 0.f
+        ? saturate(particle._elapsedTime / particle._particleLifeTime) : 0.f;
     return output;
 }
 
@@ -58,8 +61,14 @@ EffectPSOutput PSMain(EffectVSOutput input)
     materialInput._emitterDataIndex = input._emitterDataIndex;
 
     const MaterialPSParametersOut materialOutput = materialPS(materialInput);
+    const GpuFlipbookTextureData flipbook = _gpuEmitterConstantRenderDataBuffer[input._emitterDataIndex]._baseTexture;
+    const float4 textureColor = sampleFlipbookTexture(flipbook, _samplerIndex, input._texCoord, input._frameProgress);
 
     EffectPSOutput output = (EffectPSOutput)0;
-    output._baseColor = float4(materialOutput._baseColor.rgb + materialOutput._emissiveColor, materialOutput._baseColor.a);
+    output._baseColor = float4(materialOutput._baseColor.rgb * textureColor.rgb + materialOutput._emissiveColor,
+        materialOutput._baseColor.a * textureColor.a);
+
+    output._baseColor = textureColor;
+
     return output;
 }

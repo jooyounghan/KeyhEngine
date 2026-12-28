@@ -23,7 +23,12 @@ namespace keyh
 				typename ResourceMap<T>::InsertResult result = resourceShard._resourceMap.insert(resourceName, keyh::move(loadedData));
 
 				T* resource = result.value().get();
-				this->onResourceLoad(resourceName, resource);
+				if (this->onResourceLoad(resourceName, resource) == false)
+				{
+					resourceShard._resourceMap.remove(resourceName);
+					resourceShard._currentResource = nullptr;
+					return nullptr;
+				}
 				resourceShard._currentResource = resource;
 
 				return resource;

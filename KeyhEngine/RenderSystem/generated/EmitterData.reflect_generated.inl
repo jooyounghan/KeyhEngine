@@ -12,6 +12,11 @@ namespace keyh
 
 namespace keyh
 {
+	template<> ReflectMetaObject ReflectObject<EmitterTextureData>::initializeMetaObject();
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<EmitterRenderData>::initializeMetaObject();
 }
 

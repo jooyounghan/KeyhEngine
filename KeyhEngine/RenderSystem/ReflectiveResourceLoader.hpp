@@ -34,7 +34,12 @@
 			if (importReflectObjectFile<T>(directory, resourceName.c_str(), this->_fileExtension.c_str()))
 			{
 				void* resource = this->getResourceShard(resourceName)._currentResource;
-				this->onResourceLoad(resourceName, static_cast<T*>(resource));
+				if (this->onResourceLoad(resourceName, static_cast<T*>(resource)) == false)
+				{
+					this->getResourceShard(resourceName)._currentResource = nullptr;
+					this->getResourceShard(resourceName)._resourceMap.remove(resourceName);
+					return nullptr;
+				}
 				return resource;
 			}
 		}

@@ -71,13 +71,28 @@ namespace keyh
 	};
 	KEYH_STATIC_ASSERT(sizeof(EmitterConstantData) == 48, "EmitterConstantData must match the GPU structured buffer stride.");
 
+	struct GpuFlipbookTextureData
+	{
+		uint32 _textureIndex = kInvalidUint32;
+		uint32 _flipbookParams = 0;
+
+		static uint32 encodeFlipbookParams(uint8 columns, uint8 rows, bool isFrameBlendingEnabled)
+		{
+			return static_cast<uint32>(columns)
+				| (static_cast<uint32>(rows) << 8)
+				| (static_cast<uint32>(isFrameBlendingEnabled) << 16);
+		}
+	};
+	KEYH_STATIC_ASSERT(sizeof(GpuFlipbookTextureData) == 8, "Flipbook texture data must match the GPU layout.");
+
 	struct EmitterConstantRenderData
 	{
 		half4 _baseColor			= half4(1.f);
 		half4 _emissiveColor		= half4(0.f, 0.f, 0.f, 1.f);
 		float _emissiveBrightness	= 1.f;
+		GpuFlipbookTextureData _baseTexture;
 	};
-	KEYH_STATIC_ASSERT(sizeof(EmitterConstantRenderData) == 20, "EmitterConstantRenderData must match the GPU structured buffer stride.");
+	KEYH_STATIC_ASSERT(sizeof(EmitterConstantRenderData) == 28, "EmitterConstantRenderData must match the GPU structured buffer stride.");
 
 	struct EmitterBlockData
 	{

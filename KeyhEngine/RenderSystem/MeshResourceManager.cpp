@@ -64,7 +64,7 @@ namespace keyh
 		KEYH_ASSERT(_materialManager != nullptr, "MeshResourceManager requires a material manager at construction.");
 	}
 
-	void MeshResourceManager::onResourceLoad(
+	bool MeshResourceManager::onResourceLoad(
 		const FlyweightStringA& resourceName
 		, MeshData* resource
 	)
@@ -72,7 +72,7 @@ namespace keyh
 		if (resource->_vertices.empty())
 		{
 			KEYH_ASSERT(false, "Mesh loading requires vertex data.");
-			return;
+			return false;
 		}
 
 		if (resource->_material != nullptr
@@ -80,7 +80,7 @@ namespace keyh
 				|| _materialManager->initializeMaterialGpuData(resource->_material.get()) == false))
 		{
 			KEYH_ASSERT_DEV(false, "Mesh material loading requires successful material preparation and GPU data initialization.");
-			return;
+			return false;
 		}
 
 		const size_t vertexCount = resource->_vertices.size();
@@ -89,7 +89,7 @@ namespace keyh
 			|| (resource->_boneWeights.empty() == false && resource->_boneWeights.size() % vertexCount != 0))
 		{
 			KEYH_ASSERT(false, "Mesh vertex streams must match the vertex count and channel counts.");
-			return;
+			return false;
 		}
 
 		Vector<RhiVertexBuffer> vertexResources;
@@ -97,7 +97,7 @@ namespace keyh
 		// Vertex
 		RhiVertexBuffer vertexResource;
 		if (createVertexBuffer(resource->_vertices, sizeof(Vertex), vertexResource) == false)
-			return;
+			return false;
 		vertexResources.push_back(keyh::move(vertexResource));
 
 		// Texture Coordinates
@@ -106,7 +106,7 @@ namespace keyh
 			RhiVertexBuffer textureCoordinateResource;
 			if (createVertexBuffer(resource->_textureCoordinates,
 				sizeof(TextureCoordinate) * resource->_uvChannelCount, textureCoordinateResource) == false)
-				return;
+				return false;
 			vertexResources.push_back(keyh::move(textureCoordinateResource));
 		}
 
@@ -116,7 +116,7 @@ namespace keyh
 			RhiVertexBuffer vertexColorResource;
 			if (createVertexBuffer(resource->_vertexColors,
 				sizeof(VertexColor) * resource->_vertexColorChannelCount, vertexColorResource) == false)
-				return;
+				return false;
 			vertexResources.push_back(keyh::move(vertexColorResource));
 		}
 
@@ -126,7 +126,7 @@ namespace keyh
 			RhiVertexBuffer boneWeightResource;
 			const uint32 strideInBytes = static_cast<uint32>(sizeof(BoneWeight) * (resource->_boneWeights.size() / vertexCount));
 			if (createVertexBuffer(resource->_boneWeights, strideInBytes, boneWeightResource) == false)
-				return;
+				return false;
 			vertexResources.push_back(keyh::move(boneWeightResource));
 		}
 		
@@ -135,11 +135,12 @@ namespace keyh
 		if (resource->_indices.empty() == false)
 		{
 			if (createIndexBuffer(resource->_indices, indexResource) == false)
-				return;
+				return false;
 		}
 
 		resource->_vertexBuffers = keyh::move(vertexResources);
 		resource->_indexBuffer = keyh::move(indexResource);
+		return true;
 	}
 
 	void MeshResourceManager::onResourceUnload(

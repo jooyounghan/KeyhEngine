@@ -2,12 +2,15 @@
 
 namespace keyh
 {
-	class TextureData
+	template<typename T> class ResourceHandle;
+
+	class REFLECTIVE(TextureData)
 	{
 		friend class TextureManager;
 
+		KEYH_REFLECT_DECLARE_BODY(TextureData)
+
 	public:
-		TextureData() = default;
 		~TextureData();
 
 	public:
@@ -21,6 +24,14 @@ namespace keyh
 			, const utf8* fileExtension
 		);
 
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextureName")
+		FlyweightStringA _textureName;
+
+	private:
+		// Reflected instances retain a manager-owned DDS resource; payloads remain shared.
+		Ptr<ResourceHandle<TextureData>> _textureResource;
+
 	private:
 		Vector<byte>						_data;
 		Vector<RhiTextureSubresourceData>	_subresources;
@@ -31,10 +42,13 @@ namespace keyh
 		RhiAsyncBindlessTexture	_texture;
 
 	public:
-		inline bool isReady() const { return _texture.isValid(); }
+		bool isReady() const;
+		inline const FlyweightStringA& getTextureName() const { return _textureName; }
 
 	public:
-		uint32 getTextureIndex();
+		uint32 getTextureIndex() const;
 	};
 }
 
+
+#include "generated/TextureData.reflect_generated.inl"

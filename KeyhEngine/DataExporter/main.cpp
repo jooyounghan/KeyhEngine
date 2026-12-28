@@ -33,8 +33,12 @@ void exportEmitterData()
 
 	EmitterRenderData& emitterRenderData = emitterData._emitterRenderData;
 	emitterRenderData._baseColor = sRGB(255, 255, 255);
-	emitterRenderData._emissiveColor = sRGB(255, 255, 255);
+	emitterRenderData._emissiveColor = sRGB(0, 0, 0);
 	emitterRenderData._emissiveBrightness = 1.f;
+	emitterRenderData._baseTexture._textureData._textureName = FlyweightStringA("Effect\\Texture\\explosion_sprites");
+	emitterRenderData._baseTexture._columns = 5;
+	emitterRenderData._baseTexture._rows = 5;
+	emitterRenderData._baseTexture._isFrameBlendingEnabled = true;
 
 	StaticBufferA<kMaxPathLength> effectFilePathBuffer;
 	effectFilePathBuffer.format("%s\\%s.emitter", exportDirectory.c_str(), "TestEmitter");

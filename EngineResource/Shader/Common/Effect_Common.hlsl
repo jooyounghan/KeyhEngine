@@ -70,11 +70,55 @@ struct GpuEmitterConstantData
     uint64_t    _renderCommandKey;
 };
 
+struct GpuFlipbookTextureData
+{
+    uint _textureIndex;
+    uint _flipbookParams;
+};
+
+uint getFlipbookColumns(GpuFlipbookTextureData data) { return data._flipbookParams & 0xffu; }
+uint getFlipbookRows(GpuFlipbookTextureData data) { return (data._flipbookParams >> 8u) & 0xffu; }
+bool isFlipbookFrameBlendingEnabled(GpuFlipbookTextureData data) { return (data._flipbookParams & (1u << 16u)) != 0u; }
+
+uint getFlipbookFrameIndex(GpuFlipbookTextureData flipbook, float frameProgress)
+{
+    const uint frameCount = getFlipbookColumns(flipbook) * getFlipbookRows(flipbook);
+    const uint frameIntervalCount = isFlipbookFrameBlendingEnabled(flipbook) ? frameCount - 1u : frameCount;
+    return min(uint(saturate(frameProgress) * float(frameIntervalCount)), frameCount - 1u);
+}
+
+float4 sampleFlipbookTexture(GpuFlipbookTextureData flipbook, uint samplerIndex, float2 texCoord, float frameProgress)
+{
+    if (flipbook._textureIndex == 0xffffffffu)
+        return float4(1.f, 1.f, 1.f, 1.f);
+
+    const uint columns = getFlipbookColumns(flipbook);
+    const uint rows = getFlipbookRows(flipbook);
+    const uint frameCount = columns * rows;
+
+    const float framePosition = saturate(frameProgress) * float(frameCount - 1u);
+    const uint frameIndex = getFlipbookFrameIndex(flipbook, frameProgress);
+    const float2 cellSize = rcp(float2(columns, rows));
+
+    Texture2D<float4> baseTexture = ResourceDescriptorHeap[NonUniformResourceIndex(flipbook._textureIndex)];
+    SamplerState textureSampler = SamplerDescriptorHeap[samplerIndex];
+    const float2 frameUv = (float2(frameIndex % columns, frameIndex / columns) + texCoord) * cellSize;
+    float4 textureColor = baseTexture.Sample(textureSampler, frameUv);
+    if (isFlipbookFrameBlendingEnabled(flipbook) && frameIndex + 1u < frameCount)
+    {
+        const uint nextFrame = frameIndex + 1u;
+        const float2 nextUv = (float2(nextFrame % columns, nextFrame / columns) + texCoord) * cellSize;
+        textureColor = lerp(textureColor, baseTexture.Sample(textureSampler, nextUv), frac(framePosition));
+    }
+    return textureColor;
+}
+
 struct GpuEmitterConstantRenderData
 {
     float16_t4  _baseColor;
     float16_t4  _emissiveColor;
     float       _emissiveBrightness;
+    GpuFlipbookTextureData _baseTexture;
 };
 
 struct GpuEmitterBlockData

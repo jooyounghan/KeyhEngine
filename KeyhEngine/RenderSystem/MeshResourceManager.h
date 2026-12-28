@@ -31,7 +31,7 @@ namespace keyh
 		);
 
 	private:
-		virtual void onResourceLoad(
+		virtual bool onResourceLoad(
 			const FlyweightStringA& resourceName
 			, MeshData* resource
 		) override;
