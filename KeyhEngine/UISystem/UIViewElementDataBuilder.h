@@ -4,6 +4,7 @@
 namespace keyh
 {
 	class UIViewElementData;
+	class UIViewElementDefinition;
 
 	struct UIViewElementDataBuilder
 	{
@@ -11,6 +12,7 @@ namespace keyh
 			const FlyweightStringA& typeName
 			, const HashMap<FlyweightStringA, StaticStringA>& properties
 		);
+		static Ptr<UIViewElementData> build(const UIViewElementDefinition& definition);
 		static bool isSupportedType(const FlyweightStringA& typeName);
 
 	private:
@@ -28,14 +30,6 @@ namespace keyh
 	{
 		KEYH_REFLECT_DECLARE_DERIVED_BODY(UIButtonControlData)
 
-	public:
-		virtual void applyProperties(
-			const FlyweightStringA & propertyName
-			, const StaticStringA & propertyValue
-		)
-		{
-			UIViewElementData::applyProperties(propertyName, propertyValue);
-		}
 	};
 }
 

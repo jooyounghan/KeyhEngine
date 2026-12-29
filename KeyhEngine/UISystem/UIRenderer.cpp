@@ -1,9 +1,10 @@
 ﻿#include "UISystemPch.h"
 #include "UIRenderer.h"
-#include "UIPropertyName.h"
-#include "UIViewData.h"
+#include "UIDrawCommand.h"
 
+#include "IRhiBuffer.h"
 #include "IRhiCommandList.h"
+#include "IRhiDevice.h"
 #include "IRhiPipelineObject.h"
 #include "RhiPipelineManager.h"
 #include "ShaderCommon.h"
@@ -12,79 +13,96 @@
 
 namespace keyh
 {
-	struct UIQuadConstants
+	struct UIFrameConstants
 	{
-		float _viewportAndOrigin[4];
-		float _rectSize[4];
-		float _color[4];
+		float _viewport[4];
 	};
-	KEYH_STATIC_ASSERT(sizeof(UIQuadConstants) == sizeof(float) * 12, "UI quad constants must match the shader layout.");
 
-	static int32 hexDigit(utf8 value)
+	KEYH_STATIC_ASSERT(sizeof(UIFrameConstants) == sizeof(float) * 4, "UI frame constants must match the shader layout.");
+	KEYH_STATIC_ASSERT(sizeof(UIQuadData) == sizeof(float) * 4, "UI quad data must match the shader layout.");
+	KEYH_STATIC_ASSERT(sizeof(UIDrawArgument) == sizeof(float) * 4, "UI draw arguments must match the shader layout.");
+	KEYH_STATIC_ASSERT(sizeof(UIDrawCommand) == sizeof(uint32) * 2, "UI draw commands must match the shader layout.");
+
+	UIRenderer::UIRenderer(
+		IRhiDevice* rhiDevice
+		, RhiUploadManager* uploadManager
+		, const RhiPipelineManager* pipelineManager
+	)
+		: _rhiDevice(rhiDevice)
+		, _uploadManager(uploadManager)
+		, _pipelineManager(pipelineManager)
 	{
-		if (value >= '0' && value <= '9')
-			return value - '0';
-		if (value >= 'a' && value <= 'f')
-			return value - 'a' + 10;
-		if (value >= 'A' && value <= 'F')
-			return value - 'A' + 10;
-		return -1;
 	}
 
-	UIRenderer::UIRenderer(const RhiPipelineManager* pipelineManager)
-		: _pipelineManager(pipelineManager)
+	void UIRenderer::beginFrame()
 	{
+		_drawData.clear();
+		_collecting = true;
+		_prepared = false;
 	}
 
-	bool UIRenderer::readBackgroundColor(const UIViewElementData& element, float color[4])
+	bool UIRenderer::prepare(const UIViewData& viewData)
 	{
-		const HashMap<FlyweightStringA, StaticStringA>& properties = element.getProperties();
-		HashMap<FlyweightStringA, StaticStringA>::ConstFindResult findResult = properties.find(UIPropertyName::BackgroundColor);
-		if (findResult.isFound() == false)
+		if (_collecting == false)
 			return false;
-
-		const StaticStringA* value = findResult.value();
-		const size_t length = value->length();
-		if ((length != 7 && length != 9) || value->c_str()[0] != '#')
+		if (UIDrawCommandGenerator::append(viewData, _drawData) == false)
 		{
-			KEYH_ASSERT_DEV(false, "UI BackgroundColor must use #RRGGBB or #RRGGBBAA.");
+			_collecting = false;
 			return false;
-		}
-
-		for (uint32 index = 0; index < 4; ++index)
-		{
-			if (index == 3 && length == 7)
-			{
-				color[index] = 1.0f;
-				break;
-			}
-			const int32 high = hexDigit(value->c_str()[1 + index * 2]);
-			const int32 low = hexDigit(value->c_str()[2 + index * 2]);
-			if (high < 0 || low < 0)
-			{
-				KEYH_ASSERT_DEV(false, "UI BackgroundColor contains a non-hexadecimal digit.");
-				return false;
-			}
-			color[index] = static_cast<float>(high * 16 + low) / 255.0f;
 		}
 		return true;
 	}
 
-	bool UIRenderer::draw(
-		IRhiCommandList* commandList
-		, const Vector<UILayoutElement>& elements
-		, float viewportWidth
-		, float viewportHeight
-	) const
+	bool UIRenderer::endPrepare()
+	{
+		if (_collecting == false)
+			return false;
+		_collecting = false;
+		if (_rhiDevice == nullptr || _uploadManager == nullptr)
+			return false;
+		if (_drawData._count == 0)
+		{
+			_prepared = true;
+			return true;
+		}
+
+		if (_quadBuffer.getBuffer() == nullptr)
+		{
+			RhiBufferDesc desc;
+			desc._dimension = EResourceDimension::Buffer;
+			desc._width = sizeof(UIQuadData) * kMaxUIQuadCount;
+			_quadBuffer = RhiAsyncBuffer(_rhiDevice, _uploadManager, desc);
+			desc._width = sizeof(UIDrawArgument) * kMaxUIQuadCount;
+			_argumentBuffer = RhiAsyncBuffer(_rhiDevice, _uploadManager, desc);
+			desc._width = sizeof(UIDrawCommand) * kMaxUIQuadCount;
+			_commandBuffer = RhiAsyncBuffer(_rhiDevice, _uploadManager, desc);
+		}
+		if (_quadBuffer.getBuffer() == nullptr || _argumentBuffer.getBuffer() == nullptr
+			|| _commandBuffer.getBuffer() == nullptr || _quadBuffer.getBuffer()->isValid() == false
+			|| _argumentBuffer.getBuffer()->isValid() == false || _commandBuffer.getBuffer()->isValid() == false)
+			return false;
+
+		_quadBuffer.update(_drawData._quads.data(), static_cast<uint32>(sizeof(UIQuadData)) * _drawData._count);
+		_argumentBuffer.update(_drawData._arguments.data(), static_cast<uint32>(sizeof(UIDrawArgument)) * _drawData._count);
+		_commandBuffer.update(_drawData._commands.data(), static_cast<uint32>(sizeof(UIDrawCommand)) * _drawData._count);
+		_prepared = true;
+		return true;
+	}
+
+	bool UIRenderer::draw(IRhiCommandList* commandList, float viewportWidth, float viewportHeight) const
 	{
 		if (commandList == nullptr || _pipelineManager == nullptr
 			|| viewportWidth <= 0.0f || viewportHeight <= 0.0f
 			|| _finite(viewportWidth) == 0 || _finite(viewportHeight) == 0
 			|| viewportWidth > 2147483520.0f || viewportHeight > 2147483520.0f
 			|| commandList->getQueueType() != ECommandQueueType::Direct)
-		{
 			return false;
-		}
+		if (_prepared == false)
+			return false;
+		if (_drawData._count == 0)
+			return true;
+		if (_quadBuffer.isValid() == false || _argumentBuffer.isValid() == false || _commandBuffer.isValid() == false)
+			return false;
 
 		static const FlyweightStringA pipelineName("UIQuad");
 		const IRhiPipelineObject* pipeline = _pipelineManager->getPipelineObject(ShaderTag::getShaderID(pipelineName));
@@ -101,24 +119,12 @@ namespace keyh
 		commandList->setScissorRects(&scissor, 1);
 		commandList->setPipeline(pipeline);
 		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
-		for (const UILayoutElement& element : elements)
-		{
-			if (element._element == nullptr)
-				return false;
-			UIQuadConstants constants = {};
-			if (readBackgroundColor(*element._element, constants._color) == false)
-				continue;
-			if (element._rect._width <= 0.0f || element._rect._height <= 0.0f)
-				continue;
-			constants._viewportAndOrigin[0] = viewportWidth;
-			constants._viewportAndOrigin[1] = viewportHeight;
-			constants._viewportAndOrigin[2] = element._rect._x;
-			constants._viewportAndOrigin[3] = element._rect._y;
-			constants._rectSize[0] = element._rect._width;
-			constants._rectSize[1] = element._rect._height;
-			commandList->setPushConstants(0, &constants, sizeof(constants));
-			commandList->drawInstanced(6, 1, 0, 0);
-		}
+		commandList->setPipelineResourceBuffer(1, _quadBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(2, _argumentBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		commandList->setPipelineResourceBuffer(3, _commandBuffer.getBuffer(), EResourceStateFlag::NonPixelShaderResource);
+		const UIFrameConstants constants = { { viewportWidth, viewportHeight, 0.0f, 0.0f } };
+		commandList->setPushConstants(0, &constants, sizeof(constants));
+		commandList->drawInstanced(6, _drawData._count, 0, 0);
 		return true;
 	}
 }

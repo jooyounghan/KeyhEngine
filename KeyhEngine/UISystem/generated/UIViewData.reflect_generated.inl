@@ -7,6 +7,38 @@
 
 namespace keyh
 {
+	KEYH_REFLECT_ENUM_BEGIN(EUILayoutFlags)
+		KEYH_REFLECT_ENUM_VALUE(EUILayoutFlags, None)
+		KEYH_REFLECT_ENUM_VALUE(EUILayoutFlags, HasWidth)
+		KEYH_REFLECT_ENUM_VALUE(EUILayoutFlags, HasHeight)
+	KEYH_REFLECT_ENUM_END(EUILayoutFlags)
+}
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EUIRenderFlags)
+		KEYH_REFLECT_ENUM_VALUE(EUIRenderFlags, None)
+		KEYH_REFLECT_ENUM_VALUE(EUIRenderFlags, HasBackgroundColor)
+	KEYH_REFLECT_ENUM_END(EUIRenderFlags)
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<UILayoutRect>::initializeMetaObject();
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<UILayoutData>::initializeMetaObject();
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<UIRenderData>::initializeMetaObject();
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<UIViewElementData>::initializeMetaObject();
 }
 

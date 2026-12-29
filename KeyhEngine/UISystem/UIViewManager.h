@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include "IReflectObjectLoader.h"
+#include "IReflectObjectImporter.h"
 
 namespace keyh
 {
@@ -8,7 +8,7 @@ namespace keyh
 	class UIViewElementDefinition;
 	class UIViewElementData;
 
-	class UIViewManager : public JsonReflectObjectLoader
+	class UIViewManager : public IReflectObjectImporter
 	{
 	public:
 		explicit UIViewManager(const Vector<StaticStringA>& uiViewDirectories);
@@ -16,6 +16,7 @@ namespace keyh
 
 	public:
 		const UIViewData* getViewData(const FlyweightStringA& viewName) const;
+		bool updateLayout(const FlyweightStringA& viewName, float viewportWidth, float viewportHeight);
 
 	private:
 		virtual void processImportedReflectObject(
@@ -33,9 +34,6 @@ namespace keyh
 {
 	template<>
 	void RuntimeBuilder::build<UIViewDefinition, UIViewData>(const UIViewDefinition& rawData, UIViewData& binaryData);
-
-	template<>
-	void RuntimeBuilder::build<UIViewElementDefinition, UIViewElementData>(const UIViewElementDefinition& rawData, UIViewElementData& binaryData);
 }
 #pragma endregion
 

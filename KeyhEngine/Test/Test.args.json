@@ -29,6 +29,10 @@
       "Command": "ForceRebuild",
       "Items": [
         {
+          "Id": "224ea095-56bf-4905-a675-a6e829f2a5bb",
+          "Command": "ForceRebuildUI"
+        },
+        {
           "Id": "63de1dae-9f4b-4063-a6d0-254bb5e09a86",
           "Command": "ForceRebuildMaterial"
         },

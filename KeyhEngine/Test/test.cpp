@@ -37,7 +37,6 @@
 #include "EmitterData.h"
 #include "Emitter.h"
 
-#include "UILayout.h"
 #include "UIRenderer.h"
 #include "UIViewData.h"
 #include "UIViewManager.h"
@@ -467,10 +466,10 @@ int main(int argc, char* argv[])
     const UIViewData* uiViewData = uiViewManager.getViewData(FlyweightStringA("BasicView"));
     if (uiViewData == nullptr)
         return 1;
-    Vector<UILayoutElement> uiLayoutElements;
-    if (UILayout::build(*uiViewData, static_cast<float>(kWidth), static_cast<float>(kHeight), uiLayoutElements) == false)
+    if (uiViewManager.updateLayout(FlyweightStringA("BasicView"), static_cast<float>(kWidth), static_cast<float>(kHeight)) == false)
         return 1;
-    UIRenderer uiRenderer(&rhiPipelineManager);
+    UIRenderer uiRenderer(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
+
 
     // Select the example; the application and frame loop below are shared.
     // Ptr<ITestExample> example = makePtr<ITestExample, MeshExample>();
@@ -589,6 +588,12 @@ int main(int argc, char* argv[])
             result = 1;
             break;
         }
+        uiRenderer.beginFrame();
+        if (uiRenderer.prepare(*uiViewData) == false || uiRenderer.endPrepare() == false)
+        {
+            result = 1;
+            break;
+        }
         uploadManager.submitUploads();
         uploadManager.waitForUploads();
         example->recordSimulation(context, deltaTime);
@@ -616,7 +621,7 @@ int main(int argc, char* argv[])
             static_cast<D3D12CommandList*>(renderCommandList)->getNativeCommandList()->ClearDepthStencilView(
                 nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
         example->draw(context, renderCommandList);
-        if (uiRenderer.draw(renderCommandList, uiLayoutElements, viewport.width, viewport.height) == false)
+        if (uiRenderer.draw(renderCommandList, viewport.width, viewport.height) == false)
             KEYH_ASSERT_DEV(false, "UI rendering requires a valid UIQuad pipeline and layout.");
         const RhiResourceTransition endRender = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);

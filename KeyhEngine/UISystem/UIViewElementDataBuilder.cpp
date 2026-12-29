@@ -1,6 +1,7 @@
 ﻿#include "UISystemPch.h"
 #include "UIViewElementDataBuilder.h"
 #include "UIViewData.h"
+#include "UIViewDefinition.h"
 
 #include "UIConstant.h"
 
@@ -8,6 +9,21 @@ namespace keyh
 {
 	KEYH_REFLECT_DEFINE_DERIVED_BODY(UIButtonControlData, UIViewElementData)
 
+	Ptr<UIViewElementData> UIViewElementDataBuilder::build(const UIViewElementDefinition& definition)
+	{
+		Ptr<UIViewElementData> element = build(definition.getType(), definition.getProperties());
+		if (element == nullptr)
+			return nullptr;
+
+		for (const UIViewElementDefinition& child : definition.getChildren())
+		{
+			Ptr<UIViewElementData> childData = build(child);
+			if (childData == nullptr)
+				return nullptr;
+			element->_children.push_back(keyh::move(childData));
+		}
+		return element;
+	}
 	bool UIViewElementDataBuilder::isSupportedType(const FlyweightStringA& typeName)
 	{
 		return getCreators().find(typeName).isFound();
@@ -55,7 +71,11 @@ namespace keyh
 		{
 			const FlyweightStringA& propertyName = property.key();
 			const StaticStringA& propertyValue = property.value();
-			controlData->applyProperties(propertyName, propertyValue);
+			if (controlData->applyProperty(propertyName, propertyValue) == false)
+			{
+				KEYH_ASSERT_DEV_ARGS(false, "Invalid UI property [%s] on [%s].", propertyName.c_str(), typeName.c_str());
+				return nullptr;
+			}
 		}
 
         return controlData;

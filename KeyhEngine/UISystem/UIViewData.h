@@ -2,47 +2,117 @@
 
 namespace keyh
 {
-    class REFLECTIVE(UIViewElementData)
-    {
-        KEYH_REFLECT_DECLARE_BODY(UIViewElementData)
+	KEYH_REFLECT_ENUM
+	enum class EUILayoutFlags : uint8
+	{
+		None = 0,
+		HasWidth = 1 << 0,
+		HasHeight = 1 << 1
+	};
+
+	KEYH_REFLECT_ENUM
+	enum class EUIRenderFlags : uint8
+	{
+		None = 0,
+		HasBackgroundColor = 1 << 0
+	};
+
+	struct REFLECTIVE(UILayoutRect)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UILayoutRect)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "X")
+		float _x = 0.0f;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Y")
+		float _y = 0.0f;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Width")
+		float _width = 0.0f;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Height")
+		float _height = 0.0f;
+	};
+
+	struct REFLECTIVE(UILayoutData)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UILayoutData)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "LocalRect")
+		UILayoutRect _localRect;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Flags")
+		EUILayoutFlags _flags = EUILayoutFlags::None;
+
+		// Calculated for the current viewport after loading.
+		UILayoutRect _resolvedRect;
+	};
+
+	struct REFLECTIVE(UIRenderData)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UIRenderData)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "BackgroundColor")
+		sRGB _backgroundColor;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Flags")
+		EUIRenderFlags _flags = EUIRenderFlags::None;
+	};
+
+	class REFLECTIVE(UIViewElementData)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UIViewElementData)
+
+		friend class UIViewData;
+		friend struct UIViewElementDataBuilder;
 
 	REFLECT_PRIVATE:
 		KEYH_REFLECT_PROPERTY(PropertyName = "Children")
 		OwnerVector<UIViewElementData> _children;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Type")
+		FlyweightStringA _type;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Id")
+		FlyweightStringA _id;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Text")
+		StaticStringA _text;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Layout")
+		UILayoutData _layoutData;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Render")
+		UIRenderData _renderData;
 
-    public:
+	private:
+		const UIViewElementData* _parent = nullptr;
+
+	public:
 		virtual ~UIViewElementData() = default;
+		virtual bool applyProperty(const FlyweightStringA& name, const StaticStringA& value);
+		void postDeserialize() override;
 
-    public:
-		inline const FlyweightStringA&                          getType() const { return _type; }
-		inline const HashMap<FlyweightStringA, StaticStringA>&  getProperties() const { return _properties; }
-		inline const OwnerVector<UIViewElementData>&            getChildren() const { return _children; }
-		inline void                                             setType(const FlyweightStringA& type) { _type = type; }
+	public:
+		inline const FlyweightStringA&					getType() const { return _type; }
+		inline const FlyweightStringA&					getId() const { return _id; }
+		inline const StaticStringA&						getText() const { return _text; }
+		inline const UILayoutData&						getLayoutData() const { return _layoutData; }
+		inline const UIRenderData&						getRenderData() const { return _renderData; }
+		inline const OwnerVector<UIViewElementData>&	getChildren() const { return _children; }
+		inline void										setType(const FlyweightStringA& type) { _type = type; }
+	};
 
-    public:
-        virtual void applyProperties(
-            const FlyweightStringA & propertyName
-            , const StaticStringA & propertyValue
-        )
-        {
-            _properties.insert(propertyName, propertyValue);
-        }
+	class REFLECTIVE(UIViewData)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UIViewData)
 
-    private:
-        FlyweightStringA                            _type;
-        HashMap<FlyweightStringA, StaticStringA>    _properties;
-    };
+	REFLECT_PRIVATE:
+		KEYH_REFLECT_PROPERTY(PropertyName = "Root")
+		Ptr<UIViewElementData> _root;
 
-    class REFLECTIVE(UIViewData)
-    {
-        KEYH_REFLECT_DECLARE_BODY(UIViewData)
+	public:
+		UIViewData(UIViewData&& other) = default;
 
-    REFLECT_PRIVATE:
-        KEYH_REFLECT_PROPERTY(PropertyName = "Root")
-        Ptr<UIViewElementData> _root;
+	public:
+		void postDeserialize() override;
+		bool updateLayout(float viewportWidth, float viewportHeight);
 
-    public:
 		inline const UIViewElementData* getRoot() const { return _root.get(); }
-    };
+
+	private:
+		static bool updateElementLayout(UIViewElementData& element, const UILayoutRect& viewport);
+	};
 }
+
 #include "generated/UIViewData.reflect_generated.inl"

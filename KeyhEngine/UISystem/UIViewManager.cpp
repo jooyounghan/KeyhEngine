@@ -28,9 +28,9 @@ namespace keyh
 	}
 
 	UIViewManager::UIViewManager(const Vector<StaticStringA>& uiViewDirectories)
-		: JsonReflectObjectLoader(uiViewDirectories)
+		: IReflectObjectImporter(uiViewDirectories, "ForceRebuildUI")
 	{
-		importReflectObjectFiles<UIViewDefinition>(".json");
+		importReflectObjectFiles<UIViewDefinition, UIViewData>(".json", ".kui");
 	}
 
 	const UIViewData* UIViewManager::getViewData(const FlyweightStringA& viewName) const
@@ -43,6 +43,14 @@ namespace keyh
 		return findResult.value()->get();
 	}
 
+	bool UIViewManager::updateLayout(const FlyweightStringA& viewName, float viewportWidth, float viewportHeight)
+	{
+		HashMap<FlyweightStringA, Ptr<UIViewData>>::FindResult findResult = _viewDatas.find(viewName);
+		if (findResult.isFound() == false)
+			return false;
+		UIViewData* viewData = findResult.value()->get();
+		return viewData != nullptr && viewData->updateLayout(viewportWidth, viewportHeight);
+	}
 	void UIViewManager::processImportedReflectObject(
 		const StaticStringA& directoryPath
 		, const FlyweightStringA& reflectObjectName
@@ -61,19 +69,13 @@ namespace keyh
 			return;
 		}
 
-		const UIViewDefinition* definition = static_cast<const UIViewDefinition*>(reflectObject);
-		if (validateViewElementDefinition(definition->getRoot()) == false)
-			return;
-
-		Ptr<UIViewData> viewData = makePtr<UIViewData>();
-		RuntimeBuilder::build<UIViewDefinition, UIViewData>(*definition, *viewData.get());
-
-		if (viewData->getRoot() == nullptr)
+		UIViewData* imported = static_cast<UIViewData*>(reflectObject);
+		if (imported->getRoot() == nullptr)
 		{
 			KEYH_ASSERT_DEV_ARGS(false, "UI view root creation failed[%s]", reflectObjectName.c_str());
 			return;
 		}
-
+		Ptr<UIViewData> viewData = makePtr<UIViewData>(keyh::move(*imported));
 		_viewDatas.insert(reflectObjectName, keyh::move(viewData));
 	}
 }
@@ -85,29 +87,12 @@ namespace keyh
 	void RuntimeBuilder::build<UIViewDefinition, UIViewData>(const UIViewDefinition& rawData, UIViewData& binaryData)
 	{
 		const UIViewElementDefinition& root = rawData.getRoot();
-		Ptr<UIViewElementData> rootData = UIViewElementDataBuilder::build(root.getType(), root.getProperties());
-		if (rootData == nullptr)
-		{
+		if (validateViewElementDefinition(root) == false)
 			return;
-		}
-		RuntimeBuilder::build<UIViewElementDefinition, UIViewElementData>(root, *rootData.get());
+		Ptr<UIViewElementData> rootData = UIViewElementDataBuilder::build(root);
+		if (rootData == nullptr)
+			return;
 		binaryData._root = keyh::move(rootData);
-	}
-
-	template<>
-	void RuntimeBuilder::build<UIViewElementDefinition, UIViewElementData>(const UIViewElementDefinition& rawData, UIViewElementData& binaryData)
-	{
-		const Vector<UIViewElementDefinition>& children = rawData.getChildren();
-		for (const UIViewElementDefinition& child : children)
-		{
-			Ptr<UIViewElementData> childData = UIViewElementDataBuilder::build(child.getType(), child.getProperties());
-			if (childData == nullptr)
-			{
-				continue;
-			}
-			RuntimeBuilder::build<UIViewElementDefinition, UIViewElementData>(child, *childData.get());
-			binaryData._children.push_back(keyh::move(childData));
-		}
 	}
 }
 #pragma endregion

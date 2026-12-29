@@ -8,6 +8,103 @@
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<UILayoutRect>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<UILayoutRect, float>(
+			FlyweightStringA("X"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UILayoutRect& obj) -> float& { return obj._x; },
+			[](const UILayoutRect& obj) -> const float& { return obj._x; }
+		);
+
+		metaObject.addReflectProperty<UILayoutRect, float>(
+			FlyweightStringA("Y"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UILayoutRect& obj) -> float& { return obj._y; },
+			[](const UILayoutRect& obj) -> const float& { return obj._y; }
+		);
+
+		metaObject.addReflectProperty<UILayoutRect, float>(
+			FlyweightStringA("Width"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UILayoutRect& obj) -> float& { return obj._width; },
+			[](const UILayoutRect& obj) -> const float& { return obj._width; }
+		);
+
+		metaObject.addReflectProperty<UILayoutRect, float>(
+			FlyweightStringA("Height"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UILayoutRect& obj) -> float& { return obj._height; },
+			[](const UILayoutRect& obj) -> const float& { return obj._height; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<UILayoutData>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<UILayoutData, UILayoutRect>(
+			FlyweightStringA("LocalRect"),
+			FlyweightStringA::Empty,
+			[](const UILayoutRect& value) -> bool { return ReflectPropertySerializer<UILayoutRect>::isDefault(value); },
+			[](UILayoutData& obj) -> UILayoutRect& { return obj._localRect; },
+			[](const UILayoutData& obj) -> const UILayoutRect& { return obj._localRect; }
+		);
+
+		metaObject.addReflectProperty<UILayoutData, EUILayoutFlags>(
+			FlyweightStringA("Flags"),
+			FlyweightStringA::Empty,
+			[](const EUILayoutFlags& value) -> bool { return ReflectPropertySerializer<EUILayoutFlags>::isDefault(value); },
+			[](UILayoutData& obj) -> EUILayoutFlags& { return obj._flags; },
+			[](const UILayoutData& obj) -> const EUILayoutFlags& { return obj._flags; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
+	ReflectMetaObject ReflectObject<UIRenderData>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<UIRenderData, sRGB>(
+			FlyweightStringA("BackgroundColor"),
+			FlyweightStringA::Empty,
+			[](const sRGB& value) -> bool { return ReflectPropertySerializer<sRGB>::isDefault(value); },
+			[](UIRenderData& obj) -> sRGB& { return obj._backgroundColor; },
+			[](const UIRenderData& obj) -> const sRGB& { return obj._backgroundColor; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, EUIRenderFlags>(
+			FlyweightStringA("Flags"),
+			FlyweightStringA::Empty,
+			[](const EUIRenderFlags& value) -> bool { return ReflectPropertySerializer<EUIRenderFlags>::isDefault(value); },
+			[](UIRenderData& obj) -> EUIRenderFlags& { return obj._flags; },
+			[](const UIRenderData& obj) -> const EUIRenderFlags& { return obj._flags; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<UIViewElementData>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
@@ -18,6 +115,46 @@ namespace keyh
 			[](const OwnerVector<UIViewElementData>& value) -> bool { return ReflectPropertySerializer<OwnerVector<UIViewElementData>>::isDefault(value); },
 			[](UIViewElementData& obj) -> OwnerVector<UIViewElementData>& { return obj._children; },
 			[](const UIViewElementData& obj) -> const OwnerVector<UIViewElementData>& { return obj._children; }
+		);
+
+		metaObject.addReflectProperty<UIViewElementData, FlyweightStringA>(
+			FlyweightStringA("Type"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
+			[](UIViewElementData& obj) -> FlyweightStringA& { return obj._type; },
+			[](const UIViewElementData& obj) -> const FlyweightStringA& { return obj._type; }
+		);
+
+		metaObject.addReflectProperty<UIViewElementData, FlyweightStringA>(
+			FlyweightStringA("Id"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
+			[](UIViewElementData& obj) -> FlyweightStringA& { return obj._id; },
+			[](const UIViewElementData& obj) -> const FlyweightStringA& { return obj._id; }
+		);
+
+		metaObject.addReflectProperty<UIViewElementData, StaticStringA>(
+			FlyweightStringA("Text"),
+			FlyweightStringA::Empty,
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
+			[](UIViewElementData& obj) -> StaticStringA& { return obj._text; },
+			[](const UIViewElementData& obj) -> const StaticStringA& { return obj._text; }
+		);
+
+		metaObject.addReflectProperty<UIViewElementData, UILayoutData>(
+			FlyweightStringA("Layout"),
+			FlyweightStringA::Empty,
+			[](const UILayoutData& value) -> bool { return ReflectPropertySerializer<UILayoutData>::isDefault(value); },
+			[](UIViewElementData& obj) -> UILayoutData& { return obj._layoutData; },
+			[](const UIViewElementData& obj) -> const UILayoutData& { return obj._layoutData; }
+		);
+
+		metaObject.addReflectProperty<UIViewElementData, UIRenderData>(
+			FlyweightStringA("Render"),
+			FlyweightStringA::Empty,
+			[](const UIRenderData& value) -> bool { return ReflectPropertySerializer<UIRenderData>::isDefault(value); },
+			[](UIViewElementData& obj) -> UIRenderData& { return obj._renderData; },
+			[](const UIViewElementData& obj) -> const UIRenderData& { return obj._renderData; }
 		);
 
 		return metaObject;

@@ -3,8 +3,13 @@
     {
       "Key": "UIQuadState",
       "Value": {
+        "Bindings": [
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Vertex", "ShaderRegister": 0 },
+          { "Slot": 2, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Vertex", "ShaderRegister": 1 },
+          { "Slot": 3, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Vertex", "ShaderRegister": 2 }
+        ],
         "PushConstantRanges": [
-          { "Slot": 0, "ShaderStage": "All", "ValueCount": 12 }
+          { "Slot": 0, "ShaderStage": "Vertex", "ValueCount": 4 }
         ]
       }
     },

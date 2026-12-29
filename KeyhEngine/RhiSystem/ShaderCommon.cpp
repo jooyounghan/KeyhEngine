@@ -16,7 +16,7 @@ namespace keyh
 	StaticStringA ShaderTag::getShaderCacheName(ResourceID<ShaderTag> shaderID)
 	{
 		StaticBufferA<32> shaderCacheName;
-		StrUtil::sizeToHexStr(static_cast<size_t>(shaderID), &shaderCacheName);
+		StrUtil::uintToHexStr(static_cast<size_t>(shaderID), &shaderCacheName);
 		return StaticStringA(shaderCacheName.getBuffer(), shaderCacheName.size());
 	}
 }
