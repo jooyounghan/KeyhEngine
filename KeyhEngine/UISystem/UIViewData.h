@@ -14,10 +14,23 @@ namespace keyh
 		virtual ~UIViewElementData() = default;
 
     public:
+		inline const FlyweightStringA&                          getType() const { return _type; }
+		inline const HashMap<FlyweightStringA, StaticStringA>&  getProperties() const { return _properties; }
+		inline const OwnerVector<UIViewElementData>&            getChildren() const { return _children; }
+		inline void                                             setType(const FlyweightStringA& type) { _type = type; }
+
+    public:
         virtual void applyProperties(
             const FlyweightStringA & propertyName
             , const StaticStringA & propertyValue
-        ) = 0;
+        )
+        {
+            _properties.insert(propertyName, propertyValue);
+        }
+
+    private:
+        FlyweightStringA                            _type;
+        HashMap<FlyweightStringA, StaticStringA>    _properties;
     };
 
     class REFLECTIVE(UIViewData)

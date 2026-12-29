@@ -14,12 +14,16 @@ namespace keyh
 		explicit UIViewManager(const Vector<StaticStringA>& uiViewDirectories);
 		~UIViewManager() override = default;
 
+	public:
+		const UIViewData* getViewData(const FlyweightStringA& viewName) const;
+
 	private:
 		virtual void processImportedReflectObject(
 			const StaticStringA& directoryPath
 			, const FlyweightStringA& reflectObjectName
 			, IReflectObject* reflectObject
 		) override;
+		HashMap<FlyweightStringA, Ptr<UIViewData>> _viewDatas;
 
 	};
 }

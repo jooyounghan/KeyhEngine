@@ -6,6 +6,11 @@
 
 namespace keyh
 {
+	bool UIViewElementDataBuilder::isSupportedType(const FlyweightStringA& typeName)
+	{
+		return getCreators().find(typeName).isFound();
+	}
+
 #pragma region getCreators Define
 #define BEGIN_REGISTER_UI_CONTROL_DATA() \
 	const UIViewElementDataBuilder::CreatorMap& UIViewElementDataBuilder::getCreators()\
@@ -42,6 +47,7 @@ namespace keyh
 			KEYH_ASSERT_DEV_ARGS(false, "UIViewElementData creation failed[%s]", typeName.c_str());
 			return nullptr;
 		}
+		controlData->setType(typeName);
 
 		for (const HashBucket<FlyweightStringA, StaticStringA>& property : properties)
 		{

@@ -1,0 +1,26 @@
+﻿{
+  "Root": {
+    "Type": "Label",
+    "Properties": {
+      "Id": "MainView"
+    },
+    "Children": [
+      {
+        "Type": "Button",
+        "Properties": {
+          "Id": "StartButton",
+          "Text": "Start"
+        },
+        "Children": []
+      },
+      {
+        "Type": "Label",
+        "Properties": {
+          "Id": "TitleText",
+          "Text": "Hello UI"
+        },
+        "Children": []
+      }
+    ]
+  }
+}

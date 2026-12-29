@@ -11,6 +11,7 @@ namespace keyh
 			const FlyweightStringA& typeName
 			, const HashMap<FlyweightStringA, StaticStringA>& properties
 		);
+		static bool isSupportedType(const FlyweightStringA& typeName);
 
 	private:
 		using Creator = Ptr<UIViewElementData>(*)();
@@ -33,7 +34,7 @@ namespace keyh
 			, const StaticStringA & propertyValue
 		)
 		{
-
+			UIViewElementData::applyProperties(propertyName, propertyValue);
 		}
 	};
 }
