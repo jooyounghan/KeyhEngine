@@ -469,6 +469,8 @@ int main(int argc, char* argv[])
     if (uiViewManager.updateLayout(FlyweightStringA("BasicView"), static_cast<float>(kWidth), static_cast<float>(kHeight)) == false)
         return 1;
     UIRenderer uiRenderer(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
+    Vector<const UIViewData*> uiViews;
+    uiViews.push_back(uiViewData);
 
 
     // Select the example; the application and frame loop below are shared.
@@ -588,14 +590,15 @@ int main(int argc, char* argv[])
             result = 1;
             break;
         }
-        uiRenderer.beginFrame();
-        if (uiRenderer.prepare(*uiViewData) == false || uiRenderer.endPrepare() == false)
+        // Complete the previous UI upload before using its buffer for drawing.
+        uploadManager.waitForUploads();
+        uiRenderer.swapBuffers();
+        if (uiRenderer.uploadUIArguments(uiViews) == false)
         {
             result = 1;
             break;
         }
         uploadManager.submitUploads();
-        uploadManager.waitForUploads();
         example->recordSimulation(context, deltaTime);
         IRhiCommandList* renderCommandList = context._commandLists[commandListCount - 1];
         renderCommandList->begin();
