@@ -1,5 +1,6 @@
 ﻿{
   "RasterizerStates": [
+    { "Key": "UIFillState", "Value": { "Cull": "None" } },
     { "Key": "DefaultState", "Value": {} },
     { "Key": "EffectDebugQuadState", "Value": {
         "Fill" : "Wireframe",

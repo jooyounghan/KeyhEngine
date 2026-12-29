@@ -1,6 +1,14 @@
 ﻿{
   "PipelineResourceLayouts": [
     {
+      "Key": "UIQuadState",
+      "Value": {
+        "PushConstantRanges": [
+          { "Slot": 0, "ShaderStage": "All", "ValueCount": 12 }
+        ]
+      }
+    },
+    {
       "Key": "EffectDebugQuadState",
       "Value": {
         "Bindings": [

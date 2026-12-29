@@ -165,6 +165,7 @@
   <ItemGroup>
     <ClInclude Include="UIConstant.h" />
     <ClInclude Include="UIPropertyName.h" />
+    <ClInclude Include="UIRenderer.h" />
     <ClInclude Include="UILayout.h" />
     <ClInclude Include="UIViewElementDataBuilder.h" />
     <ClInclude Include="UIElement.h" />
@@ -177,6 +178,7 @@
   <ItemGroup>
     <ClCompile Include="UIViewElementDataBuilder.cpp" />
     <ClCompile Include="UILayout.cpp" />
+    <ClCompile Include="UIRenderer.cpp" />
     <ClCompile Include="UIElement.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="UISystemPch.cpp">

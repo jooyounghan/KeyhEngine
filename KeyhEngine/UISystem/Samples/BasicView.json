@@ -1,32 +1,79 @@
 ﻿{
   "Root": {
     "Type": "Label",
-    "Properties": {
-      "Id": "MainView"
-    },
+    "Properties": [
+      {
+        "Value": "MainView",
+        "Key": "Id"
+      }
+    ],
     "Children": [
       {
         "Type": "Button",
-        "Properties": {
-          "Id": "StartButton",
-          "Text": "Start",
-          "X": "24",
-          "Y": "72",
-          "Width": "160",
-          "Height": "48"
-        },
+        "Properties": [
+          {
+            "Value": "StartButton",
+            "Key": "Id"
+          },
+          {
+            "Value": "Start",
+            "Key": "Text"
+          },
+          {
+            "Value": "24",
+            "Key": "X"
+          },
+          {
+            "Value": "72",
+            "Key": "Y"
+          },
+          {
+            "Value": "160",
+            "Key": "Width"
+          },
+          {
+            "Value": "48",
+            "Key": "Height"
+          },
+          {
+            "Value": "#3475D9FF",
+            "Key": "BackgroundColor"
+          }
+        ],
         "Children": []
       },
       {
         "Type": "Label",
-        "Properties": {
-          "Id": "TitleText",
-          "Text": "Hello UI",
-          "X": "24",
-          "Y": "24",
-          "Width": "240",
-          "Height": "32"
-        },
+        "Properties": [
+          {
+            "Value": "TitleText",
+            "Key": "Id"
+          },
+          {
+            "Value": "Hello UI",
+            "Key": "Text"
+          },
+          {
+            "Value": "24",
+            "Key": "X"
+          },
+          {
+            "Value": "24",
+            "Key": "Y"
+          },
+          {
+            "Value": "240",
+            "Key": "Width"
+          },
+          {
+            "Value": "32",
+            "Key": "Height"
+          },
+          {
+            "Value": "#222222CC",
+            "Key": "BackgroundColor"
+          }
+        ],
         "Children": []
       }
     ]

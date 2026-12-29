@@ -6,6 +6,8 @@
 
 namespace keyh
 {
+	KEYH_REFLECT_DEFINE_DERIVED_BODY(UIButtonControlData, UIViewElementData)
+
 	bool UIViewElementDataBuilder::isSupportedType(const FlyweightStringA& typeName)
 	{
 		return getCreators().find(typeName).isFound();

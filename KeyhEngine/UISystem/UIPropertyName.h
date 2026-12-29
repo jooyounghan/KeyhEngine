@@ -10,5 +10,6 @@ namespace keyh
 		inline static const FlyweightStringA Y = FlyweightStringA("Y");
 		inline static const FlyweightStringA Width = FlyweightStringA("Width");
 		inline static const FlyweightStringA Height = FlyweightStringA("Height");
+		inline static const FlyweightStringA BackgroundColor = FlyweightStringA("BackgroundColor");
 	};
 }

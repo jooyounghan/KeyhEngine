@@ -37,6 +37,11 @@
 #include "EmitterData.h"
 #include "Emitter.h"
 
+#include "UILayout.h"
+#include "UIRenderer.h"
+#include "UIViewData.h"
+#include "UIViewManager.h"
+
 #include "Matrix.h"
 #include "Quaternion.h"
 
@@ -453,6 +458,20 @@ int main(int argc, char* argv[])
     ShaderRegistryManager shaderRegistryManager(&rhiBackendManager, materialManager.getMaterialGroupManager(), &shaderCompiler);
     RhiPipelineManager rhiPipelineManager(rhiDevice.get(), materialManager.getMaterialGroupManager(), &shaderRegistryManager);
 
+    const StaticStringA& engineResourcePath = commandLineManager.getCommandLineArgument("EngineResourcePath");
+    StaticBufferA<kMaxPathLength> uiViewDirectoryBuffer;
+    uiViewDirectoryBuffer.format("%s\\UI", engineResourcePath.c_str());
+    Vector<StaticStringA> uiViewDirectories;
+    uiViewDirectories.push_back(StaticStringA(uiViewDirectoryBuffer.getBuffer(), uiViewDirectoryBuffer.size()));
+    UIViewManager uiViewManager(uiViewDirectories);
+    const UIViewData* uiViewData = uiViewManager.getViewData(FlyweightStringA("BasicView"));
+    if (uiViewData == nullptr)
+        return 1;
+    Vector<UILayoutElement> uiLayoutElements;
+    if (UILayout::build(*uiViewData, static_cast<float>(kWidth), static_cast<float>(kHeight), uiLayoutElements) == false)
+        return 1;
+    UIRenderer uiRenderer(&rhiPipelineManager);
+
     // Select the example; the application and frame loop below are shared.
     // Ptr<ITestExample> example = makePtr<ITestExample, MeshExample>();
     // Ptr<ITestExample> example = makePtr<ITestExample, MaterialTriangleExample>();
@@ -597,10 +616,14 @@ int main(int argc, char* argv[])
             static_cast<D3D12CommandList*>(renderCommandList)->getNativeCommandList()->ClearDepthStencilView(
                 nativeDsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.f, 0, 0, nullptr);
         example->draw(context, renderCommandList);
+        if (uiRenderer.draw(renderCommandList, uiLayoutElements, viewport.width, viewport.height) == false)
+            KEYH_ASSERT_DEV(false, "UI rendering requires a valid UIQuad pipeline and layout.");
         const RhiResourceTransition endRender = RhiResourceTransition::transitionTexture(
             backBuffer, EResourceStateFlag::RenderTarget, EResourceStateFlag::Common);
         renderCommandList->transitionResources(&endRender, 1);
         renderCommandList->end();
+
+
 
         ++frameFenceValue;
         const IRhiCommandList* commandLists[3] = {};

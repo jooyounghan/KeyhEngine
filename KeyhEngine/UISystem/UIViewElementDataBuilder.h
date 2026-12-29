@@ -26,7 +26,7 @@ namespace keyh
 
 	class REFLECTIVE_DERIVED(UIButtonControlData, UIViewElementData)
 	{
-		KEYH_REFLECT_DECLARE_BODY(UIButtonControlData)
+		KEYH_REFLECT_DECLARE_DERIVED_BODY(UIButtonControlData)
 
 	public:
 		virtual void applyProperties(
