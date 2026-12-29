@@ -48,6 +48,12 @@
     <ClInclude Include="UIConstant.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="UIPropertyName.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UILayout.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
     <ClInclude Include="UIViewData.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
@@ -65,6 +71,9 @@
   <ItemGroup>
     <ClCompile Include="UISystemPch.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="UILayout.cpp">
+      <Filter>소스 파일\UI</Filter>
     </ClCompile>
     <ClCompile Include="UIElement.cpp">
       <Filter>소스 파일</Filter>

@@ -9,7 +9,11 @@
         "Type": "Button",
         "Properties": {
           "Id": "StartButton",
-          "Text": "Start"
+          "Text": "Start",
+          "X": "24",
+          "Y": "72",
+          "Width": "160",
+          "Height": "48"
         },
         "Children": []
       },
@@ -17,7 +21,11 @@
         "Type": "Label",
         "Properties": {
           "Id": "TitleText",
-          "Text": "Hello UI"
+          "Text": "Hello UI",
+          "X": "24",
+          "Y": "24",
+          "Width": "240",
+          "Height": "32"
         },
         "Children": []
       }

@@ -1,0 +1,14 @@
+﻿#pragma once
+
+#include "FlyweightString.h"
+
+namespace keyh
+{
+	struct UIPropertyName
+	{
+		inline static const FlyweightStringA X = FlyweightStringA("X");
+		inline static const FlyweightStringA Y = FlyweightStringA("Y");
+		inline static const FlyweightStringA Width = FlyweightStringA("Width");
+		inline static const FlyweightStringA Height = FlyweightStringA("Height");
+	};
+}
