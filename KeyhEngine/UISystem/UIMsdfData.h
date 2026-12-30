@@ -30,9 +30,9 @@ namespace keyh
 
 	struct UIMsdfEdge
 	{
-		float2		_start;
-		float2		_control;
-		float2		_end;
+		float2				_start;
+		float2				_control;
+		float2				_end;
 		EUIMsdfEdgeType		_type = EUIMsdfEdgeType::Line;
 		EUIMsdfEdgeColor	_color = EUIMsdfEdgeColor::White;
 	};
@@ -41,6 +41,17 @@ namespace keyh
 	{
 		Vector<UIMsdfEdge>	_edges;
 		Vector<uint32>		_contourEnds;
+	};
+
+	struct UIMsdfGlyphBitmap
+	{
+		uint32			_width = 0;
+		uint32			_height = 0;
+		float			_left = 0.0f;
+		float			_bottom = 0.0f;
+		float			_right = 0.0f;
+		float			_top = 0.0f;
+		Vector<byte>	_pixels;
 	};
 
 	struct UIMsdfGlyph

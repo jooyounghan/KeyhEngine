@@ -57,7 +57,7 @@
     <ClInclude Include="SplineUtil.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
-    <ClInclude Include="UIMsdfEdgeColoring.h">
+    <ClInclude Include="UIMsdfGenerator.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
     <ClInclude Include="UIMsdfData.h">
@@ -90,7 +90,7 @@
     <ClCompile Include="SplineUtil.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="UIMsdfEdgeColoring.cpp">
+    <ClCompile Include="UIMsdfGenerator.cpp">
       <Filter>소스 파일\UI</Filter>
     </ClCompile>
     <ClCompile Include="UIFontLoader.cpp">
