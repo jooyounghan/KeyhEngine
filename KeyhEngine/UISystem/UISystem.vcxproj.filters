@@ -51,6 +51,12 @@
     <ClInclude Include="UIPropertyName.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
+    <ClInclude Include="UIFontLoader.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UIFontData.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
     <ClInclude Include="UIRenderer.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
@@ -71,6 +77,9 @@
   <ItemGroup>
     <ClCompile Include="UISystemPch.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="UIFontLoader.cpp">
+      <Filter>소스 파일\UI</Filter>
     </ClCompile>
     <ClCompile Include="UIRenderer.cpp">
       <Filter>소스 파일\UI</Filter>
