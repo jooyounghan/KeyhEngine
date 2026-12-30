@@ -166,8 +166,11 @@
     <ClInclude Include="SplineUtil.h" />
     <ClInclude Include="UIMsdfTexture.h" />
     <ClInclude Include="UIMsdfGenerator.h" />
+    <ClInclude Include="UITextLayout.h" />
     <ClInclude Include="UIMsdfData.h" />
     <ClInclude Include="UIFontData.h" />
+    <ClInclude Include="UIFontManager.h" />
+    <ClInclude Include="UIFontResource.h" />
     <ClInclude Include="UIFontLoader.h" />
     <ClInclude Include="UIConstant.h" />
     <ClInclude Include="UIPropertyName.h" />
@@ -181,10 +184,14 @@
     <ClInclude Include="UIViewManager.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="UIFontData.cpp" />
     <ClCompile Include="UIViewElementDataBuilder.cpp" />
     <ClCompile Include="SplineUtil.cpp" />
     <ClCompile Include="UIMsdfTexture.cpp" />
+    <ClCompile Include="UITextLayout.cpp" />
     <ClCompile Include="UIMsdfGenerator.cpp" />
+    <ClCompile Include="UIFontManager.cpp" />
+    <ClCompile Include="UIFontResource.cpp" />
     <ClCompile Include="UIFontLoader.cpp" />
     <ClCompile Include="UIRenderer.cpp" />
     <ClCompile Include="UIElement.cpp" />
@@ -200,6 +207,9 @@
     <ClCompile Include="UIViewManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\RenderSystem\RenderSystem.vcxproj">
+      <Project>{40c21ced-09a5-453e-9af3-6a993f221d66}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\RhiSystem\RhiSystem.vcxproj">
       <Project>{66accf7b-05be-4d44-a3db-8d984d900305}</Project>
     </ProjectReference>

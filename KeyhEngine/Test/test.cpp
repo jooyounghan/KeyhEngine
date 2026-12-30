@@ -38,6 +38,7 @@
 #include "Emitter.h"
 
 #include "UIRenderer.h"
+#include "UIFontManager.h"
 #include "UIViewData.h"
 #include "UIViewManager.h"
 
@@ -468,7 +469,13 @@ int main(int argc, char* argv[])
         return 1;
     if (uiViewManager.updateLayout(FlyweightStringA("BasicView"), static_cast<float>(kWidth), static_cast<float>(kHeight)) == false)
         return 1;
+    UIFontManager fontManager(rhiDevice.get(), &uploadManager);
+    if (fontManager.isInitialized() == false)
+        return 1;
+    uploadManager.waitForUploads();
+
     UIRenderer uiRenderer(rhiDevice.get(), &uploadManager, &rhiPipelineManager);
+    uiRenderer.setFontManager(&fontManager, samplerManager.getLinearClampSamplerIndex());
     Vector<const UIViewData*> uiViews;
     uiViews.push_back(uiViewData);
 

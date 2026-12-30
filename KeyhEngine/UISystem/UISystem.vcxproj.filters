@@ -51,6 +51,12 @@
     <ClInclude Include="UIPropertyName.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
+    <ClInclude Include="UIFontManager.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="UIFontResource.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
     <ClInclude Include="UIFontLoader.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
@@ -81,8 +87,12 @@
     <ClInclude Include="UIViewElementDataBuilder.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
+    <ClInclude Include="UITextLayout.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
   </ItemGroup>
@@ -98,6 +108,12 @@
     </ClCompile>
     <ClCompile Include="UIMsdfGenerator.cpp">
       <Filter>소스 파일\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="UIFontManager.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="UIFontResource.cpp">
+      <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="UIFontLoader.cpp">
       <Filter>소스 파일\UI</Filter>
@@ -123,5 +139,14 @@
     <ClCompile Include="UIViewElementDataBuilder.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
+    <ClCompile Include="UITextLayout.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="UIFontData.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="UISystem.props" />
   </ItemGroup>
 </Project>

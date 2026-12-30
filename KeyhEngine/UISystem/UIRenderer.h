@@ -1,12 +1,16 @@
 ﻿#pragma once
+#include "UIMsdfData.h"
 
 namespace keyh
 {
+	class UIFontManager;
+	class UIFontResource;
 	class UIMsdfTexture;
 	class UIViewData;
 	class UIViewElementData;
 
 	inline constexpr uint32 kMaxUIQuadCount = 4096;
+	inline constexpr uint32 kMaxUIMsdfGlyphCount = 4096;
 
 	struct UIDrawArgument
 	{
@@ -27,9 +31,41 @@ namespace keyh
 	public:
 		bool uploadUIArguments(const Vector<const UIViewData*>& viewDataList);
 
+		// The font must outlive all submitted UI frames.
+		void setFontManager(const UIFontManager* fontManager, uint32 samplerIndex);
+
 		// Complete the previous upload before drawing.
 		bool draw(IRhiCommandList* commandList, float viewportWidth, float viewportHeight) const;
 
+	private:
+		StaticArray<UIDrawArgument, kMaxUIQuadCount>	_uiDrawArguments;
+		struct UITextBatch
+		{
+			UITextBatch(IRhiDevice* device, RhiUploadManager* uploadManager, const UIFontResource* font);
+			void swapBuffers();
+
+			const UIFontResource* _font = nullptr;
+			Vector<UIMsdfDrawArgument> _arguments;
+			RhiAsyncBuffer _uploadBuffer;
+			RhiAsyncBuffer _drawBuffer;
+			uint32 _uploadCount = 0;
+			uint32 _renderCount = 0;
+		};
+
+		Vector<Ptr<UITextBatch>> _textBatches;
+		const UIFontManager* _fontManager = nullptr;
+		uint32 _samplerIndex = kInvalidUint32;
+	private:
+		uint32											_uploadDrawCount = 0;
+		uint32											_renderDrawCount = 0;
+		RhiAsyncBuffer									_uploadBuffer;
+		RhiAsyncBuffer									_drawBuffer;
+
+	public:
+		// Call once per frame after the previous upload is submitted and before collecting new data.
+		void swapBuffers();
+
+	private:
 		// The argument buffer contains UIMsdfDrawArgument entries and must be ready for GPU reads.
 		bool drawMsdf(
 			IRhiCommandList* commandList
@@ -42,19 +78,9 @@ namespace keyh
 		) const;
 
 	private:
-		StaticArray<UIDrawArgument, kMaxUIQuadCount>	_uiDrawArguments;
+		UITextBatch* getTextBatch(const UIFontResource* font);
+		bool drawQuads(IRhiCommandList* commandList, float viewportWidth, float viewportHeight) const;
 
-	private:
-		uint32											_uploadDrawCount = 0;
-		uint32											_renderDrawCount = 0;
-		RhiAsyncBuffer									_uploadBuffer;
-		RhiAsyncBuffer									_drawBuffer;
-
-	public:
-		// Call once per frame after the previous upload is submitted and before collecting new data.
-		void swapBuffers();
-
-	private:
 		bool appendViewData(const UIViewData* viewData);
 		bool appendViewElementData(const UIViewElementData* elementData);
 

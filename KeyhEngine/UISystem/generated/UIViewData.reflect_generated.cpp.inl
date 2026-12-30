@@ -98,6 +98,30 @@ namespace keyh
 			[](const UIRenderData& obj) -> const EUIRenderFlags& { return obj._flags; }
 		);
 
+		metaObject.addReflectProperty<UIRenderData, FlyweightStringA>(
+			FlyweightStringA("Font"),
+			FlyweightStringA::Empty,
+			[](const FlyweightStringA& value) -> bool { return ReflectPropertySerializer<FlyweightStringA>::isDefault(value); },
+			[](UIRenderData& obj) -> FlyweightStringA& { return obj._font; },
+			[](const UIRenderData& obj) -> const FlyweightStringA& { return obj._font; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, float>(
+			FlyweightStringA("TextSize"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UIRenderData& obj) -> float& { return obj._textSize; },
+			[](const UIRenderData& obj) -> const float& { return obj._textSize; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, sRGB>(
+			FlyweightStringA("TextColor"),
+			FlyweightStringA::Empty,
+			[](const sRGB& value) -> bool { return ReflectPropertySerializer<sRGB>::isDefault(value); },
+			[](UIRenderData& obj) -> sRGB& { return obj._textColor; },
+			[](const UIRenderData& obj) -> const sRGB& { return obj._textColor; }
+		);
+
 		return metaObject;
 	}
 }

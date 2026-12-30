@@ -10,10 +10,9 @@ namespace keyh
 	public:
 		static bool		loadFromFile(const utf8* filePath, UIFontData& fontData);
 
+	public:
 		static bool		getGlyphIndex(const UIFontData& fontData, uint32 codePoint, uint16& glyphIndex);
-
-		static bool		loadGlyphOutline(const UIFontData& fontData, uint16 glyphIndex, UIGlyphOutline& outline);
-
+		static bool		getGlyphAdvance(const UIFontData& fontData, uint16 glyphIndex, float& advance);
 		static bool		loadMsdfOutline(const UIFontData& fontData, uint16 glyphIndex, UIMsdfOutline& outline);
 	};
 }

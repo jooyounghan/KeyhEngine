@@ -4,6 +4,18 @@
 
 namespace keyh
 {
+	struct UIGlyphPoint
+	{
+		int32 _x = 0;
+		int32 _y = 0;
+		bool _onCurve = false;
+	};
+
+	struct UIGlyphOutline
+	{
+		Vector<UIGlyphPoint> _points;
+		Vector<uint16> _contourEnds;
+	};
 	struct UIFontTable
 	{
 		size_t _offset = 0;
@@ -257,6 +269,38 @@ namespace keyh
 		return true;
 	}
 
+	bool UIFontLoader::getGlyphAdvance(const UIFontData& fontData, uint16 glyphIndex, float& advance)
+	{
+		advance = 0.0f;
+		const byte* data = fontData._fontBytes.data();
+		const size_t size = fontData._fontBytes.size();
+		if (data == nullptr || size < 12)
+			return false;
+
+		const uint16 tableCount = readFontUint16(data + 4);
+		if (static_cast<size_t>(tableCount) > (size - 12) / 16)
+			return false;
+
+		UIFontTable hhea;
+		UIFontTable maxp;
+		UIFontTable hmtx;
+		if (findFontTable(data, size, tableCount, 0x68686561, hhea) == false || hhea._length < 36
+			|| findFontTable(data, size, tableCount, 0x6D617870, maxp) == false || maxp._length < 6
+			|| findFontTable(data, size, tableCount, 0x686D7478, hmtx) == false)
+			return false;
+
+		const uint16 glyphCount = readFontUint16(data + maxp._offset + 4);
+		const uint16 metricCount = readFontUint16(data + hhea._offset + 34);
+		if (glyphIndex >= glyphCount || metricCount == 0 || metricCount > glyphCount
+			|| hmtx._length < static_cast<size_t>(metricCount) * 4 + static_cast<size_t>(glyphCount - metricCount) * 2)
+			return false;
+
+		// Glyphs after the last long horizontal metric reuse its advance width.
+		const uint16 metricIndex = glyphIndex < metricCount ? glyphIndex : static_cast<uint16>(metricCount - 1);
+		advance = static_cast<float>(readFontUint16(data + hmtx._offset + static_cast<size_t>(metricIndex) * 4));
+		return true;
+	}
+
 	static bool readGlyphCoordinate(const byte* data, size_t size, size_t& offset, byte flag, byte shortMask, byte sameMask, int32& coordinate)
 	{
 		if ((flag & shortMask) != 0)
@@ -276,7 +320,7 @@ namespace keyh
 		return true;
 	}
 
-	bool UIFontLoader::loadGlyphOutline(const UIFontData& fontData, uint16 glyphIndex, UIGlyphOutline& outline)
+	static bool loadGlyphOutline(const UIFontData& fontData, uint16 glyphIndex, UIGlyphOutline& outline)
 	{
 		const size_t size = fontData._fontBytes.size();
 		if (size < 12)

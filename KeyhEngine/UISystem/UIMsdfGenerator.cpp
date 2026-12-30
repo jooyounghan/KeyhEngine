@@ -57,7 +57,7 @@ namespace keyh
 		return dot <= 0.0f || dot * dot <= cornerCosine * cornerCosine * incomingLength * outgoingLength;
 	}
 
-	bool UIMsdfGenerator::colorEdges(float cornerCosine, UIMsdfOutline& outline)
+	static bool colorEdges(float cornerCosine, UIMsdfOutline& outline)
 	{
 		if (!(cornerCosine >= 0.0f && cornerCosine < 1.0f))
 			return false;
@@ -336,7 +336,7 @@ namespace keyh
 			selected = candidate;
 	}
 
-	bool UIMsdfGenerator::evaluateDistance(
+	static bool evaluateDistance(
 		const UIMsdfOutline& outline
 		, const float2& point
 		, float3& distance

@@ -40,6 +40,19 @@ namespace keyh
 			_id = FlyweightStringA(value.c_str());
 		else if (name == UIPropertyName::Text)
 			_text = value;
+		else if (name == UIPropertyName::Font)
+		{
+			if (value.length() == 0)
+				return false;
+			_renderData._font = FlyweightStringA(value.c_str());
+		}
+		else if (name == UIPropertyName::TextSize)
+		{
+			_renderData._textSize = StrUtil::strToFloat<float>(value.c_str());
+			return _renderData._textSize > 0.0f && _renderData._textSize <= FLT_MAX;
+		}
+		else if (name == UIPropertyName::TextColor)
+			return parseColor(value, _renderData._textColor);
 		else if (name == UIPropertyName::X)
 			_layoutData._localRect._x = StrUtil::strToFloat<float>(value.c_str());
 		else if (name == UIPropertyName::Y)

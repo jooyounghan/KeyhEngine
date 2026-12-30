@@ -28,6 +28,8 @@
           {
             "Id": "TitleText",
             "Text": "Hello UI",
+            "Font": "Title",
+            "TextSize": "24",
             "X": "24",
             "Y": "24",
             "Width": "240",

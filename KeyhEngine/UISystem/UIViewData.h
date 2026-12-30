@@ -52,6 +52,12 @@ namespace keyh
 		sRGB _backgroundColor;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Flags")
 		EUIRenderFlags _flags = EUIRenderFlags::None;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Font")
+		FlyweightStringA _font = FlyweightStringA("Default");
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextSize")
+		float _textSize = 16.0f;
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextColor")
+		sRGB _textColor = sRGB(255, 255, 255, 255);
 	};
 
 	class REFLECTIVE(UIViewElementData)

@@ -1,0 +1,17 @@
+﻿{
+  "Fonts": [
+    {
+      "Value": {
+        "DistanceRange": 4.0,
+        "PixelsPerEm": 48.0,
+        "File": "%WINDIR%/Fonts/arial.ttf",
+        "AtlasWidth": 512,
+        "Range": {
+          "Min": 32,
+          "Max": 116
+        }
+      },
+      "Key": "Default"
+    }
+  ]
+}
