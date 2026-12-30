@@ -54,6 +54,15 @@
     <ClInclude Include="UIFontLoader.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
+    <ClInclude Include="SplineUtil.h">
+      <Filter>헤더 파일</Filter>
+    </ClInclude>
+    <ClInclude Include="UIMsdfEdgeColoring.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UIMsdfData.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
     <ClInclude Include="UIFontData.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
@@ -77,6 +86,12 @@
   <ItemGroup>
     <ClCompile Include="UISystemPch.cpp">
       <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="SplineUtil.cpp">
+      <Filter>소스 파일</Filter>
+    </ClCompile>
+    <ClCompile Include="UIMsdfEdgeColoring.cpp">
+      <Filter>소스 파일\UI</Filter>
     </ClCompile>
     <ClCompile Include="UIFontLoader.cpp">
       <Filter>소스 파일\UI</Filter>

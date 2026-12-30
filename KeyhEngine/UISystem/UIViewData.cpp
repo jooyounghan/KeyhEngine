@@ -1,7 +1,6 @@
 ﻿#include "UISystemPch.h"
 #include "UIViewData.h"
 
-#include <float.h>
 #include "UIPropertyName.h"
 
 namespace keyh
@@ -68,8 +67,6 @@ namespace keyh
 	}
 }
 
-#include "generated/UIViewData.reflect_generated.cpp.inl"
-
 namespace keyh
 {
 	void UIViewElementData::postDeserialize()
@@ -129,3 +126,4 @@ namespace keyh
 		return true;
 	}
 }
+#include "generated/UIViewData.reflect_generated.cpp.inl"

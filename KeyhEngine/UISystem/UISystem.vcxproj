@@ -163,6 +163,9 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="SplineUtil.h" />
+    <ClInclude Include="UIMsdfEdgeColoring.h" />
+    <ClInclude Include="UIMsdfData.h" />
     <ClInclude Include="UIFontData.h" />
     <ClInclude Include="UIFontLoader.h" />
     <ClInclude Include="UIConstant.h" />
@@ -178,6 +181,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="UIViewElementDataBuilder.cpp" />
+    <ClCompile Include="SplineUtil.cpp" />
+    <ClCompile Include="UIMsdfEdgeColoring.cpp" />
     <ClCompile Include="UIFontLoader.cpp" />
     <ClCompile Include="UIRenderer.cpp" />
     <ClCompile Include="UIElement.cpp" />

@@ -10,25 +10,24 @@ namespace keyh
 		float	_lineGap = 0.0f;
 	};
 
-	struct UIGlyphAtlasRect
-	{
-		uint32 _x = 0;
-		uint32 _y = 0;
-		uint32 _width = 0;
-		uint32 _height = 0;
-	};
-
 	struct UIGlyphData
 	{
 		uint32				_codePoint = 0;
+		uint16				_glyphIndex = 0;
 		float				_advance = 0.0f;
+	};
 
-		float				_bearingX = 0.0f;
-		float				_bearingY = 0.0f;
-		float				_width = 0.0f;
-		float				_height = 0.0f;
+	struct UIGlyphPoint
+	{
+		int32	_x = 0;
+		int32	_y = 0;
+		bool	_onCurve = false;
+	};
 
-		UIGlyphAtlasRect	_atlasRect;
+	struct UIGlyphOutline
+	{
+		Vector<UIGlyphPoint>	_points;
+		Vector<uint16>			_contourEnds;
 	};
 
 	struct UIFontData
@@ -36,7 +35,5 @@ namespace keyh
 		Vector<byte>			_fontBytes;
 		UIFontMetrics			_metrics;
 		Vector<UIGlyphData>		_glyphs;
-		uint32					_atlasWidth = 0;
-		uint32					_atlasHeight = 0;
 	};
 }

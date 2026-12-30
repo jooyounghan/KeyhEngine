@@ -1,7 +1,5 @@
 ﻿#pragma once
 
-#include "FlyweightString.h"
-
 namespace keyh
 {
 	struct UIPropertyName

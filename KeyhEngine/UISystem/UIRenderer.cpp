@@ -2,12 +2,6 @@
 #include "UIRenderer.h"
 
 #include "UIViewData.h"
-#include "IRhiBuffer.h"
-#include "IRhiCommandList.h"
-#include "IRhiDevice.h"
-#include "IRhiPipelineObject.h"
-#include "RhiPipelineManager.h"
-#include "ShaderCommon.h"
 
 namespace keyh
 {
