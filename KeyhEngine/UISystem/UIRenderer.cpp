@@ -2,6 +2,7 @@
 #include "UIRenderer.h"
 
 #include "UIViewData.h"
+#include "UIMsdfTexture.h"
 
 namespace keyh
 {
@@ -122,6 +123,54 @@ namespace keyh
 
 		commandList->setPushConstants(0, &constants, sizeof(constants));
 		commandList->drawInstanced(6, _renderDrawCount, 0, 0);
+		return true;
+	}
+
+	bool UIRenderer::drawMsdf(
+		IRhiCommandList* commandList
+		, IRhiBuffer* arguments
+		, uint32 count
+		, const UIMsdfTexture& texture
+		, uint32 samplerIndex
+		, float viewportWidth
+		, float viewportHeight
+	) const
+	{
+		if (commandList == nullptr || arguments == nullptr || _pipelineManager == nullptr
+			|| viewportWidth <= 0.0f || viewportHeight <= 0.0f
+			|| commandList->getQueueType() != ECommandQueueType::Direct
+			|| texture.isReady() == false || samplerIndex == kInvalidUint32)
+			return false;
+		if (count == 0)
+			return true;
+
+		static const FlyweightStringA pipelineName("UIText");
+		const IRhiPipelineObject* pipeline = _pipelineManager->getPipelineObject(ShaderTag::getShaderID(pipelineName));
+		if (pipeline == nullptr)
+			return false;
+
+		RhiViewport viewport;
+		viewport.width = viewportWidth;
+		viewport.height = viewportHeight;
+		commandList->setViewports(&viewport, 1);
+		RhiRect scissor;
+		scissor.right = static_cast<int32>(viewportWidth);
+		scissor.bottom = static_cast<int32>(viewportHeight);
+		commandList->setScissorRects(&scissor, 1);
+		commandList->setPipeline(pipeline);
+		commandList->setPrimitiveTopology(EPrimitiveTopologyType::Triangle);
+		commandList->setPipelineResourceBuffer(1, arguments, EResourceStateFlag::NonPixelShaderResource);
+
+		struct
+		{
+			float _viewport[4];
+			uint32 _textureIndex;
+			uint32 _samplerIndex;
+			uint32 _padding[2];
+		} constants = { { viewportWidth, viewportHeight, texture.getDistanceRange(), 0.0f },
+			texture.getTextureIndex(), samplerIndex, { 0, 0 } };
+		commandList->setPushConstants(0, &constants, sizeof(constants));
+		commandList->drawInstanced(6, count, 0, 0);
 		return true;
 	}
 }

@@ -1,6 +1,18 @@
 ﻿{
   "PipelineResourceLayouts": [
     {
+      "Key": "UITextState",
+      "Value": {
+        "Bindings": [
+          { "Slot": 1, "DescriptorType": "StorageBufferReadOnly", "ShaderStage": "Vertex", "ShaderRegister": 0 }
+        ],
+        "PushConstantRanges": [
+          { "Slot": 0, "ShaderStage": "All", "ValueCount": 8 }
+        ]
+      }
+    },
+
+    {
       "Key": "UIQuadState",
       "Value": {
         "Bindings": [

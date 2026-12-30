@@ -164,6 +164,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="SplineUtil.h" />
+    <ClInclude Include="UIMsdfTexture.h" />
     <ClInclude Include="UIMsdfGenerator.h" />
     <ClInclude Include="UIMsdfData.h" />
     <ClInclude Include="UIFontData.h" />
@@ -182,6 +183,7 @@
   <ItemGroup>
     <ClCompile Include="UIViewElementDataBuilder.cpp" />
     <ClCompile Include="SplineUtil.cpp" />
+    <ClCompile Include="UIMsdfTexture.cpp" />
     <ClCompile Include="UIMsdfGenerator.cpp" />
     <ClCompile Include="UIFontLoader.cpp" />
     <ClCompile Include="UIRenderer.cpp" />

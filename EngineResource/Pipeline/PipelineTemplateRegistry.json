@@ -1,6 +1,20 @@
 ﻿{
   "PipelineTemplates": [
     {
+      "Key": "UIText",
+      "Value": {
+        "ShaderRegistry": "UIText",
+        "RasterizerState": "UIFillState",
+        "RenderTargetState": "EffectDebugQuadState",
+        "BlendState": "AlphaBlendState",
+        "DepthStencilState": "EffectDebugQuadState",
+        "InputLayout": "EffectDebugQuadState",
+        "Topology": "Triangle",
+        "PipelineResourceLayout": "UITextState"
+      }
+    },
+
+    {
       "Key": "UIQuad",
       "Value": {
         "ShaderRegistry": "UIQuad",

@@ -1,6 +1,14 @@
 ﻿{
   "ShaderEntryPointMap": [
     {
+      "Key": "UIText",
+      "Value": [
+        { "FileName": "UIText", "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },
+        { "FileName": "UIText", "Stage": "Pixel", "EntryPoint": "PSMain", "CompileVersion": "ps_6_6" }
+      ]
+    },
+
+    {
       "Key": "UIQuad",
       "Value": [
         { "FileName": "UIQuad", "Stage": "Vertex", "EntryPoint": "VSMain", "CompileVersion": "vs_6_6" },

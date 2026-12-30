@@ -2,12 +2,9 @@
 
 namespace keyh
 {
+	class UIMsdfTexture;
 	class UIViewData;
 	class UIViewElementData;
-	class IRhiCommandList;
-	class IRhiDevice;
-	class RhiPipelineManager;
-	class RhiUploadManager;
 
 	inline constexpr uint32 kMaxUIQuadCount = 4096;
 
@@ -29,8 +26,20 @@ namespace keyh
 
 	public:
 		bool uploadUIArguments(const Vector<const UIViewData*>& viewDataList);
+
 		// Complete the previous upload before drawing.
 		bool draw(IRhiCommandList* commandList, float viewportWidth, float viewportHeight) const;
+
+		// The argument buffer contains UIMsdfDrawArgument entries and must be ready for GPU reads.
+		bool drawMsdf(
+			IRhiCommandList* commandList
+			, IRhiBuffer* arguments
+			, uint32 count
+			, const UIMsdfTexture& texture
+			, uint32 samplerIndex
+			, float viewportWidth
+			, float viewportHeight
+		) const;
 
 	private:
 		StaticArray<UIDrawArgument, kMaxUIQuadCount>	_uiDrawArguments;

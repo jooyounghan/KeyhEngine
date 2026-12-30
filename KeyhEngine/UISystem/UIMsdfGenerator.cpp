@@ -15,10 +15,12 @@ namespace keyh
 			second._start = midpoint;
 			return;
 		}
+
 		float2 firstControl;
 		float2 midpoint;
 		float2 secondControl;
 		SplineUtil::bezierSplitQuadratic(edge._start, edge._control, edge._end, t, firstControl, midpoint, secondControl);
+
 		first._control = firstControl;
 		first._end = midpoint;
 		second._start = midpoint;
@@ -35,6 +37,7 @@ namespace keyh
 			if (tangent._x != 0.0f || tangent._y != 0.0f)
 				return tangent;
 		}
+
 		tangent._x = edge._end._x - edge._start._x;
 		tangent._y = edge._end._y - edge._start._y;
 		return tangent;
@@ -47,8 +50,10 @@ namespace keyh
 		const float dot = incoming._x * outgoing._x + incoming._y * outgoing._y;
 		const float incomingLength = incoming._x * incoming._x + incoming._y * incoming._y;
 		const float outgoingLength = outgoing._x * outgoing._x + outgoing._y * outgoing._y;
+
 		if (incomingLength == 0.0f || outgoingLength == 0.0f)
 			return false;
+
 		return dot <= 0.0f || dot * dot <= cornerCosine * cornerCosine * incomingLength * outgoingLength;
 	}
 
@@ -409,6 +414,8 @@ namespace keyh
 			return false;
 
 		UIMsdfGlyphBitmap result;
+		result._pixelsPerEm = pixelsPerEm;
+		result._distanceRange = distanceRange;
 		if (colored._edges.empty())
 		{
 			bitmap = keyh::move(result);
@@ -466,6 +473,104 @@ namespace keyh
 			}
 		}
 		bitmap = keyh::move(result);
+		return true;
+	}
+
+	bool UIMsdfGenerator::buildAtlas(
+		const Vector<UIMsdfAtlasSource>& sources
+		, uint32 atlasWidth
+		, UIMsdfAtlas& atlas
+	)
+	{
+		if (sources.empty() || atlasWidth < 3 || atlasWidth > 65535)
+			return false;
+
+		UIMsdfAtlas result;
+		result._width = atlasWidth;
+		result._pixelsPerEm = sources[0]._bitmap._pixelsPerEm;
+		result._distanceRange = sources[0]._bitmap._distanceRange;
+		if (!(result._pixelsPerEm > 0.0f && result._pixelsPerEm <= FLT_MAX)
+			|| !(result._distanceRange > 0.0f && result._distanceRange <= FLT_MAX))
+			return false;
+
+		HashSet<uint16> glyphIndices;
+		uint32 x = 1;
+		uint32 y = 1;
+		uint32 rowHeight = 0;
+		for (const UIMsdfAtlasSource& source : sources)
+		{
+			if (glyphIndices.find(source._glyphIndex).isFound())
+				return false;
+
+			glyphIndices.insert(source._glyphIndex);
+
+			const UIMsdfGlyphBitmap& bitmap = source._bitmap;
+			if (bitmap._pixelsPerEm != result._pixelsPerEm || bitmap._distanceRange != result._distanceRange)
+				return false;
+
+			if (bitmap._width > 65535 || bitmap._height > 65535
+				|| (bitmap._width == 0) != (bitmap._height == 0))
+				return false;
+
+			const uint64 pixelBytes = static_cast<uint64>(bitmap._width) * bitmap._height * 3;
+			if (pixelBytes != bitmap._pixels.size())
+				return false;
+
+			UIMsdfGlyph glyph;
+			glyph._glyphIndex = source._glyphIndex;
+			glyph._left = bitmap._left;
+			glyph._bottom = bitmap._bottom;
+			glyph._right = bitmap._right;
+			glyph._top = bitmap._top;
+			if (bitmap._width > 0)
+			{
+				// Leave a one-pixel border and gap for texture filtering.
+				if (bitmap._width > atlasWidth - 2)
+					return false;
+
+				if (x + bitmap._width + 1 > atlasWidth)
+				{
+					x = 1;
+					y += rowHeight + 1;
+					rowHeight = 0;
+				}
+
+				if (y + bitmap._height + 1 > 65535)
+					return false;
+
+				glyph._atlasRect._x = x;
+				glyph._atlasRect._y = y;
+				glyph._atlasRect._width = bitmap._width;
+				glyph._atlasRect._height = bitmap._height;
+				x += bitmap._width + 1;
+				if (bitmap._height > rowHeight)
+					rowHeight = bitmap._height;
+			}
+			result._glyphs.push_back(glyph);
+		}
+
+		result._height = rowHeight > 0 ? y + rowHeight + 1 : 0;
+		const uint64 atlasBytes = static_cast<uint64>(result._width) * result._height * 3;
+		if (atlasBytes > kInvalidUint32 || atlasBytes > SIZE_MAX)
+			return false;
+
+		result._pixels.resize(static_cast<size_t>(atlasBytes));
+		if (atlasBytes != 0)
+			memset(result._pixels.data(), 0, static_cast<size_t>(atlasBytes));
+
+		for (size_t index = 0; index < sources.size(); ++index)
+		{
+			const UIMsdfGlyphBitmap& bitmap = sources[index]._bitmap;
+			const UIGlyphAtlasRect& rect = result._glyphs[index]._atlasRect;
+			for (uint32 row = 0; row < bitmap._height; ++row)
+			{
+				const size_t destination = (static_cast<size_t>(rect._y + row) * result._width + rect._x) * 3;
+				const size_t sourceOffset = static_cast<size_t>(row) * bitmap._width * 3;
+				memcpy(result._pixels.data() + destination, bitmap._pixels.data() + sourceOffset,
+					static_cast<size_t>(bitmap._width) * 3);
+			}
+		}
+		atlas = keyh::move(result);
 		return true;
 	}
 }
