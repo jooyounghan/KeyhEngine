@@ -31,12 +31,21 @@
     <Filter Include="소스 파일\UI\Control">
       <UniqueIdentifier>{634bcb24-b692-4b88-9816-1081764d3c40}</UniqueIdentifier>
     </Filter>
+    <Filter Include="헤더 파일\Font">
+      <UniqueIdentifier>{8f53ee48-7cd8-4457-a98e-a2544c1cbe12}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Font">
+      <UniqueIdentifier>{16760158-721c-465c-82e7-adfada4c4568}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="소스 파일\Util">
+      <UniqueIdentifier>{e8d1fa50-cc9a-4896-84e9-7d85acedd156}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="헤더 파일\Util">
+      <UniqueIdentifier>{afdef78d-49ac-4e42-8bd3-d2cb1cf6bae5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="UISystemPch.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="UIElement.h">
       <Filter>헤더 파일</Filter>
     </ClInclude>
     <ClInclude Include="UIManager.h">
@@ -45,34 +54,19 @@
     <ClInclude Include="UIViewManager.h">
       <Filter>헤더 파일\Manager</Filter>
     </ClInclude>
-    <ClInclude Include="UIConstant.h">
+    <ClInclude Include="UIViewElementDataBuilder.h">
       <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="UIPropertyName.h">
-      <Filter>헤더 파일\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UIFontManager.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="UIFontResource.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="UIFontLoader.h">
-      <Filter>헤더 파일\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="SplineUtil.h">
-      <Filter>헤더 파일</Filter>
-    </ClInclude>
-    <ClInclude Include="UIMsdfTexture.h">
-      <Filter>헤더 파일\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UIMsdfGenerator.h">
-      <Filter>헤더 파일\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="UIMsdfData.h">
-      <Filter>헤더 파일\UI</Filter>
     </ClInclude>
     <ClInclude Include="UIFontData.h">
+      <Filter>헤더 파일\Font</Filter>
+    </ClInclude>
+    <ClInclude Include="UIMsdfData.h">
+      <Filter>헤더 파일\Font</Filter>
+    </ClInclude>
+    <ClInclude Include="UIMsdfTexture.h">
+      <Filter>헤더 파일\Font</Filter>
+    </ClInclude>
+    <ClInclude Include="UIPropertyName.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
     <ClInclude Include="UIRenderer.h">
@@ -84,14 +78,18 @@
     <ClInclude Include="UIViewDefinition.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
-    <ClInclude Include="UIViewElementDataBuilder.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="UIConstant.h">
+      <Filter>헤더 파일\UI</Filter>
     </ClInclude>
-    <ClInclude Include="UITextLayout.h">
-      <Filter>헤더 파일</Filter>
+    <ClInclude Include="UIFontManager.h">
+      <Filter>헤더 파일\Font</Filter>
+    </ClInclude>
+    <ClInclude Include="SplineUtil.h">
+      <Filter>헤더 파일\Util</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
     <Natvis Include="$(KeyhCommonNatvis)" />
@@ -100,29 +98,14 @@
     <ClCompile Include="UISystemPch.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="SplineUtil.cpp">
-      <Filter>소스 파일</Filter>
+    <ClCompile Include="UIMsdfData.cpp">
+      <Filter>소스 파일\UI</Filter>
     </ClCompile>
     <ClCompile Include="UIMsdfTexture.cpp">
       <Filter>소스 파일\UI</Filter>
     </ClCompile>
-    <ClCompile Include="UIMsdfGenerator.cpp">
-      <Filter>소스 파일\UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UIFontManager.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="UIFontResource.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
-    <ClCompile Include="UIFontLoader.cpp">
-      <Filter>소스 파일\UI</Filter>
-    </ClCompile>
     <ClCompile Include="UIRenderer.cpp">
       <Filter>소스 파일\UI</Filter>
-    </ClCompile>
-    <ClCompile Include="UIElement.cpp">
-      <Filter>소스 파일</Filter>
     </ClCompile>
     <ClCompile Include="UIManager.cpp">
       <Filter>소스 파일\Manager</Filter>
@@ -139,11 +122,14 @@
     <ClCompile Include="UIViewElementDataBuilder.cpp">
       <Filter>소스 파일</Filter>
     </ClCompile>
-    <ClCompile Include="UITextLayout.cpp">
-      <Filter>소스 파일</Filter>
-    </ClCompile>
     <ClCompile Include="UIFontData.cpp">
-      <Filter>소스 파일</Filter>
+      <Filter>소스 파일\Font</Filter>
+    </ClCompile>
+    <ClCompile Include="UIFontManager.cpp">
+      <Filter>소스 파일\Font</Filter>
+    </ClCompile>
+    <ClCompile Include="SplineUtil.cpp">
+      <Filter>소스 파일\Util</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

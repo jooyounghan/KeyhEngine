@@ -1,10 +1,10 @@
 ﻿#pragma once
 #include "IReflectObjectLoader.h"
+#include "UIFontData.h"
+
 
 namespace keyh
 {
-	class UIFontResource;
-	class UIFontManagerData;
 	class IRhiDevice;
 	class RhiUploadManager;
 
@@ -55,8 +55,7 @@ namespace keyh
 		REMOVE_MOVE(UIFontManager);
 
 	public:
-		bool isInitialized() const;
-		const UIFontResource* getFont(const FlyweightStringA& name) const;
+		const UIFontData* getFont(const FlyweightStringA& name) const;
 
 	private:
 		void processImportedReflectObject(
@@ -64,9 +63,11 @@ namespace keyh
 			, const FlyweightStringA& reflectObjectName
 			, IReflectObject* reflectObject
 		) override;
+		bool loadFonts(IRhiDevice* device, RhiUploadManager* uploadManager);
 
 	private:
-		Ptr<UIFontManagerData> _data;
+		UIFontEntryMap								_entries;
+		HashMap<FlyweightStringA, Ptr<UIFontData>>	_fonts;
 	};
 }
 

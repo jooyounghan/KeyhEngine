@@ -1,10 +1,10 @@
 ﻿#include "UISystemPch.h"
-#include "UIMsdfGenerator.h"
+#include "UIMsdfData.h"
 #include "SplineUtil.h"
 
 namespace keyh
 {
-	static void splitMsdfEdge(const UIMsdfEdge& edge, float t, UIMsdfEdge& first, UIMsdfEdge& second)
+static void splitMsdfEdge(const UIMsdfEdge& edge, float t, UIMsdfEdge& first, UIMsdfEdge& second)
 	{
 		first = edge;
 		second = edge;
@@ -396,12 +396,12 @@ namespace keyh
 		return static_cast<byte>(value * 255.0f + 0.5f);
 	}
 
-	bool UIMsdfGenerator::generateGlyph(
+	bool UIMsdfGlyphBitmap::generateGlyph(
 		const UIMsdfOutline& outline
+		, uint16 glyphIndex
 		, uint32 unitsPerEm
 		, float pixelsPerEm
 		, float distanceRange
-		, UIMsdfGlyphBitmap& bitmap
 		, float cornerCosine
 	)
 	{
@@ -414,11 +414,12 @@ namespace keyh
 			return false;
 
 		UIMsdfGlyphBitmap result;
+		result._glyphIndex = glyphIndex;
 		result._pixelsPerEm = pixelsPerEm;
 		result._distanceRange = distanceRange;
 		if (colored._edges.empty())
 		{
-			bitmap = keyh::move(result);
+			*this = keyh::move(result);
 			return true;
 		}
 
@@ -472,23 +473,22 @@ namespace keyh
 				result._pixels[offset + 2] = encodeMsdfDistance(distance._z, static_cast<float>(scale), distanceRange);
 			}
 		}
-		bitmap = keyh::move(result);
+		*this = keyh::move(result);
 		return true;
 	}
 
-	bool UIMsdfGenerator::buildAtlas(
-		const Vector<UIMsdfAtlasSource>& sources
+	bool UIMsdfAtlas::buildAtlas(
+		const Vector<UIMsdfGlyphBitmap>& glyphBitmaps
 		, uint32 atlasWidth
-		, UIMsdfAtlas& atlas
 	)
 	{
-		if (sources.empty() || atlasWidth < 3 || atlasWidth > 65535)
+		if (glyphBitmaps.empty() || atlasWidth < 3 || atlasWidth > 65535)
 			return false;
 
 		UIMsdfAtlas result;
 		result._width = atlasWidth;
-		result._pixelsPerEm = sources[0]._bitmap._pixelsPerEm;
-		result._distanceRange = sources[0]._bitmap._distanceRange;
+		result._pixelsPerEm = glyphBitmaps[0]._pixelsPerEm;
+		result._distanceRange = glyphBitmaps[0]._distanceRange;
 		if (!(result._pixelsPerEm > 0.0f && result._pixelsPerEm <= FLT_MAX)
 			|| !(result._distanceRange > 0.0f && result._distanceRange <= FLT_MAX))
 			return false;
@@ -497,14 +497,12 @@ namespace keyh
 		uint32 x = 1;
 		uint32 y = 1;
 		uint32 rowHeight = 0;
-		for (const UIMsdfAtlasSource& source : sources)
+		for (const UIMsdfGlyphBitmap& bitmap : glyphBitmaps)
 		{
-			if (glyphIndices.find(source._glyphIndex).isFound())
+			if (glyphIndices.find(bitmap._glyphIndex).isFound())
 				return false;
 
-			glyphIndices.insert(source._glyphIndex);
-
-			const UIMsdfGlyphBitmap& bitmap = source._bitmap;
+			glyphIndices.insert(bitmap._glyphIndex);
 			if (bitmap._pixelsPerEm != result._pixelsPerEm || bitmap._distanceRange != result._distanceRange)
 				return false;
 
@@ -517,7 +515,7 @@ namespace keyh
 				return false;
 
 			UIMsdfGlyph glyph;
-			glyph._glyphIndex = source._glyphIndex;
+			glyph._glyphIndex = bitmap._glyphIndex;
 			glyph._left = bitmap._left;
 			glyph._bottom = bitmap._bottom;
 			glyph._right = bitmap._right;
@@ -558,9 +556,9 @@ namespace keyh
 		if (atlasBytes != 0)
 			memset(result._pixels.data(), 0, static_cast<size_t>(atlasBytes));
 
-		for (size_t index = 0; index < sources.size(); ++index)
+		for (size_t index = 0; index < glyphBitmaps.size(); ++index)
 		{
-			const UIMsdfGlyphBitmap& bitmap = sources[index]._bitmap;
+			const UIMsdfGlyphBitmap& bitmap = glyphBitmaps[index];
 			const UIGlyphAtlasRect& rect = result._glyphs[index]._atlasRect;
 			for (uint32 row = 0; row < bitmap._height; ++row)
 			{
@@ -570,7 +568,7 @@ namespace keyh
 					static_cast<size_t>(bitmap._width) * 3);
 			}
 		}
-		atlas = keyh::move(result);
+		*this = keyh::move(result);
 		return true;
 	}
 }

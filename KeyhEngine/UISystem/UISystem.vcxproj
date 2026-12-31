@@ -165,18 +165,13 @@
   <ItemGroup>
     <ClInclude Include="SplineUtil.h" />
     <ClInclude Include="UIMsdfTexture.h" />
-    <ClInclude Include="UIMsdfGenerator.h" />
-    <ClInclude Include="UITextLayout.h" />
     <ClInclude Include="UIMsdfData.h" />
     <ClInclude Include="UIFontData.h" />
     <ClInclude Include="UIFontManager.h" />
-    <ClInclude Include="UIFontResource.h" />
-    <ClInclude Include="UIFontLoader.h" />
     <ClInclude Include="UIConstant.h" />
     <ClInclude Include="UIPropertyName.h" />
     <ClInclude Include="UIRenderer.h" />
     <ClInclude Include="UIViewElementDataBuilder.h" />
-    <ClInclude Include="UIElement.h" />
     <ClInclude Include="UIManager.h" />
     <ClInclude Include="UISystemPch.h" />
     <ClInclude Include="UIViewData.h" />
@@ -187,14 +182,10 @@
     <ClCompile Include="UIFontData.cpp" />
     <ClCompile Include="UIViewElementDataBuilder.cpp" />
     <ClCompile Include="SplineUtil.cpp" />
+    <ClCompile Include="UIMsdfData.cpp" />
     <ClCompile Include="UIMsdfTexture.cpp" />
-    <ClCompile Include="UITextLayout.cpp" />
-    <ClCompile Include="UIMsdfGenerator.cpp" />
     <ClCompile Include="UIFontManager.cpp" />
-    <ClCompile Include="UIFontResource.cpp" />
-    <ClCompile Include="UIFontLoader.cpp" />
     <ClCompile Include="UIRenderer.cpp" />
-    <ClCompile Include="UIElement.cpp" />
     <ClCompile Include="UIManager.cpp" />
     <ClCompile Include="UISystemPch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
