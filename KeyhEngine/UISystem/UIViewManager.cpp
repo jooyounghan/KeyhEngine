@@ -47,7 +47,10 @@ namespace keyh
 	{
 		HashMap<FlyweightStringA, Ptr<UIViewData>>::FindResult findResult = _viewDatas.find(viewName);
 		if (findResult.isFound() == false)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "Cannot update layout because UI view [%s] was not loaded.", viewName.c_str());
 			return false;
+		}
 		UIViewData* viewData = findResult.value()->get();
 		return viewData != nullptr && viewData->updateLayout(viewportWidth, viewportHeight);
 	}

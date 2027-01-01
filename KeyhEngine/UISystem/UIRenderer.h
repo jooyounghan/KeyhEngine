@@ -8,6 +8,8 @@ namespace keyh
 	class UIMsdfTexture;
 	class UIViewData;
 	class UIViewElementData;
+	struct UILayoutRect;
+	struct UIRenderData;
 
 	inline constexpr uint32 kMaxUIQuadCount = 4096;
 	inline constexpr uint32 kMaxUIMsdfGlyphCount = 4096;
@@ -93,10 +95,7 @@ namespace keyh
 
 	private:
 		static bool buildLayout(const UIFontData& font, const UIMsdfAtlas& atlas, const StaticStringA& text,
-			const float2& origin, float fontSize, const float4& color, Vector<UIMsdfDrawArgument>& arguments);
-		static bool buildLayout(const UIFontData& font, const UIMsdfAtlas& atlas, const uint32* codePoints,
-			size_t length, const float2& origin, float fontSize, const float4& color,
-			Vector<UIMsdfDrawArgument>& arguments);
+			const UILayoutRect& rect, const UIRenderData& renderData, const float4& color, Vector<UIMsdfDrawArgument>& arguments);
 
 	private:
 		UITextBatch* getTextBatch(const UIFontData* font);
@@ -107,8 +106,8 @@ namespace keyh
 		bool appendText(
 			const char* fontName
 			, const StaticStringA& text
-			, const float2& origin
-			, float fontSize
+			, const UILayoutRect& rect
+			, const UIRenderData& renderData
 			, const float4& color
 		);
 

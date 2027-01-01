@@ -17,6 +17,49 @@ namespace keyh
 		HasBackgroundColor = 1 << 0
 	};
 
+	KEYH_REFLECT_ENUM
+	enum class EUITextHorizontalAlignment : uint8 
+	{ 
+		Left,
+		Center, 
+		Right 
+	};
+
+	KEYH_REFLECT_ENUM
+	enum class EUITextVerticalAlignment : uint8 
+	{ 
+		Top, 
+		Center, 
+		Bottom 
+	};
+	
+	KEYH_REFLECT_ENUM
+	enum class EUITextWrap : uint8 
+	{ 
+		None, 
+		Word, 
+		Character 
+	};
+
+	struct REFLECTIVE(UITextStyleRun)
+	{
+		KEYH_REFLECT_DECLARE_BODY(UITextStyleRun)
+
+		KEYH_REFLECT_PROPERTY(PropertyName = "Start")
+		uint32 _start = 0;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Length")
+		uint32 _length = 0;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Size")
+		float _size = 0.0f;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Color")
+		StaticStringA _colorText = StaticStringA("#FFFFFFFF");
+		sRGB _color = sRGB(255, 255, 255, 255);
+		KEYH_REFLECT_PROPERTY(PropertyName = "Bold")
+		bool _bold = false;
+		KEYH_REFLECT_PROPERTY(PropertyName = "Italic")
+		bool _italic = false;
+	};
+
 	struct REFLECTIVE(UILayoutRect)
 	{
 		KEYH_REFLECT_DECLARE_BODY(UILayoutRect)
@@ -58,6 +101,14 @@ namespace keyh
 		float _textSize = 16.0f;
 		KEYH_REFLECT_PROPERTY(PropertyName = "TextColor")
 		sRGB _textColor = sRGB(255, 255, 255, 255);
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextHorizontalAlignment")
+		EUITextHorizontalAlignment _horizontalAlignment = EUITextHorizontalAlignment::Left;
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextVerticalAlignment")
+		EUITextVerticalAlignment _verticalAlignment = EUITextVerticalAlignment::Top;
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextWrap")
+		EUITextWrap _textWrap = EUITextWrap::Word;
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextStyles")
+		Vector<UITextStyleRun> _textStyles;
 	};
 
 	class REFLECTIVE(UIViewElementData)

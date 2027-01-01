@@ -8,6 +8,65 @@
 namespace keyh
 {
 	template<>
+	ReflectMetaObject ReflectObject<UITextStyleRun>::initializeMetaObject()
+	{
+		ReflectMetaObject metaObject;
+
+		metaObject.addReflectProperty<UITextStyleRun, uint32>(
+			FlyweightStringA("Start"),
+			FlyweightStringA::Empty,
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
+			[](UITextStyleRun& obj) -> uint32& { return obj._start; },
+			[](const UITextStyleRun& obj) -> const uint32& { return obj._start; }
+		);
+
+		metaObject.addReflectProperty<UITextStyleRun, uint32>(
+			FlyweightStringA("Length"),
+			FlyweightStringA::Empty,
+			[](const uint32& value) -> bool { return ReflectPropertySerializer<uint32>::isDefault(value); },
+			[](UITextStyleRun& obj) -> uint32& { return obj._length; },
+			[](const UITextStyleRun& obj) -> const uint32& { return obj._length; }
+		);
+
+		metaObject.addReflectProperty<UITextStyleRun, float>(
+			FlyweightStringA("Size"),
+			FlyweightStringA::Empty,
+			[](const float& value) -> bool { return ReflectPropertySerializer<float>::isDefault(value); },
+			[](UITextStyleRun& obj) -> float& { return obj._size; },
+			[](const UITextStyleRun& obj) -> const float& { return obj._size; }
+		);
+
+		metaObject.addReflectProperty<UITextStyleRun, StaticStringA>(
+			FlyweightStringA("Color"),
+			FlyweightStringA::Empty,
+			[](const StaticStringA& value) -> bool { return ReflectPropertySerializer<StaticStringA>::isDefault(value); },
+			[](UITextStyleRun& obj) -> StaticStringA& { return obj._colorText; },
+			[](const UITextStyleRun& obj) -> const StaticStringA& { return obj._colorText; }
+		);
+
+		metaObject.addReflectProperty<UITextStyleRun, bool>(
+			FlyweightStringA("Bold"),
+			FlyweightStringA::Empty,
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
+			[](UITextStyleRun& obj) -> bool& { return obj._bold; },
+			[](const UITextStyleRun& obj) -> const bool& { return obj._bold; }
+		);
+
+		metaObject.addReflectProperty<UITextStyleRun, bool>(
+			FlyweightStringA("Italic"),
+			FlyweightStringA::Empty,
+			[](const bool& value) -> bool { return ReflectPropertySerializer<bool>::isDefault(value); },
+			[](UITextStyleRun& obj) -> bool& { return obj._italic; },
+			[](const UITextStyleRun& obj) -> const bool& { return obj._italic; }
+		);
+
+		return metaObject;
+	}
+}
+
+namespace keyh
+{
+	template<>
 	ReflectMetaObject ReflectObject<UILayoutRect>::initializeMetaObject()
 	{
 		ReflectMetaObject metaObject;
@@ -120,6 +179,38 @@ namespace keyh
 			[](const sRGB& value) -> bool { return ReflectPropertySerializer<sRGB>::isDefault(value); },
 			[](UIRenderData& obj) -> sRGB& { return obj._textColor; },
 			[](const UIRenderData& obj) -> const sRGB& { return obj._textColor; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, EUITextHorizontalAlignment>(
+			FlyweightStringA("TextHorizontalAlignment"),
+			FlyweightStringA::Empty,
+			[](const EUITextHorizontalAlignment& value) -> bool { return ReflectPropertySerializer<EUITextHorizontalAlignment>::isDefault(value); },
+			[](UIRenderData& obj) -> EUITextHorizontalAlignment& { return obj._horizontalAlignment; },
+			[](const UIRenderData& obj) -> const EUITextHorizontalAlignment& { return obj._horizontalAlignment; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, EUITextVerticalAlignment>(
+			FlyweightStringA("TextVerticalAlignment"),
+			FlyweightStringA::Empty,
+			[](const EUITextVerticalAlignment& value) -> bool { return ReflectPropertySerializer<EUITextVerticalAlignment>::isDefault(value); },
+			[](UIRenderData& obj) -> EUITextVerticalAlignment& { return obj._verticalAlignment; },
+			[](const UIRenderData& obj) -> const EUITextVerticalAlignment& { return obj._verticalAlignment; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, EUITextWrap>(
+			FlyweightStringA("TextWrap"),
+			FlyweightStringA::Empty,
+			[](const EUITextWrap& value) -> bool { return ReflectPropertySerializer<EUITextWrap>::isDefault(value); },
+			[](UIRenderData& obj) -> EUITextWrap& { return obj._textWrap; },
+			[](const UIRenderData& obj) -> const EUITextWrap& { return obj._textWrap; }
+		);
+
+		metaObject.addReflectProperty<UIRenderData, Vector<UITextStyleRun>>(
+			FlyweightStringA("TextStyles"),
+			FlyweightStringA::Empty,
+			[](const Vector<UITextStyleRun>& value) -> bool { return ReflectPropertySerializer<Vector<UITextStyleRun>>::isDefault(value); },
+			[](UIRenderData& obj) -> Vector<UITextStyleRun>& { return obj._textStyles; },
+			[](const UIRenderData& obj) -> const Vector<UITextStyleRun>& { return obj._textStyles; }
 		);
 
 		return metaObject;

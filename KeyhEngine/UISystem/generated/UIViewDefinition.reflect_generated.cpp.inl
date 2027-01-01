@@ -36,6 +36,14 @@ namespace keyh
 			[](const UIViewElementDefinition& obj) -> const Vector<UIViewElementDefinition>& { return obj._children; }
 		);
 
+		metaObject.addReflectProperty<UIViewElementDefinition, Vector<UITextStyleRun>>(
+			FlyweightStringA("TextStyles"),
+			FlyweightStringA::Empty,
+			[](const Vector<UITextStyleRun>& value) -> bool { return ReflectPropertySerializer<Vector<UITextStyleRun>>::isDefault(value); },
+			[](UIViewElementDefinition& obj) -> Vector<UITextStyleRun>& { return obj._textStyles; },
+			[](const UIViewElementDefinition& obj) -> const Vector<UITextStyleRun>& { return obj._textStyles; }
+		);
+
 		return metaObject;
 	}
 }

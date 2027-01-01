@@ -197,8 +197,11 @@ namespace keyh
 	}
 
 	bool UIRenderer::buildLayout(const UIFontData& font, const UIMsdfAtlas& atlas, const StaticStringA& text,
-		const float2& origin, float fontSize, const float4& color, Vector<UIMsdfDrawArgument>& arguments)
+		const UILayoutRect& rect, const UIRenderData& renderData, const float4& color, Vector<UIMsdfDrawArgument>& arguments)
 	{
+		if (atlas._width == 0 || atlas._height == 0 || text.length() > kInvalidUint32)
+			return false;
+
 		const char* bytes = text.c_str();
 		Vector<uint32> codePoints;
 		for (size_t index = 0; index < text.length();)
@@ -212,6 +215,7 @@ namespace keyh
 				codePoints.push_back(value);
 				continue;
 			}
+
 			if (first >= 0xC2 && first <= 0xDF) { value = first & 0x1F; remaining = 1; minimum = 0x80; }
 			else if (first >= 0xE0 && first <= 0xEF) { value = first & 0x0F; remaining = 2; minimum = 0x800; }
 			else if (first >= 0xF0 && first <= 0xF4) { value = first & 0x07; remaining = 3; minimum = 0x10000; }
@@ -219,84 +223,228 @@ namespace keyh
 
 			if (remaining > text.length() - index)
 				return false;
+
 			for (uint32 offset = 0; offset < remaining; ++offset)
 			{
 				const uint8 next = static_cast<uint8>(bytes[index++]);
 				if ((next & 0xC0) != 0x80)
 					return false;
+
 				value = (value << 6) | (next & 0x3F);
 			}
+
 			if (value < minimum || value > 0x10FFFF || (value >= 0xD800 && value <= 0xDFFF))
 				return false;
+			
 			codePoints.push_back(value);
 		}
-		return buildLayout(font, atlas, codePoints.data(), codePoints.size(), origin, fontSize, color, arguments);
-	}
 
-	bool UIRenderer::buildLayout(const UIFontData& font, const UIMsdfAtlas& atlas,
-		const uint32* codePoints, size_t length, const float2& origin, float fontSize,
-		const float4& color, Vector<UIMsdfDrawArgument>& arguments)
-	{
-		if ((codePoints == nullptr && length != 0) || font.getMetrics()._unitsPerEm == 0
-			|| !(fontSize > 0.0f && fontSize <= FLT_MAX)
-			|| atlas._width == 0 || atlas._height == 0)
+		uint32 previousStyleEnd = 0;
+		for (size_t styleIndex = 0; styleIndex < renderData._textStyles.size(); ++styleIndex)
+		{
+			const UITextStyleRun& style = renderData._textStyles[styleIndex];
+			if (style._length == 0 || style._start > codePoints.size() || style._length > codePoints.size() - style._start
+				|| !(style._size >= 0.0f && style._size <= FLT_MAX)
+				|| (styleIndex != 0 && style._start < previousStyleEnd))
+				return false;
+
+			previousStyleEnd = style._start + style._length;
+		}
+
+		const float fontSize = renderData._textSize;
+		if (font.getMetrics()._unitsPerEm == 0 || !(fontSize > 0.0f && fontSize <= FLT_MAX)) 
 			return false;
 
 		const float scale = fontSize / static_cast<float>(font.getMetrics()._unitsPerEm);
 		const float lineHeight = (font.getMetrics()._ascent + font.getMetrics()._descent + font.getMetrics()._lineGap) * scale;
-		if (!(lineHeight > 0.0f))
+		if (!(lineHeight > 0.0f)) 
 			return false;
 
-		float penX = origin._x;
-		float baseline = origin._y + font.getMetrics()._ascent * scale;
 		Vector<UIMsdfDrawArgument> result;
-		for (size_t index = 0; index < length; ++index)
+		Vector<float> lineWidths;
+		Vector<float> lineHeights;
+		Vector<uint32> lineStarts;
+		Vector<uint32> lineEnds;
+		float lineWidth = 0.0f;
+		float currentLineHeight = lineHeight;
+		uint32 lineStart = 0;
+		uint32 index = 0;
+
+		while (index <= codePoints.size())
 		{
-			const uint32 codePoint = codePoints[index];
-			if (codePoint == '\r')
-				continue;
-			if (codePoint == '\n')
+			if (index < codePoints.size() && codePoints[index] == '\r') { ++index; continue; }
+			if (index == codePoints.size() || codePoints[index] == '\n')
 			{
-				penX = origin._x;
-				baseline += lineHeight;
-				continue;
+				lineStarts.push_back(lineStart); lineEnds.push_back(index); lineWidths.push_back(lineWidth); lineHeights.push_back(currentLineHeight);
+				lineStart = index + 1; lineWidth = 0.0f; currentLineHeight = lineHeight; ++index; continue;
 			}
 
-			uint16 glyphIndex = 0;
-			float advance = 0.0f;
-			if (font.getGlyphMetrics(codePoint, glyphIndex, advance) == false)
+			uint16 glyphIndex = 0; float advance = 0.0f;
+			if (font.getGlyphMetrics(codePoints[index], glyphIndex, advance) == false) 
 				return false;
 
-			const UIMsdfGlyph* glyph = nullptr;
-			for (size_t glyphOffset = 0; glyphOffset < atlas._glyphs.size(); ++glyphOffset)
+			float glyphSize = fontSize;
+			for (const UITextStyleRun& style : renderData._textStyles)
 			{
-				if (atlas._glyphs[glyphOffset]._glyphIndex == glyphIndex)
-				{
-					glyph = &atlas._glyphs[glyphOffset];
-					break;
+				if (index >= style._start 
+					&& index - style._start < style._length 
+					&& style._size > 0.0f
+				) 
+				{ 
+					glyphSize = style._size; 
+					break; 
 				}
 			}
-			if (glyph == nullptr)
-				return false;
 
-			const UIGlyphAtlasRect& rect = glyph->_atlasRect;
-			if (rect._x > atlas._width || rect._y > atlas._height
-				|| rect._width > atlas._width - rect._x || rect._height > atlas._height - rect._y
-				|| (rect._width == 0) != (rect._height == 0))
-				return false;
+			const float glyphWidth = advance * glyphSize / static_cast<float>(font.getMetrics()._unitsPerEm);
+			const float styledLineHeight = lineHeight * glyphSize / fontSize;
+			if (styledLineHeight > currentLineHeight) 
+				currentLineHeight = styledLineHeight;
 
-			if (rect._width != 0)
+			if (renderData._textWrap != EUITextWrap::None 
+				&& rect._width > 0.0f && lineWidth > 0.0f 
+				&& lineWidth + glyphWidth > rect._width
+			)
 			{
-				UIMsdfDrawArgument argument;
-				argument._rect = float4(penX + glyph->_left * fontSize, baseline - glyph->_top * fontSize,
-					(glyph->_right - glyph->_left) * fontSize, (glyph->_top - glyph->_bottom) * fontSize);
-				argument._uvRect = float4(static_cast<float>(rect._x) / atlas._width, static_cast<float>(rect._y) / atlas._height,
-					static_cast<float>(rect._width) / atlas._width, static_cast<float>(rect._height) / atlas._height);
-				argument._color = color;
-				result.push_back(argument);
+				uint32 breakIndex = index;
+				float breakWidth = lineWidth;
+				if (renderData._textWrap == EUITextWrap::Word)
+				{
+					uint32 scan = index;
+					while (scan > lineStart)
+					{
+						--scan;
+						if (codePoints[scan] == ' ' || codePoints[scan] == '\t')
+						{
+							breakIndex = scan;
+						breakWidth = 0.0f;
+						for (uint32 widthIndex = lineStart; widthIndex < breakIndex; ++widthIndex)
+						{
+							uint16 ignoredGlyph = 0; 
+							float previousAdvance = 0.0f; 
+							float previousSize = fontSize; 
+							if (font.getGlyphMetrics(codePoints[widthIndex], ignoredGlyph, previousAdvance) == false) 
+								return false; 
+							
+							for (const UITextStyleRun& style : renderData._textStyles) 
+							{
+								if (widthIndex >= style._start 
+									&& widthIndex - style._start < style._length 
+									&& style._size > 0.0f
+								)
+								{ 
+									previousSize = style._size;
+									break;
+								}
+							}
+							breakWidth += previousAdvance * previousSize / static_cast<float>(font.getMetrics()._unitsPerEm); 
+							}
+							break;
+						}
+					}
+				}
+
+				lineStarts.push_back(lineStart); lineEnds.push_back(breakIndex); lineWidths.push_back(breakWidth); lineHeights.push_back(currentLineHeight);
+				lineStart = breakIndex < index ? breakIndex + 1 : index;
+				index = lineStart;
+				lineWidth = 0.0f;
+				currentLineHeight = lineHeight;
+				continue;
 			}
-			penX += advance * scale;
+			lineWidth += glyphWidth;
+			++index;
 		}
+
+		float blockHeight = 0.0f;
+		for (float height : lineHeights) 
+			blockHeight += height;
+
+		float firstY = rect._y;
+		if (renderData._verticalAlignment == EUITextVerticalAlignment::Center) 
+			firstY += (rect._height - blockHeight) * 0.5f;
+		else if (renderData._verticalAlignment == EUITextVerticalAlignment::Bottom) 
+			firstY += rect._height - blockHeight;
+
+		float lineTop = firstY;
+
+		for (size_t line = 0; line < lineStarts.size(); ++line)
+		{
+			float penX = rect._x;
+			if (renderData._horizontalAlignment == EUITextHorizontalAlignment::Center) 
+				penX += (rect._width - lineWidths[line]) * 0.5f;
+			else if (renderData._horizontalAlignment == EUITextHorizontalAlignment::Right) 
+				penX += rect._width - lineWidths[line];
+
+			const float baseline = lineTop + font.getMetrics()._ascent * scale;
+			for (uint32 index = lineStarts[line]; index < lineEnds[line]; ++index)
+			{
+				uint16 glyphIndex = 0; float advance = 0.0f;
+				if (font.getGlyphMetrics(codePoints[index], glyphIndex, advance) == false) 
+					return false;
+
+				float glyphSize = fontSize;
+				float4 glyphColor = color;
+				bool bold = false;
+				bool italic = false;
+				for (const UITextStyleRun& style : renderData._textStyles)
+				{
+					if (index < style._start || index - style._start >= style._length) 
+						continue;
+
+					if (style._size > 0.0f) 
+						glyphSize = style._size;
+
+					glyphColor = float4(static_cast<float>(style._color._r) / 255.0f, static_cast<float>(style._color._g) / 255.0f, static_cast<float>(style._color._b) / 255.0f, static_cast<float>(style._color._a) / 255.0f);
+					bold = style._bold; italic = style._italic;
+					break;
+				}
+
+				const UIMsdfGlyph* glyph = nullptr;
+				for (size_t offset = 0; offset < atlas._glyphs.size(); ++offset)
+				{
+					if (atlas._glyphs[offset]._glyphIndex == glyphIndex) 
+					{
+						glyph = &atlas._glyphs[offset]; 
+						break; 
+					}
+				}
+
+				if (glyph == nullptr) 
+					return false;
+
+				const UIGlyphAtlasRect& glyphRect = glyph->_atlasRect;
+				if (glyphRect._x > atlas._width || glyphRect._y > atlas._height || glyphRect._width > atlas._width - glyphRect._x || glyphRect._height > atlas._height - glyphRect._y || ((glyphRect._width == 0) != (glyphRect._height == 0))) 
+					return false;
+
+				if (glyphRect._width != 0)
+				{
+					UIMsdfDrawArgument argument;
+					const float glyphX = penX + glyph->_left * glyphSize;
+					const float glyphY = baseline - glyph->_top * glyphSize + (fontSize - glyphSize) * 0.8f;
+					const float glyphWidth = (glyph->_right - glyph->_left) * glyphSize;
+					const float glyphHeight = (glyph->_top - glyph->_bottom) * glyphSize;
+					const uint32 sliceCount = italic ? 8 : 1;
+					for (uint32 slice = 0; slice < sliceCount; ++slice)
+					{
+						const float fraction = static_cast<float>(slice) / static_cast<float>(sliceCount);
+						const float sliceFraction = 1.0f / static_cast<float>(sliceCount);
+						const float shear = italic ? glyphHeight * 0.22f * (1.0f - fraction) : 0.0f;
+						UIMsdfDrawArgument argument;
+						argument._rect = float4(glyphX + shear, glyphY + glyphHeight * fraction, glyphWidth + (bold ? 0.5f : 0.0f), glyphHeight * sliceFraction + 0.01f);
+						argument._uvRect = float4(static_cast<float>(glyphRect._x) / atlas._width, (static_cast<float>(glyphRect._y) + glyphRect._height * fraction) / atlas._height, static_cast<float>(glyphRect._width) / atlas._width, (static_cast<float>(glyphRect._height) * sliceFraction) / atlas._height);
+						argument._color = glyphColor; result.push_back(argument);
+						if (bold)
+						{
+							argument._rect[0] += 0.5f;
+							result.push_back(argument);
+						}
+					}
+				}
+				penX += advance * glyphSize / static_cast<float>(font.getMetrics()._unitsPerEm);
+			}
+			lineTop += lineHeights[line];
+		}
+
 		arguments = keyh::move(result);
 		return true;
 	}
@@ -317,7 +465,12 @@ namespace keyh
 	bool UIRenderer::appendViewData(const UIViewData* viewData)
 	{
 		const UIViewElementData* root = viewData->getRoot();
-		return root != nullptr && appendViewElementData(root);
+		if (root == nullptr)
+		{
+			KEYH_ASSERT_DEV(false, "UI view data has no root element to render.");
+			return false;
+		}
+		return appendViewElementData(root);
 	}
 
 	bool UIRenderer::appendViewElementData(const UIViewElementData* elementData)
@@ -348,8 +501,8 @@ namespace keyh
 		}
 
 		const sRGB& textColor = renderData._textColor;
-		if (appendText(renderData._font.c_str(), elementData->getText(), float2(rect._x, rect._y),
-			renderData._textSize, float4(static_cast<float>(textColor._r) / 255.0f,
+		if (appendText(renderData._font.c_str(), elementData->getText(), rect, renderData,
+			float4(static_cast<float>(textColor._r) / 255.0f,
 				static_cast<float>(textColor._g) / 255.0f, static_cast<float>(textColor._b) / 255.0f,
 				static_cast<float>(textColor._a) / 255.0f)) == false)
 			return false;
@@ -362,7 +515,7 @@ namespace keyh
 	}
 
 	bool UIRenderer::appendText(const char* fontName, const StaticStringA& text,
-		const float2& origin, float fontSize, const float4& color)
+		const UILayoutRect& rect, const UIRenderData& renderData, const float4& color)
 	{
 		if (text.length() == 0)
 			return true;
@@ -380,9 +533,17 @@ namespace keyh
 		}
 
 		Vector<UIMsdfDrawArgument> glyphs;
-		if (buildLayout(*font, font->getAtlas(), text, origin, fontSize, color, glyphs) == false)
+		if (buildLayout(*font, font->getAtlas(), text, rect, renderData, color, glyphs) == false)
 		{
-			KEYH_ASSERT_DEV_ARGS(false, "Text layout failed for UI font [%s]. Check the text and registered code point ranges.", fontName);
+			KEYH_ASSERT_DEV_ARGS(false, "Text layout failed for UI font [%s]. Check UTF-8 text, style ranges, font glyph coverage, and layout dimensions.", fontName);
+			return false;
+		}
+		bool hasVisibleText = false;
+		for (size_t index = 0; index < text.length(); ++index)
+			if (text.c_str()[index] != ' ' && text.c_str()[index] != '\t' && text.c_str()[index] != '\r' && text.c_str()[index] != '\n') { hasVisibleText = true; break; }
+		if (glyphs.empty() && hasVisibleText)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "UI text for font [%s] produced no drawable glyphs.", fontName);
 			return false;
 		}
 		UITextBatch* batch = getTextBatch(font);

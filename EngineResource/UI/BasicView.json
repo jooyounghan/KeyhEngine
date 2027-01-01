@@ -34,10 +34,31 @@
             "Y": "24",
             "Width": "240",
             "Height": "32",
-            "BackgroundColor": "#222222CC"
+            "BackgroundColor": "#222222CC",
+            "TextHorizontalAlignment": "Center",
+            "TextVerticalAlignment": "Center",
+            "TextWrap": "Word"
           }
         ],
-        "Children": []
+        "Children": [],
+        "TextStyles": [
+          {
+            "Bold": true,
+            "Color": "#FFCE63FF",
+            "Length": 5,
+            "Size": 28.0,
+            "Italic": false,
+            "Start": 0
+          },
+          {
+            "Bold": false,
+            "Color": "#43A5FFFF",
+            "Length": 2,
+            "Size": 24.0,
+            "Italic": true,
+            "Start": 6
+          }
+        ]
       }
     ]
   }

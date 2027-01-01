@@ -24,6 +24,38 @@ namespace keyh
 
 namespace keyh
 {
+	KEYH_REFLECT_ENUM_BEGIN(EUITextHorizontalAlignment)
+		KEYH_REFLECT_ENUM_VALUE(EUITextHorizontalAlignment, Left)
+		KEYH_REFLECT_ENUM_VALUE(EUITextHorizontalAlignment, Center)
+		KEYH_REFLECT_ENUM_VALUE(EUITextHorizontalAlignment, Right)
+	KEYH_REFLECT_ENUM_END(EUITextHorizontalAlignment)
+}
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EUITextVerticalAlignment)
+		KEYH_REFLECT_ENUM_VALUE(EUITextVerticalAlignment, Top)
+		KEYH_REFLECT_ENUM_VALUE(EUITextVerticalAlignment, Center)
+		KEYH_REFLECT_ENUM_VALUE(EUITextVerticalAlignment, Bottom)
+	KEYH_REFLECT_ENUM_END(EUITextVerticalAlignment)
+}
+
+namespace keyh
+{
+	KEYH_REFLECT_ENUM_BEGIN(EUITextWrap)
+		KEYH_REFLECT_ENUM_VALUE(EUITextWrap, None)
+		KEYH_REFLECT_ENUM_VALUE(EUITextWrap, Word)
+		KEYH_REFLECT_ENUM_VALUE(EUITextWrap, Character)
+	KEYH_REFLECT_ENUM_END(EUITextWrap)
+}
+
+namespace keyh
+{
+	template<> ReflectMetaObject ReflectObject<UITextStyleRun>::initializeMetaObject();
+}
+
+namespace keyh
+{
 	template<> ReflectMetaObject ReflectObject<UILayoutRect>::initializeMetaObject();
 }
 

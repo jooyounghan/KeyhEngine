@@ -4,6 +4,7 @@
 #include "UIViewDefinition.h"
 
 #include "UIConstant.h"
+#include "UIPropertyName.h"
 
 namespace keyh
 {
@@ -15,11 +16,33 @@ namespace keyh
 		if (element == nullptr)
 			return nullptr;
 
+		element->_renderData._textStyles = definition.getTextStyles();
+		if (element->_renderData._textStyles.empty() == false && element->getText().length() == 0)
+		{
+			KEYH_ASSERT_DEV_ARGS(false, "UI element [%s] has TextStyles but no Text property. Keep string-map Properties in one JSON object.",
+				element->getId().c_str());
+			return nullptr;
+		}
+
+		for (size_t styleIndex = 0; styleIndex < element->_renderData._textStyles.size(); ++styleIndex)
+		{
+			UITextStyleRun& style = element->_renderData._textStyles[styleIndex];
+			UIViewElementData colorParser;
+			if (colorParser.applyProperty(UIPropertyName::TextColor, style._colorText) == false)
+			{
+				KEYH_ASSERT_DEV_ARGS(false, "UI text style [%u] on element [%s] has an invalid Color value.",
+					static_cast<uint32>(styleIndex), element->getId().c_str());
+				return nullptr;
+			}
+			style._color = colorParser.getRenderData()._textColor;
+		}
+
 		for (const UIViewElementDefinition& child : definition.getChildren())
 		{
 			Ptr<UIViewElementData> childData = build(child);
 			if (childData == nullptr)
 				return nullptr;
+
 			element->_children.push_back(keyh::move(childData));
 		}
 		return element;

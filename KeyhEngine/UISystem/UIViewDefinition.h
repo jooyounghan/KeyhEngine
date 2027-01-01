@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "UIViewData.h"
 namespace keyh
 {
 	using UIPropertyMap = HashMap<FlyweightStringA, StaticStringA>;
@@ -13,11 +14,14 @@ namespace keyh
 		UIPropertyMap _properties;
 		KEYH_REFLECT_PROPERTY(PropertyName = "Children")
 		Vector<UIViewElementDefinition> _children;
+		KEYH_REFLECT_PROPERTY(PropertyName = "TextStyles")
+		Vector<UITextStyleRun> _textStyles;
 
 	public:
 		inline const FlyweightStringA&				getType() const { return _type; }
 		inline const UIPropertyMap&					getProperties() const { return _properties; }
 		inline const Vector<UIViewElementDefinition>&	getChildren() const { return _children; }
+		inline const Vector<UITextStyleRun>& getTextStyles() const { return _textStyles; }
     };
 
     class REFLECTIVE(UIViewDefinition)
